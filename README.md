@@ -93,4 +93,4 @@ Veja o [SDK de aplicações C/Rust](SDK.md) e o [exemplo Live](examples/live-c/R
 
 ---
 
-Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](LICENSE).
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](LICENSE), com exceção de [boards/mkr-vidor-4000](boards/mkr-vidor-4000/README.md), sob a GPL versão 3.
