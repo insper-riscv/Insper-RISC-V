@@ -24,14 +24,14 @@ BOOT_WORD, FLASH_WORD, SDRAM_WORD = 0, 3, 2
 TOHOST_WORD = (0x43FFFFE8 - 0x40000000) // 4
 
 
-async def start(dut: Any, clk_mem_ns: int = CLK_MEM_NS) -> None:
+async def start(dut: Any, clk_mem_ns: float = CLK_MEM_NS) -> None:
     """Start both clocks and release the reset.
 
     Parameters
     ----------
     dut : Any
         The device under test.
-    clk_mem_ns : int
+    clk_mem_ns : float
         Period of the SDRAM clock, which must be the one the top was
         built for (`sdram_tck_ps`).
     """

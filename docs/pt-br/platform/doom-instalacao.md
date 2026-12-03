@@ -55,7 +55,7 @@ docker -c default run --rm --network host \
    riscv-tools --root . --config src/cyclone-v/doom/config.yaml program --compile-only --seed 6'
 ```
 
-O `.sof` sai em `build/doom-de0-cv/output_files/doom_de0_cv.sof`, depois de 7 a 10 minutos. O `doom_de0_cv.sta.summary`, na mesma pasta, lista a folga de setup de cada relógio, e todas precisam ser positivas. O núcleo e a busca rodam a 100 MHz e a SDRAM a 125 MHz.
+O `.sof` sai em `build/doom-de0-cv/output_files/doom_de0_cv.sof`, depois de 7 a 10 minutos. O `doom_de0_cv.sta.summary`, na mesma pasta, lista a folga de setup de cada relógio, e todas precisam ser positivas. O núcleo e a busca rodam a 100 MHz e a SDRAM a 133,33 MHz com latência CAS 2.
 
 ## 5. Achar o cabo
 
