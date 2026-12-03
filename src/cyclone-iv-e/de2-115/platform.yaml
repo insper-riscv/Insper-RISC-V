@@ -43,6 +43,8 @@ memory:
         size_bits: 32768
   data:
     - type: sdram
+      # The NOR programmer runs from the RAM (the boot memory starts it there), so the instruction fetch reaches it.
+      fetch: true
       base: 0x40000000
       size: 128M
       on_bus: true
