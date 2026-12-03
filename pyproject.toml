@@ -1,6 +1,6 @@
 [project]
 name = "insper-riscv"
-version = "0.12.0"
+version = "0.13.0"
 description = "The RV32 SoC: the platforms (top levels, Quartus project, runtime, memory map), their testbenches and the KPI scripts."
 license = "Apache-2.0"
 # Same Python as the ci-vhdl image of Infra, which also carries riscv-tools.
@@ -28,7 +28,7 @@ dev = [
 [tool.ruff]
 target-version = "py314"
 line-length = 79
-extend-exclude = ["Core", "Memory", "Peripherals", "Common-Components", "Platform", "build", "sim_build", ".sdk"]
+extend-exclude = ["Core", "Memory", "Peripherals", "Common-Components", "Platform", "build", "sim_build"]
 
 [tool.ruff.lint]
 select = [
@@ -105,7 +105,6 @@ paths = ["scripts", "src", "tests", "benchmarks"]
 max-complexity-allowed = 10
 
 [tool.deptry]
-extend_exclude = [".sdk"]
 # The testbench packages of the platforms are imported by their test modules.
 known_first_party = ["testbench"]
 
@@ -133,7 +132,7 @@ search-path = [".", "/opt/riscv-tools/riscv-tools/lib/python3.14/site-packages"]
 python-version = "3.14"
 
 [tool.pylint.main]
-ignore = [".venv", "build", "sim_build", "Core", "Memory", "Peripherals", "Common-Components", "Platform", ".sdk"]
+ignore = [".venv", "build", "sim_build", "Core", "Memory", "Peripherals", "Common-Components", "Platform"]
 fail-under = 10
 # riscv-tools is installed by the ci-vhdl image, outside the project environment.
 init-hook = "import sys; sys.path.extend(['/opt/riscv-tools/riscv-tools/lib/python3.14/site-packages'])"
