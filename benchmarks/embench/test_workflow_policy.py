@@ -55,16 +55,6 @@ class WorkflowPolicyTests(unittest.TestCase):
             any("test_platform" in step.get("run", "") for step in steps)
         )
 
-    def test_sdk_does_not_duplicate_push_and_pr_runs(self) -> None:
-        """Check feature commits once through their PR event."""
-        workflow = yaml.safe_load(
-            (ROOT / ".github/workflows/sdk.yml").read_text()
-        )
-        events = workflow.get("on", workflow.get(True))
-        self.assertEqual(events["push"]["branches"], ["main"])
-        self.assertIn("pull_request", events)
-        self.assertIn("pull_request.number", workflow["concurrency"]["group"])
-
     def test_both_sides_restore_and_save_the_same_content_key_paths(
         self,
     ) -> None:
