@@ -33,9 +33,9 @@ sim:
     - Common-Components/src/utils_pkg.vhd
     - src/cyclone-v/doom/config_pkg.vhd
     - src/cyclone-v/doom/doom_map_pkg.vhd
-    - base/src/interconnect/interconnect_pkg.vhd
-    - base/src/interconnect/ext_interconnect.vhd
-    - src/simulation/internal-mem/rtl/clk_gen_3way.vhd
+    - Platform/src/interconnect/interconnect_pkg.vhd
+    - Platform/src/interconnect/ext_interconnect.vhd
+    - Platform/src/simulation/clk_gen_3way.vhd
     - Core/src/shared/pipeline_types.vhd
     - Core/src/shared/byte_mask_consts.vhd
     - Core/src/shared/opcode_consts.vhd
@@ -184,7 +184,7 @@ sim:
 quartus:
   # The project is written by `board generate` from platform.yaml and the board package (boards/de0-cv), and `program`
   # writes it before compiling: nothing under build/ is versioned.
-  generate: {platform: src/cyclone-v/doom/platform.yaml, out: build, boards_dir: boards, chips_dir: Memory/chips}
+  generate: {platform: src/cyclone-v/doom/platform.yaml, out: build, boards_dir: Platform/boards,chips_dir: Memory/chips}
   project_dir: build/doom-de0-cv
   project_name: doom_de0_cv
   sof_file: output_files/doom_de0_cv.sof

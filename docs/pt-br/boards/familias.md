@@ -2,7 +2,7 @@
 
 ## 1. Finalidade
 
-O arquivo `boards/families/<família>.yaml` guarda o que vale para todo dispositivo de uma família, para que o `board.yaml` de cada placa cite só a família e o dispositivo. O Tools lê os arquivos com o módulo `board_schema` e os confere com o comando `check-boards`.
+O arquivo `Platform/boards/families/<família>.yaml` guarda o que vale para todo dispositivo de uma família, para que o `board.yaml` de cada placa cite só a família e o dispositivo. O Tools lê os arquivos com o módulo `board_schema` e os confere com o comando `check-boards`.
 
 ## 2. Campos
 
@@ -17,7 +17,7 @@ O arquivo `boards/families/<família>.yaml` guarda o que vale para todo disposit
 | `virtual_jtag` | Se a família tem o nó de Virtual JTAG |
 | `onchip_flash` | IP da FLASH interna, ou `null` |
 | `fmax.core_mhz_by_grade` | Frequência de núcleo medida por grau, `null` sem medida |
-| `calibration` | Arquivo de calibração do estimador, relativo a `boards/`, ou `null` |
+| `calibration` | Arquivo de calibração do estimador, relativo a `Platform/boards/`, ou `null` |
 | `slew_rate` | Se o ajuste aceita `SLEW_RATE` nos pinos 3.3-V LVTTL; ausente vale `true`, e a `cyclone-iv-e`, a `max-10` e a `cyclone-10-lp` o recusam (`false`) |
 | `qsf` | Linhas que o `.qsf` de todo projeto da família recebe, ou ausente; a `max-10` pede o modo de configuração das memórias com conteúdo inicial |
 

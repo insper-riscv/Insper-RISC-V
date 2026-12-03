@@ -28,7 +28,7 @@ A BOOT_MEMORY zera `stdout`, `tohost` e `fromhost` a cada reset.
 
 ## 3. Como o código executa
 
-A BOOT_MEMORY é a comum (`base/src/boot/boot_core.S`) e, como a plataforma não tem bancos de FLASH, salta direto para `boot.entry`, `0x1000`, onde está o `_start` do DOOM. O binário é ligado com duas regiões: a ROM em `0x1000` (`.init`, `.text`, `.rodata` e os valores iniciais de `.data`) e a RAM em `0x40000000` (`.data`, `.bss`, a pilha e o heap), e o `crt0` da picolibc copia os valores iniciais de uma para a outra.
+A BOOT_MEMORY é a comum (`Platform/src/boot/boot_core.S`) e, como a plataforma não tem bancos de FLASH, salta direto para `boot.entry`, `0x1000`, onde está o `_start` do DOOM. O binário é ligado com duas regiões: a ROM em `0x1000` (`.init`, `.text`, `.rodata` e os valores iniciais de `.data`) e a RAM em `0x40000000` (`.data`, `.bss`, a pilha e o heap), e o `crt0` da picolibc copia os valores iniciais de uma para a outra.
 
 | Passo | Operação |
 | :--- | :--- |

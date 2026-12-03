@@ -7,13 +7,15 @@ The calibration measures, per family, the logic cost of each block of the profil
 | File | Contents |
 | :--- | :--- |
 | `src/calibration/<placa>/platform.yaml` | Calibration platform of the measuring board and its memory map package |
-| `boards/calibration/profiles/<family>.yaml` | List of the measured profiles, what changes in the `platform.yaml` and the generics of each one |
-| `boards/calibration/raw/<family>/<profile>.yaml` | Raw data of one synthesis, with seed, source hash, Quartus version and commits of the project and of the submodules |
-| `boards/calibration/<family>.yaml` | Fitted table, with the recorded error and the residual of each profile |
-| `boards/calibration/profiles/verify-<board>.yaml` | Profiles measured on another device of the family, for the cross verification |
-| `boards/calibration/profiles/sdram-cost-max-10.yaml` | Profiles of the cost of the 16-bit SDRAM controller, on the `src/calibration/de10-lite-emulated` platform |
-| `boards/calibration/verification/<board>.yaml` | Comparison of the family table with those profiles |
-| `boards/calibration/cyclone-v-manual.yaml` and `raw/cyclone-v-manual/` | Measurements of the hand-written DE0-CV top, with the known point of 8058 to 8095 ALMs |
+| `Platform/boards/calibration/profiles/<family>.yaml` | List of the measured profiles, what changes in the `platform.yaml` and the generics of each one |
+| `Platform/boards/calibration/raw/<family>/<profile>.yaml` | Raw data of one synthesis, with seed, source hash, Quartus version and commits of the project and of the submodules |
+| `Platform/boards/calibration/<family>.yaml` | Fitted table, with the recorded error and the residual of each profile |
+| `Platform/boards/calibration/profiles/verify-<board>.yaml` | Profiles measured on another device of the family, for the cross verification |
+| `Platform/boards/calibration/profiles/sdram-cost-max-10.yaml` | Profiles of the cost of the 16-bit SDRAM controller, on the `src/calibration/de10-lite-emulated` platform |
+| `Platform/boards/calibration/verification/<board>.yaml` | Comparison of the family table with those profiles |
+| `Platform/boards/calibration/cyclone-v-manual.yaml` and `raw/cyclone-v-manual/` | Measurements of the hand-written DE0-CV top, with the known point of 8058 to 8095 ALMs |
+
+The files in `Platform/boards/` belong to the `Platform` repository, mounted as a submodule: a new measurement goes in through a pull request there.
 
 ## 2. Calibration platform
 
@@ -65,7 +67,7 @@ The Quartus is 25.1std.0 Build 1129 Lite Edition, the seed is 5 and the core is 
 | Largest error of the validation profiles | 0.97 % |
 | Fit over synthesis ratio | 0.9642 |
 
-Residuals of the validation profiles (the other profiles are in `boards/calibration/cyclone-v.yaml`):
+Residuals of the validation profiles (the other profiles are in `Platform/boards/calibration/cyclone-v.yaml`):
 
 | Profile | Measured | Predicted | Error (%) |
 | :--- | ---: | ---: | ---: |
@@ -108,7 +110,7 @@ Residuals of the validation profiles (the other profiles are in `boards/calibrat
 | Largest error of the validation profiles | 3.39 % |
 | Fit over synthesis ratio | 0.8418 |
 
-Residuals of the validation profiles (the other profiles are in `boards/calibration/cyclone-iv-e.yaml`):
+Residuals of the validation profiles (the other profiles are in `Platform/boards/calibration/cyclone-iv-e.yaml`):
 
 | Profile | Measured | Predicted | Error (%) |
 | :--- | ---: | ---: | ---: |
@@ -150,7 +152,7 @@ Residuals of the validation profiles (the other profiles are in `boards/calibrat
 | Largest error of the validation profiles | 2.80 % |
 | Fit over synthesis ratio | 0.8797 |
 
-Residuals of the validation profiles (the other profiles are in `boards/calibration/max-10.yaml`):
+Residuals of the validation profiles (the other profiles are in `Platform/boards/calibration/max-10.yaml`):
 
 | Profile | Measured | Predicted | Error (%) |
 | :--- | ---: | ---: | ---: |
@@ -192,7 +194,7 @@ Residuals of the validation profiles (the other profiles are in `boards/calibrat
 | Largest error of the validation profiles | 3.76 % |
 | Fit over synthesis ratio | 0.8390 |
 
-Residuals of the validation profiles (the other profiles are in `boards/calibration/cyclone-10-lp.yaml`):
+Residuals of the validation profiles (the other profiles are in `Platform/boards/calibration/cyclone-10-lp.yaml`):
 
 | Profile | Measured | Predicted | Error (%) |
 | :--- | ---: | ---: | ---: |
@@ -285,10 +287,10 @@ The DE10-Nano shift (-633 ALMs) is what the DE0-CV top carries in addition, with
 Each family runs in the Tools, under the `flock` of the machine with the Quartus, and the table comes from the fit of the records. The profiles of one family run in sequence, and the Cyclone V runs on the laptop or on PC1, while the other families run only on PC1.
 
 ```bash
-flock /tmp/quartus-<machine>.lock riscv-tools --root <Insper-RISC-V> calibrate run --profiles boards/calibration/profiles/max-10.yaml --raw boards/calibration/raw/max-10 --lock <own-file>
-riscv-tools --root <Insper-RISC-V> calibrate run --profiles boards/calibration/profiles/max-10.yaml --raw boards/calibration/raw/max-10 --stop-after fit --only p1_rv32i,p3_zicntr_zifencei,p5_base,p5_full
-riscv-tools --root <Insper-RISC-V> calibrate fit --profiles boards/calibration/profiles/max-10.yaml --raw boards/calibration/raw/max-10 --table boards/calibration/max-10.yaml
-riscv-tools --root <Insper-RISC-V> calibrate verify --profiles boards/calibration/profiles/verify-de0-nano.yaml --raw boards/calibration/raw/verify-de0-nano --table boards/calibration/cyclone-iv-e.yaml --output boards/calibration/verification/de0-nano.yaml
+flock /tmp/quartus-<machine>.lock riscv-tools --root <Insper-RISC-V> calibrate run --profiles Platform/boards/calibration/profiles/max-10.yaml --raw Platform/boards/calibration/raw/max-10 --lock <own-file>
+riscv-tools --root <Insper-RISC-V> calibrate run --profiles Platform/boards/calibration/profiles/max-10.yaml --raw Platform/boards/calibration/raw/max-10 --stop-after fit --only p1_rv32i,p3_zicntr_zifencei,p5_base,p5_full
+riscv-tools --root <Insper-RISC-V> calibrate fit --profiles Platform/boards/calibration/profiles/max-10.yaml --raw Platform/boards/calibration/raw/max-10 --table Platform/boards/calibration/max-10.yaml
+riscv-tools --root <Insper-RISC-V> calibrate verify --profiles Platform/boards/calibration/profiles/verify-de0-nano.yaml --raw Platform/boards/calibration/raw/verify-de0-nano --table Platform/boards/calibration/cyclone-iv-e.yaml --output Platform/boards/calibration/verification/de0-nano.yaml
 ```
 
 ---

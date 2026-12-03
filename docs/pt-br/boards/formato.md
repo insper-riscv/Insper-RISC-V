@@ -2,14 +2,14 @@
 
 ## 1. O pacote
 
-Cada placa suportada tem uma pasta `boards/<placa>/` na raiz do repositório, com dois arquivos.
+Cada placa suportada tem uma pasta `boards/<placa>/` no repositório `Platform`, montado aqui como o submódulo `Platform/`, com dois arquivos.
 
 | Arquivo | Conteúdo | Quem lê |
 | :--- | :--- | :--- |
 | `board.yaml` | O que a placa oferece: dispositivo, relógios, papéis de E/S, memórias, cadeia JTAG, capacidades | Validador de recursos, gerador de PLL e de topo, identificação pelo JTAG |
 | `pins.yaml` | Pino, padrão de E/S, direção e selo de certeza de cada sinal | Gerador de pinos |
 
-O `board.yaml` cita sinais só pelo nome. Número de pino e padrão de E/S existem apenas no `pins.yaml`, e a organização e os tempos de um chip de memória existem apenas no catálogo de chips. Nenhum dos dois repete o que o outro guarda. A temporização de cada modo de vídeo mora num catálogo único, `boards/video-modes.yaml`, comum a todas as placas (seção 4.3).
+O `board.yaml` cita sinais só pelo nome. Número de pino e padrão de E/S existem apenas no `pins.yaml`, e a organização e os tempos de um chip de memória existem apenas no catálogo de chips. Nenhum dos dois repete o que o outro guarda. A temporização de cada modo de vídeo mora num catálogo único, `Platform/boards/video-modes.yaml`, comum a todas as placas (seção 4.3).
 
 ## 2. Campos do board.yaml
 
@@ -113,7 +113,7 @@ O papel `io.video` declara a saída de vídeo da placa. As placas sem saída de 
 | `channel_bits` | Bits por canal de cor entregues à placa, `4` ou `8` |
 | `signals` | Prefixo dos sinais de vídeo no `pins.yaml`, sem o sublinhado final |
 | `default_mode` | Modo usado quando a plataforma não pede outro; precisa constar em `modes` |
-| `modes` | Modos que o manual da placa especifica ou que o chip de saída suporta; cada nome existe em `boards/video-modes.yaml` |
+| `modes` | Modos que o manual da placa especifica ou que o chip de saída suporta; cada nome existe em `Platform/boards/video-modes.yaml` |
 
 ### 4.2. Sinais por tipo de saída
 
@@ -129,7 +129,7 @@ O barramento de cada cor tem `channel_bits` fios nos tipos `vga`. No `hdmi`, o t
 
 ### 4.3. Catálogo de modos
 
-O arquivo `boards/video-modes.yaml` guarda a temporização de cada modo, e o nome do modo tem a forma `<largura>x<altura>@<atualização em Hz>`.
+O arquivo `Platform/boards/video-modes.yaml` guarda a temporização de cada modo, e o nome do modo tem a forma `<largura>x<altura>@<atualização em Hz>`.
 
 | Campo | Significado |
 | :--- | :--- |

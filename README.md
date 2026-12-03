@@ -4,7 +4,7 @@
 
 ![Diagrama do pipeline](Core/docs/img/multi-stage-rv32m_pipeline_final-Pipeline.jpg)
 
-SoC RISC-V de 32 bits em VHDL. O núcleo é um pipeline em ordem de cinco estágios que implementa RV32IM com as extensões Zicsr, Zicntr, Zihpm, Zifencei e Zicclsm, em 60 perfis sobre a base RV32I e 60 sobre a RV32E gerados a partir de uma matriz, mais as extensões Zimop, Zicond, Zihintntl e Zihintpause ligadas por genéricos. Este repositório é o topo do projeto. Ele liga o núcleo (`Core`), as memórias (`Memory`), os periféricos (`Peripherals`) e os blocos comuns (`Common-Components`) em cinco plataformas (três de simulação e duas da placa DE0-CV, Cyclone V), e guarda o projeto do Quartus, o runtime, o mapa de memória, os testbenches das plataformas e a integração contínua conjunta. O trabalho é dividido em repositórios da organização [insper-riscv](https://github.com/insper-riscv), um por responsabilidade.
+SoC RISC-V de 32 bits em VHDL. O núcleo é um pipeline em ordem de cinco estágios que implementa RV32IM com as extensões Zicsr, Zicntr, Zihpm, Zifencei e Zicclsm, em 60 perfis sobre a base RV32I e 60 sobre a RV32E gerados a partir de uma matriz, mais as extensões Zimop, Zicond, Zihintntl e Zihintpause ligadas por genéricos. Este repositório é o topo do projeto. Ele liga o núcleo (`Core`), as memórias (`Memory`), os periféricos (`Peripherals`), os blocos comuns (`Common-Components`) e a base comum (`Platform`) em cinco plataformas (três de simulação e duas da placa DE0-CV, Cyclone V), e guarda o projeto do Quartus, o runtime, o mapa de memória, os testbenches das plataformas e a integração contínua conjunta. O trabalho é dividido em repositórios da organização [insper-riscv](https://github.com/insper-riscv), um por responsabilidade.
 
 ## 1. Documentação
 
@@ -13,7 +13,7 @@ SoC RISC-V de 32 bits em VHDL. O núcleo é um pipeline em ordem de cinco estág
 - [CITATION.cff](CITATION.cff): metadados para citação do software.
 - [docs/pt-br/guide/](docs/pt-br/guide/README.md): guias (placa, adicionar uma placa nova, simulação, KPIs e nova arquitetura).
 - [docs/pt-br/platform/](docs/pt-br/platform/README.md): as cinco plataformas e as dez (quatro de teste, quatro na FPGA e duas de UART), com o mapa de memória, o boot, o runtime e a atualização de programa de cada uma.
-- [docs/pt-br/boards/](docs/pt-br/boards/README.md): a arquitetura multi-FPGA, o formato do pacote de placa (`boards/<placa>/board.yaml` e `pins.yaml`), a geração do projeto, a identificação pelo JTAG, o cabimento do perfil e a tabela das sete placas.
+- [docs/pt-br/boards/](docs/pt-br/boards/README.md): a arquitetura multi-FPGA, o formato do pacote de placa (`Platform/boards/<placa>/board.yaml` e `pins.yaml`), a geração do projeto, a identificação pelo JTAG, o cabimento do perfil e a tabela das sete placas.
 - [docs/pt-br/bugs/](docs/pt-br/bugs): defeitos já diagnosticados.
 - [docs/pt-br/conformance/](docs/pt-br/conformance/riscv-nao-privilegiado.md): o relatório de conformidade com os capítulos 1, 2 e 4 a 11 do volume não privilegiado do RISC-V, com a evidência de cada requisito, e [riscv-privilegiado.md](docs/pt-br/conformance/riscv-privilegiado.md), o do volume privilegiado para o hart só com o modo máquina.
 - [docs/pt-br/interconnect/ext_interconnect.md](docs/pt-br/interconnect/ext_interconnect.md): o interconector externo, que decodifica o mapa da plataforma entre a SDRAM e os periféricos, a sua variante AXI4 e os testes de integração.
@@ -29,10 +29,11 @@ SoC RISC-V de 32 bits em VHDL. O núcleo é um pipeline em ordem de cinco estág
 | [Core](https://github.com/insper-riscv/Core) | O processador em VHDL, por extensão da ISA, perfis e testes por entidade | Common-Components |
 | [Memory](https://github.com/insper-riscv/Memory) | Memórias, caches, controladores e modelos de simulação | Core (interface de memória) |
 | [Peripherals](https://github.com/insper-riscv/Peripherals) | GPIO, TIMER, CLINT, controlador de interrupção externa, UART, controlador de FLASH e display, com testes por entidade | Common-Components |
+| [Platform](https://github.com/insper-riscv/Platform) | A base comum: o SoC, o interconector externo, o boot, os pacotes de placa e a calibração, o topo de simulação modular e o testbench dele | Common-Components, Core, Memory, Peripherals |
 | [Tests](https://github.com/insper-riscv/Tests) | Os programas de teste (`asm/`, `c/`), goldens e os fluxos que os executam | Este repositório, Tools |
 | [Certification](https://github.com/insper-riscv/Certification) | A suíte oficial ACT4 (riscv-arch-test) | Este repositório, Tools |
 
-`Common-Components`, `Core`, `Memory` e `Peripherals` são os submódulos deste repositório.
+`Common-Components`, `Core`, `Memory`, `Peripherals` e `Platform` são os submódulos deste repositório. Os topos leem os quatro módulos da raiz, não as cópias que o `Platform` registra como submódulos dele.
 
 ## 3. Plataformas
 
@@ -44,7 +45,7 @@ SoC RISC-V de 32 bits em VHDL. O núcleo é um pipeline em ordem de cinco estág
 | `src/cyclone-v/external-data/` | Plataforma da placa DE0-CV com a BOOT_MEMORY e a FLASH de duas portas dentro da FPGA (uma só cópia, regravada por JTAG) e a SDRAM atrás da cache de dados, mais JTAG UART e display. O topo do Quartus é `external-data_top.vhd` e o de simulação é `rv32im_external_data_sim_test` |
 | `src/cyclone-v/de0-cv/` | Plataforma da placa DE0-CV, com a BOOT_MEMORY no núcleo e a FLASH e a SDRAM atrás das caches, mais JTAG UART e display. O topo do Quartus é gerado por `riscv-tools board generate` (`build/de0-cv-de0-cv/`) e o de simulação é `rv32im_sdram_flash_sim_test` |
 
-Todas as plataformas têm o `platform.yaml` e o `runtime/`. A `internal-mem` separa o projeto do Quartus em `quartus/` e os módulos próprios em `rtl/`, a `template` tem só o `rtl/`, a `modular` tem só o topo de simulação e o pacote do mapa, e as da placa (`de0-cv` e `external-data`) guardam o projeto do Quartus, o topo e os scripts de síntese e programação na própria pasta.
+Todas as plataformas têm o `platform.yaml` e o `runtime/`. A `internal-mem` separa o projeto do Quartus em `quartus/` e os módulos próprios em `rtl/`, a `template` tem só o `rtl/`, a `modular` tem só o pacote do mapa (o topo de simulação e o testbench dela são os do `Platform`), e as da placa (`de0-cv` e `external-data`) guardam o projeto do Quartus, o topo e os scripts de síntese e programação na própria pasta.
 
 | Pasta ou arquivo | Conteúdo |
 | :--- | :--- |
@@ -93,4 +94,4 @@ Veja o [SDK de aplicações C/Rust](SDK.md) e o [exemplo Live](examples/live-c/R
 
 ---
 
-Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](LICENSE), com exceção de [boards/mkr-vidor-4000](boards/mkr-vidor-4000/README.md), sob a GPL versão 3.
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](LICENSE), com exceção de [Platform/boards/mkr-vidor-4000](https://github.com/insper-riscv/Platform/blob/main/boards/mkr-vidor-4000/README.md), no submódulo, sob a GPL versão 3.
