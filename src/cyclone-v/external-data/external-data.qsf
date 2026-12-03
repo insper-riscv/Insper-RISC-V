@@ -158,6 +158,7 @@ set_global_assignment -name VHDL_FILE ../../../Memory/src/cache/SoC/cache_pkg.vh
 set_global_assignment -name VHDL_FILE ../../../Memory/src/cache/SoC/dcache.vhd
 set_global_assignment -name VHDL_FILE ../../../Peripherals/src/UART/jtag/jtag_uart.vhd
 set_global_assignment -name VHDL_FILE ../../../Peripherals/src/UART/jtag/cyclone-v/jtag_uart_shell.vhd
+set_global_assignment -name VHDL_FILE ../../../Peripherals/src/GPIO/soc/gpio_pads.vhd
 set_global_assignment -name VHDL_FILE ../../../Peripherals/src/GPIO/soc/gpio_pkg.vhd
 set_global_assignment -name VHDL_FILE ../../../Peripherals/src/GPIO/soc/gpio_operation_decoder.vhd
 set_global_assignment -name VHDL_FILE ../../../Peripherals/src/GPIO/soc/gpio_cell.vhd

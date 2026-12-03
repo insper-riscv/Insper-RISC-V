@@ -144,6 +144,7 @@ sim:
     - Memory/src/ROM/SoC/flash_loader.vhd
     - Common-Components/src/altera/virtual_jtag.vhd
     - Memory/src/ROM/Cyclone-V/flash_jtag_shell.vhd
+    - Peripherals/src/GPIO/soc/gpio_pads.vhd
     - Peripherals/src/GPIO/soc/gpio_pkg.vhd
     - Peripherals/src/GPIO/soc/gpio_operation_decoder.vhd
     - Peripherals/src/GPIO/soc/gpio_cell.vhd

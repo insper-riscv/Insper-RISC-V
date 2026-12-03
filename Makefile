@@ -104,9 +104,9 @@ check-sdram-split:
 	uv run --no-project --with pyyaml python tests/python/check_sdram_split.py
 
 # No entity or package is defined in two repositories: they would clash in the library of any design
-# that uses both.
+# that uses both. The asic/ folders are alternative implementations of the same entity, never listed together with the FPGA one.
 check-unique:
-	@dups=$$(find $(SUBREPOS) -name '*.vhd' $(NESTED) $(NOT_RTL) -print0 \
+	@dups=$$(find $(SUBREPOS) -name '*.vhd' $(NESTED) $(NOT_RTL) ! -path '*/asic/*' -print0 \
 	  | xargs -0 grep -HioE '^[[:space:]]*(entity|package)[[:space:]]+[A-Za-z0-9_]+[[:space:]]+is' \
 	  | sed -E 's/^([^:]+):[[:space:]]*(entity|package)[[:space:]]+([A-Za-z0-9_]+).*/\3 \1/I' \
 	  | awk '{n = tolower($$1); c[n]++; f[n] = f[n] " " $$2} END {for (k in c) if (c[k] > 1) print k ":" f[k]}'); \

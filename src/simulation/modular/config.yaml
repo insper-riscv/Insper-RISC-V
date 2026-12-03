@@ -131,6 +131,7 @@ sim:
     - Peripherals/src/TIMER/soc/timer_operation_decoder.vhd
     - Peripherals/src/TIMER/soc/timer.vhd
     - Common-Components/src/synchronizer.vhd
+    - Peripherals/src/GPIO/soc/gpio_pads.vhd
     - Peripherals/src/GPIO/soc/gpio_pkg.vhd
     - Peripherals/src/GPIO/soc/gpio_operation_decoder.vhd
     - Peripherals/src/GPIO/soc/gpio_cell.vhd
