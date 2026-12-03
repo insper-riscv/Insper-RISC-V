@@ -38,7 +38,9 @@ SETTLE_CYCLES = 4000
 PARK_CYCLES = 150_000
 PARK_SAMPLES = 8
 WAIT_RESTART = 0x100
-WAIT_RESTART_END = 0x114
+# A busca passa três instruções do desvio do laço, que é resolvido em
+# EX e aplicado no ciclo seguinte.
+WAIT_RESTART_END = 0x118
 MARK_WORD = ram_word(RAM_BASE)
 A0_WORD, A1_WORD = MARK_WORD + 1, MARK_WORD + 2
 A0_SEEN, A1_SEEN = 0x55, 0x66
