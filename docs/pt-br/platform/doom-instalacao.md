@@ -86,11 +86,20 @@ from pathlib import Path
 from riscv_tools import ram_load
 from riscv_tools.jtag import JtagLink
 
-link = JtagLink(hardware_name=sys.argv[2], device_name="@1: 5CE(BA4|FA4) (0x02B050DD)", sdram_instance=3)
+link = JtagLink(
+    hardware_name=sys.argv[2],
+    device_name="@1: 5CE(BA4|FA4) (0x02B050DD)",
+    sdram_instance=3,
+)
 FLASH_BASE, CHIP_BYTE = 0x1000, 0x3C01000
 seg = ram_load.segment_from_file("flash", Path(sys.argv[1]), FLASH_BASE)
-ram_load.load_ram(link, [seg], FLASH_BASE, None,
-                  ram_load.LoadOptions(verify=True, chip_words=CHIP_BYTE // 4, report=print))
+ram_load.load_ram(
+    link,
+    [seg],
+    FLASH_BASE,
+    None,
+    ram_load.LoadOptions(verify=True, chip_words=CHIP_BYTE // 4, report=print),
+)
 ```
 
 Com o `doom.bin` e o `load_flash.py` na pasta atual, a gravação leva cerca de 5 minutos e termina com `flash: conferido`.
