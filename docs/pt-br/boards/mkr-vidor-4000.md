@@ -2,7 +2,7 @@
 
 ## 1. Referência
 
-O pacote da placa está em `boards/mkr-vidor-4000/`. As fontes de hardware são o esquemático `ABX00022-schematics.pdf`, o datasheet e o `.qsf` oficial do VidorBitstream, todos citados nesta página. O formato do pacote está em [formato.md](formato.md).
+O pacote da placa está em `Platform/boards/mkr-vidor-4000/`. As fontes de hardware são o esquemático `ABX00022-schematics.pdf`, o datasheet e o `.qsf` oficial do VidorBitstream, todos citados nesta página. O formato do pacote está em [formato.md](formato.md).
 
 | Item | Valor |
 | :--- | :--- |

@@ -2,7 +2,7 @@
     "clk_gen_3way": {
         "toplevel": "clk_gen_3way",
         "sources": [
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd"
+            "Platform/src/simulation/clk_gen_3way.vhd"
         ],
         "test_module": "tests.python.unittests.rtl.clk_gen_3way"
     },
@@ -12,8 +12,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/simulation/modular/config_pkg.vhd",
             "src/simulation/modular/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -126,8 +126,8 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/soc/soc.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Memory/src/latency/SoC/latency_counter.vhd",
             "Memory/src/RAM/SoC/ram_pkg.vhd",
             "Memory/src/RAM/SoC/onchip_ram_port.vhd",
@@ -135,7 +135,7 @@
             "Memory/src/RAM/SoC/ram_simulation.vhd",
             "Memory/src/ROM/SoC/rom_simulation.vhd",
             "Memory/src/cache/SoC/flash_chip.vhd",
-            "src/simulation/modular/modular_sim_top.vhd"
+            "Platform/src/simulation/modular_sim_top.vhd"
         ],
         "test_module": "tests.python.unittests.rtl.modular_integrated",
         "parameters": {
@@ -165,8 +165,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/simulation/modular/config_pkg.vhd",
             "src/simulation/modular/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -279,8 +279,8 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/soc/soc.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Memory/src/latency/SoC/latency_counter.vhd",
             "Memory/src/RAM/SoC/ram_pkg.vhd",
             "Memory/src/RAM/SoC/onchip_ram_port.vhd",
@@ -288,7 +288,7 @@
             "Memory/src/RAM/SoC/ram_simulation.vhd",
             "Memory/src/ROM/SoC/rom_simulation.vhd",
             "Memory/src/cache/SoC/flash_chip.vhd",
-            "src/simulation/modular/modular_sim_top.vhd"
+            "Platform/src/simulation/modular_sim_top.vhd"
         ],
         "test_module": "tests.python.unittests.rtl.modular_interrupts",
         "parameters": {
@@ -311,8 +311,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/simulation/modular/variants/ram_direct/config_pkg.vhd",
             "src/simulation/modular/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -425,8 +425,8 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/soc/soc.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Memory/src/latency/SoC/latency_counter.vhd",
             "Memory/src/RAM/SoC/ram_pkg.vhd",
             "Memory/src/RAM/SoC/onchip_ram_port.vhd",
@@ -434,7 +434,7 @@
             "Memory/src/RAM/SoC/ram_simulation.vhd",
             "Memory/src/ROM/SoC/rom_simulation.vhd",
             "Memory/src/cache/SoC/flash_chip.vhd",
-            "src/simulation/modular/modular_sim_top.vhd"
+            "Platform/src/simulation/modular_sim_top.vhd"
         ],
         "test_module": "tests.python.unittests.rtl.modular_external_data",
         "parameters": {
@@ -458,8 +458,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/simulation/modular/variants/rom_bridge/config_pkg.vhd",
             "src/simulation/modular/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -572,8 +572,8 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/soc/soc.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Memory/src/latency/SoC/latency_counter.vhd",
             "Memory/src/RAM/SoC/ram_pkg.vhd",
             "Memory/src/RAM/SoC/onchip_ram_port.vhd",
@@ -581,7 +581,7 @@
             "Memory/src/RAM/SoC/ram_simulation.vhd",
             "Memory/src/ROM/SoC/rom_simulation.vhd",
             "Memory/src/cache/SoC/flash_chip.vhd",
-            "src/simulation/modular/modular_sim_top.vhd"
+            "Platform/src/simulation/modular_sim_top.vhd"
         ],
         "test_module": "tests.python.unittests.rtl.modular_external_instruction",
         "parameters": {
@@ -605,8 +605,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/simulation/modular/variants/bridge_direct/config_pkg.vhd",
             "src/simulation/modular/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -719,8 +719,8 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/soc/soc.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Memory/src/latency/SoC/latency_counter.vhd",
             "Memory/src/RAM/SoC/ram_pkg.vhd",
             "Memory/src/RAM/SoC/onchip_ram_port.vhd",
@@ -728,7 +728,7 @@
             "Memory/src/RAM/SoC/ram_simulation.vhd",
             "Memory/src/ROM/SoC/rom_simulation.vhd",
             "Memory/src/cache/SoC/flash_chip.vhd",
-            "src/simulation/modular/modular_sim_top.vhd"
+            "Platform/src/simulation/modular_sim_top.vhd"
         ],
         "test_module": "tests.python.unittests.rtl.modular_external",
         "parameters": {
@@ -753,8 +753,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/simulation/modular/config_pkg.vhd",
             "src/simulation/modular/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -867,7 +867,7 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
+            "Platform/src/soc/soc.vhd",
             "tests/vhdl/soc_timers_top.vhd"
         ],
         "test_module": "tests.python.unittests.rtl.soc_timers_0",
@@ -890,8 +890,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/simulation/modular/config_pkg.vhd",
             "src/simulation/modular/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -1004,7 +1004,7 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
+            "Platform/src/soc/soc.vhd",
             "tests/vhdl/soc_timers_top.vhd"
         ],
         "test_module": "tests.python.unittests.rtl.soc_timers_1",
@@ -1027,8 +1027,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/simulation/modular/config_pkg.vhd",
             "src/simulation/modular/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -1141,7 +1141,7 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
+            "Platform/src/soc/soc.vhd",
             "tests/vhdl/soc_timers_top.vhd"
         ],
         "test_module": "tests.python.unittests.rtl.soc_timers_3",
@@ -1164,8 +1164,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/simulation/modular/config_pkg.vhd",
             "src/simulation/modular/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -1278,7 +1278,7 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd"
+            "Platform/src/soc/soc.vhd"
         ],
         "test_module": "tests.python.unittests.rtl.soc_roles",
         "parameters": {
@@ -1313,8 +1313,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/simulation/modular/variants/rom_bridge/config_pkg.vhd",
             "src/simulation/modular/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -1427,8 +1427,8 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/soc/soc.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Memory/src/latency/SoC/latency_counter.vhd",
             "Memory/src/RAM/SoC/ram_pkg.vhd",
             "Memory/src/RAM/SoC/onchip_ram_port.vhd",
@@ -1436,7 +1436,7 @@
             "Memory/src/RAM/SoC/ram_simulation.vhd",
             "Memory/src/ROM/SoC/rom_simulation.vhd",
             "Memory/src/cache/SoC/flash_chip.vhd",
-            "src/simulation/modular/modular_sim_top.vhd"
+            "Platform/src/simulation/modular_sim_top.vhd"
         ]
     },
     "ModularRamDirect": {
@@ -1452,8 +1452,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/simulation/modular/variants/ram_direct/config_pkg.vhd",
             "src/simulation/modular/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -1566,8 +1566,8 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/soc/soc.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Memory/src/latency/SoC/latency_counter.vhd",
             "Memory/src/RAM/SoC/ram_pkg.vhd",
             "Memory/src/RAM/SoC/onchip_ram_port.vhd",
@@ -1575,7 +1575,7 @@
             "Memory/src/RAM/SoC/ram_simulation.vhd",
             "Memory/src/ROM/SoC/rom_simulation.vhd",
             "Memory/src/cache/SoC/flash_chip.vhd",
-            "src/simulation/modular/modular_sim_top.vhd"
+            "Platform/src/simulation/modular_sim_top.vhd"
         ]
     },
     "ModularBridgeDirect": {
@@ -1593,8 +1593,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/simulation/modular/variants/bridge_direct/config_pkg.vhd",
             "src/simulation/modular/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -1707,8 +1707,8 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/soc/soc.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Memory/src/latency/SoC/latency_counter.vhd",
             "Memory/src/RAM/SoC/ram_pkg.vhd",
             "Memory/src/RAM/SoC/onchip_ram_port.vhd",
@@ -1716,7 +1716,7 @@
             "Memory/src/RAM/SoC/ram_simulation.vhd",
             "Memory/src/ROM/SoC/rom_simulation.vhd",
             "Memory/src/cache/SoC/flash_chip.vhd",
-            "src/simulation/modular/modular_sim_top.vhd"
+            "Platform/src/simulation/modular_sim_top.vhd"
         ]
     },
     "ModularBridgeDcache": {
@@ -1734,8 +1734,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/simulation/modular/variants/bridge_dcache/config_pkg.vhd",
             "src/simulation/modular/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -1848,8 +1848,8 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/soc/soc.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Memory/src/latency/SoC/latency_counter.vhd",
             "Memory/src/RAM/SoC/ram_pkg.vhd",
             "Memory/src/RAM/SoC/onchip_ram_port.vhd",
@@ -1857,7 +1857,7 @@
             "Memory/src/RAM/SoC/ram_simulation.vhd",
             "Memory/src/ROM/SoC/rom_simulation.vhd",
             "Memory/src/cache/SoC/flash_chip.vhd",
-            "src/simulation/modular/modular_sim_top.vhd"
+            "Platform/src/simulation/modular_sim_top.vhd"
         ]
     },
     "ModularIcacheDirect": {
@@ -1875,8 +1875,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/simulation/modular/variants/icache_direct/config_pkg.vhd",
             "src/simulation/modular/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -1989,8 +1989,8 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/soc/soc.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Memory/src/latency/SoC/latency_counter.vhd",
             "Memory/src/RAM/SoC/ram_pkg.vhd",
             "Memory/src/RAM/SoC/onchip_ram_port.vhd",
@@ -1998,7 +1998,7 @@
             "Memory/src/RAM/SoC/ram_simulation.vhd",
             "Memory/src/ROM/SoC/rom_simulation.vhd",
             "Memory/src/cache/SoC/flash_chip.vhd",
-            "src/simulation/modular/modular_sim_top.vhd"
+            "Platform/src/simulation/modular_sim_top.vhd"
         ]
     },
     "ModularBridgeCaches": {
@@ -2016,8 +2016,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/simulation/modular/variants/bridge_caches/config_pkg.vhd",
             "src/simulation/modular/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -2130,8 +2130,8 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/soc/soc.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Memory/src/latency/SoC/latency_counter.vhd",
             "Memory/src/RAM/SoC/ram_pkg.vhd",
             "Memory/src/RAM/SoC/onchip_ram_port.vhd",
@@ -2139,7 +2139,7 @@
             "Memory/src/RAM/SoC/ram_simulation.vhd",
             "Memory/src/ROM/SoC/rom_simulation.vhd",
             "Memory/src/cache/SoC/flash_chip.vhd",
-            "src/simulation/modular/modular_sim_top.vhd"
+            "Platform/src/simulation/modular_sim_top.vhd"
         ]
     },
     "ExtBus": {
@@ -2149,8 +2149,8 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Common-Components/src/utils_pkg.vhd",
             "Common-Components/src/config_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "tests/vhdl/ext_bus_system.vhd"
         ],
         "test_module": "tests.python.unittests.integration.ext_bus",
@@ -2169,13 +2169,13 @@
             "Memory/src/barramento/SoC/axi_slave_word_bridge.vhd",
             "Common-Components/src/utils_pkg.vhd",
             "Common-Components/src/config_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
             "Memory/src/barramento/SoC/axi_master_bridge.vhd",
             "Memory/src/cache/SoC/cache_pkg.vhd",
             "Memory/src/cache/SoC/dcache.vhd",
-            "base/src/interconnect/axi_router.vhd",
-            "base/src/interconnect/axi_slave_periph_bank.vhd",
-            "base/src/interconnect/ext_axi_interconnect.vhd",
+            "Platform/src/interconnect/axi_router.vhd",
+            "Platform/src/interconnect/axi_slave_periph_bank.vhd",
+            "Platform/src/interconnect/ext_axi_interconnect.vhd",
             "tests/vhdl/ext_axi_bus_system.vhd"
         ],
         "test_module": "tests.python.unittests.integration.ext_bus",
@@ -2194,13 +2194,13 @@
             "Memory/src/barramento/SoC/axi_slave_word_bridge.vhd",
             "Common-Components/src/utils_pkg.vhd",
             "Common-Components/src/config_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
             "Memory/src/barramento/SoC/axi_master_bridge.vhd",
             "Memory/src/cache/SoC/cache_pkg.vhd",
             "Memory/src/cache/SoC/dcache.vhd",
-            "base/src/interconnect/axi_router.vhd",
-            "base/src/interconnect/axi_slave_periph_bank.vhd",
-            "base/src/interconnect/ext_axi_interconnect.vhd",
+            "Platform/src/interconnect/axi_router.vhd",
+            "Platform/src/interconnect/axi_slave_periph_bank.vhd",
+            "Platform/src/interconnect/ext_axi_interconnect.vhd",
             "tests/vhdl/ext_axi_bus_system.vhd"
         ],
         "test_module": "tests.python.unittests.integration.ext_axi_cache",
@@ -2216,8 +2216,8 @@
         "sources": [
             "Common-Components/src/utils_pkg.vhd",
             "Common-Components/src/config_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/axi_router.vhd"
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/axi_router.vhd"
         ],
         "test_module": "tests.python.unittests.integration.axi_router",
         "build_args": [
@@ -2232,8 +2232,8 @@
         "sources": [
             "Common-Components/src/utils_pkg.vhd",
             "Common-Components/src/config_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd"
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd"
         ],
         "test_module": "tests.python.unittests.integration.ext_interconnect",
         "build_args": [
@@ -2248,8 +2248,8 @@
         "sources": [
             "Common-Components/src/utils_pkg.vhd",
             "Common-Components/src/config_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/axi_slave_periph_bank.vhd"
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/axi_slave_periph_bank.vhd"
         ],
         "test_module": "tests.python.unittests.integration.axi_slave_periph_bank",
         "build_args": [
@@ -2265,9 +2265,9 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/cyclone-v/de0-cv/config_pkg.vhd",
             "src/cyclone-v/de0-cv/de0_cv_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -2408,9 +2408,9 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/cyclone-v/doom/config_pkg.vhd",
             "src/cyclone-v/doom/doom_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -2603,9 +2603,9 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/cyclone-v/external-data/config_pkg.vhd",
             "src/cyclone-v/external-data/external_data_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -2739,8 +2739,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/simulation/template/rtl/config_pkg.vhd",
             "src/simulation/template/rtl/template_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -2885,7 +2885,7 @@
             "Common-Components/src/mux_8x1.vhd",
             "Common-Components/src/utils_pkg.vhd",
             "src/simulation/internal-mem/rtl/config_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
             "Common-Components/src/mux_tree.vhd",
             "Common-Components/src/mux_16x1.vhd",
             "Common-Components/src/mux_32x1.vhd",
@@ -2970,7 +2970,7 @@
             "Peripherals/src/UART/serial/vendor/opencores_uart2bus/uartTop.vhd",
             "Peripherals/src/UART/serial/uart_fifo.vhd",
             "Peripherals/src/UART/serial/uart.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "src/simulation/internal-mem/rtl/internal_mem_map_pkg.vhd",
             "src/simulation/internal-mem/rtl/rv32i3stage_core_sim_test.vhd"
         ],
@@ -3004,7 +3004,7 @@
             "Common-Components/src/mux_8x1.vhd",
             "Common-Components/src/utils_pkg.vhd",
             "src/simulation/internal-mem/rtl/config_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
             "Common-Components/src/mux_tree.vhd",
             "Common-Components/src/mux_16x1.vhd",
             "Common-Components/src/mux_32x1.vhd",
@@ -3110,13 +3110,13 @@
         "sources": [
             "Common-Components/src/utils_pkg.vhd",
             "Common-Components/src/config_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
             "Memory/src/barramento/SoC/axi_master_bridge.vhd",
-            "base/src/interconnect/axi_slave_periph_bank.vhd",
-            "base/src/interconnect/axi_router.vhd",
+            "Platform/src/interconnect/axi_slave_periph_bank.vhd",
+            "Platform/src/interconnect/axi_router.vhd",
             "Memory/src/cache/SoC/cache_pkg.vhd",
             "Memory/src/cache/SoC/dcache.vhd",
-            "base/src/interconnect/ext_axi_interconnect.vhd"
+            "Platform/src/interconnect/ext_axi_interconnect.vhd"
         ],
         "test_module": "tests.python.unittests.integration.ext_axi_interconnect",
         "build_args": [
@@ -3131,13 +3131,13 @@
         "sources": [
             "Common-Components/src/utils_pkg.vhd",
             "Common-Components/src/config_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
             "Memory/src/barramento/SoC/axi_master_bridge.vhd",
-            "base/src/interconnect/axi_slave_periph_bank.vhd",
-            "base/src/interconnect/axi_router.vhd",
+            "Platform/src/interconnect/axi_slave_periph_bank.vhd",
+            "Platform/src/interconnect/axi_router.vhd",
             "Memory/src/cache/SoC/cache_pkg.vhd",
             "Memory/src/cache/SoC/dcache.vhd",
-            "base/src/interconnect/ext_axi_interconnect.vhd"
+            "Platform/src/interconnect/ext_axi_interconnect.vhd"
         ],
         "test_module": "tests.python.unittests.integration.ext_axi_interconnect_write_through",
         "parameters": {
@@ -3156,8 +3156,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/simulation/test-integrated/config_pkg.vhd",
             "src/simulation/test-integrated/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -3270,8 +3270,8 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/soc/soc.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Memory/src/latency/SoC/latency_counter.vhd",
             "Memory/src/RAM/SoC/ram_pkg.vhd",
             "Memory/src/RAM/SoC/onchip_ram_port.vhd",
@@ -3279,7 +3279,7 @@
             "Memory/src/RAM/SoC/ram_simulation.vhd",
             "Memory/src/ROM/SoC/rom_simulation.vhd",
             "Memory/src/cache/SoC/flash_chip.vhd",
-            "src/simulation/modular/modular_sim_top.vhd"
+            "Platform/src/simulation/modular_sim_top.vhd"
         ],
         "test_module": "tests.python.unittests.rtl.platform_minimal",
         "parameters": {
@@ -3302,8 +3302,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/simulation/test-external-data/config_pkg.vhd",
             "src/simulation/test-external-data/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -3416,8 +3416,8 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/soc/soc.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Memory/src/latency/SoC/latency_counter.vhd",
             "Memory/src/RAM/SoC/ram_pkg.vhd",
             "Memory/src/RAM/SoC/onchip_ram_port.vhd",
@@ -3425,7 +3425,7 @@
             "Memory/src/RAM/SoC/ram_simulation.vhd",
             "Memory/src/ROM/SoC/rom_simulation.vhd",
             "Memory/src/cache/SoC/flash_chip.vhd",
-            "src/simulation/modular/modular_sim_top.vhd"
+            "Platform/src/simulation/modular_sim_top.vhd"
         ],
         "test_module": "tests.python.unittests.rtl.platform_minimal",
         "parameters": {
@@ -3448,8 +3448,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/simulation/test-external-instruction/config_pkg.vhd",
             "src/simulation/test-external-instruction/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -3562,8 +3562,8 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/soc/soc.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Memory/src/latency/SoC/latency_counter.vhd",
             "Memory/src/RAM/SoC/ram_pkg.vhd",
             "Memory/src/RAM/SoC/onchip_ram_port.vhd",
@@ -3571,7 +3571,7 @@
             "Memory/src/RAM/SoC/ram_simulation.vhd",
             "Memory/src/ROM/SoC/rom_simulation.vhd",
             "Memory/src/cache/SoC/flash_chip.vhd",
-            "src/simulation/modular/modular_sim_top.vhd"
+            "Platform/src/simulation/modular_sim_top.vhd"
         ],
         "test_module": "tests.python.unittests.rtl.platform_minimal",
         "parameters": {
@@ -3594,8 +3594,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/simulation/test-external/config_pkg.vhd",
             "src/simulation/test-external/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -3708,8 +3708,8 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/soc/soc.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Memory/src/latency/SoC/latency_counter.vhd",
             "Memory/src/RAM/SoC/ram_pkg.vhd",
             "Memory/src/RAM/SoC/onchip_ram_port.vhd",
@@ -3717,7 +3717,7 @@
             "Memory/src/RAM/SoC/ram_simulation.vhd",
             "Memory/src/ROM/SoC/rom_simulation.vhd",
             "Memory/src/cache/SoC/flash_chip.vhd",
-            "src/simulation/modular/modular_sim_top.vhd"
+            "Platform/src/simulation/modular_sim_top.vhd"
         ],
         "test_module": "tests.python.unittests.rtl.platform_minimal",
         "parameters": {
@@ -3740,8 +3740,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/cyclone-v/fpga-integrated/config_pkg.vhd",
             "src/cyclone-v/fpga-integrated/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -3854,8 +3854,8 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/soc/soc.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Memory/src/latency/SoC/latency_counter.vhd",
             "Memory/src/RAM/SoC/ram_pkg.vhd",
             "Memory/src/RAM/SoC/onchip_ram_port.vhd",
@@ -3863,7 +3863,7 @@
             "Memory/src/RAM/SoC/ram_simulation.vhd",
             "Memory/src/ROM/SoC/rom_simulation.vhd",
             "Memory/src/cache/SoC/flash_chip.vhd",
-            "src/simulation/modular/modular_sim_top.vhd"
+            "Platform/src/simulation/modular_sim_top.vhd"
         ],
         "test_module": "tests.python.unittests.rtl.platform_minimal",
         "parameters": {
@@ -3896,8 +3896,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/cyclone-v/fpga-external-data/config_pkg.vhd",
             "src/cyclone-v/fpga-external-data/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -4010,8 +4010,8 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/soc/soc.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Memory/src/latency/SoC/latency_counter.vhd",
             "Memory/src/RAM/SoC/ram_pkg.vhd",
             "Memory/src/RAM/SoC/onchip_ram_port.vhd",
@@ -4019,7 +4019,7 @@
             "Memory/src/RAM/SoC/ram_simulation.vhd",
             "Memory/src/ROM/SoC/rom_simulation.vhd",
             "Memory/src/cache/SoC/flash_chip.vhd",
-            "src/simulation/modular/modular_sim_top.vhd"
+            "Platform/src/simulation/modular_sim_top.vhd"
         ],
         "test_module": "tests.python.unittests.rtl.platform_minimal",
         "parameters": {
@@ -4052,8 +4052,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/cyclone-v/fpga-external-instruction/config_pkg.vhd",
             "src/cyclone-v/fpga-external-instruction/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -4166,8 +4166,8 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/soc/soc.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Memory/src/latency/SoC/latency_counter.vhd",
             "Memory/src/RAM/SoC/ram_pkg.vhd",
             "Memory/src/RAM/SoC/onchip_ram_port.vhd",
@@ -4175,7 +4175,7 @@
             "Memory/src/RAM/SoC/ram_simulation.vhd",
             "Memory/src/ROM/SoC/rom_simulation.vhd",
             "Memory/src/cache/SoC/flash_chip.vhd",
-            "src/simulation/modular/modular_sim_top.vhd"
+            "Platform/src/simulation/modular_sim_top.vhd"
         ],
         "test_module": "tests.python.unittests.rtl.platform_minimal",
         "parameters": {
@@ -4208,8 +4208,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/cyclone-v/fpga-external/config_pkg.vhd",
             "src/cyclone-v/fpga-external/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -4322,8 +4322,8 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/soc/soc.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Memory/src/latency/SoC/latency_counter.vhd",
             "Memory/src/RAM/SoC/ram_pkg.vhd",
             "Memory/src/RAM/SoC/onchip_ram_port.vhd",
@@ -4331,7 +4331,7 @@
             "Memory/src/RAM/SoC/ram_simulation.vhd",
             "Memory/src/ROM/SoC/rom_simulation.vhd",
             "Memory/src/cache/SoC/flash_chip.vhd",
-            "src/simulation/modular/modular_sim_top.vhd"
+            "Platform/src/simulation/modular_sim_top.vhd"
         ],
         "test_module": "tests.python.unittests.rtl.platform_minimal",
         "parameters": {
@@ -4364,8 +4364,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/cyclone-v/fpga-uart-jtag/config_pkg.vhd",
             "src/cyclone-v/fpga-uart-jtag/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -4478,8 +4478,8 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/soc/soc.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Memory/src/latency/SoC/latency_counter.vhd",
             "Memory/src/RAM/SoC/ram_pkg.vhd",
             "Memory/src/RAM/SoC/onchip_ram_port.vhd",
@@ -4487,7 +4487,7 @@
             "Memory/src/RAM/SoC/ram_simulation.vhd",
             "Memory/src/ROM/SoC/rom_simulation.vhd",
             "Memory/src/cache/SoC/flash_chip.vhd",
-            "src/simulation/modular/modular_sim_top.vhd"
+            "Platform/src/simulation/modular_sim_top.vhd"
         ],
         "test_module": "tests.python.unittests.rtl.platform_minimal",
         "parameters": {
@@ -4518,8 +4518,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/cyclone-v/fpga-uart-pins/config_pkg.vhd",
             "src/cyclone-v/fpga-uart-pins/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -4632,8 +4632,8 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/soc/soc.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Memory/src/latency/SoC/latency_counter.vhd",
             "Memory/src/RAM/SoC/ram_pkg.vhd",
             "Memory/src/RAM/SoC/onchip_ram_port.vhd",
@@ -4641,7 +4641,7 @@
             "Memory/src/RAM/SoC/ram_simulation.vhd",
             "Memory/src/ROM/SoC/rom_simulation.vhd",
             "Memory/src/cache/SoC/flash_chip.vhd",
-            "src/simulation/modular/modular_sim_top.vhd"
+            "Platform/src/simulation/modular_sim_top.vhd"
         ],
         "test_module": "tests.python.unittests.rtl.platform_minimal",
         "parameters": {
@@ -4682,8 +4682,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/simulation/modular/variants/bridge_caches/config_pkg.vhd",
             "src/simulation/modular/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -4796,8 +4796,8 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/soc/soc.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Memory/src/latency/SoC/latency_counter.vhd",
             "Memory/src/RAM/SoC/ram_pkg.vhd",
             "Memory/src/RAM/SoC/onchip_ram_port.vhd",
@@ -4805,7 +4805,7 @@
             "Memory/src/RAM/SoC/ram_simulation.vhd",
             "Memory/src/ROM/SoC/rom_simulation.vhd",
             "Memory/src/cache/SoC/flash_chip.vhd",
-            "src/simulation/modular/modular_sim_top.vhd"
+            "Platform/src/simulation/modular_sim_top.vhd"
         ]
     },
     "ModularBridgeDcacheWindow128": {
@@ -4824,8 +4824,8 @@
             "Common-Components/src/utils_pkg.vhd",
             "src/simulation/modular/variants/bridge_dcache/config_pkg.vhd",
             "src/simulation/modular/modular_map_pkg.vhd",
-            "base/src/interconnect/interconnect_pkg.vhd",
-            "base/src/interconnect/ext_interconnect.vhd",
+            "Platform/src/interconnect/interconnect_pkg.vhd",
+            "Platform/src/interconnect/ext_interconnect.vhd",
             "Core/src/shared/pipeline_types.vhd",
             "Core/src/shared/byte_mask_consts.vhd",
             "Core/src/shared/opcode_consts.vhd",
@@ -4938,8 +4938,8 @@
             "Peripherals/src/UART/jtag/jtag_uart.vhd",
             "Peripherals/src/UART/console/console.vhd",
             "Peripherals/src/flash-controller/soc/flash_controller.vhd",
-            "base/src/soc/soc.vhd",
-            "src/simulation/internal-mem/rtl/clk_gen_3way.vhd",
+            "Platform/src/soc/soc.vhd",
+            "Platform/src/simulation/clk_gen_3way.vhd",
             "Memory/src/latency/SoC/latency_counter.vhd",
             "Memory/src/RAM/SoC/ram_pkg.vhd",
             "Memory/src/RAM/SoC/onchip_ram_port.vhd",
@@ -4947,7 +4947,7 @@
             "Memory/src/RAM/SoC/ram_simulation.vhd",
             "Memory/src/ROM/SoC/rom_simulation.vhd",
             "Memory/src/cache/SoC/flash_chip.vhd",
-            "src/simulation/modular/modular_sim_top.vhd"
+            "Platform/src/simulation/modular_sim_top.vhd"
         ]
     }
 }

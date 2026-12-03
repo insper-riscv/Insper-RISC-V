@@ -2,6 +2,8 @@
 
 This guide takes a Quartus board the repository does not know to the point of running programs on it. Each step cites the boards already done as examples: `de0-cv`, `de2-115`, `de0-nano`, `de10-lite`, `de10-nano`, `de0-nano-soc` and `mkr-vidor-4000`. What each board offered and the level it reached are in [../boards/placas.md](../boards/placas.md). The commands run at the root of `Insper-RISC-V`, in the `dev_tools` image or on a machine with `riscv-tools` installed; steps 8 to 10 need Quartus.
 
+The board packages, the families and the calibration live in the `Platform` repository, mounted as the `Platform/` submodule: files in `Platform/boards/` go in through a pull request there, and `Insper-RISC-V` then moves the submodule pointer.
+
 ## 1. Support levels
 
 The levels are cumulative, and each board declares in `target_level` what it aims to reach.
@@ -46,14 +48,14 @@ A fact without a source does not enter the `board.yaml`. A value the manual lack
 
 The `pins.yaml` lists each signal of the board with pin, I/O standard, direction, source and seal, in the format of [../boards/formato.md](../boards/formato.md). The pin tables of the manual are the source; the schematic settles doubts.
 
-1. Create `boards/<board>/pins.yaml` with `board` and `device`.
+1. Create `Platform/boards/<board>/pins.yaml` with `board` and `device`.
 2. One entry per signal, with indexed buses (`LEDR[3]`, `DRAM_ADDR[12]`). The name is the manual's, because the `board.yaml` cites signals by name only.
 3. Write in `conflicts` each pin assigned to more than one signal. The `mkr-vidor-4000` had seven duplicated pins in the official `.qsf`, settled by the schematic; the `de2-115` keeps the reserved-pin aliases.
 4. Mark `inferred` what came from third parties. The Tools refuses to build with such a pin without `--accept-inferred-pins`, and the refusal protects the hardware from a wrong pin.
 
 ## 4. The `board.yaml`
 
-Create `boards/<board>/board.yaml` with the fields of [../boards/formato.md](../boards/formato.md). The file cites the family, the chips and the signals by name, and never repeats a pin number, a chip timing or a family parameter.
+Create `Platform/boards/<board>/board.yaml` with the fields of [../boards/formato.md](../boards/formato.md). The file cites the family, the chips and the signals by name, and never repeats a pin number, a chip timing or a family parameter.
 
 | Field | How to fill | Example |
 | :--- | :--- | :--- |
@@ -73,7 +75,7 @@ Roles the board lacks stay out (the `de0-nano` has no `display`), and the valida
 
 ### 5.1. Family
 
-If the family of the device is already in `boards/families/`, the board only cites it: `cyclone-v`, `cyclone-v-soc`, `cyclone-iv-e`, `max-10` and `cyclone-10-lp` cover the seven boards. A new family gets `boards/families/<family>.yaml` with the fields of [../boards/familias.md](../boards/familias.md). Three fields need care.
+If the family of the device is already in `Platform/boards/families/`, the board only cites it: `cyclone-v`, `cyclone-v-soc`, `cyclone-iv-e`, `max-10` and `cyclone-10-lp` cover the seven boards. A new family gets `Platform/boards/families/<family>.yaml` with the fields of [../boards/familias.md](../boards/familias.md). Three fields need care.
 
 | Field | Care |
 | :--- | :--- |
@@ -132,13 +134,13 @@ The estimator tells whether the profile fits without running Quartus, using the 
 A new family needs its own table, measured on its reference board.
 
 1. Create `src/calibration/<board>/platform.yaml`, the measurement platform, and the component `cal_<board>_board` in `paths.yaml`.
-2. Create `boards/calibration/profiles/<family>.yaml`, the list of profiles to measure, and point `calibration` of the family to `calibration/<family>.yaml`.
+2. Create `Platform/boards/calibration/profiles/<family>.yaml`, the list of profiles to measure, and point `calibration` of the family to `calibration/<family>.yaml`.
 3. Measure, fit and, when there is a second device of the family, verify.
 
 ```bash
-riscv-tools --root . calibrate run --profiles boards/calibration/profiles/<family>.yaml --raw boards/calibration/raw/<family>
-riscv-tools --root . calibrate fit --profiles boards/calibration/profiles/<family>.yaml --raw boards/calibration/raw/<family> --table boards/calibration/<family>.yaml
-riscv-tools --root . calibrate verify --profiles boards/calibration/profiles/verify-<board>.yaml --raw boards/calibration/raw/verify-<board> --table boards/calibration/<family>.yaml --output boards/calibration/verification/<board>.yaml
+riscv-tools --root . calibrate run --profiles Platform/boards/calibration/profiles/<family>.yaml --raw Platform/boards/calibration/raw/<family>
+riscv-tools --root . calibrate fit --profiles Platform/boards/calibration/profiles/<family>.yaml --raw Platform/boards/calibration/raw/<family> --table Platform/boards/calibration/<family>.yaml
+riscv-tools --root . calibrate verify --profiles Platform/boards/calibration/profiles/verify-<board>.yaml --raw Platform/boards/calibration/raw/verify-<board> --table Platform/boards/calibration/<family>.yaml --output Platform/boards/calibration/verification/<board>.yaml
 ```
 
 `calibrate run` runs `quartus_map` profile by profile, under the machine lock. Without the table the validator emits V18 and only the Quartus fit decides the fit.

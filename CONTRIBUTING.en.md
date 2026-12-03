@@ -154,6 +154,8 @@ The project follows the *Design for Reuse* practice described in the *Reuse Meth
 | 6 | **Composition with already verified leaf blocks:** reuse existing primitives | Do not reimplement with ad-hoc processes or operators what a primitive or an already computed signal provides |
 | 7 | **The top level only connects:** each platform under `src/<family>/<platform>/` instantiates Core, Memory, and Peripherals, and a block's logic lives in the repository that owns it | No reusable block is defined in a platform; it goes to the owning repository and arrives as a submodule |
 
+The SoC, the external interconnect, the boot code, the board packages and calibration, the three-way clock generator, the modular simulation top and its testbench have a single source, the `Platform` repository, mounted here as the `Platform/` submodule. A change to them is a pull request there; here only the submodule pointer moves, and no copy of these files is versioned in this repository.
+
 ## 6. Python Standards
 
 The Python code (runner and tests under `tests/python/`) follows [PEP 8](https://peps.python.org/pep-0008) (style) and [PEP 257](https://peps.python.org/pep-0257) (docstrings); `ruff` checks both (rules `E`, `W`, `N`, and `D`).

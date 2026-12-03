@@ -22,7 +22,7 @@ emulator:
 
 quartus:
   # The project is written by `board generate` from platform.yaml and the board package (boards/de10-lite).
-  generate: {platform: src/max-10/de10-lite/platform.yaml, out: build, boards_dir: boards, chips_dir: Memory/chips}
+  generate: {platform: src/max-10/de10-lite/platform.yaml, out: build, boards_dir: Platform/boards,chips_dir: Memory/chips}
   project_dir: build/de10-lite-de10-lite
   project_name: de10_lite_de10_lite
   sof_file: output_files/de10_lite_de10_lite.sof

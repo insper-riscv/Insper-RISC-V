@@ -2,7 +2,7 @@
 
 ## 1. Reference
 
-The board package is in `boards/de0-cv/`. The format is in [formato.md](formato.md), the table of boards in [placas.md](placas.md) and the platform in [../platform/de0-cv.md](../platform/de0-cv.md). The name and pin of every `pins.yaml` signal were checked against tables 3-2 to 3-7 and 3-10 to 3-13 of the manual, and each carries its table and page.
+The board package is in `Platform/boards/de0-cv/`. The format is in [formato.md](formato.md), the table of boards in [placas.md](placas.md) and the platform in [../platform/de0-cv.md](../platform/de0-cv.md). The name and pin of every `pins.yaml` signal were checked against tables 3-2 to 3-7 and 3-10 to 3-13 of the manual, and each carries its table and page.
 
 ## 2. Polarities
 

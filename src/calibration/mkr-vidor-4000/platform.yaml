@@ -1,5 +1,5 @@
 # Plataforma de calibração da família cyclone-10-lp na Arduino MKR Vidor 4000 (10CL016YU256C8G). Esquema: docs/pt-br/boards/formato.md.
-# Só o `quartus_map` lê este arquivo: a lista de perfis (`boards/calibration/profiles/cyclone-10-lp.yaml`) troca o perfil, os extras e as caches, e o
+# Só o `quartus_map` lê este arquivo: a lista de perfis (`Platform/boards/calibration/profiles/cyclone-10-lp.yaml`) troca o perfil, os extras e as caches, e o
 # harness do Tools (`riscv-tools calibrate run`) regera o pacote do mapa de memória e o projeto da placa a cada perfil.
 # O topo é o da DE0-CV: BOOT_MEMORY, FLASH emulada de 12 KiB com carregador e JTAG, console JTAG UART, display e a RAM emulada em blocos (o controlador de SDRAM do Memory tem endereço de linha de 13 bits e a SDRAM da placa tem 12).
 platform: mkr-vidor-4000

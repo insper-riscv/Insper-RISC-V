@@ -2,7 +2,7 @@
 
 ## 1. Referência
 
-O pacote da placa está em `boards/de0-cv/`. O formato está em [formato.md](formato.md), a tabela das placas em [placas.md](placas.md) e a plataforma em [../platform/de0-cv.md](../platform/de0-cv.md). Nome e pino de cada sinal do `pins.yaml` foram conferidos contra as tabelas 3-2 a 3-7 e 3-10 a 3-13 do manual, e cada um carrega a tabela e a página.
+O pacote da placa está em `Platform/boards/de0-cv/`. O formato está em [formato.md](formato.md), a tabela das placas em [placas.md](placas.md) e a plataforma em [../platform/de0-cv.md](../platform/de0-cv.md). Nome e pino de cada sinal do `pins.yaml` foram conferidos contra as tabelas 3-2 a 3-7 e 3-10 a 3-13 do manual, e cada um carrega a tabela e a página.
 
 ## 2. Polaridades
 

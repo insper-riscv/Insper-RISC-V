@@ -35,9 +35,9 @@ sim:
     - Common-Components/src/utils_pkg.vhd
     - src/cyclone-v/external-data/config_pkg.vhd
     - src/cyclone-v/external-data/external_data_map_pkg.vhd
-    - base/src/interconnect/interconnect_pkg.vhd
-    - base/src/interconnect/ext_interconnect.vhd
-    - src/simulation/internal-mem/rtl/clk_gen_3way.vhd
+    - Platform/src/interconnect/interconnect_pkg.vhd
+    - Platform/src/interconnect/ext_interconnect.vhd
+    - Platform/src/simulation/clk_gen_3way.vhd
     - Core/src/shared/pipeline_types.vhd
     - Core/src/shared/byte_mask_consts.vhd
     - Core/src/shared/opcode_consts.vhd
