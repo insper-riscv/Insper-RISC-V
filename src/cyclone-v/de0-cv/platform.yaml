@@ -59,6 +59,8 @@ memory:
       size: 32M
       offset: 32M
       on_bus: true
+      # Code also runs from the RAM, so the instruction fetch reaches it.
+      fetch: true
       cache:
         size_bits: 32768
 
