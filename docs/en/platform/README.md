@@ -5,7 +5,7 @@ A platform wires the core, the memories and the peripherals into something that 
 | Platform | Path | Description |
 | :--- | :--- | :--- |
 | [de0-cv](de0-cv.md) | `src/cyclone-v/de0-cv/` | The DE0-CV board (Cyclone V), with the BOOT_MEMORY in the core and the FLASH and the SDRAM behind the caches |
-| [doom](doom.md) | `src/cyclone-v/doom/` | The DE0-CV board with a minimal 8 KiB FLASH and an executable SDRAM, to run DOOM from the SDRAM |
+| [doom](doom.md) | `src/cyclone-v/doom/` | The DE0-CV board with the FLASH and the RAM in the SDRAM and 4:3 video, to run DOOM |
 | [external-data](external-data.md) | `src/cyclone-v/external-data/` | The DE0-CV board, with the BOOT_MEMORY and the two-port FLASH inside the FPGA and the SDRAM behind the data cache |
 | [internal-mem](internal-mem.md) | `src/simulation/internal-mem/` | Simulation-only platform, with BOOT_MEMORY, FLASH and RAM inside the FPGA |
 | [modular](modular.md) | `src/simulation/modular/` | Configurable simulation top that covers the 16 combinations of internal or external ROM and RAM with and without instruction and data caches, with memories and caches sized in powers of two, and runs the programs of the Tests repository |
@@ -21,4 +21,5 @@ The documents common to both describe what the program sees.
 | [runtime.md](runtime.md) | C runtime, platform file, `stdout` and Spike |
 | [atualizacao-de-programa.md](atualizacao-de-programa.md) | Replacing one program with another and the boot handoff between tests |
 | [interrupcoes.md](interrupcoes.md) | Machine interrupts: the PLIC, the sources of each peripheral and the registers of each event |
+| [stepper-motor.md](stepper-motor.md) | Wiring, register map, sequence and test for the 28BYJ-48 motor with ULN2003 |
 | [timing/README.md](timing/README.md) | Timing baseline (Fmax, critical paths), cycles per instruction and clock domain crossings of the `de0-cv` |

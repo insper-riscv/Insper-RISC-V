@@ -2529,10 +2529,11 @@
         "test_module": "tests.python.unittests.rtl.doom_sim_top",
         "parameters": {
             "BOOT_MEMORY_FILE": "tests/python/unittests/rtl/data/doom/boot_memory.hex",
-            "ROM_FILE": "tests/python/unittests/rtl/data/doom/flash.hex",
             "SDRAM_FILE": "tests/python/unittests/rtl/data/doom/sdram_go.hex",
             "BOOT_MEMORY_ADDR_WIDTH": 10,
-            "ROM_ADDR_WIDTH": 12
+            "FLASH_CHIP_OFFSET_BYTES": 4096,
+            "RAM_CHIP_OFFSET_BYTES": 65536,
+            "EARLY_FETCH": true
         },
         "build_args": [
             "--std=08",
@@ -2543,15 +2544,15 @@
             "-fsynopsys"
         ]
     },
-    "DoomSimWait": {
+    "DoomSimTopStaggered": {
         "extends": "DoomSimTop",
-        "test_module": "tests.python.unittests.rtl.doom_sim_wait",
         "parameters": {
             "BOOT_MEMORY_FILE": "tests/python/unittests/rtl/data/doom/boot_memory.hex",
-            "ROM_FILE": "tests/python/unittests/rtl/data/doom/flash.hex",
-            "SDRAM_FILE": "tests/python/unittests/rtl/data/doom/sdram_wait.hex",
+            "SDRAM_FILE": "tests/python/unittests/rtl/data/doom/sdram_go.hex",
             "BOOT_MEMORY_ADDR_WIDTH": 10,
-            "ROM_ADDR_WIDTH": 12
+            "FLASH_CHIP_OFFSET_BYTES": 4096,
+            "RAM_CHIP_OFFSET_BYTES": 65536,
+            "EARLY_FETCH": false
         }
     },
     "DoomSimVideo": {
@@ -2939,6 +2940,11 @@
             "Core/src/core/core.vhd",
             "Memory/src/RAM/SoC/ram_simulation.vhd",
             "Memory/src/ROM/SoC/rom_simulation.vhd",
+            "Peripherals/src/GPIO/soc/gpio_pkg.vhd",
+            "Peripherals/src/GPIO/soc/gpio_operation_decoder.vhd",
+            "Peripherals/src/GPIO/soc/gpio_cell.vhd",
+            "Peripherals/src/GPIO/soc/gpio_group.vhd",
+            "Peripherals/src/GPIO/soc/gpio.vhd",
             "Peripherals/src/UART/serial/vendor/opencores_uart2bus/uart2BusTop_pkg.vhd",
             "Peripherals/src/UART/serial/vendor/opencores_uart2bus/baudGen.vhd",
             "Peripherals/src/UART/serial/vendor/opencores_uart2bus/uartRx.vhd",
@@ -3055,6 +3061,11 @@
             "Memory/src/ROM/SoC/flash_loader.vhd",
             "tests/vhdl/fpga_ip_models.vhd",
             "src/simulation/internal-mem/pll/pll_sim.vhd",
+            "Peripherals/src/GPIO/soc/gpio_pkg.vhd",
+            "Peripherals/src/GPIO/soc/gpio_operation_decoder.vhd",
+            "Peripherals/src/GPIO/soc/gpio_cell.vhd",
+            "Peripherals/src/GPIO/soc/gpio_group.vhd",
+            "Peripherals/src/GPIO/soc/gpio.vhd",
             "Peripherals/src/UART/serial/vendor/opencores_uart2bus/uart2BusTop_pkg.vhd",
             "Peripherals/src/UART/serial/vendor/opencores_uart2bus/baudGen.vhd",
             "Peripherals/src/UART/serial/vendor/opencores_uart2bus/uartRx.vhd",
