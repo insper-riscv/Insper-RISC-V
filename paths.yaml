@@ -10,7 +10,7 @@ references:
   - {name: standard files, paths: [README.md, README.en.md, CONTRIBUTING.md, CONTRIBUTING.en.md, AUTHORS.md, AUTHORS.en.md, CITATION.cff, LICENSE]}
   - {name: common boot memory, paths: [Platform/src/boot/boot_core.S, tests/python/check_boot_contract.py, tests/python/gen_real_boot_images.py, tests/python/gen_boot_memory_mifs.py, tests/python/unittests/rtl/data/template/boot_memory_real.hex, tests/python/unittests/rtl/data/modular/boot_memory_real.hex, docs/pt-br/platform/boot.md, docs/en/platform/boot.md]}
   - {name: formal proofs, paths: [formal/run.sh, formal/interconnect.sh, formal/aggregate.sh, formal/aggregate_test.sh, formal/common.sh, formal/ext_interconnect_props.sv]}
-  - {name: platforms, paths: [src/simulation/internal-mem/platform.yaml, src/cyclone-v/de0-cv/platform.yaml, src/cyclone-v/de0-cv-emulated/platform.yaml, src/cyclone-v/doom/platform.yaml, src/cyclone-iv-e/de2-115-n2/platform.yaml, src/cyclone-iv-e/de2-115/platform.yaml, src/cyclone-v/external-data/platform.yaml, src/simulation/modular/platform.yaml, src/simulation/template/platform.yaml, src/periph-examples/de0-cv/platform.yaml, src/periph-examples/de2-115/platform.yaml, src/periph-examples/de0-nano/platform.yaml, src/periph-examples/de10-lite/platform.yaml, src/periph-examples/de10-nano/platform.yaml, src/periph-examples/de0-nano-soc/platform.yaml, src/periph-examples/mkr-vidor-4000/platform.yaml]}
+  - {name: platforms, paths: [src/simulation/internal-mem/platform.yaml, src/cyclone-v/de0-cv/platform.yaml, src/cyclone-v/de0-cv-emulated/platform.yaml, src/cyclone-v/doom/platform.yaml, src/cyclone-iv-e/doom-de2-115/platform.yaml, src/cyclone-iv-e/de2-115-n2/platform.yaml, src/cyclone-iv-e/de2-115/platform.yaml, src/cyclone-v/external-data/platform.yaml, src/simulation/modular/platform.yaml, src/simulation/template/platform.yaml, src/periph-examples/de0-cv/platform.yaml, src/periph-examples/de2-115/platform.yaml, src/periph-examples/de0-nano/platform.yaml, src/periph-examples/de10-lite/platform.yaml, src/periph-examples/de10-nano/platform.yaml, src/periph-examples/de0-nano-soc/platform.yaml, src/periph-examples/mkr-vidor-4000/platform.yaml]}
   # The platform configs are written relative to the root of this repository, `base: .`.
   - {name: sim sources, file: src/simulation/internal-mem/config.yaml, yaml: sim.vhdl_sources, base: .}
   - {name: hardware-top sim sources, file: src/simulation/internal-mem/config.fpga-sim.yaml, yaml: sim.vhdl_sources, base: .}
@@ -48,6 +48,12 @@ references:
   - {name: doom Spike stand-in, file: src/cyclone-v/doom/config.yaml, yaml: emulator.sources, base: .}
   - {name: doom platform files, paths: [src/cyclone-v/doom/init.mif, src/cyclone-v/doom/boot_memory_init.mif, src/cyclone-v/doom/runtime/memory_map.h, src/cyclone-v/doom/runtime/rv32im-fpga.specs, docs/pt-br/platform/doom.md, docs/en/platform/doom.md, src/cyclone-v/doom/runtime/doom_clock.c, src/cyclone-v/doom/runtime/doom_clock.h, tests/c/config.yaml, tests/c/doom_clock/src.c, tests/c/doom_video/src.c, tests/c/doom_keyboard/src.c]}
   - {name: doom sim top test and its images, paths: [tests/python/gen_doom_images.py, tests/python/unittests/rtl/data/doom/boot_memory.hex, tests/python/unittests/rtl/data/doom/sdram_go.hex, tests/python/unittests/rtl/doom_sim_top.py, tests/python/unittests/rtl/data/doom/sdram_video.hex, tests/python/unittests/rtl/data/doom/sdram_kbd.hex, tests/python/unittests/rtl/doom_video.py, tests/python/unittests/rtl/doom_keyboard.py, tests/python/utils/doom_frame.py]}
+  - {name: doom-de2-115 runtime sources, file: src/cyclone-iv-e/doom-de2-115/config.yaml, yaml: paths.sources, base: .}
+  - {name: doom-de2-115 boot memory, file: src/cyclone-iv-e/doom-de2-115/config.yaml, yaml: paths.boot_memory, base: .}
+  - {name: doom-de2-115 boot memory linker script, file: src/cyclone-iv-e/doom-de2-115/config.yaml, yaml: paths.boot_memory_linker_script, base: .}
+  - {name: doom-de2-115 toolchain specs, file: src/cyclone-iv-e/doom-de2-115/config.yaml, yaml: toolchain.specs, base: .}
+  - {name: doom-de2-115 Spike stand-in, file: src/cyclone-iv-e/doom-de2-115/config.yaml, yaml: emulator.sources, base: .}
+  - {name: doom-de2-115 platform files, paths: [src/cyclone-iv-e/doom-de2-115/runtime/memory_map.h, src/cyclone-iv-e/doom-de2-115/runtime/boot_config.h, src/cyclone-iv-e/doom-de2-115/runtime/rv32im-fpga.specs, src/cyclone-iv-e/doom-de2-115/doom_de2_115_map_pkg.vhd, src/cyclone-iv-e/doom-de2-115/config_pkg.vhd, docs/pt-br/platform/doom-de2-115.md, docs/en/platform/doom-de2-115.md]}
   - {name: external-data sim sources, file: src/cyclone-v/external-data/config.yaml, yaml: sim.vhdl_sources, base: .}
   - {name: external-data sim python_path, file: src/cyclone-v/external-data/config.yaml, yaml: sim.python_path, base: .}
   - {name: external-data runtime sources, file: src/cyclone-v/external-data/config.yaml, yaml: paths.sources, base: .}
@@ -365,6 +371,14 @@ provides:
   # The DOOM board adds the entities of the video and of the PS/2 keyboard that its generated top instantiates next to the SoC.
   doom_board:
     requires: [sdram_board, doom_map, Peripherals/video, Peripherals/ps2_keyboard, Peripherals/sd_native]
+    sources: []
+  doom_de2_115_map:
+    requires: [Common-Components/utils]
+    sources:
+      - src/cyclone-iv-e/doom-de2-115/config_pkg.vhd
+      - src/cyclone-iv-e/doom-de2-115/doom_de2_115_map_pkg.vhd
+  doom_de2_115_board:
+    requires: [sdram_board, doom_de2_115_map, Peripherals/video, Peripherals/ps2_keyboard, Peripherals/sd_native]
     sources: []
   de0_nano_map:
     requires: [Common-Components/utils]
