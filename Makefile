@@ -15,6 +15,8 @@ NESTED   := ! -path 'Core/src/common/*' ! -path 'Memory/src/common/*' ! -path 'P
 P  := src/simulation/internal-mem
 PF := src/cyclone-v/de0-cv
 PD := src/cyclone-v/doom
+# The DOOM platform on the DE2-115: a board platform with no simulation top of its own.
+PD2 := src/cyclone-iv-e/doom-de2-115
 PE := src/cyclone-v/external-data
 PM := src/simulation/modular
 PT := src/simulation/template
@@ -123,6 +125,7 @@ memory-map:
 	riscv-tools --root . check-memory-map --platform $(PF)/platform.yaml
 	riscv-tools --root . check-memory-map --platform $(PF)-emulated/platform.yaml
 	riscv-tools --root . check-memory-map --platform $(PD)/platform.yaml
+	riscv-tools --root . check-memory-map --platform $(PD2)/platform.yaml
 	riscv-tools --root . check-memory-map --platform $(PE)/platform.yaml
 	riscv-tools --root . check-memory-map --platform $(PM)/platform.yaml
 	riscv-tools --root . check-memory-map --platform $(PT)/platform.yaml
@@ -139,6 +142,7 @@ generate:
 	riscv-tools --root . generate-memory-map --platform $(P)/platform.yaml
 	riscv-tools --root . generate-memory-map --platform $(PF)/platform.yaml
 	riscv-tools --root . generate-memory-map --platform $(PD)/platform.yaml
+	riscv-tools --root . generate-memory-map --platform $(PD2)/platform.yaml
 	riscv-tools --root . generate-memory-map --platform $(PE)/platform.yaml
 	riscv-tools --root . generate-memory-map --platform $(PM)/platform.yaml
 	riscv-tools --root . generate-memory-map --platform $(PT)/platform.yaml
@@ -152,6 +156,7 @@ generate-check:
 	riscv-tools --root . generate-memory-map --platform $(P)/platform.yaml --check
 	riscv-tools --root . generate-memory-map --platform $(PF)/platform.yaml --check
 	riscv-tools --root . generate-memory-map --platform $(PD)/platform.yaml --check
+	riscv-tools --root . generate-memory-map --platform $(PD2)/platform.yaml --check
 	riscv-tools --root . generate-memory-map --platform $(PE)/platform.yaml --check
 	riscv-tools --root . generate-memory-map --platform $(PM)/platform.yaml --check
 	riscv-tools --root . generate-memory-map --platform $(PT)/platform.yaml --check
