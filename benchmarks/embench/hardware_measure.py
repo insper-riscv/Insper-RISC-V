@@ -60,6 +60,34 @@ def scan(link: JtagLink, operation: str, markers: str, log: Path) -> str:
     )
 
 
+def _wait_observer(folder: Path, name: str, link: JtagLink) -> Any:
+    """Wait for the frame of the observer and return it decoded."""
+    deadline = time.monotonic() + 180
+    while time.monotonic() < deadline:
+        measured = decode_frame(
+            scan(link, "read", "0" * 16, folder / "observer.log")
+        )
+        if measured is not None:
+            return measured
+        time.sleep(0.05)
+    raise TimeoutError(f"{name}: observer did not finish within 180s")
+
+
+def _wait_verifier(
+    name: str, link: JtagLink, ram: ram_target.SdramDebugRam
+) -> None:
+    """Wait for the original verifier of the program to succeed."""
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        status = htif.read_tohost(link, ram, RAM_BASE, TOHOST)
+        if htif.is_done(status):
+            if status != 1:
+                raise ValueError(f"{name}: original verifier failed: {status}")
+            return
+        time.sleep(0.05)
+    raise TimeoutError(f"{name}: original verifier did not finish")
+
+
 def one_program(
     folder: Path, name: str, record: dict[str, Any], link: JtagLink
 ) -> dict[str, Any]:
@@ -75,25 +103,9 @@ def one_program(
     packed = f"{markers['stop_trigger']:08x}{markers['start_trigger']:08x}"
     scan(link, "configure", packed, folder / "observer.log")
     flash_loader.load_image(link, read_words(image), word_address=1024)
-    deadline = time.monotonic() + 180
-    while time.monotonic() < deadline:
-        measured = decode_frame(
-            scan(link, "read", "0" * 16, folder / "observer.log")
-        )
-        if measured is not None:
-            break
-        time.sleep(0.05)
-    else:
-        raise TimeoutError(f"{name}: observer did not finish within 180s")
-    deadline = time.monotonic() + 30
-    while time.monotonic() < deadline:
-        status = htif.read_tohost(link, ram, RAM_BASE, TOHOST)
-        if htif.is_done(status):
-            if status != 1:
-                raise ValueError(f"{name}: original verifier failed: {status}")
-            return measured
-        time.sleep(0.05)
-    raise TimeoutError(f"{name}: original verifier did not finish")
+    measured = _wait_observer(folder, name, link)
+    _wait_verifier(name, link, ram)
+    return measured
 
 
 def summarize(samples: list[dict[str, Any]]) -> dict[str, Any]:
