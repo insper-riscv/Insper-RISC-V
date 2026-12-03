@@ -65,8 +65,8 @@ WORD = 4
 FLASH_CHIP_OFFSET = 0x1000
 RAM_CHIP_OFFSET = 0x10000
 # Período do clock da SDRAM do teste, em nanossegundos: o `clocks.mem`
-# do platform.yaml (125 MHz), que o topo usa nos tempos de refresh.
-CLK_MEM_NS = 8
+# do platform.yaml (133,33 MHz), que o topo usa nos tempos de refresh.
+CLK_MEM_NS = 7.5
 # A marca que o programa de teste guarda e onde, na RAM.
 MARK = 0xD00D
 MARK_OFFSET = 0x100

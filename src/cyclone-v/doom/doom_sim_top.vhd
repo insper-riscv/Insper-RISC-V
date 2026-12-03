@@ -93,6 +93,8 @@ entity doom_sim_test is
         -- Periodo, em picossegundos, do clock CLK_MEM do controlador da SDRAM (o do platform.yaml): base da conversao
         -- dos tempos do chip em ciclos.
         sdram_tck_ps           : natural               := work.doom_map_pkg.SDRAM_TCK_PS;
+        -- Latencia CAS do controlador e do modelo da SDRAM (a do platform.yaml).
+        sdram_cas_ck           : natural               := 2;
         -- Largura do framebuffer em pixels (a do platform.yaml, io.video.fb_width).
         video_fb_width         : positive              := 320;
         -- Altura do framebuffer em pixels (a do platform.yaml, io.video.fb_height).
@@ -1038,7 +1040,8 @@ begin
             tck_ps         => sdram_tck_ps,
             init_cycles    => work.sdram_pkg.cycles(work.sdram_pkg.T_INIT_PS, sdram_tck_ps),
             refresh_cycles => work.sdram_pkg.cycles(work.sdram_pkg.T_REFI_PS, sdram_tck_ps) * 9 / 10,
-            init_file      => sdram_file
+            init_file      => sdram_file,
+            cas_ck         => sdram_cas_ck
         )
         port map (
             i_clk_mem       => i_clk_mem,

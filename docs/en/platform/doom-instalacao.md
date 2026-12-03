@@ -55,7 +55,7 @@ docker -c default run --rm --network host \
    riscv-tools --root . --config src/cyclone-v/doom/config.yaml program --compile-only --seed 6'
 ```
 
-The `.sof` comes out as `build/doom-de0-cv/output_files/doom_de0_cv.sof`, after 7 to 10 minutes. `doom_de0_cv.sta.summary`, in the same folder, lists the setup slack of each clock, and all of them must be positive. The core and the fetch run at 100 MHz and the SDRAM at 125 MHz.
+The `.sof` comes out as `build/doom-de0-cv/output_files/doom_de0_cv.sof`, after 7 to 10 minutes. `doom_de0_cv.sta.summary`, in the same folder, lists the setup slack of each clock, and all of them must be positive. The core and the fetch run at 100 MHz and the SDRAM at 133.33 MHz with CAS latency 2.
 
 ## 5. Finding the cable
 
