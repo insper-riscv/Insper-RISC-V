@@ -46,7 +46,9 @@ O `platform.yaml` declara os relógios do PLL gerado.
 | :--- | ---: | ---: | :--- |
 | `core` | 100 MHz | 0 | uma só, compartilhada com `fetch` |
 | `fetch` | 100 MHz | 0 | a do `core` |
-| `mem` | 125 MHz | 0 | própria, sem fusão com o `core` |
+| `mem` | 133,33 MHz | 0 | própria, sem fusão com o `core` |
+
+A SDRAM trabalha com latência CAS 2 no menor período que o chip aceita nessa latência, e o `DRAM_CLK` sai deslocado de 3750 ps, meio período. Com a semente 6 o tempo fecha, e com as sementes 1, 2 e 3 não.
 
 Com `fetch` igual a `core` em frequência e fase, o gerador liga o generic `early_fetch_addr` do SoC. As memórias de instrução (a BOOT_MEMORY e a cache de instruções) passam a ler, na borda do clock do núcleo, o endereço que o PC terá no ciclo seguinte, e o laço do PC até a cache é feito de ciclos inteiros, sem depender da fase de um clock adiantado. O alvo de um desvio tomado, de um salto ou de uma exceção chega um ciclo depois, e o `fast_icache_select` é pré-requisito. O `mem` fica numa saída própria do PLL porque o Quartus funde saídas de mesma frequência e fase, e o `.sdc` gerado trataria o cruzamento entre `mem` e `core` como assíncrono, escondendo o caminho real da cache de instruções até o núcleo.
 
@@ -54,8 +56,9 @@ Medido na DE0-CV com o `.sof` final (Quartus Prime Lite 25.1, semente 6):
 
 | Item | Valor |
 | :--- | ---: |
-| Folga de setup do domínio do núcleo (100 MHz) | +0,090 ns |
-| Folga de setup do domínio da memória (125 MHz) | +0,806 ns |
+| Folga de setup do domínio do núcleo (100 MHz) | +0,182 ns |
+| Folga de setup do domínio da memória (133,33 MHz) | +0,306 ns |
+| Folga de setup dos pinos da SDRAM | +0,379 ns |
 | Folga de hold | positiva em todos os cantos |
 
 O multiplicador usa blocos DSP em três ciclos (Core, `dsp_multiplier_rv32`), o que tira do caminho crítico o multiplicador de Booth em lógica.
@@ -101,7 +104,7 @@ O catálogo `tests/python/tests.json` traz as entradas `DoomSimTop` e `DoomSimTo
 | `DoomSimTop` | Programa de teste na base da FLASH | A BOOT_MEMORY salta para ele, ele guarda a marca `0xD00D` na RAM e escreve `tohost` |
 | `DoomSimTopStaggered` | A mesma, com o clock de busca adiantado | O mesmo resultado |
 
-Para a imagem ser pequena, o teste põe a FLASH no byte `0x1000` do chip e a RAM no byte `0x10000`, e usa só o começo das duas janelas; o clock da SDRAM do teste tem o período do `clocks.mem` (8 ns), que o topo usa nos tempos de refresh do chip. As imagens saem de `tests/python/gen_doom_images.py`, e `--check` confere que estão em dia. As entradas `DoomSimVideo` e `DoomSimKeyboard` rodam o mesmo topo com os programas das seções 7.4 e 7.5.
+Para a imagem ser pequena, o teste põe a FLASH no byte `0x1000` do chip e a RAM no byte `0x10000`, e usa só o começo das duas janelas; o clock da SDRAM do teste tem o período do `clocks.mem` (7,5 ns), que o topo usa nos tempos de refresh do chip. As imagens saem de `tests/python/gen_doom_images.py`, e `--check` confere que estão em dia. As entradas `DoomSimVideo` e `DoomSimKeyboard` rodam o mesmo topo com os programas das seções 7.4 e 7.5.
 
 ## 7. Vídeo e teclado
 
@@ -147,15 +150,15 @@ Build final na DE0-CV (Quartus Prime Lite 25.1, semente 6), ajustada e com o tem
 
 | Recurso | Usado | Disponível |
 | :--- | ---: | ---: |
-| Lógica (ALMs) | 12.335 | 18.480 (67 %) |
-| Registradores | 15.354 | |
+| Lógica (ALMs) | 12.342 | 18.480 (67 %) |
+| Registradores | 15.409 | |
 | Bits de memória em bloco | 1.402.616 | 3.153.920 (44 %) |
 | Blocos DSP | 3 | 66 |
 
 | Verificação de tempo | Folga |
 | :--- | ---: |
-| Setup do núcleo (100 MHz) | +0,090 ns |
-| Setup da memória (125 MHz) | +0,806 ns |
+| Setup do núcleo (100 MHz) | +0,182 ns |
+| Setup da memória (133,33 MHz) | +0,306 ns |
 | Hold | positiva em todos os cantos |
 
 O vídeo sozinho, com estes generics, ocupa 137 ALMs, 65 blocos M10K (21 %) e 527.360 bits de memória (17 %). O Tools estima 51 blocos para o mesmo framebuffer e a paleta, porque conta bits e não a organização em blocos de 32 bits de largura.

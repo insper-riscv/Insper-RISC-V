@@ -46,7 +46,9 @@ The `platform.yaml` declares the clocks of the generated PLL.
 | :--- | ---: | ---: | :--- |
 | `core` | 100 MHz | 0 | a single one, shared with `fetch` |
 | `fetch` | 100 MHz | 0 | that of `core` |
-| `mem` | 125 MHz | 0 | its own, not merged with `core` |
+| `mem` | 133.33 MHz | 0 | its own, not merged with `core` |
+
+The SDRAM runs with CAS latency 2 at the shortest period the chip accepts at that latency, and `DRAM_CLK` is shifted by 3750 ps, half a period. Timing closes with seed 6, and not with seeds 1, 2 and 3.
 
 With `fetch` equal to `core` in frequency and phase, the generator turns on the `early_fetch_addr` generic of the SoC. The instruction memories (the BOOT_MEMORY and the instruction cache) read, on the edge of the core clock, the address the PC will have in the next cycle, and the loop from the PC to the cache is made of whole cycles, with no dependence on the phase of a clock ahead. The target of a taken branch, a jump or an exception arrives one cycle later, and `fast_icache_select` is a prerequisite. `mem` sits on its own PLL output because Quartus merges outputs of the same frequency and phase, and the generated `.sdc` would treat the crossing between `mem` and `core` as asynchronous, hiding the real path from the instruction cache to the core.
 
@@ -54,8 +56,9 @@ Measured on the DE0-CV with the final `.sof` (Quartus Prime Lite 25.1, seed 6):
 
 | Item | Value |
 | :--- | ---: |
-| Setup slack of the core domain (100 MHz) | +0.090 ns |
-| Setup slack of the memory domain (125 MHz) | +0.806 ns |
+| Setup slack of the core domain (100 MHz) | +0.182 ns |
+| Setup slack of the memory domain (133.33 MHz) | +0.306 ns |
+| Setup slack of the SDRAM pins | +0.379 ns |
 | Hold slack | positive in every corner |
 
 The multiplier uses DSP blocks in three cycles (Core, `dsp_multiplier_rv32`), which takes the Booth multiplier in logic off the critical path.
@@ -100,7 +103,7 @@ The catalog `tests/python/tests.json` has the entries `DoomSimTop` and `DoomSimT
 | `DoomSimTop` | Test program at the base of the FLASH | The BOOT_MEMORY jumps to it, it stores the mark `0xD00D` in the RAM and writes `tohost` |
 | `DoomSimTopStaggered` | The same, with the fetch clock ahead | The same result |
 
-To keep the image small, the test puts the FLASH at byte `0x1000` of the chip and the RAM at byte `0x10000`, and uses only the start of the two windows; the SDRAM clock of the test has the period of `clocks.mem` (8 ns), which the top uses in the refresh times of the chip. The images come from `tests/python/gen_doom_images.py`, and `--check` verifies they are up to date. The `DoomSimVideo` and `DoomSimKeyboard` entries run the same top with the programs of sections 7.4 and 7.5.
+To keep the image small, the test puts the FLASH at byte `0x1000` of the chip and the RAM at byte `0x10000`, and uses only the start of the two windows; the SDRAM clock of the test has the period of `clocks.mem` (7.5 ns), which the top uses in the refresh times of the chip. The images come from `tests/python/gen_doom_images.py`, and `--check` verifies they are up to date. The `DoomSimVideo` and `DoomSimKeyboard` entries run the same top with the programs of sections 7.4 and 7.5.
 
 ## 7. Video and keyboard
 
@@ -146,15 +149,15 @@ Final build on the DE0-CV (Quartus Prime Lite 25.1, seed 6), fitted and with tim
 
 | Resource | Used | Available |
 | :--- | ---: | ---: |
-| Logic (ALMs) | 12,335 | 18,480 (67 %) |
-| Registers | 15,354 | |
+| Logic (ALMs) | 12,342 | 18,480 (67 %) |
+| Registers | 15,409 | |
 | Block memory bits | 1,402,616 | 3,153,920 (44 %) |
 | DSP blocks | 3 | 66 |
 
 | Timing check | Slack |
 | :--- | ---: |
-| Core setup (100 MHz) | +0.090 ns |
-| Memory setup (125 MHz) | +0.806 ns |
+| Core setup (100 MHz) | +0.182 ns |
+| Memory setup (133.33 MHz) | +0.306 ns |
 | Hold | positive in every corner |
 
 The video alone, with these generics, takes 137 ALMs, 65 M10K blocks (21 %) and 527,360 memory bits (17 %). Tools estimates 51 blocks for the same framebuffer and palette, because it counts bits and not the organization in blocks 32 bits wide.
