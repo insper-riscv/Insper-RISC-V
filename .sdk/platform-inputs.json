@@ -1,5 +1,5 @@
 {
-  "src/simulation/internal-mem/config.yaml": "cf4a2232201bdef4452a2697a9e7011545341b24eb3293acf1b66b55b9f9bb7a",
+  "src/simulation/internal-mem/config.yaml": "038f961fabd20df979bcc7ad73d2ba0b1b231a017c92783f7dd22c6f82b26794",
   "src/simulation/internal-mem/platform.yaml": "ed426fcdf27e5913fbe424e5a2a5bc16ebc06ceb7d2746e2b8b26554bea3246e",
   "src/simulation/internal-mem/runtime/_exit.c": "f69eb428924b77d941a4b52fe448b2e0db775c2ae52811b8dccfe2aafbdd1adf",
   "src/simulation/internal-mem/runtime/boot_memory.S": "3d8267d71957cb6270ff526173831ec813b1e2507b60d8f6b77e2bbc81a2ea31",
@@ -9,7 +9,7 @@
   "src/simulation/internal-mem/runtime/spike_exit.S": "1eafd0cb3392e24cf3498060a66a36ec0394840aa4791afc8bbef8b0ba88d5d8",
   "src/simulation/internal-mem/runtime/stdio.c": "6914bedc3a1abe50bc0cdd88879ea72805aa0b315c2b3b7053ba2f463b92da0b",
   "src/simulation/internal-mem/testbench/test_c_program.py": "7f6118e383503dd2f8473ace309bdaecce8b1c673222e5bc6c43b172bed392de",
-  "src/simulation/modular/config.yaml": "93fcf7b3ff4a57474e95c56064fa4dad1d871f12b627428334e3c4d251f5c89d",
+  "src/simulation/modular/config.yaml": "3daa4e2a768721df1f56848a7d790c13755b35897729e3cc172fab556e7b5798",
   "src/simulation/modular/modular_sim_top.vhd": "a66afeb46639b2dc376d28912bd5e424a2a9b830564496fadafc55afccca9373",
   "src/simulation/modular/platform.yaml": "cf8ef5e22d76fbc6da59bb6d976961d4730b106ffe522cf10298c1cbbb4d38cc",
   "src/simulation/modular/runtime/_exit.c": "24d182568ec271c947c1d7531d207df501fb9080249f3e54c82ebd2c16c386a2",

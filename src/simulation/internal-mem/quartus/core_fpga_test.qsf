@@ -147,6 +147,7 @@ set_global_assignment -name QIP_FILE ../../../../Memory/src/ROM/Cyclone-V/flash.
 set_global_assignment -name VHDL_FILE ../../../../Common-Components/src/synchronizer.vhd
 set_global_assignment -name QIP_FILE ../../../../Memory/src/ROM/Cyclone-V/flash_loader.qip
 set_global_assignment -name VHDL_FILE ../../../../Common-Components/src/altera/virtual_jtag.vhd
+set_global_assignment -name VHDL_FILE ../../../../Peripherals/src/GPIO/soc/gpio_pads.vhd
 set_global_assignment -name VHDL_FILE ../../../../Peripherals/src/GPIO/soc/gpio_pkg.vhd
 set_global_assignment -name VHDL_FILE ../../../../Peripherals/src/GPIO/soc/gpio_operation_decoder.vhd
 set_global_assignment -name VHDL_FILE ../../../../Peripherals/src/GPIO/soc/gpio_cell.vhd
