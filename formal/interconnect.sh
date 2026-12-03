@@ -146,17 +146,17 @@ EOS
 netlist() {
   local work="$out/work_$2"; mkdir -p "$work"
   ghdl_run -a --std=08 --workdir="$work" "$root/Common-Components/src/utils_pkg.vhd" "$root/Common-Components/src/config_pkg.vhd" \
-    "$root/base/src/interconnect/interconnect_pkg.vhd" "$1"
+    "$root/Platform/src/interconnect/interconnect_pkg.vhd" "$1"
   ghdl_run --synth --std=08 --workdir="$work" --out=verilog ext_interconnect > "$2.v"
-  expose "$2.v" st sel_wb p_rdata_q:31 pending:31 err_q
+  expose "$2.v" st:1 sel_wb p_rdata_q:31 pending:31 err_q hit_q:7 in_reg_q:7 p_addr_q:13 p_wdata_q:31 p_be_q:3 p_re_q p_we_q
   grep -q dbg_st "$2.v" || { echo "the netlist has no register named st: the exposure did not apply"; exit 1; }
 }
 
-ic="$root/base/src/interconnect/ext_interconnect.vhd"; props="$root/formal/ext_interconnect_props.sv"
+ic="$root/Platform/src/interconnect/ext_interconnect.vhd"; props="$root/formal/ext_interconnect_props.sv"
 
 echo "ext_interconnect"
 netlist "$ic" ext
-expect "one slave per access, memory and peripheral apart, one pulse, no hang, the data of the selected slave, the error of an access with no slave (induction)" PASS "$(prove ext.v "$props" prove 4 '' ext_safety)"
+expect "one slave per access, memory and peripheral apart, one pulse, no hang, the data of the selected slave, the error of an access with no slave (induction)" PASS "$(prove ext.v "$props" prove 6 '' ext_safety)"
 expect "cover: a read and a write of peripherals, a delivered peripheral read, a memory read and a read and a write that end in an error are reachable" PASS "$(prove ext.v "$props" cover 12 '-DCOVER' ext_cover)"
 
 # Mutants of the VHDL: each defect must make a proof fail.
@@ -168,15 +168,15 @@ mutant() {  # <file> <props> <entity> <defines> <name> <sed expression> [bmc dep
   expect "mutant $5 is caught" FAIL "$(prove "mut_$5.v" "$2" bmc "${7:-10}" "$4" "mut_$5")"
 }
 mutant "$ic" "$props" ext_interconnect '' window_of_slot_zero "s/hit(i)    <= '1' when window_hit(i_addr, BASES(i), MASKS(i)) else '0';/hit(i)    <= '1' when window_hit(i_addr, BASES(0), MASKS(0)) else '0';/"
-mutant "$ic" "$props" ext_interconnect '' pulse_not_gated  "s/pulse <= '1' when st = ST_IDLE and is_periph = '1' and active = '1' else '0';/pulse <= '1' when is_periph = '1' and active = '1' else '0';/"
+mutant "$ic" "$props" ext_interconnect '' pulse_not_gated  "s/pulse <= '1' when st = ST_SEL and is_periph = '1' else '0';/pulse <= '1' when is_periph = '1' else '0';/"
 mutant "$ic" "$props" ext_interconnect '' memory_sees_periph "s/o_m_rden    <= i_rden and is_mem;/o_m_rden    <= i_rden;/"
 mutant "$ic" "$props" ext_interconnect '' ready_always     "s/'1' when st = ST_DONE else/'1' when true else/"
 mutant "$ic" "$props" ext_interconnect '' slot_zero_data   "s/pending <= i_p_rdata(XLEN \* idx + XLEN - 1 downto XLEN \* idx);/pending <= i_p_rdata(31 downto 0);/"
 mutant "$ic" "$props" ext_interconnect '' select_kept      "s/sel_wb <= '0';/null;/"
-mutant "$ic" "$props" ext_interconnect '' write_reads      "s/o_p_we(idx) <= i_wren;/o_p_we(idx) <= i_rden;/"
-mutant "$ic" "$props" ext_interconnect '' address_dropped  "s/o_p_addr    <= i_addr(periph_addr_width + 1 downto 2);/o_p_addr    <= i_addr(periph_addr_width + 2 downto 3);/"
+mutant "$ic" "$props" ext_interconnect '' write_reads      "s/o_p_we(idx) <= p_we_q;/o_p_we(idx) <= p_re_q;/"
+mutant "$ic" "$props" ext_interconnect '' address_dropped  "s/p_addr_q  <= i_addr(periph_addr_width + 1 downto 2);/p_addr_q  <= i_addr(periph_addr_width + 2 downto 3);/"
 mutant "$ic" "$props" ext_interconnect '' hole_without_error "s/err_q   <= '1';/err_q   <= '0';/"
-mutant "$ic" "$props" ext_interconnect '' padding_is_a_slave "s/(not strict_periph or in_reg(idx) = '1')/(true)/"
+mutant "$ic" "$props" ext_interconnect '' padding_is_a_slave "s/(not strict_periph or in_reg_q(idx) = '1')/(true)/"
 mutant "$ic" "$props" ext_interconnect '' hole_is_memory "s/(ram_on_bus and in_range(i_addr, ram_base, ram_last))/(ram_on_bus)/"
 mutant "$ic" "$props" ext_interconnect '' error_kept "s/o_error <= '1' when st = ST_DONE and err_q = '1' else '0';/o_error <= err_q;/;s/err_q <= '0';/null;/"
 

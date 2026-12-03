@@ -40,7 +40,7 @@ $$ \hat{L} = r \left( L_{nucleo} + \sum_{e} L_e + L_{hpm}(n, w) + \sum_{c \in \{
 
 As implicações da ISA valem na estimativa: Zicntr e Zihpm implicam Zicsr, M implica Zmmul, e Sscofpmf exige Zihpm e interrupções. A memória emulada custa blocos, não lógica, e o número de blocos é o da seção 6 de [arquitetura.md](arquitetura.md).
 
-A tabela de calibração é medida e não escrita à mão, e cada família tem a sua em `boards/calibration/<família>.yaml` ([calibracao.md](calibracao.md)): a unidade, os coeficientes, o erro e o Fmax por grau. Um coeficiente `null` é uma medida ainda não feita e faz o estimador emitir V18. As chaves de extensões, extras, periféricos e controladores vêm dos catálogos do Core e do `platform.yaml`, e uma chave fora deles é recusada.
+A tabela de calibração é medida e não escrita à mão, e cada família tem a sua em `Platform/boards/calibration/<família>.yaml` ([calibracao.md](calibracao.md)): a unidade, os coeficientes, o erro e o Fmax por grau. Um coeficiente `null` é uma medida ainda não feita e faz o estimador emitir V18. As chaves de extensões, extras, periféricos e controladores vêm dos catálogos do Core e do `platform.yaml`, e uma chave fora deles é recusada.
 
 ## 4. Política
 
@@ -67,7 +67,7 @@ Os limiares são constantes do Tools e valem para blocos de RAM, lógica, multip
 ## 6. Comando
 
 ```bash
-riscv-tools --root . check-fit --reports <pasta com *.fit.summary> --board boards/<placa>/board.yaml
+riscv-tools --root . check-fit --reports <pasta com *.fit.summary> --board Platform/boards/<placa>/board.yaml
 ```
 
 O comando lista todos os recursos que passam da capacidade e sai com status 1 quando há erro. O módulo `fit_estimate` do [Tools](https://github.com/insper-riscv/Tools) traz as funções e os testes.

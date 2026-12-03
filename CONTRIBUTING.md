@@ -154,6 +154,8 @@ O projeto segue a prática de *Design for Reuse* descrita no *Reuse Methodology 
 | 6 | **Composição com blocos-folha já verificados:** reaproveitar primitivos existentes | Não reimplementar com processos ou operadores redundantes o que um primitivo ou um sinal já calculado fornece |
 | 7 | **O topo só conecta:** cada plataforma em `src/<família>/<plataforma>/` instancia Core, Memory e Peripherals, e a lógica de um bloco mora no repositório dono dele | Nenhum bloco reutilizável é definido numa plataforma; ele vai para o repositório dono e entra como submódulo |
 
+O SoC, o interconector externo, o código de boot, os pacotes de placa e a calibração, o gerador de relógios de três fases, o topo de simulação modular e o testbench dele têm uma fonte única, o repositório `Platform`, montado aqui como o submódulo `Platform/`. Uma mudança neles é um pull request lá; aqui só muda o ponteiro do submódulo, e nenhuma cópia desses arquivos é versionada neste repositório.
+
 ## 6. Normas Python
 
 O código Python (runner e testes em `tests/python/`) segue o [PEP 8](https://peps.python.org/pep-0008) (estilo) e o [PEP 257](https://peps.python.org/pep-0257) (docstrings); o `ruff` verifica ambos (regras `E`, `W`, `N` e `D`).

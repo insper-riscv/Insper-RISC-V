@@ -2,14 +2,14 @@
 
 ## 1. The package
 
-Each supported board has a folder `boards/<board>/` at the repository root, with two files.
+Each supported board has a folder `boards/<board>/` in the `Platform` repository, mounted here as the `Platform/` submodule, with two files.
 
 | File | Content | Read by |
 | :--- | :--- | :--- |
 | `board.yaml` | What the board offers: device, clocks, I/O roles, memories, JTAG chain, capacities | Resource validator, PLL and top generators, JTAG identification |
 | `pins.yaml` | Pin, I/O standard, direction and certainty seal of each signal | Pin generator |
 
-`board.yaml` names signals only. Pin numbers and I/O standards exist only in `pins.yaml`, and the organization and timings of a memory chip exist only in the chip catalog. Neither file repeats what the other holds. The timing of each video mode lives in a single catalog, `boards/video-modes.yaml`, shared by all boards (section 4.3).
+`board.yaml` names signals only. Pin numbers and I/O standards exist only in `pins.yaml`, and the organization and timings of a memory chip exist only in the chip catalog. Neither file repeats what the other holds. The timing of each video mode lives in a single catalog, `Platform/boards/video-modes.yaml`, shared by all boards (section 4.3).
 
 ## 2. board.yaml fields
 
@@ -113,7 +113,7 @@ The `io.video` role declares the board's video output. Boards without a video ou
 | `channel_bits` | Bits per color channel delivered to the board, `4` or `8` |
 | `signals` | Prefix of the video signals in `pins.yaml`, without the trailing underscore |
 | `default_mode` | Mode used when the platform asks for none; it must be listed in `modes` |
-| `modes` | Modes the board manual specifies or the output chip supports; each name exists in `boards/video-modes.yaml` |
+| `modes` | Modes the board manual specifies or the output chip supports; each name exists in `Platform/boards/video-modes.yaml` |
 
 ### 4.2. Signals by output kind
 
@@ -129,7 +129,7 @@ Each color bus has `channel_bits` wires in the `vga` kinds. In `hdmi`, the trans
 
 ### 4.3. Mode catalog
 
-The file `boards/video-modes.yaml` holds the timing of each mode, and a mode name has the form `<width>x<height>@<refresh in Hz>`.
+The file `Platform/boards/video-modes.yaml` holds the timing of each mode, and a mode name has the form `<width>x<height>@<refresh in Hz>`.
 
 | Field | Meaning |
 | :--- | :--- |

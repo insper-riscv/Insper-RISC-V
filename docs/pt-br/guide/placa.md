@@ -14,7 +14,7 @@ O tempo de espera entre os dois não é a variável. A causa mecanística não f
 
 ## 2. Compilar e programar uma placa
 
-O projeto do Quartus não é um arquivo versionado: o `program` o escreve a partir do `platform.yaml` e do pacote da placa (`boards/<placa>`) e o compila numa pasta de construção. Um único comando escreve, compila e programa.
+O projeto do Quartus não é um arquivo versionado: o `program` o escreve a partir do `platform.yaml` e do pacote da placa (`Platform/boards/<placa>`) e o compila numa pasta de construção. Um único comando escreve, compila e programa.
 
 ```bash
 uv run riscv-tools --config src/<família>/<plataforma>/config.yaml --board <placa> program <imagem.mif>

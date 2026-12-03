@@ -1,6 +1,6 @@
 # DE10-Lite
 
-Esta página descreve a plataforma `de10-lite`, a Terasic DE10-Lite (MAX 10, 10M50DAF484C7G) com o perfil completo da DE0-CV, e o que se mediu nela. O pacote da placa está em `boards/de10-lite/` e a plataforma em `src/max-10/de10-lite/`.
+Esta página descreve a plataforma `de10-lite`, a Terasic DE10-Lite (MAX 10, 10M50DAF484C7G) com o perfil completo da DE0-CV, e o que se mediu nela. O pacote da placa está em `Platform/boards/de10-lite/` e a plataforma em `src/max-10/de10-lite/`.
 
 ## 1. Perfil e mapa de memória
 
@@ -30,7 +30,7 @@ O chip é o ISSI IS42S16320D-7 (512 Mbit, 32M x 16), o mesmo da DE0-CV, no catá
 
 ## 4. Configuração da MAX 10
 
-O Quartus só monta o arquivo de programação de uma MAX 10 com memórias de conteúdo inicial (a `BOOT_MEMORY` e a FLASH emulada) no modo de imagem única com a RAM de configuração. A família `max-10` pede esse modo (`INTERNAL_FLASH_UPDATE_MODE "SINGLE IMAGE WITH ERAM"`) na chave `qsf` do arquivo `boards/families/max-10.yaml`, e o projeto gerado o carrega. O ajuste também recusa `SLEW_RATE` nos pinos 3.3-V LVTTL, o que a chave `slew_rate: false` da família trata.
+O Quartus só monta o arquivo de programação de uma MAX 10 com memórias de conteúdo inicial (a `BOOT_MEMORY` e a FLASH emulada) no modo de imagem única com a RAM de configuração. A família `max-10` pede esse modo (`INTERNAL_FLASH_UPDATE_MODE "SINGLE IMAGE WITH ERAM"`) na chave `qsf` do arquivo `Platform/boards/families/max-10.yaml`, e o projeto gerado o carrega. O ajuste também recusa `SLEW_RATE` nos pinos 3.3-V LVTTL, o que a chave `slew_rate: false` da família trata.
 
 ## 5. Cabimento
 

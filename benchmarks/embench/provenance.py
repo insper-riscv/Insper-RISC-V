@@ -20,7 +20,14 @@ MEASUREMENT_FILES = (
     "rom.vhd.in",
     "xgboost_guard.c",
 )
-SOURCE_DIRS = ("src", "Core", "Memory", "Peripherals", "Common-Components")
+SOURCE_DIRS = (
+    "src",
+    "Core",
+    "Memory",
+    "Peripherals",
+    "Common-Components",
+    "Platform",
+)
 SOURCE_SUFFIXES = {
     ".vhd",
     ".vhdl",

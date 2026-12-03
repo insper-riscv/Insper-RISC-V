@@ -17,10 +17,10 @@ Each piece of data has one owner and exists once.
 | File | Describes | Where it lives |
 | :--- | :--- | :--- |
 | `platform.yaml` | What the SoC asks for: map, profile, backends, clocks, I/O, console | `src/<group>/<platform>/` |
-| `board.yaml` and `pins.yaml` | What the board offers and where the pins are | `boards/<board>/` |
-| Family | What holds for every device of a family | `boards/families/` |
+| `board.yaml` and `pins.yaml` | What the board offers and where the pins are | `Platform/boards/<board>/` |
+| Family | What holds for every device of a family | `Platform/boards/families/` |
 | Chip | Timing and organization of a memory chip | `Memory/chips/` |
-| Calibration | Measured cost of each SoC block in the family | `boards/calibration/` |
+| Calibration | Measured cost of each SoC block in the family | `Platform/boards/calibration/` |
 
 The schemas are in [formato.md](formato.md), [familias.md](familias.md) and [plataforma-e-placa.md](plataforma-e-placa.md).
 

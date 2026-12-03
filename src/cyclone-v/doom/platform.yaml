@@ -135,12 +135,12 @@ interrupts:
 # the PC will have in the next cycle (`early_fetch_addr` of the SoC, set by the generator when `fetch` equals `core`),
 # so the loop of the core through the instruction cache is made of whole cycles and the timing analysis is the real one,
 # with no dependence on the phase of a clock ahead. The target of a taken branch, a jump or a trap is fetched one cycle
-# later. `mem` is the clock of the SDRAM controller, on its own PLL output (125 MHz, 8000 ps, its pins have the same
-# 8 ns); it must not be merged with `core`. `interrupts.clock_hz` is `clocks.core`.
+# later. `mem` is the clock of the SDRAM controller, on its own PLL output (133.33 MHz, 7500 ps, the shortest period of
+# the chip at CAS latency 2, with DRAM_CLK shifted by half a period); it must not be merged with `core`. `interrupts.clock_hz` is `clocks.core`.
 clocks:
   core:  {mhz: 100, phase_ps: 0}
   fetch: {mhz: 100, phase_ps: 0}
-  mem:   {mhz: 125}
+  mem:   {mhz: 133.333333, cas_latency: 2, pin_phase_ps: 3750}
 
 # The console is the JTAG UART (Virtual JTAG); the roles of inputs and outputs the platform wires.
 console: jtag

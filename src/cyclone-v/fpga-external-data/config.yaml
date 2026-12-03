@@ -32,8 +32,8 @@ sim:
     - Common-Components/src/utils_pkg.vhd
     - src/cyclone-v/fpga-external-data/config_pkg.vhd
     - src/cyclone-v/fpga-external-data/modular_map_pkg.vhd
-    - base/src/interconnect/interconnect_pkg.vhd
-    - base/src/interconnect/ext_interconnect.vhd
+    - Platform/src/interconnect/interconnect_pkg.vhd
+    - Platform/src/interconnect/ext_interconnect.vhd
     - Core/src/shared/pipeline_types.vhd
     - Core/src/shared/byte_mask_consts.vhd
     - Core/src/shared/opcode_consts.vhd
@@ -146,8 +146,8 @@ sim:
     - Peripherals/src/UART/jtag/jtag_uart.vhd
     - Peripherals/src/UART/console/console.vhd
     - Peripherals/src/flash-controller/soc/flash_controller.vhd
-    - base/src/soc/soc.vhd
-    - src/simulation/internal-mem/rtl/clk_gen_3way.vhd
+    - Platform/src/soc/soc.vhd
+    - Platform/src/simulation/clk_gen_3way.vhd
     - Memory/src/latency/SoC/latency_counter.vhd
     - Memory/src/RAM/SoC/ram_pkg.vhd
     - Memory/src/RAM/SoC/onchip_ram_port.vhd
@@ -155,10 +155,10 @@ sim:
     - Memory/src/RAM/SoC/ram_simulation.vhd
     - Memory/src/ROM/SoC/rom_simulation.vhd
     - Memory/src/cache/SoC/flash_chip.vhd
-    - src/simulation/modular/modular_sim_top.vhd
+    - Platform/src/simulation/modular_sim_top.vhd
   test_module: testbench.test_c_program
   python_path:
-    - src/simulation/modular
+    - Platform
   env:
     # O tempo conta ciclos do núcleo (o clock da amostragem); com as memórias atrás de caches, a latência dos
     # chips alonga os programas.

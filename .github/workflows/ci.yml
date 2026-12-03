@@ -41,7 +41,7 @@ jobs:
         uses: insper-riscv/Infra/.github/actions/ci-plan@main
         with:
           gates: |
-            formal|ci-vhdl|src/interconnect formal Makefile .github/workflows/ci.yml
+            formal|ci-vhdl|Platform Common-Components formal Makefile .github/workflows/ci.yml
             unit-tests|ci-vhdl|!docs/** !**/*.md !LICENSE !AUTHORS* !CITATION.cff !codeclone.baseline.json !.github/workflows/version-bump.yml !.github/workflows/tree.yml !formal/**
 
       - name: Look for a passed pull request run of the same tree
@@ -85,11 +85,6 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Use the reviewed Tools source generator
-        run: |
-          ref="$(python3 -c 'import json; d=json.load(open(".sdk/dependencies.json"))["tools"]; print("git+" + d["url"] + "@" + d["revision"])')"
-          uv pip install --python /opt/riscv-tools/riscv-tools/bin/python --no-deps "$ref"
-
       - name: Every referenced path exists, in this repository and in each submodule
         run: make paths
 
@@ -112,11 +107,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           submodules: recursive
-
-      - name: Use the reviewed Tools source generator
-        run: |
-          ref="$(python3 -c 'import json; d=json.load(open(".sdk/dependencies.json"))["tools"]; print("git+" + d["url"] + "@" + d["revision"])')"
-          uv pip install --python /opt/riscv-tools/riscv-tools/bin/python --no-deps "$ref"
 
       - name: Per-entity cocotb tests of each repository and the memory map check
         run: |

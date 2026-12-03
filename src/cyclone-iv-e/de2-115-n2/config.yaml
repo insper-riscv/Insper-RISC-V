@@ -25,7 +25,7 @@ emulator:
 quartus:
   # The project is written by `board generate` from platform.yaml and the board package (boards/de2-115), and `program`
   # writes it before compiling: nothing under build/ is versioned.
-  generate: {platform: src/cyclone-iv-e/de2-115-n2/platform.yaml, out: build, boards_dir: boards, chips_dir: Memory/chips}
+  generate: {platform: src/cyclone-iv-e/de2-115-n2/platform.yaml, out: build, boards_dir: Platform/boards,chips_dir: Memory/chips}
   project_dir: build/de2-115-n2-de2-115
   project_name: de2_115_n2_de2_115
   sof_file: output_files/de2_115_n2_de2_115.sof

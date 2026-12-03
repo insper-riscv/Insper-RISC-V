@@ -2,7 +2,7 @@
 
 ## 1. Reference
 
-The package of the board is in `boards/mkr-vidor-4000/`. The hardware sources are the schematic `ABX00022-schematics.pdf`, the datasheet and the official `.qsf` of VidorBitstream, all cited on this page. The package format is in [formato.md](formato.md).
+The package of the board is in `Platform/boards/mkr-vidor-4000/`. The hardware sources are the schematic `ABX00022-schematics.pdf`, the datasheet and the official `.qsf` of VidorBitstream, all cited on this page. The package format is in [formato.md](formato.md).
 
 | Item | Value |
 | :--- | :--- |

@@ -23,7 +23,7 @@ emulator:
 
 quartus:
   # The project is written by `board generate` from platform.yaml and the board package (boards/de0-nano).
-  generate: {platform: src/cyclone-iv-e/de0-nano/platform.yaml, out: build, boards_dir: boards, chips_dir: Memory/chips}
+  generate: {platform: src/cyclone-iv-e/de0-nano/platform.yaml, out: build, boards_dir: Platform/boards,chips_dir: Memory/chips}
   project_dir: build/de0-nano-de0-nano
   project_name: de0_nano_de0_nano
   sof_file: output_files/de0_nano_de0_nano.sof
