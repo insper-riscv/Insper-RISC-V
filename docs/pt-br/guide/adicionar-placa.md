@@ -2,6 +2,8 @@
 
 Este guia leva uma placa Quartus que o repositório não conhece até a execução de programas nela. Cada passo cita as placas já feitas como exemplo: `de0-cv`, `de2-115`, `de0-nano`, `de10-lite`, `de10-nano`, `de0-nano-soc` e `mkr-vidor-4000`. O que cada placa ofereceu e o nível que atingiu estão em [../boards/placas.md](../boards/placas.md). Os comandos rodam na raiz do `Insper-RISC-V`, na imagem `dev_tools` ou numa máquina com o `riscv-tools` instalado; os passos 8 a 10 pedem o Quartus.
 
+Os pacotes de placa, as famílias e a calibração ficam no repositório `Platform`, montado como o submódulo `Platform/`: os arquivos em `Platform/boards/` entram por um pull request nele, e depois o `Insper-RISC-V` avança o ponteiro do submódulo.
+
 ## 1. Níveis de suporte
 
 Os níveis são cumulativos, e cada placa declara em `target_level` o que se propõe a atingir.
@@ -46,14 +48,14 @@ Um fato sem fonte não entra no `board.yaml`. Um valor que o manual não traz (c
 
 O `pins.yaml` lista cada sinal da placa com pino, padrão de E/S, direção, fonte e selo, no formato de [../boards/formato.md](../boards/formato.md). As tabelas de pinos do manual são a fonte; o esquemático resolve as dúvidas.
 
-1. Criar `boards/<placa>/pins.yaml` com `board` e `device`.
+1. Criar `Platform/boards/<placa>/pins.yaml` com `board` e `device`.
 2. Uma entrada por sinal, com barramentos indexados (`LEDR[3]`, `DRAM_ADDR[12]`). O nome é o do manual, porque o `board.yaml` cita sinais só por nome.
 3. Escrever em `conflicts` cada pino atribuído a mais de um sinal. A `mkr-vidor-4000` tinha sete pinos duplicados no `.qsf` oficial, resolvidos pelo esquemático; a `de2-115` guarda os apelidos de pino reservado.
 4. Marcar `inferred` o que veio de terceiros. O Tools recusa construir com um pino assim sem `--accept-inferred-pins`, e a recusa protege o hardware de um pino errado.
 
 ## 4. O `board.yaml`
 
-Criar `boards/<placa>/board.yaml` com os campos de [../boards/formato.md](../boards/formato.md). O arquivo cita a família, os chips e os sinais por nome, e nunca repete número de pino, tempo de chip ou parâmetro de família.
+Criar `Platform/boards/<placa>/board.yaml` com os campos de [../boards/formato.md](../boards/formato.md). O arquivo cita a família, os chips e os sinais por nome, e nunca repete número de pino, tempo de chip ou parâmetro de família.
 
 | Campo | Como preencher | Exemplo |
 | :--- | :--- | :--- |
@@ -73,7 +75,7 @@ Papéis que a placa não tem ficam de fora (a `de0-nano` não tem `display`), e 
 
 ### 5.1. Família
 
-Se a família do dispositivo já está em `boards/families/`, a placa só a cita: `cyclone-v`, `cyclone-v-soc`, `cyclone-iv-e`, `max-10` e `cyclone-10-lp` cobrem as sete placas. Uma família nova ganha `boards/families/<família>.yaml` com os campos de [../boards/familias.md](../boards/familias.md). Três campos pedem cuidado.
+Se a família do dispositivo já está em `Platform/boards/families/`, a placa só a cita: `cyclone-v`, `cyclone-v-soc`, `cyclone-iv-e`, `max-10` e `cyclone-10-lp` cobrem as sete placas. Uma família nova ganha `Platform/boards/families/<família>.yaml` com os campos de [../boards/familias.md](../boards/familias.md). Três campos pedem cuidado.
 
 | Campo | Cuidado |
 | :--- | :--- |
@@ -132,13 +134,13 @@ O estimador diz se o perfil cabe sem rodar o Quartus, usando a tabela de calibra
 Uma família nova precisa da própria tabela, medida na placa de referência dela.
 
 1. Criar `src/calibration/<placa>/platform.yaml`, a plataforma de medida, e o componente `cal_<placa>_board` no `paths.yaml`.
-2. Criar `boards/calibration/profiles/<família>.yaml`, a lista dos perfis a medir, e apontar `calibration` da família para `calibration/<família>.yaml`.
+2. Criar `Platform/boards/calibration/profiles/<família>.yaml`, a lista dos perfis a medir, e apontar `calibration` da família para `calibration/<família>.yaml`.
 3. Medir, ajustar e, quando houver um segundo dispositivo da família, verificar.
 
 ```bash
-riscv-tools --root . calibrate run --profiles boards/calibration/profiles/<família>.yaml --raw boards/calibration/raw/<família>
-riscv-tools --root . calibrate fit --profiles boards/calibration/profiles/<família>.yaml --raw boards/calibration/raw/<família> --table boards/calibration/<família>.yaml
-riscv-tools --root . calibrate verify --profiles boards/calibration/profiles/verify-<placa>.yaml --raw boards/calibration/raw/verify-<placa> --table boards/calibration/<família>.yaml --output boards/calibration/verification/<placa>.yaml
+riscv-tools --root . calibrate run --profiles Platform/boards/calibration/profiles/<família>.yaml --raw Platform/boards/calibration/raw/<família>
+riscv-tools --root . calibrate fit --profiles Platform/boards/calibration/profiles/<família>.yaml --raw Platform/boards/calibration/raw/<família> --table Platform/boards/calibration/<família>.yaml
+riscv-tools --root . calibrate verify --profiles Platform/boards/calibration/profiles/verify-<placa>.yaml --raw Platform/boards/calibration/raw/verify-<placa> --table Platform/boards/calibration/<família>.yaml --output Platform/boards/calibration/verification/<placa>.yaml
 ```
 
 O `calibrate run` roda o `quartus_map` perfil a perfil, sob o travamento da máquina. Sem a tabela o validador emite V18 e só o ajuste do Quartus decide o cabimento.

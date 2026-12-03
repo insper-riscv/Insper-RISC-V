@@ -1,13 +1,16 @@
-# The parent repository: it pins Common-Components, Core, Memory and Peripherals, and
-# this Makefile runs only what is its own or integrates them (each submodule runs its own checks, tests and proofs in its CI). Each of them has its own Makefile and uv project;
+# The parent repository: it pins Common-Components, Core, Memory, Peripherals and Platform (the SoC, the
+# external interconnect, the boot code, the board packages and the modular simulation top), and
+# this Makefile runs only what is its own or integrates them (each submodule runs its own checks, tests and proofs in its CI). The first four have their own Makefile and uv project;
 # `git submodule update --init --recursive` first. The riscv-tools command comes from
 # the toolchain image of insper-riscv/Infra.
 SHELL := /bin/bash
 
 SUBREPOS := Common-Components Core Memory Peripherals
 # Core, Memory and Peripherals carry their own copy of Common-Components as a submodule
-# (Core in src/common since its R.1 layout).
-NESTED   := ! -path 'Core/src/common/*' ! -path 'Memory/src/common/*' ! -path 'Peripherals/src/common/*'
+# (Core in src/common since its R.1 layout). Platform records its own copy of the four modules, which no
+# top here reads: the sources come from the submodules of the root.
+NESTED   := ! -path 'Core/src/common/*' ! -path 'Memory/src/common/*' ! -path 'Peripherals/src/common/*' \
+  ! -path 'Platform/Common-Components/*' ! -path 'Platform/Core/*' ! -path 'Platform/Memory/*' ! -path 'Platform/Peripherals/*'
 # The platforms of this repository: the simulation-only ones and the board ones.
 P  := src/simulation/internal-mem
 PF := src/cyclone-v/de0-cv
@@ -79,12 +82,12 @@ check-tops:
 	@rm -rf $(WDIR) && mkdir -p $(WDIR) && $(GHDL) -a $(STD) --work=work --workdir=$(WDIR) $$($(SOURCES) template_sim_top)
 	@cd $(WDIR) && $(GHDL) -e $(STD) --workdir=. template_sim_top
 	@echo "the simulation top of the template platform builds"
-	@rm -rf $(WDIR) && mkdir -p $(WDIR) && $(GHDL) -a $(STD) --work=work --workdir=$(WDIR) $$($(SOURCES) modular_map modular_sim_top)
+	@rm -rf $(WDIR) && mkdir -p $(WDIR) && $(GHDL) -a $(STD) --work=work --workdir=$(WDIR) $$($(SOURCES) modular_map Platform/modular_sim_top)
 	@cd $(WDIR) && $(GHDL) -e $(STD) --workdir=. modular_sim_top
 	@echo "the simulation top of the modular platform builds"
 	@for n in $(TEN); do \
 	  rm -rf $(WDIR)/ten && mkdir -p $(WDIR)/ten && \
-	  $(GHDL) -a $(STD) --work=work --workdir=$(WDIR)/ten $$($(SOURCES) $$(echo $$n | tr - _)_map modular_sim_top) && \
+	  $(GHDL) -a $(STD) --work=work --workdir=$(WDIR)/ten $$($(SOURCES) $$(echo $$n | tr - _)_map Platform/modular_sim_top) && \
 	  (cd $(WDIR)/ten && $(GHDL) -e $(STD) --workdir=. modular_sim_top) || exit 1; \
 	  echo "the simulation top of the $$n platform builds"; \
 	done
@@ -106,7 +109,7 @@ check-sdram-split:
 # No entity or package is defined in two repositories: they would clash in the library of any design
 # that uses both. The asic/ folders are alternative implementations of the same entity, never listed together with the FPGA one.
 check-unique:
-	@dups=$$(find $(SUBREPOS) -name '*.vhd' $(NESTED) $(NOT_RTL) ! -path '*/asic/*' -print0 \
+	@dups=$$(find $(SUBREPOS) Platform -name '*.vhd' $(NESTED) $(NOT_RTL) ! -path '*/asic/*' -print0 \
 	  | xargs -0 grep -HioE '^[[:space:]]*(entity|package)[[:space:]]+[A-Za-z0-9_]+[[:space:]]+is' \
 	  | sed -E 's/^([^:]+):[[:space:]]*(entity|package)[[:space:]]+([A-Za-z0-9_]+).*/\3 \1/I' \
 	  | awk '{n = tolower($$1); c[n]++; f[n] = f[n] " " $$2} END {for (k in c) if (c[k] > 1) print k ":" f[k]}'); \
@@ -195,7 +198,7 @@ test:
 # Common-Components, Core, Memory and Peripherals run in the CI of each one (`make test` there), not here.
 unit-tests: sync memory-map test
 
-# The formal proofs of this repository only: the external interconnect (base/src/interconnect), with the engine
+# The formal proofs of this repository only: the external interconnect (Platform/src/interconnect), with the engine
 # FORMAL_ENGINE (yices, bitwuzla or abc-bmc3; bitwuzla by default). The proofs of the submodules
 # run in the CI of each one. FORMAL_JOBS is empty by construction and stays as the list of the proofs
 # of the submodules that this repository does not run. Each proof works in its own folder, -k lets the
@@ -209,7 +212,7 @@ formal:
 
 formal-run: $(FORMAL_JOBS) formal-interconnect
 
-# The proofs of this repository: the external interconnect (base/src/interconnect), whose result is
+# The proofs of this repository: the external interconnect (Platform/src/interconnect), whose result is
 # build/formal/result-<engine>.tsv, read by formal/aggregate.sh.
 formal-interconnect:
 	FORMAL_ENGINE=$(FORMAL_ENGINE) bash formal/interconnect.sh

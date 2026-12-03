@@ -326,7 +326,7 @@ A simulation parameter that names a generic the top does not declare fails at el
 
 ### 6.4. Window of each peripheral
 
-The external bus of the core delivers to the top the address, the write data and the read and write enables. The UART answers when the four highest address bits are those of `UART_BASE`, which comes from the package, and the read data returns to the core in the cycle after the request. For a new peripheral, repeat the pattern: a selector by address, the enables filtered by the selector, the read data registered. For several peripherals on a board platform, use the `ext_interconnect` interconnect of `base/src/interconnect/`, which separates the SDRAM from the peripheral window and hands the word offset to each one (`de0-cv_top.vhd` shows the usage).
+The external bus of the core delivers to the top the address, the write data and the read and write enables. The UART answers when the four highest address bits are those of `UART_BASE`, which comes from the package, and the read data returns to the core in the cycle after the request. For a new peripheral, repeat the pattern: a selector by address, the enables filtered by the selector, the read data registered. For several peripherals on a board platform, use the `ext_interconnect` interconnect of `Platform/src/interconnect/`, which separates the SDRAM from the peripheral window and hands the word offset to each one (`de0-cv_top.vhd` shows the usage).
 
 ### 6.5. Interrupts
 
@@ -360,7 +360,7 @@ ghdl -a --std=08 --workdir=build/exemplo $(riscv-tools vhdl-sort \
     $(find Common-Components/src Core/src -name '*.vhd' -not -path 'Core/src/common/*') \
     Memory/src/RAM/SoC/ram_simulation.vhd Memory/src/ROM/SoC/rom_simulation.vhd \
     Peripherals/src/UART/jtag/jtag_uart.vhd \
-    src/simulation/internal-mem/rtl/clk_gen_3way.vhd \
+    Platform/src/simulation/clk_gen_3way.vhd \
     src/simulation/exemplo/rtl/*.vhd)
 ghdl -e --std=08 --workdir=build/exemplo exemplo_sim_top
 ```
@@ -556,7 +556,7 @@ uv run python tools/riscv_build/gen_flash_profiles.py
 
 ## 10. Board
 
-This chapter applies only if the platform has an FPGA. The Quartus project of a board platform is neither written nor copied by hand: `riscv-tools board generate` writes it from the `platform.yaml` of the platform and from the board package in `boards/<board>/`. The complete step by step, from the board package to running programs, is in [adicionar-placa.md](adicionar-placa.md), and this chapter shows only what a new platform does in it.
+This chapter applies only if the platform has an FPGA. The Quartus project of a board platform is neither written nor copied by hand: `riscv-tools board generate` writes it from the `platform.yaml` of the platform and from the board package in `Platform/boards/<board>/`. The complete step by step, from the board package to running programs, is in [adicionar-placa.md](adicionar-placa.md), and this chapter shows only what a new platform does in it.
 
 ### 10.1. Declare the board in `platform.yaml`
 
@@ -606,7 +606,7 @@ A negative setup slack means a path longer than the clock period, and the result
 
 ### 10.6. New board
 
-A board the repository does not know yet starts from the board package (`boards/<board>/`), not from a copy of a platform. The step by step, from `board.yaml` to level N2, is in [adicionar-placa.md](adicionar-placa.md).
+A board the repository does not know yet starts from the board package (`Platform/boards/<board>/`), not from a copy of a platform. The step by step, from `board.yaml` to level N2, is in [adicionar-placa.md](adicionar-placa.md).
 
 ## 11. Add a new peripheral
 

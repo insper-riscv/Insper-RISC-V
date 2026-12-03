@@ -1,6 +1,6 @@
 # DE0-Nano
 
-Esta página descreve a plataforma `de0-nano`, a Terasic DE0-Nano (Cyclone IV E, EP4CE22F17C6) com o perfil reduzido, e o que se mediu nela. O pacote da placa está em `boards/de0-nano/` e a plataforma em `src/cyclone-iv-e/de0-nano/`.
+Esta página descreve a plataforma `de0-nano`, a Terasic DE0-Nano (Cyclone IV E, EP4CE22F17C6) com o perfil reduzido, e o que se mediu nela. O pacote da placa está em `Platform/boards/de0-nano/` e a plataforma em `src/cyclone-iv-e/de0-nano/`.
 
 ## 1. Perfil e mapa de memória
 

@@ -326,7 +326,7 @@ Um parâmetro de simulação que nomeia um genérico que o topo não declara fal
 
 ### 6.4. Janela de cada periférico
 
-O barramento externo do núcleo entrega ao topo o endereço, o dado de escrita e os enables de leitura e escrita. A UART responde quando os quatro bits mais altos do endereço são os de `UART_BASE`, que vem do pacote, e o dado lido volta ao núcleo no ciclo seguinte ao pedido. Para um periférico novo, repita o padrão: um seletor pelo endereço, os enables filtrados pelo seletor, o dado de leitura registrado. Para vários periféricos numa plataforma de placa, use a interconexão `ext_interconnect` do `base/src/interconnect/`, que separa a SDRAM da janela de periféricos e entrega o deslocamento de palavra a cada um (`de0-cv_top.vhd` mostra o uso).
+O barramento externo do núcleo entrega ao topo o endereço, o dado de escrita e os enables de leitura e escrita. A UART responde quando os quatro bits mais altos do endereço são os de `UART_BASE`, que vem do pacote, e o dado lido volta ao núcleo no ciclo seguinte ao pedido. Para um periférico novo, repita o padrão: um seletor pelo endereço, os enables filtrados pelo seletor, o dado de leitura registrado. Para vários periféricos numa plataforma de placa, use a interconexão `ext_interconnect` do `Platform/src/interconnect/`, que separa a SDRAM da janela de periféricos e entrega o deslocamento de palavra a cada um (`de0-cv_top.vhd` mostra o uso).
 
 ### 6.5. Interrupções
 
@@ -360,7 +360,7 @@ ghdl -a --std=08 --workdir=build/exemplo $(riscv-tools vhdl-sort \
     $(find Common-Components/src Core/src -name '*.vhd' -not -path 'Core/src/common/*') \
     Memory/src/RAM/SoC/ram_simulation.vhd Memory/src/ROM/SoC/rom_simulation.vhd \
     Peripherals/src/UART/jtag/jtag_uart.vhd \
-    src/simulation/internal-mem/rtl/clk_gen_3way.vhd \
+    Platform/src/simulation/clk_gen_3way.vhd \
     src/simulation/exemplo/rtl/*.vhd)
 ghdl -e --std=08 --workdir=build/exemplo exemplo_sim_top
 ```
@@ -556,7 +556,7 @@ uv run python tools/riscv_build/gen_flash_profiles.py
 
 ## 10. Placa
 
-Este capítulo vale só se a plataforma tem uma FPGA. O projeto do Quartus de uma plataforma de placa não se escreve nem se copia à mão: o `riscv-tools board generate` o escreve a partir do `platform.yaml` da plataforma e do pacote da placa em `boards/<placa>/`. O passo a passo completo, do pacote de placa até a execução de programas, está em [adicionar-placa.md](adicionar-placa.md), e este capítulo mostra só o que a plataforma nova faz nele.
+Este capítulo vale só se a plataforma tem uma FPGA. O projeto do Quartus de uma plataforma de placa não se escreve nem se copia à mão: o `riscv-tools board generate` o escreve a partir do `platform.yaml` da plataforma e do pacote da placa em `Platform/boards/<placa>/`. O passo a passo completo, do pacote de placa até a execução de programas, está em [adicionar-placa.md](adicionar-placa.md), e este capítulo mostra só o que a plataforma nova faz nele.
 
 ### 10.1. Declarar a placa no `platform.yaml`
 
@@ -606,7 +606,7 @@ Um slack negativo de setup indica um caminho mais longo que o período do clock,
 
 ### 10.6. Placa nova
 
-Uma placa que o repositório ainda não conhece parte do pacote de placa (`boards/<placa>/`) e não da cópia de uma plataforma. O passo a passo, do `board.yaml` até o nível N2, está em [adicionar-placa.md](adicionar-placa.md).
+Uma placa que o repositório ainda não conhece parte do pacote de placa (`Platform/boards/<placa>/`) e não da cópia de uma plataforma. O passo a passo, do `board.yaml` até o nível N2, está em [adicionar-placa.md](adicionar-placa.md).
 
 ## 11. Adicionar um periférico novo
 

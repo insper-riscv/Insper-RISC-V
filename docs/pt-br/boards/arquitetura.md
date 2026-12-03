@@ -17,10 +17,10 @@ Cada dado tem um dono e existe uma só vez.
 | Arquivo | Descreve | Onde fica |
 | :--- | :--- | :--- |
 | `platform.yaml` | O que o SoC pede: mapa, perfil, backends, relógios, E/S, console | `src/<grupo>/<plataforma>/` |
-| `board.yaml` e `pins.yaml` | O que a placa oferece e onde estão os pinos | `boards/<placa>/` |
-| Família | O que vale para todo dispositivo de uma família | `boards/families/` |
+| `board.yaml` e `pins.yaml` | O que a placa oferece e onde estão os pinos | `Platform/boards/<placa>/` |
+| Família | O que vale para todo dispositivo de uma família | `Platform/boards/families/` |
 | Chip | Tempos e organização de um chip de memória | `Memory/chips/` |
-| Calibração | Custo medido de cada bloco do SoC na família | `boards/calibration/` |
+| Calibração | Custo medido de cada bloco do SoC na família | `Platform/boards/calibration/` |
 
 Os esquemas estão em [formato.md](formato.md), [familias.md](familias.md) e [plataforma-e-placa.md](plataforma-e-placa.md).
 

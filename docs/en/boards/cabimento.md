@@ -40,7 +40,7 @@ $$ \hat{L} = r \left( L_{core} + \sum_{e} L_e + L_{hpm}(n, w) + \sum_{c \in \{i,
 
 The ISA implications hold in the estimate: Zicntr and Zihpm imply Zicsr, M implies Zmmul, and Sscofpmf requires Zihpm and interrupts. The emulated memory costs blocks, not logic, and the number of blocks is the one in section 6 of [arquitetura.md](arquitetura.md).
 
-The calibration table is measured and not written by hand, and each family has its own in `boards/calibration/<family>.yaml` ([calibracao.md](calibracao.md)): the unit, the coefficients, the error and the Fmax per grade. A `null` coefficient is a measurement not yet made and makes the estimator emit V18. The keys of extensions, extras, peripherals and controllers come from the catalogs of the Core and the `platform.yaml`, and a key outside them is refused.
+The calibration table is measured and not written by hand, and each family has its own in `Platform/boards/calibration/<family>.yaml` ([calibracao.md](calibracao.md)): the unit, the coefficients, the error and the Fmax per grade. A `null` coefficient is a measurement not yet made and makes the estimator emit V18. The keys of extensions, extras, peripherals and controllers come from the catalogs of the Core and the `platform.yaml`, and a key outside them is refused.
 
 ## 4. Policy
 
@@ -67,7 +67,7 @@ The thresholds are Tools constants and hold for RAM blocks, logic, multipliers, 
 ## 6. Command
 
 ```bash
-riscv-tools --root . check-fit --reports <folder with *.fit.summary> --board boards/<board>/board.yaml
+riscv-tools --root . check-fit --reports <folder with *.fit.summary> --board Platform/boards/<board>/board.yaml
 ```
 
 The command lists all resources that exceed the capacity and exits with status 1 when there is an error. The `fit_estimate` module of the [Tools](https://github.com/insper-riscv/Tools) carries the functions and tests.

@@ -14,7 +14,7 @@ The wait between the two is not the variable. The mechanical cause was not confi
 
 ## 2. Compile and program a board
 
-The Quartus project is not a versioned file: `program` writes it from the `platform.yaml` and the board package (`boards/<board>`) and compiles it in a build folder. A single command writes, compiles and programs.
+The Quartus project is not a versioned file: `program` writes it from the `platform.yaml` and the board package (`Platform/boards/<board>`) and compiles it in a build folder. A single command writes, compiles and programs.
 
 ```bash
 uv run riscv-tools --config src/<family>/<platform>/config.yaml --board <board> program <image.mif>

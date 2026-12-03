@@ -10,3 +10,6 @@
 [submodule "Peripherals"]
 	path = Peripherals
 	url = https://github.com/insper-riscv/Peripherals.git
+[submodule "Platform"]
+	path = Platform
+	url = https://github.com/insper-riscv/Platform.git
