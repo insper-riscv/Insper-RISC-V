@@ -22,7 +22,7 @@ Every platform builds the same BOOT, the common `boot_core.S` (`Platform/src/boo
 | `RV32_TEST_WAIT` | The `boot.wait_restart` key of `platform.yaml` | Present, the BOOT is the test one. `_reset` clears `tohost`, `fromhost` and the `stdout` header, and `rv32_wait_restart` is fixed at `0x100`. Absent, the BOOT is the application one, none of that exists and the symbol is not exported |
 | `RV32_BANK_A_BASE` | `flash_banks.h` | Present, the BOOT chooses between FLASH banks A and B. Absent, it jumps straight to `RV32_BOOT_ENTRY` |
 
-The `de2-115` platform also defines `RV32_BOOT_RAM_MAGIC` in its wrapper, and so accepts a program the host left in the RAM.
+The `de2-115` platform also defines `RV32_BOOT_RAM_SIGNATURE` in its wrapper, and so accepts a program the host left in the RAM.
 
 ### 1.2. The state the BOOT hands the core over in
 

@@ -9,6 +9,6 @@
 
 /* Esta plataforma aceita um programa deixado na RAM pelo hospedeiro pela porta de depuração: é assim que o
  * gravador da NOR chega a uma placa de FLASH vazia (ver boot_core.S, passo 4). */
-#define RV32_BOOT_RAM_MAGIC 0x52414D42   // 'RAMB'
+#define RV32_BOOT_RAM_SIGNATURE 0x52414D42   // 'RAMB'
 
 #include "../../../../Platform/src/boot/boot_core.S"
