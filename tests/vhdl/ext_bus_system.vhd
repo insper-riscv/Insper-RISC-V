@@ -90,7 +90,7 @@ architecture rtl of ext_bus_system is
 
 begin
 
-    u_ic : entity work.ext_interconnect
+    inst_ic : entity work.ext_interconnect
         port map (
             i_clk         => i_clk,
             i_rst         => i_rst,
@@ -118,7 +118,7 @@ begin
             i_p_rdata     => p_rdata
         );
 
-    u_uart : entity work.jtag_uart
+    inst_uart : entity work.jtag_uart
         port map (
             i_clk       => i_clk,
             i_rst       => i_rst,

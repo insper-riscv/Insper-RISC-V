@@ -293,7 +293,7 @@ begin
 
     core_reset <= i_rst or flash_halt;
 
-    u_pll : entity work.clk_gen_3way
+    inst_pll : entity work.clk_gen_3way
         port map (
             i_clk  => i_clk,
             i_rst  => i_rst,
@@ -302,7 +302,7 @@ begin
             o_clk2 => pll_clk_wb
         );
 
-    u_core : entity work.core
+    inst_core : entity work.core
         generic map (
             hpm_counters => hpm_counters,
             hpm_width    => hpm_width
@@ -351,7 +351,7 @@ begin
     -- Sem cache de instruções nem chip de FLASH, só a cache de dados conta eventos.
     hpm_ext_events <= '0' & dc_miss & '0';
 
-    u_boot_memory : entity work.rom_simulation
+    inst_boot_memory : entity work.rom_simulation
         generic map (
             rom_file => boot_memory_file, size_bytes => BOOT_BYTES
         )
@@ -363,7 +363,7 @@ begin
         );
 
     -- A FLASH, uma só cópia de duas portas: A para a busca, B para o dado do estágio MEM e para o carregador.
-    u_flash : entity work.flash_simulation
+    inst_flash : entity work.flash_simulation
         generic map (
             size_bytes => ROM_BYTES, rom_file => rom_file
         )
@@ -382,7 +382,7 @@ begin
 
     -- O carregador da FLASH: repassa a leitura do estágio MEM e, com o núcleo parado por um comando da porta JTAG,
     -- escreve a imagem que o hospedeiro manda.
-    u_flash_loader : entity work.flash_loader
+    inst_flash_loader : entity work.flash_loader
         generic map (
             addr_width => rom_addr_width
         )
@@ -408,7 +408,7 @@ begin
         );
 
     -- A porta JTAG do carregador, a do Virtual JTAG que na placa é o flash_jtag_shell.
-    u_flash_jtag : entity work.flash_jtag_core
+    inst_flash_jtag : entity work.flash_jtag_core
         port map (
             i_tck        => i_flash_tck,
             i_tdi        => i_flash_tdi,
@@ -432,7 +432,7 @@ begin
     -- stdout): o hospedeiro as escreve por trás da cache, então nunca ficam nela.
     dc_bypass <= '1' when m_addr(31 downto 12) = RAM_LAST_PAGE else '0';
 
-    u_dcache : entity work.dcache
+    inst_dcache : entity work.dcache
         generic map (
             size_bits   => dcache_size_bits, write_through => true, flash_base_kib => FLASH_BASE_KIB,
             flash_end_kib => FLASH_END_KIB
@@ -467,7 +467,7 @@ begin
             i_d_rdata_x   => dd_rdx
         );
 
-    u_interconnect : entity work.ext_interconnect
+    inst_interconnect : entity work.ext_interconnect
         generic map (
             periph_count  => PERIPH_COUNT,
             periph_bases  => addr_array_t(PERIPH_BASES),
@@ -508,7 +508,7 @@ begin
             i_p_rdata     => p_rdata
         );
 
-    u_uart : entity work.jtag_uart
+    inst_uart : entity work.jtag_uart
         port map (
             i_clk       => pll_clk_idexmem,
             i_rst       => core_reset,
@@ -527,7 +527,7 @@ begin
             i_state_uir => i_uart_state_uir
         );
 
-    u_display : entity work.seg_display
+    inst_display : entity work.seg_display
         port map (
             i_clk       => pll_clk_idexmem,
             i_rst       => core_reset,
@@ -549,7 +549,7 @@ begin
 
     -- A SDRAM e o modelo do chip; as portas de depuração do modelo ficam sem uso aqui e a porta de instruções fica
     -- ociosa.
-    u_sdram : entity work.sdram_system
+    inst_sdram : entity work.sdram_system
         generic map (
             tck_ps         => sdram_tck_ps,
             init_cycles    => work.sdram_pkg.cycles(work.sdram_pkg.T_INIT_PS, sdram_tck_ps),

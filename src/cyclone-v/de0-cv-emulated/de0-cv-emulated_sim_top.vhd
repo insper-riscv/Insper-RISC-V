@@ -434,7 +434,7 @@ architecture behaviour of rv32im_sdram_flash_emulated_sim_test is
 
 begin
 
-    u_pll : entity work.clk_gen_3way
+    inst_pll : entity work.clk_gen_3way
         port map (
             i_clk  => i_clk,
             i_rst  => i_rst,
@@ -443,7 +443,7 @@ begin
             o_clk2 => pll_clk_wb
         );
 
-    u_core : entity work.core
+    inst_core : entity work.core
         generic map (
             hpm_counters => hpm_counters, hpm_width => hpm_width, time_external => has_interrupts
         )
@@ -496,7 +496,7 @@ begin
             i_dc_done        => dc_done
         );
 
-    u_icache : entity work.icache
+    inst_icache : entity work.icache
         generic map (
             size_bits    => icache_size_bits, flash_base_kib => FLASH_BASE_KIB, flash_end_kib => FLASH_END_KIB,
             sel_from_kib => FLASH_BASE_KIB, check_addr => false
@@ -523,7 +523,7 @@ begin
             i_d_rdata_x    => id_rdx
         );
 
-    u_router_i : entity work.mem_region_router
+    inst_router_i : entity work.mem_region_router
         port map (
             i_clk       => pll_clk_idexmem,
             i_rst       => i_rst,
@@ -561,7 +561,7 @@ begin
     -- stdout): o hospedeiro as escreve atrás da cache, então nunca ficam guardadas nela
     dc_bypass <= '1' when m_addr(31 downto 12) = RAM_LAST_PAGE else '0';
 
-    u_dcache : entity work.dcache
+    inst_dcache : entity work.dcache
         generic map (
             size_bits   => dcache_size_bits, write_through => true, flash_base_kib => FLASH_BASE_KIB,
             flash_end_kib => FLASH_END_KIB
@@ -599,7 +599,7 @@ begin
             i_d_rdata_x    => dd_rdx
         );
 
-    u_router_d : entity work.mem_region_router
+    inst_router_d : entity work.mem_region_router
         port map (
             i_clk       => pll_clk_idexmem,
             i_rst       => i_rst,
@@ -636,7 +636,7 @@ begin
 
     hpm_ext_events <= flash_busy & dc_miss & ic_miss;
 
-    u_flash_arbiter : entity work.flash_arbiter
+    inst_flash_arbiter : entity work.flash_arbiter
         port map (
             i_clk       => pll_clk_idexmem,
             i_rst       => i_rst,
@@ -663,7 +663,7 @@ begin
             i_rdata_x   => fc_rdx
         );
 
-    u_flash_chip : entity work.flash_chip
+    inst_flash_chip : entity work.flash_chip
         generic map (
             first_latency => flash_first_latency, next_latency => flash_next_latency,
             size_bytes    => FLASH_STORAGE_BYTES
@@ -685,7 +685,7 @@ begin
 
     g_plain : if not has_flash_controller generate
         -- O armazenamento atrás do chip: um vetor com leitura registrada, carregado da imagem do programa
-        u_flash_storage : entity work.rom_simulation
+        inst_flash_storage : entity work.rom_simulation
             generic map (
                 rom_file => rom_file, size_bytes => 4 * 2 ** rom_addr_width
             )
@@ -703,7 +703,7 @@ begin
 
     g_update : if has_flash_controller generate
 
-        u_flash_storage : entity work.flash_simulation
+        inst_flash_storage : entity work.flash_simulation
             generic map (
                 size_bytes => 4 * 2 ** rom_addr_width, rom_file => rom_file
             )
@@ -720,7 +720,7 @@ begin
                 o_q_b       => fl_b_data
             );
 
-        u_flash_cmd : entity work.flash_cmd_port
+        inst_flash_cmd : entity work.flash_cmd_port
             generic map (
                 size_bytes    => 4 * 2 ** rom_addr_width, base_addr => (others => '0'),
                 erase_latency => flash_erase_latency, program_latency => flash_program_latency
@@ -745,7 +745,7 @@ begin
                 o_inval_last  => fl_inval_last
             );
 
-        u_flash_ctrl : entity work.flash_controller
+        inst_flash_ctrl : entity work.flash_controller
             port map (
                 i_clk       => pll_clk_idexmem,
                 i_rst       => i_rst,
@@ -767,7 +767,7 @@ begin
 
     end generate g_update;
 
-    u_interconnect : entity work.ext_interconnect
+    inst_interconnect : entity work.ext_interconnect
         generic map (
             periph_count      => PERIPH_COUNT,
             periph_bases      => addr_array_t(PERIPH_BASES),
@@ -809,7 +809,7 @@ begin
             i_p_rdata     => p_rdata
         );
 
-    u_uart : entity work.jtag_uart
+    inst_uart : entity work.jtag_uart
         port map (
             i_clk       => pll_clk_idexmem,
             i_rst       => i_rst,
@@ -846,7 +846,7 @@ begin
 
         end process;
 
-        u_clint : entity work.clint
+        inst_clint : entity work.clint
             generic map (
                 tick_cycles => clint_tick_cycles
             )
@@ -862,7 +862,7 @@ begin
                 o_mtime        => clint_mtime
             );
 
-        u_plic : entity work.plic
+        inst_plic : entity work.plic
             generic map (
                 n_sources => PLIC_N_SOURCES, priority_bits => PLIC_PRIORITY_BITS, addr_width => PLIC_ADDR_WIDTH
             )
@@ -880,7 +880,7 @@ begin
 
     end generate g_irq;
 
-    u_display : entity work.seg_display
+    inst_display : entity work.seg_display
         port map (
             i_clk       => pll_clk_idexmem,
             i_rst       => i_rst,
@@ -901,7 +901,7 @@ begin
         );
 
     -- A SDRAM e o seu modelo de chip; as portas de depuração do modelo ficam sem uso aqui
-    u_sdram : entity work.sdram_system
+    inst_sdram : entity work.sdram_system
         generic map (
             tck_ps         => sdram_tck_ps,
             init_cycles    => work.sdram_pkg.cycles(work.sdram_pkg.T_INIT_PS, sdram_tck_ps),
@@ -941,7 +941,7 @@ begin
             o_dbg_init_ok   => dbg_init_ok
         );
 
-    u_boot_memory : entity work.rom_simulation
+    inst_boot_memory : entity work.rom_simulation
         generic map (
             rom_file => boot_memory_file, size_bytes => 4 * 2 ** boot_memory_addr_width
         )

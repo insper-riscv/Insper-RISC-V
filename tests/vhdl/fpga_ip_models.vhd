@@ -95,7 +95,7 @@ begin
 
     o_q <= q_r;
 
-    p_read : process (i_clk) is
+    proc_read : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -104,7 +104,7 @@ begin
             end if;
         end if;
 
-    end process p_read;
+    end process proc_read;
 
 end architecture sim;
 
@@ -187,7 +187,7 @@ begin
     o_q_b <= q_b_r;
 
     -- Porta A: só lê.
-    p_port_a : process (i_clk_a) is
+    proc_port_a : process (i_clk_a) is
     begin
 
         if rising_edge(i_clk_a) then
@@ -196,10 +196,10 @@ begin
             end if;
         end if;
 
-    end process p_port_a;
+    end process proc_port_a;
 
     -- Porta B: lê e escreve.
-    p_port_b : process (i_clk_b) is
+    proc_port_b : process (i_clk_b) is
     begin
 
         if rising_edge(i_clk_b) then
@@ -211,7 +211,7 @@ begin
             end if;
         end if;
 
-    end process p_port_b;
+    end process proc_port_b;
 
 end architecture sim;
 
@@ -262,7 +262,7 @@ begin
 
     o_q <= q_r;
 
-    p_ram : process (i_clk) is
+    proc_ram : process (i_clk) is
 
         -- Conteúdo da RAM.
         variable mem   : words_t := (others => (others => '0'));
@@ -289,7 +289,7 @@ begin
             end if;
         end if;
 
-    end process p_ram;
+    end process proc_ram;
 
 end architecture sim;
 

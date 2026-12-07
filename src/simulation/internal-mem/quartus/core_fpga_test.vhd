@@ -195,7 +195,7 @@ begin
     -- for mesmo a causa da instabilidade intermitente de JTAG vista em
     -- HARDWARE_PROGRAMMING.md/docs/DATA_HARVARD_BUG.md, apertar o botao
     -- deve bastar em vez de precisar de power-cycle completo.
-    u_pll : entity work.pll
+    inst_pll : entity work.pll
         port map (
             refclk   => i_clock_50,
             rst      => not i_fpga_reset_n,
@@ -239,7 +239,7 @@ begin
     -- o_trap_take dura um ciclo de clock do core, invisível a olho nu: a bandeira o segura até o reset. O reset é
     -- assíncrono porque o botão também segura a PLL em reset e o clock do core pára, então um clear síncrono nunca o
     -- veria
-    p_trap_seen : process (pll_clk_idexmem, core_reset) is
+    proc_trap_seen : process (pll_clk_idexmem, core_reset) is
     begin
 
         if core_reset = '1' then
@@ -250,9 +250,9 @@ begin
             end if;
         end if;
 
-    end process p_trap_seen;
+    end process proc_trap_seen;
 
-    u_core : entity work.core
+    inst_core : entity work.core
         generic map (
             hpm_counters => hpm_counters,
             hpm_width    => hpm_width
@@ -291,7 +291,7 @@ begin
             o_trap_take => core_trap
         );
 
-    u_uart_peripheral : entity work.uart
+    inst_uart_peripheral : entity work.uart
         generic map (
             data_width => 32
         )
@@ -308,7 +308,7 @@ begin
             o_uart_tx  => o_uart_tx
         );
 
-    u_motor_gpio : entity work.gpio
+    inst_motor_gpio : entity work.gpio
         generic map (
             pin_count      => 4,
             group_count    => 1,
@@ -330,7 +330,7 @@ begin
             io_gpio_pins => io_motor
         );
 
-    p_uart_read_pipeline : process (core_reset, pll_clk_idexmem) is
+    proc_uart_read_pipeline : process (core_reset, pll_clk_idexmem) is
     begin
 
         if core_reset = '1' then
@@ -350,7 +350,7 @@ begin
             end if;
         end if;
 
-    end process p_uart_read_pipeline;
+    end process proc_uart_read_pipeline;
 
     -- Cada periférico responde no ciclo seguinte da porta externa; a RAM interna
     -- permanece dedicada à sua própria porta do core.
@@ -362,7 +362,7 @@ begin
     -- por teste -- ver config.yaml quartus.boot_memory_mif_target). So'
     -- precisa de porta unica agora -- nada mais le dado direto dela
     -- (ver rv32im_pipeline_core.vhd, estagio MEM so' fala com RAM).
-    u_boot_memory : entity work.boot_memory
+    inst_boot_memory : entity work.boot_memory
         generic map (
             size_bytes => BOOT_MEMORY_SIZE_BYTES
         )
@@ -380,7 +380,7 @@ begin
     -- com o core parado. Porta A: busca de instrucao. Porta B: dado do
     -- estagio MEM (mesmo clock que a RAM) ou escrita do carregador.
     -- BOOT_MEMORY continua so' de porta unica.
-    u_flash : entity work.flash
+    inst_flash : entity work.flash
         generic map (
             size_bytes => FLASH_STORAGE_BYTES
         )
@@ -398,7 +398,7 @@ begin
         );
 
     -- Carregador: dono da porta B com o core parado, e quem para o core.
-    u_flash_loader : entity work.flash_loader
+    inst_flash_loader : entity work.flash_loader
         generic map (
             addr_width => log2_exact(FLASH_STORAGE_BYTES) - 2
         )
@@ -424,7 +424,7 @@ begin
         );
 
     -- Instancia do Virtual JTAG e a porta JTAG do carregador.
-    u_flash_jtag : entity work.flash_jtag_shell
+    inst_flash_jtag : entity work.flash_jtag_shell
         port map (
             o_cmd_tog    => flash_cmd_tog,
             o_op         => flash_op,
@@ -439,7 +439,7 @@ begin
     -- RAM-relative word address (see RAM_BASE_WORD's own comment above)
     ram_word_addr <= resize(unsigned(ram_addr(21 downto 2)) - RAM_BASE_WORD, ram_word_addr'length);
 
-    u_ram : entity work.ram
+    inst_ram : entity work.ram
         generic map (
             size_bytes => RAM_STORAGE_BYTES
         )
@@ -453,7 +453,7 @@ begin
             o_q       => ram_rdata
         );
 
-    u_blink : entity work.blinky
+    inst_blink : entity work.blinky
         port map (
             i_clk => i_clock_50,
             o_led => o_ledr(0)

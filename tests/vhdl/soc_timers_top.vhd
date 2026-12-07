@@ -49,7 +49,7 @@ architecture rtl of soc_timers_top is
 
 begin
 
-    u_soc : entity work.soc
+    inst_soc : entity work.soc
         generic map (
             boot_memory_size_bytes => 4096,
             rom_end_kib            => 1024,

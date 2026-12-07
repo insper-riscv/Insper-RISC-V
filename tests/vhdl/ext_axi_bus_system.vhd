@@ -174,7 +174,7 @@ architecture rtl of ext_axi_bus_system is
 
 begin
 
-    u_ic : entity work.ext_axi_interconnect
+    inst_ic : entity work.ext_axi_interconnect
         port map (
             i_clk         => i_clk,
             i_rst         => i_rst,
@@ -223,7 +223,7 @@ begin
             i_p_rdata     => p_rdata
         );
 
-    u_slave : entity work.axi_slave_word_bridge
+    inst_slave : entity work.axi_slave_word_bridge
         port map (
             i_clk         => i_clk,
             i_rst         => i_rst,
@@ -271,7 +271,7 @@ begin
     m_ready         <= ready_i;
     o_dbg_word_data <= mem(to_integer(unsigned(i_dbg_word_addr)));
 
-    p_memory : process (i_clk) is
+    proc_memory : process (i_clk) is
 
         -- Índice do laço de carga.
         variable i  : integer;
@@ -330,9 +330,9 @@ begin
             end if;
         end if;
 
-    end process p_memory;
+    end process proc_memory;
 
-    u_uart : entity work.jtag_uart
+    inst_uart : entity work.jtag_uart
         port map (
             i_clk       => i_clk,
             i_rst       => i_rst,

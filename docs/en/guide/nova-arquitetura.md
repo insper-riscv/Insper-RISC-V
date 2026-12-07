@@ -305,12 +305,12 @@ The simulation top of the model platform has six blocks, which the example keeps
 
 | Instance | Entity | Origin |
 | :--- | :--- | :--- |
-| `u_clock` | `clk_gen_3way` | `src/simulation/internal-mem/rtl/` |
-| `u_core` | `core` | `Core/src/core/` |
-| `u_boot_memory` | `rom_simulation` | `Memory/src/ROM/SoC/` |
-| `u_rom` | `rom_simulation` (two ports) | `Memory/src/ROM/SoC/` |
-| `u_ram` | `ram_simulation` | `Memory/src/RAM/SoC/` |
-| `u_uart` (optional) | `jtag_uart` | `Peripherals/src/UART/jtag/` |
+| `inst_clock` | `clk_gen_3way` | `src/simulation/internal-mem/rtl/` |
+| `inst_core` | `core` | `Core/src/core/` |
+| `inst_boot_memory` | `rom_simulation` | `Memory/src/ROM/SoC/` |
+| `inst_rom` | `rom_simulation` (two ports) | `Memory/src/ROM/SoC/` |
+| `inst_ram` | `ram_simulation` | `Memory/src/RAM/SoC/` |
+| `inst_uart` (optional) | `jtag_uart` | `Peripherals/src/UART/jtag/` |
 
 The core has three memory outputs: the instruction fetch (BOOT_MEMORY and ROM), the data port of the ROM and the RAM, and the external bus, through which the peripherals pass.
 
@@ -337,10 +337,10 @@ The core receives the machine interrupts through three level ports, `i_irq_softw
 | Rule | Application in the top |
 | :--- | :--- |
 | Ports `i_` and `o_` | `i_clk`, `i_rst`, `o_uart_tdo` |
-| Labels `u_` | `u_core`, `u_ram` |
+| Labels `inst_` | `inst_core`, `inst_ram` |
 | 72-column header | `-- ====` block at the start of the file, in Portuguese |
 | Docstring per declaration | A comment in Portuguese above each generic, port, signal and constant |
-| Direct instantiation | `u_x : entity work.name`, with no `component` |
+| Direct instantiation | `inst_x : entity work.name`, with no `component` |
 
 ### 6.7. Check
 
@@ -671,7 +671,7 @@ architecture rtl of led_register is
 
 begin
 
-    p_write : process(i_clk)
+    proc_write : process(i_clk)
     begin
         if rising_edge(i_clk) then
             if i_rst = '1' then
@@ -835,7 +835,7 @@ architecture rtl of scratchpad_ram is
 
 begin
 
-    p_access : process(i_clk)
+    proc_access : process(i_clk)
     begin
         if rising_edge(i_clk) then
             o_data_out <= words(to_integer(unsigned(i_addr)));

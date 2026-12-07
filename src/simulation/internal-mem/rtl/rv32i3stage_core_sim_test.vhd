@@ -194,7 +194,7 @@ begin
     ram_re_gated <= ram_rden and ram_en;
     ram_we_gated <= ram_wren and ram_en;
 
-    u_pll : entity work.clk_gen_3way
+    inst_pll : entity work.clk_gen_3way
         port map (
             i_clk  => i_clk,
             i_rst  => i_rst,
@@ -203,7 +203,7 @@ begin
             o_clk2 => pll_clk_wb
         );
 
-    u_core : entity work.core
+    inst_core : entity work.core
         generic map (
             hpm_counters => hpm_counters,
             hpm_width    => hpm_width
@@ -251,7 +251,7 @@ begin
             i_ext_error   => ext_error
         );
 
-    u_uart_peripheral : entity work.uart
+    inst_uart_peripheral : entity work.uart
         generic map (
             data_width => 32,
             -- clk_gen_3way produz uma borda de pll_clk_idexmem a cada
@@ -274,7 +274,7 @@ begin
             o_uart_tx  => o_uart_tx
         );
 
-    u_motor_gpio : entity work.gpio
+    inst_motor_gpio : entity work.gpio
         generic map (
             pin_count      => 4,
             group_count    => 1,
@@ -296,7 +296,7 @@ begin
             io_gpio_pins => io_motor
         );
 
-    p_uart_read_pipeline : process (i_rst, pll_clk_idexmem) is
+    proc_uart_read_pipeline : process (i_rst, pll_clk_idexmem) is
     begin
 
         if i_rst = '1' then
@@ -316,7 +316,7 @@ begin
             end if;
         end if;
 
-    end process p_uart_read_pipeline;
+    end process proc_uart_read_pipeline;
 
     -- O core recebe a resposta do periférico acessado no ciclo anterior.
     sdram_rdata <= uart_rdata_d when uart_read_d = '1' else
@@ -330,7 +330,7 @@ begin
     -- ficam nos valores default). FLASH: porta 2 tambem usada, pelo
     -- estagio MEM (ver rv32im_pipeline_core.vhd flash_addr2 -- o
     -- copy-loop de .data em boot_memory.S le FLASH como dado).
-    u_boot_memory : entity work.rom_simulation
+    inst_boot_memory : entity work.rom_simulation
         generic map (
             rom_file => boot_memory_file, size_bytes => 4 * 2 ** boot_memory_addr_width
         )
@@ -341,7 +341,7 @@ begin
             o_data => boot_memory_data
         );
 
-    u_flash : entity work.rom_simulation
+    inst_flash : entity work.rom_simulation
         generic map (
             rom_file => rom_file, size_bytes => 4 * 2 ** rom_addr_width
         )
@@ -357,7 +357,7 @@ begin
             o_data2 => flash_data2
         );
 
-    u_ram : entity work.ram_simulation
+    inst_ram : entity work.ram_simulation
         generic map (
             size_bytes => 4 * 2 ** ram_addr_width, ram_file => ram_file
         )

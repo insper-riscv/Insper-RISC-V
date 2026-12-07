@@ -524,7 +524,7 @@ begin
         report "a RAM não cabe no chip de SDRAM"
         severity failure;
 
-    u_pll : entity work.clk_gen_3way
+    inst_pll : entity work.clk_gen_3way
         port map (
             i_clk  => i_clk,
             i_rst  => i_rst,
@@ -533,7 +533,7 @@ begin
             o_clk2 => pll_clk_wb
         );
 
-    u_core : entity work.core
+    inst_core : entity work.core
         generic map (
             hpm_counters => hpm_counters, hpm_width => hpm_width, time_external => has_interrupts,
             early_addr => early_fetch
@@ -591,7 +591,7 @@ begin
     gen_ic_staggered : if not early_fetch generate
     begin
 
-        u_icache : entity work.icache
+        inst_icache : entity work.icache
             generic map (
                 size_bits    => icache_size_bits, flash_base_kib => FLASH_BASE_KIB, flash_end_kib => FLASH_END_KIB,
                 sel_from_kib => FLASH_BASE_KIB, check_addr => false
@@ -623,7 +623,7 @@ begin
     gen_ic_aligned : if early_fetch generate
     begin
 
-        u_icache_early : entity work.icache
+        inst_icache_early : entity work.icache
             generic map (
                 size_bits    => icache_size_bits, flash_base_kib => FLASH_BASE_KIB, flash_end_kib => FLASH_END_KIB,
                 sel_from_kib => FLASH_BASE_KIB, check_addr => false
@@ -652,7 +652,7 @@ begin
 
     end generate gen_ic_aligned;
 
-    u_router_i : entity work.mem_region_router
+    inst_router_i : entity work.mem_region_router
         generic map (
             flash_window_kib => FLASH_END_KIB
         )
@@ -693,7 +693,7 @@ begin
     -- stdout): o hospedeiro as escreve atrás da cache, então nunca ficam guardadas nela
     dc_bypass <= '1' when m_addr(31 downto 12) = RAM_LAST_PAGE else '0';
 
-    u_dcache : entity work.dcache
+    inst_dcache : entity work.dcache
         generic map (
             size_bits   => dcache_size_bits, write_through => true, flash_base_kib => FLASH_BASE_KIB,
             flash_end_kib => FLASH_END_KIB
@@ -731,7 +731,7 @@ begin
             i_d_rdata_x    => dd_rdx
         );
 
-    u_router_d : entity work.mem_region_router
+    inst_router_d : entity work.mem_region_router
         generic map (
             flash_window_kib => FLASH_END_KIB
         )
@@ -779,7 +779,7 @@ begin
     si_chip_addr <= ram_chip_addr(si_addr);
     fl_chip_addr <= flash_chip_addr(fc_addr);
 
-    u_flash_arbiter : entity work.flash_arbiter
+    inst_flash_arbiter : entity work.flash_arbiter
         port map (
             i_clk       => pll_clk_idexmem,
             i_rst       => i_rst,
@@ -809,7 +809,7 @@ begin
     -- A face da FLASH (busca e leitura de dados) e a da RAM (busca de código que roda da RAM) dividem a porta de
     -- instruções do chip.
 
-    u_ins_arbiter : entity work.flash_arbiter
+    inst_ins_arbiter : entity work.flash_arbiter
         port map (
             i_clk       => pll_clk_idexmem,
             i_rst       => i_rst,
@@ -836,7 +836,7 @@ begin
             i_rdata_x   => ins_rdx
         );
 
-    u_interconnect : entity work.ext_interconnect
+    inst_interconnect : entity work.ext_interconnect
         generic map (
             periph_count      => PERIPH_COUNT,
             periph_bases      => addr_array_t(PERIPH_BASES),
@@ -878,7 +878,7 @@ begin
             i_p_rdata     => p_rdata
         );
 
-    u_uart : entity work.jtag_uart
+    inst_uart : entity work.jtag_uart
         port map (
             i_clk       => pll_clk_idexmem,
             i_rst       => i_rst,
@@ -915,7 +915,7 @@ begin
 
         end process;
 
-        u_clint : entity work.clint
+        inst_clint : entity work.clint
             generic map (
                 tick_cycles => clint_tick_cycles
             )
@@ -931,7 +931,7 @@ begin
                 o_mtime        => clint_mtime
             );
 
-        u_plic : entity work.plic
+        inst_plic : entity work.plic
             generic map (
                 n_sources => PLIC_N_SOURCES, priority_bits => PLIC_PRIORITY_BITS, addr_width => PLIC_ADDR_WIDTH
             )
@@ -949,7 +949,7 @@ begin
 
     end generate g_irq;
 
-    u_display : entity work.seg_display
+    inst_display : entity work.seg_display
         port map (
             i_clk       => pll_clk_idexmem,
             i_rst       => i_rst,
@@ -971,7 +971,7 @@ begin
 
     -- O vídeo VGA indexado (256 KiB de janela: registradores, paleta e framebuffer) com a geometria e o modo do
     -- topo gerado da placa; o clock de pixel é assíncrono em relação ao do núcleo.
-    u_video : entity work.video
+    inst_video : entity work.video
         generic map (
             fb_width        => video_fb_width,
             fb_height       => video_fb_height,
@@ -1016,7 +1016,7 @@ begin
     o_ps2_clk <= to_x01(ps2_clk);
     o_ps2_dat <= to_x01(ps2_dat);
 
-    u_keyboard : entity work.ps2_keyboard
+    inst_keyboard : entity work.ps2_keyboard
         generic map (
             filter_cycles  => kbd_filter_cycles,
             timeout_cycles => kbd_timeout_cycles
@@ -1035,7 +1035,7 @@ begin
         );
 
     -- A SDRAM e o seu modelo de chip; as portas de depuração do modelo ficam sem uso aqui
-    u_sdram : entity work.sdram_system
+    inst_sdram : entity work.sdram_system
         generic map (
             tck_ps         => sdram_tck_ps,
             init_cycles    => work.sdram_pkg.cycles(work.sdram_pkg.T_INIT_PS, sdram_tck_ps),
@@ -1079,7 +1079,7 @@ begin
     gen_boot_staggered : if not early_fetch generate
     begin
 
-        u_boot_memory : entity work.rom_simulation
+        inst_boot_memory : entity work.rom_simulation
             generic map (
                 rom_file => boot_memory_file, size_bytes => 4 * 2 ** boot_memory_addr_width
             )
@@ -1095,7 +1095,7 @@ begin
     gen_boot_aligned : if early_fetch generate
     begin
 
-        u_boot_memory_early : entity work.rom_simulation
+        inst_boot_memory_early : entity work.rom_simulation
             generic map (
                 rom_file => boot_memory_file, size_bytes => 4 * 2 ** boot_memory_addr_width
             )

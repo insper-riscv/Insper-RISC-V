@@ -44,7 +44,7 @@ def own_memory(dut: Dut):
     False when the design has its own (the AXI4-Lite one).
 
     """
-    return not hasattr(dut, "u_slave")
+    return not hasattr(dut, "inst_slave")
 
 
 async def start(dut: Dut):

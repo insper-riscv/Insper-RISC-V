@@ -7,7 +7,7 @@ derive_clock_uncertainty
 # numbers are those of the ISSI IS42/45S16320D datasheet, grade -7 at CAS latency 3: input setup 1.5 ns,
 # input hold 0.8 ns, access time after the clock 5.4 ns. The output hold is 2.5 ns, 0.2 ns more conservative
 # than the 2.7 ns of the datasheet.
-create_generated_clock -name DRAM_CLK_pin -source [get_pins {u_pll|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk}] [get_ports DRAM_CLK]
+create_generated_clock -name DRAM_CLK_pin -source [get_pins {inst_pll|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk}] [get_ports DRAM_CLK]
 
 set dram_out [get_ports {DRAM_ADDR[*] DRAM_BA[*] DRAM_CAS_N DRAM_RAS_N DRAM_WE_N DRAM_CS_N DRAM_CKE DRAM_LDQM DRAM_UDQM DRAM_DQ[*]}]
 set_output_delay -clock DRAM_CLK_pin -max 1.5 $dram_out
@@ -17,7 +17,7 @@ set_input_delay  -clock DRAM_CLK_pin -min 2.5 [get_ports {DRAM_DQ[*]}]
 
 # The read data is launched by an edge of DRAM_CLK and captured by the controller clock one cycle later than
 # the closest edge: the chip answers a time tAC after its clock edge, longer than the gap between the clocks.
-set clk_mem {u_pll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk}
+set clk_mem {inst_pll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk}
 set_multicycle_path -setup -end -from [get_clocks DRAM_CLK_pin] -to [get_clocks $clk_mem] 2
 set_multicycle_path -hold  -end -from [get_clocks DRAM_CLK_pin] -to [get_clocks $clk_mem] 1
 
@@ -27,8 +27,8 @@ set_multicycle_path -hold  -end -from [get_clocks DRAM_CLK_pin] -to [get_clocks 
 # shorter than the synchronizers' latency (no hold check). The 10 ns bound is below two periods of the
 # controller clock (2 x 10 ns = 20 ns at 100 MHz, the shortest latency) and of the core clocks at 100 MHz (2 x 10 ns =
 # 20 ns), so it holds from 50 to 100 MHz of the core without change.
-set clk_if    {u_pll|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk}
-set clk_core  {u_pll|altera_pll_i|general[3].gpll~PLL_OUTPUT_COUNTER|divclk}
+set clk_if    {inst_pll|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk}
+set clk_core  {inst_pll|altera_pll_i|general[3].gpll~PLL_OUTPUT_COUNTER|divclk}
 set mem_clocks  [get_clocks $clk_mem]
 set core_clocks [get_clocks [list $clk_if $clk_core]]
 set_max_delay -from $mem_clocks  -to $core_clocks 10

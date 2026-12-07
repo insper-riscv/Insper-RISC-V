@@ -132,7 +132,7 @@ begin
     ram_re_gated <= ram_rden and ram_en;
     ram_we_gated <= ram_wren and ram_en;
 
-    u_clock : entity work.clk_gen_3way
+    inst_clock : entity work.clk_gen_3way
         port map (
             i_clk  => i_clk,
             i_rst  => i_rst,
@@ -141,7 +141,7 @@ begin
             o_clk2 => pll_clk_wb
         );
 
-    u_core : entity work.core
+    inst_core : entity work.core
         port map (
             o_trap             => open,
             o_retire           => open,
@@ -172,7 +172,7 @@ begin
             i_ext_error        => ext_error
         );
 
-    u_boot_memory : entity work.rom_simulation
+    inst_boot_memory : entity work.rom_simulation
         generic map (
             rom_file => boot_memory_file, size_bytes => boot_memory_size_bytes
         )
@@ -184,7 +184,7 @@ begin
         );
 
     -- A ROM tem duas portas: instruções e dados de somente leitura
-    u_rom : entity work.rom_simulation
+    inst_rom : entity work.rom_simulation
         generic map (
             rom_file => rom_file, size_bytes => rom_size_bytes
         )
@@ -199,7 +199,7 @@ begin
             o_data2 => rom_data2
         );
 
-    u_ram : entity work.ram_simulation
+    inst_ram : entity work.ram_simulation
         generic map (
             size_bytes => ram_size_bytes, ram_file => ram_file
         )
@@ -229,7 +229,7 @@ begin
     begin
         uart_selected <= '1' when window_hit(ext_addr, UART_BASE, PERIPH_MASKS(UART_INDEX)) else '0';
 
-        u_uart : entity work.jtag_uart
+        inst_uart : entity work.jtag_uart
             port map (
                 i_clk       => pll_clk_idexmem,
                 i_rst       => i_rst,
@@ -251,7 +251,7 @@ begin
     end generate gen_uart;
 
     -- O núcleo lê o dado do barramento externo no ciclo seguinte ao pedido
-    p_uart_read : process (pll_clk_idexmem, i_rst) is
+    proc_uart_read : process (pll_clk_idexmem, i_rst) is
     begin
 
         if i_rst = '1' then
@@ -262,7 +262,7 @@ begin
             end if;
         end if;
 
-    end process p_uart_read;
+    end process proc_uart_read;
 
     ext_rdata <= uart_rdata_q;
 

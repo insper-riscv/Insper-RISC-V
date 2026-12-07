@@ -344,7 +344,7 @@ architecture behaviour of core_fpga_external_data is
 
 begin
 
-    u_pll : component sdram_platform_pll
+    inst_pll : component sdram_platform_pll
         port map (
             refclk   => clock_50,
             rst      => not fpga_reset_n,
@@ -389,7 +389,7 @@ begin
 
     end process;
 
-    u_core : entity work.core
+    inst_core : entity work.core
         generic map (
             tick_cycles  => 50,
             hpm_counters => hpm_counters,
@@ -437,7 +437,7 @@ begin
     -- Sem cache de instruções nem chip de FLASH, só a cache de dados conta eventos.
     hpm_ext_events <= '0' & dc_miss & '0';
 
-    u_boot_memory : entity work.boot_memory
+    inst_boot_memory : entity work.boot_memory
         generic map (
             size_bytes => BOOT_MEMORY_SIZE_BYTES
         )
@@ -451,7 +451,7 @@ begin
         );
 
     -- A FLASH, uma só cópia de duas portas: A para a busca, B para o dado do estágio MEM e para o carregador.
-    u_flash : entity work.flash
+    inst_flash : entity work.flash
         generic map (
             size_bytes => FLASH_STORAGE_BYTES
         )
@@ -470,7 +470,7 @@ begin
 
     -- O carregador da FLASH: com o núcleo parado, escreve a imagem pela porta B; com ele rodando, repassa o estágio
     -- MEM.
-    u_flash_loader : entity work.flash_loader
+    inst_flash_loader : entity work.flash_loader
         generic map (
             addr_width => log2_exact(FLASH_STORAGE_BYTES) - 2
         )
@@ -495,7 +495,7 @@ begin
             i_q_b         => flash_data2
         );
 
-    u_flash_jtag : entity work.flash_jtag_shell
+    inst_flash_jtag : entity work.flash_jtag_shell
         port map (
             o_cmd_tog    => flash_cmd_tog,
             o_op         => flash_op,
@@ -510,7 +510,7 @@ begin
     -- As últimas 4 KB da SDRAM guardam as palavras que o hospedeiro divide com o programa: nunca ficam na cache.
     dc_bypass <= '1' when m_addr(31 downto 12) = RAM_LAST_PAGE else '0';
 
-    u_dcache : entity work.dcache
+    inst_dcache : entity work.dcache
         generic map (
             size_bits     => DCACHE_SIZE_BITS,
             write_through => true,
@@ -548,7 +548,7 @@ begin
         );
 
     -- Porta externa do núcleo: o bit 31 em '0' é a SDRAM, em '1' a janela de periféricos.
-    u_interconnect : entity work.ext_interconnect
+    inst_interconnect : entity work.ext_interconnect
         generic map (
             periph_count  => PERIPH_COUNT,
             periph_bases  => addr_array_t(PERIPH_BASES),
@@ -590,7 +590,7 @@ begin
         );
 
     -- A UART cuja outra ponta é um hospedeiro no JTAG (UART_BASE).
-    u_jtag_uart : entity work.jtag_uart_shell
+    inst_jtag_uart : entity work.jtag_uart_shell
         port map (
             i_clk   => pll_clk_idexmem,
             i_rst   => core_reset,
@@ -602,7 +602,7 @@ begin
         );
 
     -- O display de sete segmentos e a porta do hospedeiro (DISPLAY_BASE).
-    u_display : entity work.seg_display_shell
+    inst_display : entity work.seg_display_shell
         port map (
             i_clk     => pll_clk_idexmem,
             i_rst     => core_reset,
@@ -624,7 +624,7 @@ begin
 
     -- A SDRAM: a ponte (clock do núcleo), o árbitro e o controlador (clock da SDRAM) e a porta de depuração.
     -- A porta de instruções do árbitro fica ociosa, porque a busca lê a FLASH.
-    u_sdram_bridge : entity work.sdram_cpu_bridge
+    inst_sdram_bridge : entity work.sdram_cpu_bridge
         port map (
             i_clk_cpu     => pll_clk_idexmem,
             i_rst_cpu     => core_reset,
@@ -654,7 +654,7 @@ begin
             i_c_rdata_x   => a_rdx
         );
 
-    u_sdram_arbiter : entity work.sdram_arbiter
+    inst_sdram_arbiter : entity work.sdram_arbiter
         port map (
             i_clk       => pll_clk_mem,
             i_rst       => rst_mem,
@@ -689,7 +689,7 @@ begin
             i_c_rdata_x => c_rdx
         );
 
-    u_sdram_debug : entity work.sdram_dbg_master
+    inst_sdram_debug : entity work.sdram_dbg_master
         port map (
             i_clk        => pll_clk_mem,
             i_rst        => rst_mem,
@@ -714,7 +714,7 @@ begin
 
     -- O índice 3 do Virtual JTAG fica com a porta de depuração da SDRAM: o 0 é do carregador da FLASH (que o Quartus
     -- numera sozinho, pelo menor índice livre) e o 1 e o 2 são da UART e do display.
-    u_sdram_jtag : entity work.sdram_jtag_shell
+    inst_sdram_jtag : entity work.sdram_jtag_shell
         generic map (
             instance_index => SDRAM_DEBUG_INSTANCE, auto_instance_index => "NO"
         )
@@ -746,7 +746,7 @@ begin
 
     rst_mem <= rst_sr(1);
 
-    u_sdram_ctrl : entity work.sdram_ctrl
+    inst_sdram_ctrl : entity work.sdram_ctrl
         -- Os pinos de dados passam por um registrador nas células de E/S (ver o projeto do Quartus); a fase do clock
         -- do pino DRAM_CLK faz o dado lido chegar a tempo, sem o clock extra que a simulação modela.
         generic map (
