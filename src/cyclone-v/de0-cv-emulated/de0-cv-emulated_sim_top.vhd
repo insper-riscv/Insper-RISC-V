@@ -26,8 +26,8 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.de0_cv_emulated_map_pkg.all;
-use work.config_pkg.addr_t;
-use work.config_pkg.word_t;
+use work.config_pkg.addr_st;
+use work.config_pkg.word_st;
 use work.config_pkg.XLEN;
 use work.config_pkg.ADDR_BITS;
 use work.interconnect_pkg.all;
@@ -93,7 +93,7 @@ entity rv32im_sdram_flash_emulated_sim_test is
         -- Índice de palavra lido direto do modelo do chip de SDRAM, para o testbench.
         i_dbg_word_addr  : in    std_logic_vector(23 downto 0) := (others => '0');
         -- Palavra do modelo do chip de SDRAM no índice de i_dbg_word_addr.
-        o_dbg_word_data  : out   word_t;
+        o_dbg_word_data  : out   word_st;
         -- Virtual JTAG da UART: clock TCK.
         i_uart_tck       : in    std_logic                     := '0';
         -- Virtual JTAG da UART: entrada de dados TDI.
@@ -124,32 +124,32 @@ architecture behaviour of rv32im_sdram_flash_emulated_sim_test is
     -- Pulso de retirada de uma instrução em EX, contado pelo testbench para medir os ciclos por instrução.
     signal core_retire     : std_logic;
     -- Causa da exceção sinalizada, no formato do mcause.
-    signal core_trap_cause : word_t;
+    signal core_trap_cause : word_st;
     -- PC da instrução que gerou a exceção sinalizada.
-    signal core_trap_pc    : word_t;
+    signal core_trap_pc    : word_st;
 
     -- Endereço de byte da busca de instrução do núcleo.
-    signal if_addr          : addr_t;
+    signal if_addr          : addr_st;
     -- Habilita de leitura da busca de instrução.
     signal if_rden          : std_logic;
     -- Palavra lida da BOOT_MEMORY.
-    signal boot_memory_data : word_t;
+    signal boot_memory_data : word_st;
     -- Palavra lida da FLASH pelo estágio IF.
-    signal flash_data       : word_t;
+    signal flash_data       : word_st;
 
     -- Endereço de byte da leitura de dado do estágio MEM na FLASH.
-    signal flash_addr2 : addr_t;
+    signal flash_addr2 : addr_st;
     -- Habilita da leitura de dado do estágio MEM na FLASH.
     signal flash_rden2 : std_logic;
     -- Palavra lida da FLASH pelo estágio MEM.
-    signal flash_data2 : word_t := (others => '0');
+    signal flash_data2 : word_st := (others => '0');
 
     -- RAM interna do núcleo: endereço.
-    signal ram_addr    : addr_t;
+    signal ram_addr    : addr_st;
     -- RAM interna do núcleo: dado de escrita.
-    signal ram_wdata   : word_t;
+    signal ram_wdata   : word_st;
     -- Dado lido da RAM interna do núcleo; sem RAM interna fica em zero.
-    signal ram_rdata   : word_t := (others => '0');   -- sem RAM dentro do FPGA
+    signal ram_rdata   : word_st := (others => '0');   -- sem RAM dentro do FPGA
     -- RAM interna do núcleo: habilita geral.
     signal ram_en      : std_logic;
     -- RAM interna do núcleo: habilita de escrita.
@@ -160,11 +160,11 @@ architecture behaviour of rv32im_sdram_flash_emulated_sim_test is
     signal ram_byteena : std_logic_vector(3 downto 0);
 
     -- Barramento externo do núcleo para a SDRAM: endereço.
-    signal sdram_addr    : addr_t;
+    signal sdram_addr    : addr_st;
     -- Barramento externo do núcleo para a SDRAM: dado de escrita.
-    signal sdram_wdata   : word_t;
+    signal sdram_wdata   : word_st;
     -- Barramento externo do núcleo para a SDRAM: dado lido.
-    signal sdram_rdata   : word_t;
+    signal sdram_rdata   : word_st;
     -- Barramento externo do núcleo para a SDRAM: habilita de bytes.
     signal sdram_byteena : std_logic_vector(3 downto 0);
     -- Barramento externo do núcleo para a SDRAM: habilita de leitura.
@@ -179,11 +179,11 @@ architecture behaviour of rv32im_sdram_flash_emulated_sim_test is
     signal mem_advance   : std_logic;
 
     -- Atrás do interconector: endereço de byte da SDRAM e das janelas de periféricos
-    signal m_addr         : addr_t;
+    signal m_addr         : addr_st;
     -- Saída do interconector para a SDRAM: dado de escrita.
-    signal m_wdata        : word_t;
+    signal m_wdata        : word_st;
     -- Saída do interconector para a SDRAM: dado lido.
-    signal m_rdata        : word_t;
+    signal m_rdata        : word_st;
     -- Saída do interconector para a SDRAM: habilita de bytes.
     signal m_byteena      : std_logic_vector(3 downto 0);
     -- Saída do interconector para a SDRAM: habilita de leitura.
@@ -197,7 +197,7 @@ architecture behaviour of rv32im_sdram_flash_emulated_sim_test is
     -- Linhas de interrupção dos periféricos para o PLIC; uma ausente fica em zero.
     signal irq_lines      : std_logic_vector(PLIC_N_SOURCES downto 1) := (others => '0');
     -- Janela de periféricos: dado de escrita.
-    signal p_wdata        : word_t;
+    signal p_wdata        : word_st;
     -- Janela de periféricos: habilita de bytes.
     signal p_byteena      : std_logic_vector(3 downto 0);
     -- Janela de periféricos: escrita, leitura.
@@ -236,7 +236,7 @@ architecture behaviour of rv32im_sdram_flash_emulated_sim_test is
     signal sdram_init    : std_logic;
 
     -- Busca de instrucao em SDRAM: cache de instrucoes no clock do IF
-    signal ic_data        : word_t;
+    signal ic_data        : word_st;
     -- Cache de instruções: acesso concluído.
     signal ic_ready       : std_logic;
     -- Cache de instruções: seleção de região.
@@ -246,7 +246,7 @@ architecture behaviour of rv32im_sdram_flash_emulated_sim_test is
     -- Pedido de flush da cache de dados que o FENCE.I do núcleo faz antes de invalidar a cache de instruções.
     signal dc_flush       : std_logic;
     -- Porta de memória da cache de instruções: endereço.
-    signal id_addr        : addr_t;
+    signal id_addr        : addr_st;
     -- Porta de memória da cache de instruções: habilita de leitura.
     signal id_rden        : std_logic;
     -- Porta de memória da cache de instruções: avanço para a próxima palavra da linha.
@@ -254,7 +254,7 @@ architecture behaviour of rv32im_sdram_flash_emulated_sim_test is
     -- Porta de memória da cache de instruções: acesso concluído.
     signal id_ready       : std_logic;
     -- Porta de memória da cache de instruções: dado lido.
-    signal id_rdata       : word_t;
+    signal id_rdata       : word_st;
     -- Porta de memória da cache de instruções: pedido de linha de cache.
     signal id_line        : std_logic;
     -- Porta de memória da cache de instruções: linha larga lida de 96 bits.
@@ -271,9 +271,9 @@ architecture behaviour of rv32im_sdram_flash_emulated_sim_test is
     signal hpm_ext_events : std_logic_vector(2 downto 0);
 
     -- Roteador da cache de instruções: lado da SDRAM (porta de instruções do sdram_system)
-    signal si_addr  : addr_t;
+    signal si_addr  : addr_st;
     -- Roteador de instruções, lado da SDRAM: dado de escrita.
-    signal si_wdata : word_t;
+    signal si_wdata : word_st;
     -- Roteador de instruções, lado da SDRAM: habilita de bytes.
     signal si_be    : std_logic_vector(3 downto 0);
     -- Roteador de instruções, lado da SDRAM: habilita de leitura, habilita de escrita, pedido de linha de cache, avanço
@@ -290,18 +290,18 @@ architecture behaviour of rv32im_sdram_flash_emulated_sim_test is
     -- Roteador de instruções, lado da SDRAM: linha larga de escrita de 96 bits.
     signal si_wdx   : std_logic_vector(3 * XLEN - 1 downto 0);
     -- Roteador de instruções, lado da SDRAM: dado lido.
-    signal si_rdata : word_t;
+    signal si_rdata : word_st;
     -- Roteador de instruções, lado da SDRAM: linha larga lida de 96 bits.
     signal si_rdx   : std_logic_vector(3 * XLEN - 1 downto 0);
 
     -- Cache de dados: lado da memória
     signal dc_bypass        : std_logic;
     -- Porta de memória da cache de dados: endereço, dado de escrita, dado lido.
-    signal dd_addr          : addr_t;
+    signal dd_addr          : addr_st;
     -- Porta de memória da cache de dados: dado de escrita.
-    signal dd_wdata         : word_t;
+    signal dd_wdata         : word_st;
     -- Porta de memória da cache de dados: dado lido.
-    signal dd_rdata         : word_t;
+    signal dd_rdata         : word_st;
     -- Porta de memória da cache de dados: habilita de bytes.
     signal dd_be            : std_logic_vector(3 downto 0);
     -- Porta de memória da cache de dados: habilita de leitura, habilita de escrita, pedido de linha de cache, avanço
@@ -322,11 +322,11 @@ architecture behaviour of rv32im_sdram_flash_emulated_sim_test is
     signal dc_done, dc_busy : std_logic;
 
     -- Roteador da cache de dados: lado da SDRAM (porta de dados do sdram_system)
-    signal sd_addr        : addr_t;
+    signal sd_addr        : addr_st;
     -- Roteador de dados, lado da SDRAM: dado de escrita.
-    signal sd_wdata       : word_t;
+    signal sd_wdata       : word_st;
     -- Roteador de dados, lado da SDRAM: dado lido.
-    signal sd_rdata       : word_t;
+    signal sd_rdata       : word_st;
     -- Roteador de dados, lado da SDRAM: habilita de bytes.
     signal sd_be          : std_logic_vector(3 downto 0);
     -- Roteador de dados, lado da SDRAM: habilita de leitura, habilita de escrita, pedido de linha de cache, avanço para
@@ -345,17 +345,17 @@ architecture behaviour of rv32im_sdram_flash_emulated_sim_test is
     signal sd_wdx, sd_rdx : std_logic_vector(3 * XLEN - 1 downto 0);
 
     -- Lado da FLASH dos dois roteadores, o árbitro e o chip
-    signal fa_addr                        : addr_t;
+    signal fa_addr                        : addr_st;
     -- Roteador A, lado da FLASH: dado lido.
-    signal fa_rdata                       : word_t;
+    signal fa_rdata                       : word_st;
     -- Roteador B, lado da FLASH: endereço.
-    signal fb_addr                        : addr_t;
+    signal fb_addr                        : addr_st;
     -- Roteador B, lado da FLASH: dado lido.
-    signal fb_rdata                       : word_t;
+    signal fb_rdata                       : word_st;
     -- Roteador C, lado da FLASH: endereço.
-    signal fc_addr                        : addr_t;
+    signal fc_addr                        : addr_st;
     -- Roteador C, lado da FLASH: dado lido.
-    signal fc_rdata                       : word_t;
+    signal fc_rdata                       : word_st;
     -- Roteador de instruções, lado da FLASH: habilita de leitura; Roteador de instruções, lado da FLASH: pedido de
     -- linha
     -- de cache; Roteador de instruções, lado da FLASH: avanço para a próxima palavra da linha; Roteador de instruções,
@@ -396,9 +396,9 @@ architecture behaviour of rv32im_sdram_flash_emulated_sim_test is
     -- Roteador C, lado da FLASH: linha larga lida de 96 bits.
     signal fc_rdx                         : std_logic_vector(3 * XLEN - 1 downto 0);
     -- Endereço de byte do pedido do árbitro ao chip de FLASH.
-    signal flash_mem_addr : addr_t;
+    signal flash_mem_addr : addr_st;
     -- Dado lido do armazenamento do chip de FLASH.
-    signal flash_mem_data : word_t;
+    signal flash_mem_data : word_st;
 
     -- Controlador de FLASH e chip de comandos (so com HAS_FLASH_CONTROLLER): comando, estado, buffer de pagina,
     -- porta B do armazenamento e invalidacao por regiao das duas caches.
@@ -412,25 +412,25 @@ architecture behaviour of rv32im_sdram_flash_emulated_sim_test is
     -- Controlador de FLASH: operação do comando.
     signal fl_cmd_op                     : std_logic_vector(2 downto 0);
     -- Controlador de FLASH: endereço do comando.
-    signal fl_cmd_addr                   : addr_t;
+    signal fl_cmd_addr                   : addr_st;
     -- Controlador de FLASH: índice de palavra do buffer de página.
     signal fl_buf_idx                    : std_logic_vector(5 downto 0);
     -- Controlador de FLASH: palavra do buffer de página.
-    signal fl_buf_data                   : word_t;
+    signal fl_buf_data                   : word_st;
     -- Controlador de FLASH: endereço da porta B do armazenamento, dado de escrita da porta B do armazenamento, dado
     -- lido
     -- da porta B do armazenamento.
-    signal fl_b_addr                     : addr_t := (others => '0');
+    signal fl_b_addr                     : addr_st := (others => '0');
     -- Controlador de FLASH: dado de escrita da porta B do armazenamento.
-    signal fl_b_wdata                    : word_t := (others => '0');
+    signal fl_b_wdata                    : word_st := (others => '0');
     -- Controlador de FLASH: dado lido da porta B do armazenamento.
-    signal fl_b_data                     : word_t := (others => '0');
+    signal fl_b_data                     : word_st := (others => '0');
     -- Controlador de FLASH: escrita na porta B do armazenamento.
     signal fl_b_we                       : std_logic                     := '0';
     -- Invalidação por região das caches: pulso de validade.
     signal fl_inval_valid                : std_logic                     := '0';
     -- Invalidação por região das caches: primeiro endereço, último endereço.
-    signal fl_inval_first, fl_inval_last : addr_t := (others => '0');
+    signal fl_inval_first, fl_inval_last : addr_st := (others => '0');
 
 begin
 

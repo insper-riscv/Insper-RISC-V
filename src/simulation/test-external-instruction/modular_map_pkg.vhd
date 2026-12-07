@@ -11,7 +11,7 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.config_pkg.ADDR_BITS;
-use work.config_pkg.addr_t;
+use work.config_pkg.addr_st;
 
 package modular_map_pkg is
 
@@ -89,7 +89,7 @@ package modular_map_pkg is
 	-- Periféricos estritos: o interconector termina com erro o acesso ao que sobra da janela depois dos registradores.
 	constant STRICT_PERIPH : boolean := true;
 	-- Tabela de endereços, um por periférico.
-	type periph_addr_array_t is array (natural range <>) of addr_t;
+	type periph_addr_array_t is array (natural range <>) of addr_st;
 
 	-- Base de cada periférico, na ordem de `peripherals`.
 	constant PERIPH_BASES : periph_addr_array_t(0 to PERIPH_COUNT - 1) := (

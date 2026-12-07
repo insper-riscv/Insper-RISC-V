@@ -21,9 +21,9 @@ entity ext_bus_system is
         i_rst : in    std_logic;
 
         -- Endereço do acesso.
-        i_addr        : in    addr_t;
+        i_addr        : in    addr_st;
         -- Dado de escrita.
-        i_wdata       : in    word_t;
+        i_wdata       : in    word_st;
         -- Habilita de bytes da escrita, um bit por byte.
         i_byteena     : in    std_logic_vector(3 downto 0);
         -- Pedido de leitura ('1' = lê).
@@ -37,12 +37,12 @@ entity ext_bus_system is
         -- Acesso concluído sem escravo que o atenda (falha de acesso), válido junto com o ready ('1').
         o_error       : out   std_logic;
         -- Dado lido.
-        o_rdata       : out   word_t;
+        o_rdata       : out   word_st;
 
         -- Lado da memória com ready próprio: endereço do acesso.
-        o_m_addr    : out   addr_t;
+        o_m_addr    : out   addr_st;
         -- Lado da memória com ready próprio: dado de escrita.
-        o_m_wdata   : out   word_t;
+        o_m_wdata   : out   word_st;
         -- Lado da memória com ready próprio: habilita de bytes da escrita.
         o_m_byteena : out   std_logic_vector(3 downto 0);
         -- Lado da memória com ready próprio: pedido de leitura, retido enquanto outro escravo está selecionado.
@@ -52,7 +52,7 @@ entity ext_bus_system is
         -- Lado da memória com ready próprio: acesso concluído ('1').
         i_m_ready   : in    std_logic;
         -- Lado da memória com ready próprio: dado lido.
-        i_m_rdata   : in    word_t;
+        i_m_rdata   : in    word_st;
 
         -- Clock da cadeia JTAG.
         i_jtag_tck       : in    std_logic                    := '0';
@@ -78,7 +78,7 @@ architecture rtl of ext_bus_system is
     -- Deslocamento de palavra dentro do periférico.
     signal p_addr    : std_logic_vector(13 downto 0);
     -- Dado de escrita aos periféricos.
-    signal p_wdata   : word_t;
+    signal p_wdata   : word_st;
     -- Habilita de bytes da escrita aos periféricos.
     signal p_byteena : std_logic_vector(3 downto 0);
     -- Pulso de escrita, um bit por periférico.

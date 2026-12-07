@@ -11,8 +11,8 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.internal_mem_map_pkg.all;
-use work.config_pkg.addr_t;
-use work.config_pkg.word_t;
+use work.config_pkg.addr_st;
+use work.config_pkg.word_st;
 use work.interconnect_pkg.all;
 
 entity rv32i3stage_core_sim_test is
@@ -77,38 +77,38 @@ architecture behaviour of rv32i3stage_core_sim_test is
     -- Pulso de retirada de uma instrução em EX, contado pelo testbench para medir os ciclos por instrução.
     signal core_retire     : std_logic;
     -- Causa da exceção sinalizada, no formato do mcause.
-    signal core_trap_cause : word_t;
+    signal core_trap_cause : word_st;
     -- PC da instrução que gerou a exceção sinalizada.
-    signal core_trap_pc    : word_t;
+    signal core_trap_pc    : word_st;
 
     -- IF stage: barramento UNICO compartilhado por BOOT_MEMORY e FLASH
     -- (ver rv32im_pipeline_core.vhd is_boot_memory_if/is_boot_memory_d) --
     -- ambas as ROM_simulation instancias abaixo recebem o MESMO
     -- if_addr/if_rden, cada uma devolvendo seu proprio dado.
-    signal if_addr          : addr_t;
+    signal if_addr          : addr_st;
     -- Habilitação de leitura da busca de instrução ('1' = lê).
     signal if_rden          : std_logic;
     -- Palavra de instrução lida da BOOT_MEMORY.
-    signal boot_memory_data : word_t;
+    signal boot_memory_data : word_st;
     -- Palavra de instrução lida da FLASH.
-    signal flash_data       : word_t;
+    signal flash_data       : word_st;
 
     -- Estagio MEM: segunda porta da FLASH, so' para o copy-loop de
     -- .data em boot_memory.S (ver rv32im_pipeline_core.vhd flash_addr2).
-    signal flash_addr2 : addr_t;
+    signal flash_addr2 : addr_st;
     -- Habilitação de leitura da segunda porta da FLASH ('1' = lê).
     signal flash_rden2 : std_logic;
     -- Palavra de dado lida da segunda porta da FLASH (estágio MEM).
-    signal flash_data2 : word_t;
+    signal flash_data2 : word_st;
 
     -- Endereço de byte do acesso à RAM do núcleo.
-    signal ram_addr         : addr_t;
+    signal ram_addr         : addr_st;
     -- Dado de escrita na RAM do núcleo.
-    signal ram_wdata        : word_t;
+    signal ram_wdata        : word_st;
     -- Dado lido da RAM entregue ao núcleo.
-    signal ram_rdata        : word_t;
+    signal ram_rdata        : word_st;
     -- Dado lido diretamente da memória RAM, antes de chegar ao núcleo.
-    signal ram_memory_rdata : word_t;
+    signal ram_memory_rdata : word_st;
     -- Habilitação geral da RAM do núcleo (estágio MEM).
     signal ram_en           : std_logic;
     -- Leitura da RAM habilitada pelo núcleo e pelo enable geral ('1' = lê).
@@ -138,11 +138,11 @@ architecture behaviour of rv32i3stage_core_sim_test is
     -- Leitura da UART ('1' = lê; janela selecionada e leitura do núcleo).
     signal uart_read     : std_logic;
     -- Dado lido da UART.
-    signal uart_rdata    : word_t;
+    signal uart_rdata    : word_st;
     -- Leitura da UART atrasada um ciclo, que acompanha a resposta registrada.
     signal uart_read_d   : std_logic;
     -- Dado lido da UART registrado, devolvido ao núcleo no ciclo seguinte.
-    signal uart_rdata_d  : word_t;
+    signal uart_rdata_d  : word_st;
 
     -- GPIO do motor mapeado em MOTOR_BASE.
     signal motor_selected : std_logic;
@@ -151,16 +151,16 @@ architecture behaviour of rv32i3stage_core_sim_test is
     -- Leitura do GPIO do motor ('1' = lê; janela selecionada e leitura do núcleo).
     signal motor_read     : std_logic;
     -- Dado lido dos registradores do GPIO do motor.
-    signal motor_rdata    : word_t;
+    signal motor_rdata    : word_st;
     -- Leitura do GPIO do motor atrasada um ciclo, que acompanha a resposta registrada.
     signal motor_read_d   : std_logic;
     -- Dado lido do GPIO do motor, estendido e registrado para o núcleo.
-    signal motor_rdata_d  : word_t;
+    signal motor_rdata_d  : word_st;
 
     -- Porta externa do core (enderecos com o bit 31 ou 30 em 1): UART e motor respondem aqui.
-    signal sdram_addr    : addr_t;
+    signal sdram_addr    : addr_st;
     -- Dado de escrita do barramento externo do núcleo.
-    signal sdram_wdata   : word_t;
+    signal sdram_wdata   : word_st;
     -- Habilitação de bytes da escrita no barramento externo.
     signal sdram_byteena : std_logic_vector(3 downto 0);
     -- Habilitação de leitura do barramento externo ('1' = lê).
@@ -168,7 +168,7 @@ architecture behaviour of rv32i3stage_core_sim_test is
     -- Habilitação de escrita do barramento externo ('1' = escreve).
     signal sdram_wren    : std_logic;
     -- Dado lido do barramento externo devolvido ao núcleo.
-    signal sdram_rdata   : word_t;
+    signal sdram_rdata   : word_st;
     -- O acesso externo do núcleo não cai em nenhuma janela atendida: falha de acesso.
     signal ext_error     : std_logic;
 

@@ -19,8 +19,8 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.utils_pkg.all;
 use work.external_data_map_pkg.all;
-use work.config_pkg.addr_t;
-use work.config_pkg.word_t;
+use work.config_pkg.addr_st;
+use work.config_pkg.word_st;
 use work.config_pkg.XLEN;
 use work.config_pkg.ADDR_BITS;
 use work.interconnect_pkg.all;
@@ -103,20 +103,20 @@ architecture behaviour of core_fpga_external_data is
     end component sdram_platform_pll;
 
     -- Endereço de busca de instrução do núcleo.
-    signal if_addr          : addr_t;
+    signal if_addr          : addr_st;
     -- Habilita de leitura da busca de instrução.
     signal if_rden          : std_logic;
     -- Palavra lida da BOOT_MEMORY.
-    signal boot_memory_data : word_t;
+    signal boot_memory_data : word_st;
     -- Palavra lida da porta A da FLASH, pelo estágio IF.
-    signal flash_data       : word_t;
+    signal flash_data       : word_st;
 
     -- Endereço de byte da leitura de dado do estágio MEM na FLASH.
-    signal flash_addr2 : addr_t;
+    signal flash_addr2 : addr_st;
     -- Habilita da leitura de dado do estágio MEM na FLASH.
     signal flash_rden2 : std_logic;
     -- Palavra lida da porta B da FLASH, pelo estágio MEM.
-    signal flash_data2 : word_t;
+    signal flash_data2 : word_st;
 
     -- Alternância de comando do carregador da FLASH, vinda do Virtual JTAG.
     signal flash_cmd_tog    : std_logic;
@@ -125,13 +125,13 @@ architecture behaviour of core_fpga_external_data is
     -- Endereço de palavra do comando do carregador.
     signal flash_cmd_addr   : std_logic_vector(23 downto 0);
     -- Dado do comando do carregador.
-    signal flash_cmd_data   : word_t;
+    signal flash_cmd_data   : word_st;
     -- Alternância de conclusão do carregador.
     signal flash_done_tog   : std_logic;
     -- Endereço da resposta do carregador.
     signal flash_rsp_addr   : std_logic_vector(23 downto 0);
     -- Dado da resposta do carregador.
-    signal flash_rsp_data   : word_t;
+    signal flash_rsp_data   : word_st;
     -- Status da resposta do carregador.
     signal flash_rsp_status : std_logic_vector(7 downto 0);
     -- Núcleo parado pelo carregador da FLASH.
@@ -143,14 +143,14 @@ architecture behaviour of core_fpga_external_data is
     -- Habilita de escrita da porta B da FLASH.
     signal flash_wren_b     : std_logic;
     -- Dado de escrita da porta B da FLASH.
-    signal flash_data_b     : word_t;
+    signal flash_data_b     : word_st;
 
     -- Porta de RAM interna do núcleo, sem uso nesta plataforma (a RAM é a SDRAM).
-    signal ram_addr    : addr_t;
+    signal ram_addr    : addr_st;
     -- Dado de escrita da RAM interna, sem uso.
-    signal ram_wdata   : word_t;
+    signal ram_wdata   : word_st;
     -- Dado lido da RAM interna, fixo em zero.
-    signal ram_rdata   : word_t := (others => '0');
+    signal ram_rdata   : word_st := (others => '0');
     -- Habilita da RAM interna, sem uso.
     signal ram_en      : std_logic;
     -- Habilita de escrita da RAM interna, sem uso.
@@ -171,11 +171,11 @@ architecture behaviour of core_fpga_external_data is
     -- A cache de dados não guarda a última página da SDRAM, onde o hospedeiro e o programa se encontram.
     signal dc_bypass      : std_logic;
     -- Endereço do lado da memória da cache de dados.
-    signal dd_addr        : addr_t;
+    signal dd_addr        : addr_st;
     -- Dado de escrita do lado da memória da cache de dados.
-    signal dd_wdata       : word_t;
+    signal dd_wdata       : word_st;
     -- Dado lido pelo lado da memória da cache de dados.
-    signal dd_rdata       : word_t;
+    signal dd_rdata       : word_st;
     -- Máscara de bytes do lado da memória da cache de dados.
     signal dd_be          : std_logic_vector(3 downto 0);
     -- Pedido de leitura da cache de dados à SDRAM.
@@ -198,11 +198,11 @@ architecture behaviour of core_fpga_external_data is
     signal dc_busy        : std_logic;
 
     -- Porta externa do núcleo: endereço.
-    signal sdram_addr    : addr_t;
+    signal sdram_addr    : addr_st;
     -- Porta externa do núcleo: dado de escrita.
-    signal sdram_wdata   : word_t;
+    signal sdram_wdata   : word_st;
     -- Porta externa do núcleo: dado lido.
-    signal sdram_rdata   : word_t;
+    signal sdram_rdata   : word_st;
     -- Porta externa do núcleo: máscara de bytes.
     signal sdram_byteena : std_logic_vector(3 downto 0);
     -- Porta externa do núcleo: leitura.
@@ -217,11 +217,11 @@ architecture behaviour of core_fpga_external_data is
     signal mem_advance   : std_logic;
 
     -- Atrás do interconector: endereço da SDRAM.
-    signal m_addr        : addr_t;
+    signal m_addr        : addr_st;
     -- Atrás do interconector: dado de escrita.
-    signal m_wdata       : word_t;
+    signal m_wdata       : word_st;
     -- Atrás do interconector: dado lido.
-    signal m_rdata       : word_t;
+    signal m_rdata       : word_st;
     -- Atrás do interconector: máscara de bytes.
     signal m_byteena     : std_logic_vector(3 downto 0);
     -- Atrás do interconector: leitura.
@@ -233,7 +233,7 @@ architecture behaviour of core_fpga_external_data is
     -- Janela de periféricos: endereço de registrador.
     signal p_addr        : std_logic_vector(13 downto 0);
     -- Janela de periféricos: dado de escrita.
-    signal p_wdata       : word_t;
+    signal p_wdata       : word_st;
     -- Janela de periféricos: máscara de bytes.
     signal p_byteena     : std_logic_vector(3 downto 0);
     -- Janela de periféricos: escrita por slot.
@@ -276,7 +276,7 @@ architecture behaviour of core_fpga_external_data is
     -- Mestre A: endereço de palavra do pedido.
     signal a_addr            : std_logic_vector(23 downto 0);
     -- Mestre A: dado de escrita e dado lido.
-    signal a_wdata, a_rdata  : word_t;
+    signal a_wdata, a_rdata  : word_st;
     -- Mestre A: habilita de bytes da escrita.
     signal a_be              : std_logic_vector(3 downto 0);
     -- Mestre B: alternância de pedido, alternância de confirmação e escrita.
@@ -288,7 +288,7 @@ architecture behaviour of core_fpga_external_data is
     -- Mestre B: endereço de palavra do pedido.
     signal b_addr            : std_logic_vector(23 downto 0);
     -- Mestre B: dado de escrita e dado lido.
-    signal b_wdata, b_rdata  : word_t;
+    signal b_wdata, b_rdata  : word_st;
     -- Mestre B: habilita de bytes da escrita.
     signal b_be              : std_logic_vector(3 downto 0);
     -- Comando do mestre de depuração vindo do Virtual JTAG.
@@ -298,7 +298,7 @@ architecture behaviour of core_fpga_external_data is
     -- Endereço de palavra do comando (d_addr) e da resposta (r_addr).
     signal d_addr,  r_addr   : std_logic_vector(23 downto 0);
     -- Dado do comando (d_data) e da resposta (r_data).
-    signal d_data,  r_data   : word_t;
+    signal d_data,  r_data   : word_st;
     -- Estado da resposta do mestre de depuração.
     signal r_status          : std_logic_vector(7 downto 0);
 
@@ -332,7 +332,7 @@ architecture behaviour of core_fpga_external_data is
     -- Lado do controlador: endereço de palavra do pedido.
     signal c_addr           : std_logic_vector(23 downto 0);
     -- Lado do controlador: dado de escrita e dado lido.
-    signal c_wdata, c_rdata : word_t;
+    signal c_wdata, c_rdata : word_st;
     -- Lado do controlador: habilita de bytes da escrita.
     signal c_be             : std_logic_vector(3 downto 0);
     -- Dado que o controlador põe no barramento da SDRAM (dq_out) e dado lido dele (dq_in).

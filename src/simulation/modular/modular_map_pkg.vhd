@@ -11,7 +11,7 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.config_pkg.ADDR_BITS;
-use work.config_pkg.addr_t;
+use work.config_pkg.addr_st;
 
 package modular_map_pkg is
 
@@ -89,45 +89,45 @@ package modular_map_pkg is
 	-- Periféricos estritos: o interconector termina com erro o acesso ao que sobra da janela depois dos registradores.
 	constant STRICT_PERIPH : boolean := true;
 	-- Tabela de endereços, um por periférico.
-	type periph_addr_array_t is array (natural range <>) of addr_t;
+	type periph_addr_array_t is array (natural range <>) of addr_st;
 
 	-- Endereço base do periférico TIMER.
-	constant TIMER_BASE : addr_t := std_logic_vector(resize(unsigned'(x"80000000"), ADDR_BITS));
+	constant TIMER_BASE : addr_st := std_logic_vector(resize(unsigned'(x"80000000"), ADDR_BITS));
 	-- Índice do periférico TIMER nas tabelas PERIPH_BASES e PERIPH_MASKS.
 	constant TIMER_INDEX : natural := 0;
 
 	-- Endereço base do periférico SWITCHES.
-	constant SWITCHES_BASE : addr_t := std_logic_vector(resize(unsigned'(x"90000000"), ADDR_BITS));
+	constant SWITCHES_BASE : addr_st := std_logic_vector(resize(unsigned'(x"90000000"), ADDR_BITS));
 	-- Índice do periférico SWITCHES nas tabelas PERIPH_BASES e PERIPH_MASKS.
 	constant SWITCHES_INDEX : natural := 1;
 
 	-- Endereço base do periférico KEYS.
-	constant KEYS_BASE : addr_t := std_logic_vector(resize(unsigned'(x"A0000000"), ADDR_BITS));
+	constant KEYS_BASE : addr_st := std_logic_vector(resize(unsigned'(x"A0000000"), ADDR_BITS));
 	-- Índice do periférico KEYS nas tabelas PERIPH_BASES e PERIPH_MASKS.
 	constant KEYS_INDEX : natural := 2;
 
 	-- Endereço base do periférico UART.
-	constant UART_BASE : addr_t := std_logic_vector(resize(unsigned'(x"B0000000"), ADDR_BITS));
+	constant UART_BASE : addr_st := std_logic_vector(resize(unsigned'(x"B0000000"), ADDR_BITS));
 	-- Índice do periférico UART nas tabelas PERIPH_BASES e PERIPH_MASKS.
 	constant UART_INDEX : natural := 3;
 
 	-- Endereço base do periférico UART_JTAG.
-	constant UART_JTAG_BASE : addr_t := std_logic_vector(resize(unsigned'(x"C0000000"), ADDR_BITS));
+	constant UART_JTAG_BASE : addr_st := std_logic_vector(resize(unsigned'(x"C0000000"), ADDR_BITS));
 	-- Índice do periférico UART_JTAG nas tabelas PERIPH_BASES e PERIPH_MASKS.
 	constant UART_JTAG_INDEX : natural := 4;
 
 	-- Endereço base do periférico DISPLAY.
-	constant DISPLAY_BASE : addr_t := std_logic_vector(resize(unsigned'(x"D0000000"), ADDR_BITS));
+	constant DISPLAY_BASE : addr_st := std_logic_vector(resize(unsigned'(x"D0000000"), ADDR_BITS));
 	-- Índice do periférico DISPLAY nas tabelas PERIPH_BASES e PERIPH_MASKS.
 	constant DISPLAY_INDEX : natural := 5;
 
 	-- Endereço base do periférico CLINT.
-	constant CLINT_BASE : addr_t := std_logic_vector(resize(unsigned'(x"E0000000"), ADDR_BITS));
+	constant CLINT_BASE : addr_st := std_logic_vector(resize(unsigned'(x"E0000000"), ADDR_BITS));
 	-- Índice do periférico CLINT nas tabelas PERIPH_BASES e PERIPH_MASKS.
 	constant CLINT_INDEX : natural := 6;
 
 	-- Endereço base do periférico PLIC.
-	constant PLIC_BASE : addr_t := std_logic_vector(resize(unsigned'(x"F0000000"), ADDR_BITS));
+	constant PLIC_BASE : addr_st := std_logic_vector(resize(unsigned'(x"F0000000"), ADDR_BITS));
 	-- Índice do periférico PLIC nas tabelas PERIPH_BASES e PERIPH_MASKS.
 	constant PLIC_INDEX : natural := 7;
 
