@@ -201,8 +201,8 @@ package doom_de2_115_map_pkg is
 	constant SD_EXT_POS : natural := 2;
 
 	-- Frequência do clock do controlador da SDRAM, em Hz.
-	constant SDRAM_CLOCK_HZ : positive := 100000000;
+	constant SDRAM_CLOCK_HZ : positive := 133333333;
 	-- Período desse clock, em picossegundos: a base da conversão dos tempos do chip em ciclos.
-	constant SDRAM_TCK_PS   : positive := 10000;
+	constant SDRAM_TCK_PS   : positive := 7500;
 
 end package doom_de2_115_map_pkg;

@@ -13,12 +13,22 @@ A plataforma `doom-de2-115` é a [doom](doom.md) na DE2-115 (Cyclone IV E `EP4CE
 | SDRAM da placa | 64 MB, um chip de 16 bits | 128 MB, dois chips de 16 bits em um barramento de 32 bits |
 | Byte do chip onde a FLASH começa | `0x3C01000` | `0x7C01000` |
 | Relógio do núcleo e da busca | 100 MHz | 100 MHz |
-| Relógio da SDRAM | 133,33 MHz, latência CAS 2 | 100 MHz, latência CAS 3 |
+| Relógio da SDRAM | 133,33 MHz, latência CAS 2 | 133,333 MHz, latência CAS 2 |
+| Fase do `DRAM_CLK` | 3750 ps, meio período | 5000 ps |
+| Memória interna `scratch` da cache de dados | 32 KiB em `0x43BE8000` | 64 KiB em `0x43BD0000` |
 | Cor da paleta do vídeo | 12 bits | 24 bits |
 | LEDs vermelhos e dígitos do display | 10 e 6 | 18 e 8 |
 | IDCODE | `02B050DD` | `020F70DD` |
 
 A FLASH ocupa os 4 MiB do topo dos 128 MB e a RAM os 60 MiB do começo, e o restante da SDRAM fica sem uso. O programa lê a largura da cor no registrador de formato do vídeo e monta a paleta de acordo.
+
+### 2.1. Relógio e fase da SDRAM
+
+A VCO do PLL roda a 800 MHz, e os degraus de fase do `DRAM_CLK` são múltiplos de 156,25 ps. A fase de 5000 ps é a menor que passa no teste da SDRAM na placa sem erro nos padrões, e a de 5625 ps também passa; as de 3750 ps e 4375 ps falham no setup de escrita ($-0{,}686$ ns e $-0{,}061$ ns) e no teste da placa.
+
+### 2.2. Memória interna `scratch` de 64 KiB
+
+O `scratch` de 64 KiB começa em `0x43BD0000`, porque a cache de dados exige a base múltipla do tamanho. A janela termina em `0x43BE0000`, abaixo do bloco de resultado em `0x43BFF000`. O ganho de tempo depende de o DOOM guardar o quadro nessa janela, o que o DOOM compilado com `FB_SCRATCH=1` faz. O build do DOOM para esta plataforma usa `FB_SCRATCH=1`; sem ele, a pilha em `0x43BEF000` fica fora da janela do `scratch` e o quadro continua na SDRAM.
 
 ## 3. Conectores
 
