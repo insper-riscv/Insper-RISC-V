@@ -40,7 +40,7 @@ profiles: ../../../Core/profiles/matrix.yaml
 
 # The memory model: the BOOT_MEMORY inside the core, the FLASH (the instructions) and the RAM (the data), the last two in the
 # SDRAM of the board behind the instruction cache (262144 bits, 32 KiB) and the data cache (262144 bits, 32 KiB, with a
-# write buffer of four words and an internal memory of 32 KiB, `scratch_kib` at `scratch_base`, inside the RAM, that the data cache
+# write buffer of four words and an internal memory of 64 KiB, `scratch_kib` at `scratch_base`, inside the RAM, that the data cache
 # serves in the time of a hit and that never reaches the SDRAM). The RAM keeps the chip addresses it always had (the WAD at
 # 0x40100000 is SDRAM byte 1 MiB); the FLASH is the 4 MiB at the top of the 128 MiB, from the SDRAM byte 124 MiB (`offset`).
 # The DOOM image (about 600 KiB of code, constants and initial data) is linked from 0x1000 and the core only reads it.
@@ -65,8 +65,8 @@ memory:
       cache:
         size_bits: 262144
         write_buffer: 4
-        scratch_kib: 32
-        scratch_base: 0x43BE8000
+        scratch_kib: 64
+        scratch_base: 0x43BD0000
 
 # Words at the top of RAM: the contract between the boot memory, the program and the host.
 reserved:
@@ -134,12 +134,12 @@ interrupts:
 # the PC will have in the next cycle (`early_fetch_addr` of the SoC, set by the generator when `fetch` equals `core`),
 # so the loop of the core through the instruction cache is made of whole cycles and the timing analysis is the real one,
 # with no dependence on the phase of a clock ahead. The target of a taken branch, a jump or a trap is fetched one cycle
-# later. `mem` is the clock of the SDRAM controller, on its own PLL output (100 MHz, 10000 ps, CAS latency 3, the phase of
-# DRAM_CLK from the board package); it must not be merged with `core`. `interrupts.clock_hz` is `clocks.core`.
+# later. `mem` is the clock of the SDRAM controller, on its own PLL output (133.333 MHz, 7500 ps, CAS latency 2, the phase of
+# DRAM_CLK 5000 ps, the step of the PLL being 156.25 ps); it must not be merged with `core`. `interrupts.clock_hz` is `clocks.core`.
 clocks:
   core:  {mhz: 100, phase_ps: 0}
   fetch: {mhz: 100, phase_ps: 0}
-  mem:   {mhz: 100}
+  mem:   {mhz: 133.333333, cas_latency: 2, pin_phase_ps: 5000}
 
 # The console is the JTAG UART (Virtual JTAG); the roles of inputs and outputs the platform wires.
 console: jtag
