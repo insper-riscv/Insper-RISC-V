@@ -1,0 +1,43 @@
+# The doom-de2-115 platform: the DOOM platform on the Terasic DE2-115 (Cyclone IV E), with the FLASH and the RAM in the
+# 128 MB SDRAM behind the caches, the VGA video, the PS/2 keyboard, the microSD socket and the console on the JTAG UART.
+# Only what differs from internal-mem is written here; the platform has no simulation top of its own (the one of the same
+# SoC and peripherals is the one of the doom platform).
+extends: ../../simulation/internal-mem/config.yaml
+
+toolchain:
+  specs: src/cyclone-iv-e/doom-de2-115/runtime/rv32im-fpga.specs
+
+# The addresses and the sizes come from the map of the platform (platform.yaml).
+memory_map: platform.yaml
+
+paths:
+  sources:
+    - src/cyclone-iv-e/doom-de2-115/runtime/_exit.c
+    - src/cyclone-iv-e/doom-de2-115/runtime/stdio.c
+  boot_memory: src/cyclone-iv-e/doom-de2-115/runtime/boot_memory.S
+  boot_memory_linker_script: src/cyclone-iv-e/doom-de2-115/runtime/boot_memory.ld
+
+emulator:
+  sources:
+    - src/cyclone-iv-e/doom-de2-115/runtime/spike_exit.S
+
+quartus:
+  # The project is written by `board generate` from platform.yaml and the board package (boards/de2-115), and `program`
+  # writes it before compiling: nothing under build/ is versioned.
+  generate: {platform: src/cyclone-iv-e/doom-de2-115/platform.yaml, out: build, boards_dir: Platform/boards,chips_dir: Memory/chips}
+  project_dir: build/doom-de2-115-de2-115
+  project_name: doom_de2_115_de2_115
+  sof_file: output_files/doom_de2_115_de2_115.sof
+  rom_mif_target: init.mif
+  boot_memory_mif_target: boot_memory_init.mif
+  # The device of the chain of the board, which the cable check compares with the IDCODE it reads.
+  jtag_device: '@1: 10CL120(Y|Z)/EP3C120/.. (0x020F70DD)'
+  # the host reaches the RAM (the SDRAM) through the debug port, not the memory editor
+  ram_backend: sdram_debug
+  # The FLASH is a window of the SDRAM with no memory editor instance: the host writes it through the debug port; the
+  # BOOT_MEMORY is written once by the full compile and the SDRAM is reached through the debug port (Virtual JTAG
+  # instance 3: the JTAG UART is 1, the display 2).
+  rom_mem_instances: []
+  rom_write_method: jtag_loader
+  sdram_debug_instance: 3
+  display_digits: 8
