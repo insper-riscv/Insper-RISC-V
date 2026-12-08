@@ -928,7 +928,7 @@ make generate-check
 
 ### 13.2. O que o CI roda
 
-O CI roda a cada push, em nove jobs, dentro da imagem `ci-vhdl` do Infra.
+O CI roda a cada push, em onze jobs, dentro da imagem `ci-vhdl` do Infra.
 
 | Job | O que confere |
 | :--- | :--- |
@@ -938,6 +938,8 @@ O CI roda a cada push, em nove jobs, dentro da imagem `ci-vhdl` do Infra.
 | `VHDL: Formal (yices)`, `VHDL: Formal (bitwuzla)`, `VHDL: Formal (abc-bmc3)` | A prova formal, uma vez por engine |
 | `VHDL: Formal` | Agrega os engines; é o check que o ruleset da branch exige |
 | `Python: Lint` | `ruff`, `pycodestyle`, `pydocstyle`, `pylint`, `pyright`, `pyrefly`, `deptry`, `complexipy`, `codeclone`, `semgrep` e `uv audit` sobre os arquivos Python |
+| `Repository: Guides` | `riscv-tools check-guides` sobre o Markdown e os scripts Bash (`lint.yml`) |
+| `Repository: Tree` | `riscv-tools check-tree --kind top` (`tree.yml`) |
 
 Uma plataforma nova entra nesses jobs pelas listas do passo 4.4: o `make paths` confere os arquivos dela, o `make check` elabora o topo e o `make unit-tests` roda o teste dela e confere o mapa.
 

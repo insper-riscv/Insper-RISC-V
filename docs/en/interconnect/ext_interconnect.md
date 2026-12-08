@@ -142,7 +142,7 @@ Two rules keep the netlists free of warnings.
 1. A signal exposed as `dbg_<signal>` that GHDL removed from the netlist (because a mutant took away its only reader) is tied to zero, never left without a driver, since a wire without a driver is free and could make a property fail without the defect being the cause.
 2. `ext_interconnect.vhd` is analyzed without any file of a submodule, so no Quartus attribute reaches the netlist. If a future proof needs a file with `altera_attribute`, the formal netlist must be generated from a copy without that attribute.
 
-The tests of the guard are in `formal/aggregate_test.sh`, which injects a warning into GHDL and into `sby` of a real run and requires it to fail.
+The tests of the guard are in `formal/guard_test.sh`, which injects a warning into GHDL and into `sby` of a real run and requires it to fail.
 
 ---
 

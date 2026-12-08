@@ -11,10 +11,10 @@ host="$(hostname -s)"
 
 # Dispositivo representativo de cada família (o de uma placa do laboratório).
 declare -A dispositivo=(
-  ["Cyclone V"]="5CEBA4F23C7"          # DE0-CV
-  ["Cyclone IV E"]="EP4CE115F29C7"     # DE2-115
-  ["MAX 10"]="10M50DAF484C7G"          # DE10-Lite
-  ["Cyclone 10 LP"]="10CL016YU256C8G"  # MKR Vidor 4000
+  ["Cyclone V"]="5CEBA4F23C7"         # DE0-CV
+  ["Cyclone IV E"]="EP4CE115F29C7"    # DE2-115
+  ["MAX 10"]="10M50DAF484C7G"         # DE10-Lite
+  ["Cyclone 10 LP"]="10CL016YU256C8G" # MKR Vidor 4000
 )
 familias=("$@")
 [ "${#familias[@]}" -gt 0 ] || familias=("Cyclone V" "Cyclone IV E" "MAX 10" "Cyclone 10 LP")
@@ -31,6 +31,6 @@ for familia in "${familias[@]}"; do
       (cd "$pasta" && quartus_cdb -t "$aqui/m0_atoms.tcl" >atomos.log 2>&1 || true)
       case "$caso" in pll_*) (cd "$pasta" && quartus_sta -t "$aqui/m0_clocks.tcl" >relogios.log 2>&1 || true) ;; esac
     fi
-    echo "$(cat "$pasta/resultado.txt" 2>/dev/null || echo "RESULTADO $caso \"$familia\" ${dispositivo[$familia]} SEM-RESULTADO")"
+    cat "$pasta/resultado.txt" 2>/dev/null || echo "RESULTADO $caso \"$familia\" ${dispositivo[$familia]} SEM-RESULTADO"
   done
 done

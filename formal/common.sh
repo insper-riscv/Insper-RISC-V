@@ -4,7 +4,7 @@
 
 # The only warnings accepted, and only from the abc-bmc3 engine: the three messages of ABC about the undriven clock
 # of the property module, the undriven bits and the outputs read as constraints.
-abc_notes='aig: Warning: Treating undriven bit props\.\\clk like \$anyseq\.$|aig: Warning: Treating a total of [0-9]+ undriven bits in props like \$anyseq\.$|engine_0: Warning: The last ([0-9]+ outputs are|output is) interpreted as (a )?constraints?\.$'
+abc_notes='aig: Warning: Treating undriven bit props\.\\clk like [$]anyseq\.$|aig: Warning: Treating a total of [0-9]+ undriven bits in props like [$]anyseq\.$|engine_0: Warning: The last ([0-9]+ outputs are|output is) interpreted as (a )?constraints?\.$'
 
 # warnings_in <log> [label]: prints every warning of a tool log as <label>:<line>: <text> (the label is the log by
 # default), and nothing when there is none. A warning is a diagnostic: the word "warning" or "warnings", in any case,
@@ -16,7 +16,7 @@ warnings_in() {
   local ignore='^$^'
   # Only the log of the abc-bmc3 engine (never GHDL's output) may carry these ABC messages, which come from the way ABC
   # reads the netlist and cannot be removed from the design; any other message, in any engine, still fails.
-  [ "$engine" = abc-bmc3 ] && [ "${2:-}" != ghdl ] && ignore="$abc_notes"
+  [ "${engine:-}" = abc-bmc3 ] && [ "${2:-}" != ghdl ] && ignore="$abc_notes"
   ignore="$ignore" awk -v label="${2:-$1}" '
     BEGIN { ignore = ENVIRON["ignore"] }
     { l = tolower($0) }
@@ -29,7 +29,7 @@ warnings_in() {
 ghdl_run() {
   local err rc=0 w
   err="$(mktemp)"
-  ghdl "$@" 2> "$err" || rc=$?
+  ghdl "$@" 2>"$err" || rc=$?
   cat "$err" >&2
   w="$(warnings_in "$err" ghdl)"
   rm -f "$err"

@@ -142,7 +142,7 @@ Duas regras mantêm as netlists sem aviso.
 1. Um sinal exposto como `dbg_<sinal>` que o GHDL removeu da netlist (porque um mutante tirou o único leitor) é ligado a zero, nunca deixado sem driver, pois um fio sem driver é livre e podia fazer uma propriedade falhar sem que o defeito fosse a causa.
 2. O `ext_interconnect.vhd` é analisado sem nenhum arquivo de submódulo, então nenhum atributo do Quartus chega à netlist. Se uma prova futura precisar de um arquivo com `altera_attribute`, a netlist formal deve ser gerada de uma cópia sem esse atributo.
 
-Os testes da guarda estão em `formal/aggregate_test.sh`, que injeta um aviso no GHDL e no `sby` de uma execução real e exige que ela falhe.
+Os testes da guarda estão em `formal/guard_test.sh`, que injeta um aviso no GHDL e no `sby` de uma execução real e exige que ela falhe.
 
 ---
 
