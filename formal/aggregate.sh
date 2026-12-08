@@ -67,11 +67,15 @@ awk -F'\t' '
     printf "\n%d proofs, %d engines, %d failed\n", n_ids, n_engines, failed
     exit(failed > 0 ? 1 : 0)
   }
-' $files > "$report" && status=0 || status=$?
+' $files >"$report" && status=0 || status=$?
 
 cat "$report"
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
-  { echo "### formal"; echo; cat "$report"; } >> "$GITHUB_STEP_SUMMARY"
+  {
+    echo "### formal"
+    echo
+    cat "$report"
+  } >>"$GITHUB_STEP_SUMMARY"
 fi
 if [ "$status" -ne 0 ]; then
   echo "formal: FAILED (some proof has no answer, or the engines disagree, or they differ from the wanted verdict)" >&2
