@@ -19,8 +19,8 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.utils_pkg.all;
 use work.external_data_map_pkg.all;
-use work.config_pkg.addr_t;
-use work.config_pkg.word_t;
+use work.config_pkg.addr_st;
+use work.config_pkg.word_st;
 use work.config_pkg.XLEN;
 use work.config_pkg.ADDR_BITS;
 use work.interconnect_pkg.all;
@@ -103,20 +103,20 @@ architecture behaviour of core_fpga_external_data is
     end component sdram_platform_pll;
 
     -- Endereço de busca de instrução do núcleo.
-    signal if_addr          : addr_t;
+    signal if_addr          : addr_st;
     -- Habilita de leitura da busca de instrução.
     signal if_rden          : std_logic;
     -- Palavra lida da BOOT_MEMORY.
-    signal boot_memory_data : word_t;
+    signal boot_memory_data : word_st;
     -- Palavra lida da porta A da FLASH, pelo estágio IF.
-    signal flash_data       : word_t;
+    signal flash_data       : word_st;
 
     -- Endereço de byte da leitura de dado do estágio MEM na FLASH.
-    signal flash_addr2 : addr_t;
+    signal flash_addr2 : addr_st;
     -- Habilita da leitura de dado do estágio MEM na FLASH.
     signal flash_rden2 : std_logic;
     -- Palavra lida da porta B da FLASH, pelo estágio MEM.
-    signal flash_data2 : word_t;
+    signal flash_data2 : word_st;
 
     -- Alternância de comando do carregador da FLASH, vinda do Virtual JTAG.
     signal flash_cmd_tog    : std_logic;
@@ -125,13 +125,13 @@ architecture behaviour of core_fpga_external_data is
     -- Endereço de palavra do comando do carregador.
     signal flash_cmd_addr   : std_logic_vector(23 downto 0);
     -- Dado do comando do carregador.
-    signal flash_cmd_data   : word_t;
+    signal flash_cmd_data   : word_st;
     -- Alternância de conclusão do carregador.
     signal flash_done_tog   : std_logic;
     -- Endereço da resposta do carregador.
     signal flash_rsp_addr   : std_logic_vector(23 downto 0);
     -- Dado da resposta do carregador.
-    signal flash_rsp_data   : word_t;
+    signal flash_rsp_data   : word_st;
     -- Status da resposta do carregador.
     signal flash_rsp_status : std_logic_vector(7 downto 0);
     -- Núcleo parado pelo carregador da FLASH.
@@ -143,14 +143,14 @@ architecture behaviour of core_fpga_external_data is
     -- Habilita de escrita da porta B da FLASH.
     signal flash_wren_b     : std_logic;
     -- Dado de escrita da porta B da FLASH.
-    signal flash_data_b     : word_t;
+    signal flash_data_b     : word_st;
 
     -- Porta de RAM interna do núcleo, sem uso nesta plataforma (a RAM é a SDRAM).
-    signal ram_addr    : addr_t;
+    signal ram_addr    : addr_st;
     -- Dado de escrita da RAM interna, sem uso.
-    signal ram_wdata   : word_t;
+    signal ram_wdata   : word_st;
     -- Dado lido da RAM interna, fixo em zero.
-    signal ram_rdata   : word_t := (others => '0');
+    signal ram_rdata   : word_st := (others => '0');
     -- Habilita da RAM interna, sem uso.
     signal ram_en      : std_logic;
     -- Habilita de escrita da RAM interna, sem uso.
@@ -171,11 +171,11 @@ architecture behaviour of core_fpga_external_data is
     -- A cache de dados não guarda a última página da SDRAM, onde o hospedeiro e o programa se encontram.
     signal dc_bypass      : std_logic;
     -- Endereço do lado da memória da cache de dados.
-    signal dd_addr        : addr_t;
+    signal dd_addr        : addr_st;
     -- Dado de escrita do lado da memória da cache de dados.
-    signal dd_wdata       : word_t;
+    signal dd_wdata       : word_st;
     -- Dado lido pelo lado da memória da cache de dados.
-    signal dd_rdata       : word_t;
+    signal dd_rdata       : word_st;
     -- Máscara de bytes do lado da memória da cache de dados.
     signal dd_be          : std_logic_vector(3 downto 0);
     -- Pedido de leitura da cache de dados à SDRAM.
@@ -198,11 +198,11 @@ architecture behaviour of core_fpga_external_data is
     signal dc_busy        : std_logic;
 
     -- Porta externa do núcleo: endereço.
-    signal sdram_addr    : addr_t;
+    signal sdram_addr    : addr_st;
     -- Porta externa do núcleo: dado de escrita.
-    signal sdram_wdata   : word_t;
+    signal sdram_wdata   : word_st;
     -- Porta externa do núcleo: dado lido.
-    signal sdram_rdata   : word_t;
+    signal sdram_rdata   : word_st;
     -- Porta externa do núcleo: máscara de bytes.
     signal sdram_byteena : std_logic_vector(3 downto 0);
     -- Porta externa do núcleo: leitura.
@@ -217,11 +217,11 @@ architecture behaviour of core_fpga_external_data is
     signal mem_advance   : std_logic;
 
     -- Atrás do interconector: endereço da SDRAM.
-    signal m_addr        : addr_t;
+    signal m_addr        : addr_st;
     -- Atrás do interconector: dado de escrita.
-    signal m_wdata       : word_t;
+    signal m_wdata       : word_st;
     -- Atrás do interconector: dado lido.
-    signal m_rdata       : word_t;
+    signal m_rdata       : word_st;
     -- Atrás do interconector: máscara de bytes.
     signal m_byteena     : std_logic_vector(3 downto 0);
     -- Atrás do interconector: leitura.
@@ -233,7 +233,7 @@ architecture behaviour of core_fpga_external_data is
     -- Janela de periféricos: endereço de registrador.
     signal p_addr        : std_logic_vector(13 downto 0);
     -- Janela de periféricos: dado de escrita.
-    signal p_wdata       : word_t;
+    signal p_wdata       : word_st;
     -- Janela de periféricos: máscara de bytes.
     signal p_byteena     : std_logic_vector(3 downto 0);
     -- Janela de periféricos: escrita por slot.
@@ -276,7 +276,7 @@ architecture behaviour of core_fpga_external_data is
     -- Mestre A: endereço de palavra do pedido.
     signal a_addr            : std_logic_vector(23 downto 0);
     -- Mestre A: dado de escrita e dado lido.
-    signal a_wdata, a_rdata  : word_t;
+    signal a_wdata, a_rdata  : word_st;
     -- Mestre A: habilita de bytes da escrita.
     signal a_be              : std_logic_vector(3 downto 0);
     -- Mestre B: alternância de pedido, alternância de confirmação e escrita.
@@ -288,7 +288,7 @@ architecture behaviour of core_fpga_external_data is
     -- Mestre B: endereço de palavra do pedido.
     signal b_addr            : std_logic_vector(23 downto 0);
     -- Mestre B: dado de escrita e dado lido.
-    signal b_wdata, b_rdata  : word_t;
+    signal b_wdata, b_rdata  : word_st;
     -- Mestre B: habilita de bytes da escrita.
     signal b_be              : std_logic_vector(3 downto 0);
     -- Comando do mestre de depuração vindo do Virtual JTAG.
@@ -298,7 +298,7 @@ architecture behaviour of core_fpga_external_data is
     -- Endereço de palavra do comando (d_addr) e da resposta (r_addr).
     signal d_addr,  r_addr   : std_logic_vector(23 downto 0);
     -- Dado do comando (d_data) e da resposta (r_data).
-    signal d_data,  r_data   : word_t;
+    signal d_data,  r_data   : word_st;
     -- Estado da resposta do mestre de depuração.
     signal r_status          : std_logic_vector(7 downto 0);
 
@@ -332,7 +332,7 @@ architecture behaviour of core_fpga_external_data is
     -- Lado do controlador: endereço de palavra do pedido.
     signal c_addr           : std_logic_vector(23 downto 0);
     -- Lado do controlador: dado de escrita e dado lido.
-    signal c_wdata, c_rdata : word_t;
+    signal c_wdata, c_rdata : word_st;
     -- Lado do controlador: habilita de bytes da escrita.
     signal c_be             : std_logic_vector(3 downto 0);
     -- Dado que o controlador põe no barramento da SDRAM (dq_out) e dado lido dele (dq_in).
@@ -344,7 +344,7 @@ architecture behaviour of core_fpga_external_data is
 
 begin
 
-    u_pll : component sdram_platform_pll
+    inst_pll : component sdram_platform_pll
         port map (
             refclk   => clock_50,
             rst      => not fpga_reset_n,
@@ -389,7 +389,7 @@ begin
 
     end process;
 
-    u_core : entity work.core
+    inst_core : entity work.core
         generic map (
             tick_cycles  => 50,
             hpm_counters => hpm_counters,
@@ -437,7 +437,7 @@ begin
     -- Sem cache de instruções nem chip de FLASH, só a cache de dados conta eventos.
     hpm_ext_events <= '0' & dc_miss & '0';
 
-    u_boot_memory : entity work.boot_memory
+    inst_boot_memory : entity work.boot_memory
         generic map (
             size_bytes => BOOT_MEMORY_SIZE_BYTES
         )
@@ -451,7 +451,7 @@ begin
         );
 
     -- A FLASH, uma só cópia de duas portas: A para a busca, B para o dado do estágio MEM e para o carregador.
-    u_flash : entity work.flash
+    inst_flash : entity work.flash
         generic map (
             size_bytes => FLASH_STORAGE_BYTES
         )
@@ -470,7 +470,7 @@ begin
 
     -- O carregador da FLASH: com o núcleo parado, escreve a imagem pela porta B; com ele rodando, repassa o estágio
     -- MEM.
-    u_flash_loader : entity work.flash_loader
+    inst_flash_loader : entity work.flash_loader
         generic map (
             addr_width => log2_exact(FLASH_STORAGE_BYTES) - 2
         )
@@ -495,7 +495,7 @@ begin
             i_q_b         => flash_data2
         );
 
-    u_flash_jtag : entity work.flash_jtag_shell
+    inst_flash_jtag : entity work.flash_jtag_shell
         port map (
             o_cmd_tog    => flash_cmd_tog,
             o_op         => flash_op,
@@ -510,7 +510,7 @@ begin
     -- As últimas 4 KB da SDRAM guardam as palavras que o hospedeiro divide com o programa: nunca ficam na cache.
     dc_bypass <= '1' when m_addr(31 downto 12) = RAM_LAST_PAGE else '0';
 
-    u_dcache : entity work.dcache
+    inst_dcache : entity work.dcache
         generic map (
             size_bits     => DCACHE_SIZE_BITS,
             write_through => true,
@@ -548,7 +548,7 @@ begin
         );
 
     -- Porta externa do núcleo: o bit 31 em '0' é a SDRAM, em '1' a janela de periféricos.
-    u_interconnect : entity work.ext_interconnect
+    inst_interconnect : entity work.ext_interconnect
         generic map (
             periph_count  => PERIPH_COUNT,
             periph_bases  => addr_array_t(PERIPH_BASES),
@@ -590,7 +590,7 @@ begin
         );
 
     -- A UART cuja outra ponta é um hospedeiro no JTAG (UART_BASE).
-    u_jtag_uart : entity work.jtag_uart_shell
+    inst_jtag_uart : entity work.jtag_uart_shell
         port map (
             i_clk   => pll_clk_idexmem,
             i_rst   => core_reset,
@@ -602,7 +602,7 @@ begin
         );
 
     -- O display de sete segmentos e a porta do hospedeiro (DISPLAY_BASE).
-    u_display : entity work.seg_display_shell
+    inst_display : entity work.seg_display_shell
         port map (
             i_clk     => pll_clk_idexmem,
             i_rst     => core_reset,
@@ -624,7 +624,7 @@ begin
 
     -- A SDRAM: a ponte (clock do núcleo), o árbitro e o controlador (clock da SDRAM) e a porta de depuração.
     -- A porta de instruções do árbitro fica ociosa, porque a busca lê a FLASH.
-    u_sdram_bridge : entity work.sdram_cpu_bridge
+    inst_sdram_bridge : entity work.sdram_cpu_bridge
         port map (
             i_clk_cpu     => pll_clk_idexmem,
             i_rst_cpu     => core_reset,
@@ -654,7 +654,7 @@ begin
             i_c_rdata_x   => a_rdx
         );
 
-    u_sdram_arbiter : entity work.sdram_arbiter
+    inst_sdram_arbiter : entity work.sdram_arbiter
         port map (
             i_clk       => pll_clk_mem,
             i_rst       => rst_mem,
@@ -689,7 +689,7 @@ begin
             i_c_rdata_x => c_rdx
         );
 
-    u_sdram_debug : entity work.sdram_dbg_master
+    inst_sdram_debug : entity work.sdram_dbg_master
         port map (
             i_clk        => pll_clk_mem,
             i_rst        => rst_mem,
@@ -714,7 +714,7 @@ begin
 
     -- O índice 3 do Virtual JTAG fica com a porta de depuração da SDRAM: o 0 é do carregador da FLASH (que o Quartus
     -- numera sozinho, pelo menor índice livre) e o 1 e o 2 são da UART e do display.
-    u_sdram_jtag : entity work.sdram_jtag_shell
+    inst_sdram_jtag : entity work.sdram_jtag_shell
         generic map (
             instance_index => SDRAM_DEBUG_INSTANCE, auto_instance_index => "NO"
         )
@@ -746,7 +746,7 @@ begin
 
     rst_mem <= rst_sr(1);
 
-    u_sdram_ctrl : entity work.sdram_ctrl
+    inst_sdram_ctrl : entity work.sdram_ctrl
         -- Os pinos de dados passam por um registrador nas células de E/S (ver o projeto do Quartus); a fase do clock
         -- do pino DRAM_CLK faz o dado lido chegar a tempo, sem o clock extra que a simulação modela.
         generic map (

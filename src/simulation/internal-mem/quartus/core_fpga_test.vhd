@@ -12,8 +12,8 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.utils_pkg.all;
 use work.internal_mem_map_pkg.all;
-use work.config_pkg.addr_t;
-use work.config_pkg.word_t;
+use work.config_pkg.addr_st;
+use work.config_pkg.word_st;
 use work.interconnect_pkg.all;
 
 entity core_fpga_test is
@@ -43,22 +43,22 @@ architecture behaviour of core_fpga_test is
 
     -- IF stage: barramento unico compartilhado por BOOT_MEMORY e FLASH
     -- (ver rv32im_pipeline_core.vhd is_boot_memory_if/is_boot_memory_d)
-    signal if_addr          : addr_t;
+    signal if_addr          : addr_st;
     -- Habilitação de leitura da busca de instrução ('1' = lê).
     signal if_rden          : std_logic;
     -- Palavra de instrução lida da BOOT_MEMORY.
-    signal boot_memory_data : word_t;
+    signal boot_memory_data : word_st;
     -- Palavra de instrução lida da FLASH.
-    signal flash_data       : word_t;
+    signal flash_data       : word_st;
 
     -- Estagio MEM: leitura da FLASH como dado, para o copy-loop de .data
     -- em boot_memory.S (ver rv32im_pipeline_core.vhd flash_addr2). E' a porta B
     -- da unica copia da FLASH, que o carregador JTAG assume com o core parado.
-    signal flash_addr2 : addr_t;
+    signal flash_addr2 : addr_st;
     -- Habilitação de leitura da segunda porta da FLASH ('1' = lê).
     signal flash_rden2 : std_logic;
     -- Palavra de dado lida da segunda porta da FLASH (estágio MEM).
-    signal flash_data2 : word_t;
+    signal flash_data2 : word_st;
 
     -- Carregador da FLASH: sinais entre a porta JTAG e o carregador.
     signal flash_cmd_tog    : std_logic;
@@ -67,13 +67,13 @@ architecture behaviour of core_fpga_test is
     -- Endereço do comando enviado ao carregador da FLASH pelo JTAG.
     signal flash_cmd_addr   : std_logic_vector(23 downto 0);
     -- Dado do comando enviado ao carregador da FLASH pelo JTAG.
-    signal flash_cmd_data   : word_t;
+    signal flash_cmd_data   : word_st;
     -- Toggle de conclusão do comando, do carregador para o JTAG.
     signal flash_done_tog   : std_logic;
     -- Endereço da resposta do carregador da FLASH.
     signal flash_rsp_addr   : std_logic_vector(23 downto 0);
     -- Dado da resposta do carregador da FLASH.
-    signal flash_rsp_data   : word_t;
+    signal flash_rsp_data   : word_st;
     -- Status da resposta do carregador da FLASH.
     signal flash_rsp_status : std_logic_vector(7 downto 0);
     -- Core parado pelo carregador: entra no reset do core.
@@ -85,7 +85,7 @@ architecture behaviour of core_fpga_test is
     -- Habilitação de escrita da porta B da FLASH ('1' = escreve).
     signal flash_wren_b     : std_logic;
     -- Dado de escrita da porta B da FLASH, vindo do carregador.
-    signal flash_data_b     : word_t;
+    signal flash_data_b     : word_st;
 
     -- O In-System Memory Content Editor (JTAG) da RAM a endereça como um vetor
     -- iniciado em zero e relativo a memory.ram_base (ver a docstring de
@@ -109,11 +109,11 @@ architecture behaviour of core_fpga_test is
     signal   ram_word_addr : unsigned(log2_exact(RAM_STORAGE_BYTES) - 3 downto 0);
 
     -- Endereço de byte do acesso à RAM do núcleo.
-    signal ram_addr    : addr_t;
+    signal ram_addr    : addr_st;
     -- Dado de escrita na RAM do núcleo.
-    signal ram_wdata   : word_t;
+    signal ram_wdata   : word_st;
     -- Dado lido da RAM entregue ao núcleo.
-    signal ram_rdata   : word_t;
+    signal ram_rdata   : word_st;
     -- Habilitação geral da RAM do núcleo (estágio MEM).
     signal ram_en      : std_logic;
     -- Habilitação de escrita da RAM do núcleo ('1' = escreve).
@@ -148,11 +148,11 @@ architecture behaviour of core_fpga_test is
     -- Leitura da UART ('1' = lê; janela selecionada e leitura do núcleo).
     signal uart_read     : std_logic;
     -- Dado lido da UART.
-    signal uart_rdata    : word_t;
+    signal uart_rdata    : word_st;
     -- Leitura da UART atrasada um ciclo, que acompanha a resposta registrada.
     signal uart_read_d   : std_logic;
     -- Dado lido da UART registrado, devolvido ao núcleo no ciclo seguinte.
-    signal uart_rdata_d  : word_t;
+    signal uart_rdata_d  : word_st;
 
     -- GPIO do motor mapeado em MOTOR_BASE.
     signal motor_selected : std_logic;
@@ -161,18 +161,18 @@ architecture behaviour of core_fpga_test is
     -- Leitura do GPIO do motor ('1' = lê; janela selecionada e leitura do núcleo).
     signal motor_read     : std_logic;
     -- Dado lido dos registradores do GPIO do motor.
-    signal motor_rdata    : word_t;
+    signal motor_rdata    : word_st;
     -- Leitura do GPIO do motor atrasada um ciclo, que acompanha a resposta registrada.
     signal motor_read_d   : std_logic;
     -- Dado lido do GPIO do motor, estendido e registrado para o núcleo.
-    signal motor_rdata_d  : word_t;
+    signal motor_rdata_d  : word_st;
 
     -- Porta externa do core, usada pela janela de periféricos.
-    signal sdram_addr    : addr_t;
+    signal sdram_addr    : addr_st;
     -- Dado de escrita do barramento externo do núcleo.
-    signal sdram_wdata   : word_t;
+    signal sdram_wdata   : word_st;
     -- Dado lido do barramento externo devolvido ao núcleo.
-    signal sdram_rdata   : word_t;
+    signal sdram_rdata   : word_st;
     -- O acesso externo do núcleo não cai em nenhuma janela atendida: falha de acesso.
     signal ext_error     : std_logic;
     -- Habilitação de bytes da escrita no barramento externo.
@@ -195,7 +195,7 @@ begin
     -- for mesmo a causa da instabilidade intermitente de JTAG vista em
     -- HARDWARE_PROGRAMMING.md/docs/DATA_HARVARD_BUG.md, apertar o botao
     -- deve bastar em vez de precisar de power-cycle completo.
-    u_pll : entity work.pll
+    inst_pll : entity work.pll
         port map (
             refclk   => i_clock_50,
             rst      => not i_fpga_reset_n,
@@ -239,7 +239,7 @@ begin
     -- o_trap_take dura um ciclo de clock do core, invisível a olho nu: a bandeira o segura até o reset. O reset é
     -- assíncrono porque o botão também segura a PLL em reset e o clock do core pára, então um clear síncrono nunca o
     -- veria
-    p_trap_seen : process (pll_clk_idexmem, core_reset) is
+    proc_trap_seen : process (pll_clk_idexmem, core_reset) is
     begin
 
         if core_reset = '1' then
@@ -250,9 +250,9 @@ begin
             end if;
         end if;
 
-    end process p_trap_seen;
+    end process proc_trap_seen;
 
-    u_core : entity work.core
+    inst_core : entity work.core
         generic map (
             hpm_counters => hpm_counters,
             hpm_width    => hpm_width
@@ -291,7 +291,7 @@ begin
             o_trap_take => core_trap
         );
 
-    u_uart_peripheral : entity work.uart
+    inst_uart_peripheral : entity work.uart
         generic map (
             data_width => 32
         )
@@ -308,7 +308,7 @@ begin
             o_uart_tx  => o_uart_tx
         );
 
-    u_motor_gpio : entity work.gpio
+    inst_motor_gpio : entity work.gpio
         generic map (
             pin_count      => 4,
             group_count    => 1,
@@ -330,7 +330,7 @@ begin
             io_gpio_pins => io_motor
         );
 
-    p_uart_read_pipeline : process (core_reset, pll_clk_idexmem) is
+    proc_uart_read_pipeline : process (core_reset, pll_clk_idexmem) is
     begin
 
         if core_reset = '1' then
@@ -350,7 +350,7 @@ begin
             end if;
         end if;
 
-    end process p_uart_read_pipeline;
+    end process proc_uart_read_pipeline;
 
     -- Cada periférico responde no ciclo seguinte da porta externa; a RAM interna
     -- permanece dedicada à sua própria porta do core.
@@ -362,7 +362,7 @@ begin
     -- por teste -- ver config.yaml quartus.boot_memory_mif_target). So'
     -- precisa de porta unica agora -- nada mais le dado direto dela
     -- (ver rv32im_pipeline_core.vhd, estagio MEM so' fala com RAM).
-    u_boot_memory : entity work.boot_memory
+    inst_boot_memory : entity work.boot_memory
         generic map (
             size_bytes => BOOT_MEMORY_SIZE_BYTES
         )
@@ -380,7 +380,7 @@ begin
     -- com o core parado. Porta A: busca de instrucao. Porta B: dado do
     -- estagio MEM (mesmo clock que a RAM) ou escrita do carregador.
     -- BOOT_MEMORY continua so' de porta unica.
-    u_flash : entity work.flash
+    inst_flash : entity work.flash
         generic map (
             size_bytes => FLASH_STORAGE_BYTES
         )
@@ -398,7 +398,7 @@ begin
         );
 
     -- Carregador: dono da porta B com o core parado, e quem para o core.
-    u_flash_loader : entity work.flash_loader
+    inst_flash_loader : entity work.flash_loader
         generic map (
             addr_width => log2_exact(FLASH_STORAGE_BYTES) - 2
         )
@@ -424,7 +424,7 @@ begin
         );
 
     -- Instancia do Virtual JTAG e a porta JTAG do carregador.
-    u_flash_jtag : entity work.flash_jtag_shell
+    inst_flash_jtag : entity work.flash_jtag_shell
         port map (
             o_cmd_tog    => flash_cmd_tog,
             o_op         => flash_op,
@@ -439,7 +439,7 @@ begin
     -- RAM-relative word address (see RAM_BASE_WORD's own comment above)
     ram_word_addr <= resize(unsigned(ram_addr(21 downto 2)) - RAM_BASE_WORD, ram_word_addr'length);
 
-    u_ram : entity work.ram
+    inst_ram : entity work.ram
         generic map (
             size_bytes => RAM_STORAGE_BYTES
         )
@@ -453,7 +453,7 @@ begin
             o_q       => ram_rdata
         );
 
-    u_blink : entity work.blinky
+    inst_blink : entity work.blinky
         port map (
             i_clk => i_clock_50,
             o_led => o_ledr(0)

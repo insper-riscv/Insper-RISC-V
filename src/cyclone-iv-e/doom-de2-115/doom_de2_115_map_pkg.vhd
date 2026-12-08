@@ -11,7 +11,7 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.config_pkg.ADDR_BITS;
-use work.config_pkg.addr_t;
+use work.config_pkg.addr_st;
 
 package doom_de2_115_map_pkg is
 
@@ -89,40 +89,40 @@ package doom_de2_115_map_pkg is
 	-- Periféricos estritos: o interconector termina com erro o acesso ao que sobra da janela depois dos registradores.
 	constant STRICT_PERIPH : boolean := true;
 	-- Tabela de endereços, um por periférico.
-	type periph_addr_array_t is array (natural range <>) of addr_t;
+	type periph_addr_array_t is array (natural range <>) of addr_st;
 
 	-- Endereço base do periférico UART.
-	constant UART_BASE : addr_t := std_logic_vector(resize(unsigned'(x"C0000000"), ADDR_BITS));
+	constant UART_BASE : addr_st := std_logic_vector(resize(unsigned'(x"C0000000"), ADDR_BITS));
 	-- Índice do periférico UART nas tabelas PERIPH_BASES e PERIPH_MASKS.
 	constant UART_INDEX : natural := 0;
 
 	-- Endereço base do periférico DISPLAY.
-	constant DISPLAY_BASE : addr_t := std_logic_vector(resize(unsigned'(x"D0000000"), ADDR_BITS));
+	constant DISPLAY_BASE : addr_st := std_logic_vector(resize(unsigned'(x"D0000000"), ADDR_BITS));
 	-- Índice do periférico DISPLAY nas tabelas PERIPH_BASES e PERIPH_MASKS.
 	constant DISPLAY_INDEX : natural := 1;
 
 	-- Endereço base do periférico CLINT.
-	constant CLINT_BASE : addr_t := std_logic_vector(resize(unsigned'(x"E0000000"), ADDR_BITS));
+	constant CLINT_BASE : addr_st := std_logic_vector(resize(unsigned'(x"E0000000"), ADDR_BITS));
 	-- Índice do periférico CLINT nas tabelas PERIPH_BASES e PERIPH_MASKS.
 	constant CLINT_INDEX : natural := 2;
 
 	-- Endereço base do periférico PLIC.
-	constant PLIC_BASE : addr_t := std_logic_vector(resize(unsigned'(x"F0000000"), ADDR_BITS));
+	constant PLIC_BASE : addr_st := std_logic_vector(resize(unsigned'(x"F0000000"), ADDR_BITS));
 	-- Índice do periférico PLIC nas tabelas PERIPH_BASES e PERIPH_MASKS.
 	constant PLIC_INDEX : natural := 3;
 
 	-- Endereço base do periférico VIDEO.
-	constant VIDEO_BASE : addr_t := std_logic_vector(resize(unsigned'(x"80100000"), ADDR_BITS));
+	constant VIDEO_BASE : addr_st := std_logic_vector(resize(unsigned'(x"80100000"), ADDR_BITS));
 	-- Índice do periférico VIDEO nas tabelas PERIPH_BASES e PERIPH_MASKS.
 	constant VIDEO_INDEX : natural := 4;
 
 	-- Endereço base do periférico KBD.
-	constant KBD_BASE : addr_t := std_logic_vector(resize(unsigned'(x"80007000"), ADDR_BITS));
+	constant KBD_BASE : addr_st := std_logic_vector(resize(unsigned'(x"80007000"), ADDR_BITS));
 	-- Índice do periférico KBD nas tabelas PERIPH_BASES e PERIPH_MASKS.
 	constant KBD_INDEX : natural := 5;
 
 	-- Endereço base do periférico SD.
-	constant SD_BASE : addr_t := std_logic_vector(resize(unsigned'(x"80008000"), ADDR_BITS));
+	constant SD_BASE : addr_st := std_logic_vector(resize(unsigned'(x"80008000"), ADDR_BITS));
 	-- Índice do periférico SD nas tabelas PERIPH_BASES e PERIPH_MASKS.
 	constant SD_INDEX : natural := 6;
 

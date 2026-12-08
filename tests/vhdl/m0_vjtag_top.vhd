@@ -34,7 +34,7 @@ architecture rtl of m0_vjtag_top is
 
 begin
 
-    u_vjtag : component sld_virtual_jtag
+    inst_vjtag : component sld_virtual_jtag
         generic map (
             lpm_type                => "sld_virtual_jtag",
             lpm_hint                => "sld_instance_index=0",
@@ -61,7 +61,7 @@ begin
             virtual_state_uir  => open
         );
 
-    p_jtag_shift : process (tck) is
+    proc_jtag_shift : process (tck) is
     begin
 
         if rising_edge(tck) then
@@ -70,7 +70,7 @@ begin
             end if;
         end if;
 
-    end process p_jtag_shift;
+    end process proc_jtag_shift;
 
     tdo   <= shreg(0);
     o_bit <= shreg(7) xor ir_in(0);

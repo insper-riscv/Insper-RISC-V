@@ -32,7 +32,7 @@ architecture rtl of blinky is
 
 begin
 
-    p_blink : process (i_clk) is
+    proc_blink : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -44,7 +44,7 @@ begin
             end if;
         end if;
 
-    end process p_blink;
+    end process proc_blink;
 
     o_led <= led_r;
 

@@ -15,8 +15,8 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.utils_pkg.all;
 use work.template_map_pkg.all;
-use work.config_pkg.addr_t;
-use work.config_pkg.word_t;
+use work.config_pkg.addr_st;
+use work.config_pkg.word_st;
 use work.interconnect_pkg.all;
 
 entity template_sim_top is
@@ -70,26 +70,26 @@ architecture behaviour of template_sim_top is
     signal pll_clk_wb      : std_logic;
 
     -- Endereço de byte da busca de instrução
-    signal if_addr          : addr_t;
+    signal if_addr          : addr_st;
     -- Habilitação de leitura da busca de instrução
     signal if_rden          : std_logic;
     -- Palavra lida da BOOT_MEMORY
-    signal boot_memory_data : word_t;
+    signal boot_memory_data : word_st;
     -- Palavra de instrução lida da ROM
-    signal rom_data         : word_t;
+    signal rom_data         : word_st;
     -- Endereço de byte da segunda porta da ROM (estágio MEM)
-    signal rom_addr2        : addr_t;
+    signal rom_addr2        : addr_st;
     -- Habilitação de leitura da segunda porta da ROM
     signal rom_rden2        : std_logic;
     -- Palavra de dado lida da segunda porta da ROM
-    signal rom_data2        : word_t;
+    signal rom_data2        : word_st;
 
     -- Endereço de byte do acesso à RAM
-    signal ram_addr     : addr_t;
+    signal ram_addr     : addr_st;
     -- Dado de escrita na RAM
-    signal ram_wdata    : word_t;
+    signal ram_wdata    : word_st;
     -- Dado lido da RAM
-    signal ram_rdata    : word_t;
+    signal ram_rdata    : word_st;
     -- Habilitação geral da RAM
     signal ram_en       : std_logic;
     -- Habilitação de escrita da RAM do núcleo
@@ -104,9 +104,9 @@ architecture behaviour of template_sim_top is
     signal ram_we_gated : std_logic;
 
     -- Endereço de byte do barramento externo do núcleo
-    signal ext_addr    : addr_t;
+    signal ext_addr    : addr_st;
     -- Dado de escrita do barramento externo
-    signal ext_wdata   : word_t;
+    signal ext_wdata   : word_st;
     -- Habilitação de bytes da escrita no barramento externo
     signal ext_byteena : std_logic_vector(3 downto 0);
     -- Habilitação de leitura do barramento externo
@@ -114,16 +114,16 @@ architecture behaviour of template_sim_top is
     -- Habilitação de escrita do barramento externo
     signal ext_wren    : std_logic;
     -- Dado entregue ao núcleo pelo barramento externo
-    signal ext_rdata   : word_t := (others => '0');
+    signal ext_rdata   : word_st := (others => '0');
     -- O acesso externo do núcleo não cai na janela da UART (nenhum escravo o atende): falha de acesso.
     signal ext_error   : std_logic;
 
     -- O acesso do núcleo cai na janela da UART
     signal uart_selected : std_logic;
     -- Dado lido da UART
-    signal uart_rdata    : word_t;
+    signal uart_rdata    : word_st;
     -- Dado lido da UART, guardado para o ciclo seguinte ao acesso
-    signal uart_rdata_q  : word_t := (others => '0');
+    signal uart_rdata_q  : word_st := (others => '0');
 
 begin
 
@@ -132,7 +132,7 @@ begin
     ram_re_gated <= ram_rden and ram_en;
     ram_we_gated <= ram_wren and ram_en;
 
-    u_clock : entity work.clk_gen_3way
+    inst_clock : entity work.clk_gen_3way
         port map (
             i_clk  => i_clk,
             i_rst  => i_rst,
@@ -141,7 +141,7 @@ begin
             o_clk2 => pll_clk_wb
         );
 
-    u_core : entity work.core
+    inst_core : entity work.core
         port map (
             o_trap             => open,
             o_retire           => open,
@@ -172,7 +172,7 @@ begin
             i_ext_error        => ext_error
         );
 
-    u_boot_memory : entity work.rom_simulation
+    inst_boot_memory : entity work.rom_simulation
         generic map (
             rom_file => boot_memory_file, size_bytes => boot_memory_size_bytes
         )
@@ -184,7 +184,7 @@ begin
         );
 
     -- A ROM tem duas portas: instruções e dados de somente leitura
-    u_rom : entity work.rom_simulation
+    inst_rom : entity work.rom_simulation
         generic map (
             rom_file => rom_file, size_bytes => rom_size_bytes
         )
@@ -199,7 +199,7 @@ begin
             o_data2 => rom_data2
         );
 
-    u_ram : entity work.ram_simulation
+    inst_ram : entity work.ram_simulation
         generic map (
             size_bytes => ram_size_bytes, ram_file => ram_file
         )
@@ -229,7 +229,7 @@ begin
     begin
         uart_selected <= '1' when window_hit(ext_addr, UART_BASE, PERIPH_MASKS(UART_INDEX)) else '0';
 
-        u_uart : entity work.jtag_uart
+        inst_uart : entity work.jtag_uart
             port map (
                 i_clk       => pll_clk_idexmem,
                 i_rst       => i_rst,
@@ -251,7 +251,7 @@ begin
     end generate gen_uart;
 
     -- O núcleo lê o dado do barramento externo no ciclo seguinte ao pedido
-    p_uart_read : process (pll_clk_idexmem, i_rst) is
+    proc_uart_read : process (pll_clk_idexmem, i_rst) is
     begin
 
         if i_rst = '1' then
@@ -262,7 +262,7 @@ begin
             end if;
         end if;
 
-    end process p_uart_read;
+    end process proc_uart_read;
 
     ext_rdata <= uart_rdata_q;
 

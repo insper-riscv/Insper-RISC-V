@@ -22,9 +22,9 @@ entity ext_axi_bus_system is
         i_rst : in    std_logic;
 
         -- Endereço do acesso.
-        i_addr        : in    addr_t;
+        i_addr        : in    addr_st;
         -- Dado de escrita.
-        i_wdata       : in    word_t;
+        i_wdata       : in    word_st;
         -- Habilita de bytes da escrita, um bit por byte.
         i_byteena     : in    std_logic_vector(3 downto 0);
         -- Pedido de leitura ('1' = lê).
@@ -38,7 +38,7 @@ entity ext_axi_bus_system is
         -- Acesso concluído sem escravo que o atenda (falha de acesso), válido junto com o ready ('1').
         o_error       : out   std_logic;
         -- Dado lido.
-        o_rdata       : out   word_t;
+        o_rdata       : out   word_st;
 
         -- Pede a escrita de todas as linhas sujas na memória ('1').
         i_flush      : in    std_logic := '0';
@@ -50,7 +50,7 @@ entity ext_axi_bus_system is
         -- Endereço de palavra lido diretamente do modelo do chip, para depuração.
         i_dbg_word_addr : in    std_logic_vector(11 downto 0) := (others => '0');
         -- Palavra do modelo do chip no endereço de dbg_word_addr.
-        o_dbg_word_data : out   word_t;
+        o_dbg_word_data : out   word_st;
 
         -- Clock da cadeia JTAG.
         i_jtag_tck       : in    std_logic                    := '0';
@@ -98,13 +98,13 @@ architecture rtl of ext_axi_bus_system is
     -- Barramento AXI4, canal de dados de leitura: último beat da rajada ('1').
     signal rlast   : std_logic;
     -- Barramento AXI4, canal de endereço de escrita: endereço do primeiro beat.
-    signal awaddr  : addr_t;
+    signal awaddr  : addr_st;
     -- Barramento AXI4, canal de dados de escrita: dados.
-    signal wdata_a : word_t;
+    signal wdata_a : word_st;
     -- Barramento AXI4, canal de endereço de leitura: endereço do primeiro beat.
-    signal araddr  : addr_t;
+    signal araddr  : addr_st;
     -- Barramento AXI4, canal de dados de leitura: dados.
-    signal rdata_a : word_t;
+    signal rdata_a : word_st;
     -- Barramento AXI4, canal de endereço de escrita: número de beats da rajada menos um.
     signal awlen   : std_logic_vector(7 downto 0);
     -- Barramento AXI4, canal de endereço de leitura: número de beats da rajada menos um.
@@ -127,7 +127,7 @@ architecture rtl of ext_axi_bus_system is
     -- Deslocamento de palavra dentro do periférico.
     signal p_addr    : std_logic_vector(13 downto 0);
     -- Dado de escrita aos periféricos.
-    signal p_wdata   : word_t;
+    signal p_wdata   : word_st;
     -- Habilita de bytes da escrita aos periféricos.
     signal p_byteena : std_logic_vector(3 downto 0);
     -- Pulso de escrita, um bit por periférico.
@@ -138,11 +138,11 @@ architecture rtl of ext_axi_bus_system is
     signal p_rdata   : std_logic_vector(DEFAULT_PERIPH_COUNT * XLEN - 1 downto 0) := (others => '0');
 
     -- Lado da palavra da ponte escrava AXI4: endereço.
-    signal m_addr  : addr_t := (others => '0');
+    signal m_addr  : addr_st := (others => '0');
     -- Lado da palavra da ponte escrava AXI4: dado de escrita.
-    signal m_wdata : word_t := (others => '0');
+    signal m_wdata : word_st := (others => '0');
     -- Lado da palavra da ponte escrava AXI4: dado lido.
-    signal m_rdata : word_t := (others => '0');
+    signal m_rdata : word_st := (others => '0');
     -- Lado da palavra da ponte escrava AXI4: habilita de bytes.
     signal m_be    : std_logic_vector(3 downto 0);
     -- Lado da palavra da ponte escrava AXI4: pedido de leitura.
@@ -163,7 +163,7 @@ architecture rtl of ext_axi_bus_system is
     signal m_bex   : std_logic_vector(11 downto 0);
 
     -- Memória de 4096 palavras.
-    type mem_t is array(0 to 4095) of word_t;
+    type mem_t is array(0 to 4095) of word_st;
 
     -- Conteúdo da memória atrás do escravo AXI4.
     signal mem     : mem_t                := (16#40# => x"12345678", others => (others => '0'));
@@ -174,7 +174,7 @@ architecture rtl of ext_axi_bus_system is
 
 begin
 
-    u_ic : entity work.ext_axi_interconnect
+    inst_ic : entity work.ext_axi_interconnect
         port map (
             i_clk         => i_clk,
             i_rst         => i_rst,
@@ -223,7 +223,7 @@ begin
             i_p_rdata     => p_rdata
         );
 
-    u_slave : entity work.axi_slave_word_bridge
+    inst_slave : entity work.axi_slave_word_bridge
         port map (
             i_clk         => i_clk,
             i_rst         => i_rst,
@@ -271,7 +271,7 @@ begin
     m_ready         <= ready_i;
     o_dbg_word_data <= mem(to_integer(unsigned(i_dbg_word_addr)));
 
-    p_memory : process (i_clk) is
+    proc_memory : process (i_clk) is
 
         -- Índice do laço de carga.
         variable i  : integer;
@@ -330,9 +330,9 @@ begin
             end if;
         end if;
 
-    end process p_memory;
+    end process proc_memory;
 
-    u_uart : entity work.jtag_uart
+    inst_uart : entity work.jtag_uart
         port map (
             i_clk       => i_clk,
             i_rst       => i_rst,

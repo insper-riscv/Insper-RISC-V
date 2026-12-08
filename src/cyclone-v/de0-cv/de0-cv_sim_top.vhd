@@ -35,8 +35,8 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.de0_cv_map_pkg.all;
-use work.config_pkg.addr_t;
-use work.config_pkg.word_t;
+use work.config_pkg.addr_st;
+use work.config_pkg.word_st;
 use work.config_pkg.XLEN;
 use work.config_pkg.ADDR_BITS;
 use work.interconnect_pkg.all;
@@ -89,7 +89,7 @@ entity rv32im_sdram_flash_sim_test is
         -- Índice de palavra lido direto do modelo do chip de SDRAM, para o testbench.
         i_dbg_word_addr  : in    std_logic_vector(23 downto 0) := (others => '0');
         -- Palavra do modelo do chip de SDRAM no índice de i_dbg_word_addr.
-        o_dbg_word_data  : out   word_t;
+        o_dbg_word_data  : out   word_st;
         -- Virtual JTAG da UART: clock TCK.
         i_uart_tck       : in    std_logic                     := '0';
         -- Virtual JTAG da UART: entrada de dados TDI.
@@ -121,7 +121,7 @@ architecture behaviour of rv32im_sdram_flash_sim_test is
     constant RAM_BYTES  : natural := (RAM_END_KIB - RAM_BASE_KIB) * 1024;
 
     -- Endereço do chip de SDRAM de um endereço da RAM do SoC: o deslocamento da RAM no chip mais o endereço na RAM.
-    function ram_chip_addr (a : addr_t) return addr_t is
+    function ram_chip_addr (a : addr_st) return addr_st is
         -- Base da RAM no mapa do SoC.
         constant BASE : unsigned(ADDR_BITS - 1 downto 0) := shift_left(to_unsigned(RAM_BASE_KIB, ADDR_BITS), 10);
     begin
@@ -135,32 +135,32 @@ architecture behaviour of rv32im_sdram_flash_sim_test is
     -- Pulso de retirada de uma instrução em EX, contado pelo testbench para medir os ciclos por instrução.
     signal core_retire     : std_logic;
     -- Causa da exceção sinalizada, no formato do mcause.
-    signal core_trap_cause : word_t;
+    signal core_trap_cause : word_st;
     -- PC da instrução que gerou a exceção sinalizada.
-    signal core_trap_pc    : word_t;
+    signal core_trap_pc    : word_st;
 
     -- Endereço de byte da busca de instrução do núcleo.
-    signal if_addr          : addr_t;
+    signal if_addr          : addr_st;
     -- Habilita de leitura da busca de instrução.
     signal if_rden          : std_logic;
     -- Palavra lida da BOOT_MEMORY.
-    signal boot_memory_data : word_t;
+    signal boot_memory_data : word_st;
     -- Palavra lida da FLASH pelo estágio IF.
-    signal flash_data       : word_t;
+    signal flash_data       : word_st;
 
     -- Endereço de byte da leitura de dado do estágio MEM na FLASH.
-    signal flash_addr2 : addr_t;
+    signal flash_addr2 : addr_st;
     -- Habilita da leitura de dado do estágio MEM na FLASH.
     signal flash_rden2 : std_logic;
     -- Palavra lida da FLASH pelo estágio MEM.
-    signal flash_data2 : word_t := (others => '0');
+    signal flash_data2 : word_st := (others => '0');
 
     -- RAM interna do núcleo: endereço.
-    signal ram_addr    : addr_t;
+    signal ram_addr    : addr_st;
     -- RAM interna do núcleo: dado de escrita.
-    signal ram_wdata   : word_t;
+    signal ram_wdata   : word_st;
     -- Dado lido da RAM interna do núcleo; sem RAM interna fica em zero.
-    signal ram_rdata   : word_t := (others => '0');   -- sem RAM dentro do FPGA
+    signal ram_rdata   : word_st := (others => '0');   -- sem RAM dentro do FPGA
     -- RAM interna do núcleo: habilita geral.
     signal ram_en      : std_logic;
     -- RAM interna do núcleo: habilita de escrita.
@@ -171,11 +171,11 @@ architecture behaviour of rv32im_sdram_flash_sim_test is
     signal ram_byteena : std_logic_vector(3 downto 0);
 
     -- Barramento externo do núcleo para a SDRAM: endereço.
-    signal sdram_addr    : addr_t;
+    signal sdram_addr    : addr_st;
     -- Barramento externo do núcleo para a SDRAM: dado de escrita.
-    signal sdram_wdata   : word_t;
+    signal sdram_wdata   : word_st;
     -- Barramento externo do núcleo para a SDRAM: dado lido.
-    signal sdram_rdata   : word_t;
+    signal sdram_rdata   : word_st;
     -- Barramento externo do núcleo para a SDRAM: habilita de bytes.
     signal sdram_byteena : std_logic_vector(3 downto 0);
     -- Barramento externo do núcleo para a SDRAM: habilita de leitura.
@@ -190,11 +190,11 @@ architecture behaviour of rv32im_sdram_flash_sim_test is
     signal mem_advance   : std_logic;
 
     -- Atrás do interconector: endereço de byte da SDRAM e das janelas de periféricos
-    signal m_addr         : addr_t;
+    signal m_addr         : addr_st;
     -- Saída do interconector para a SDRAM: dado de escrita.
-    signal m_wdata        : word_t;
+    signal m_wdata        : word_st;
     -- Saída do interconector para a SDRAM: dado lido.
-    signal m_rdata        : word_t;
+    signal m_rdata        : word_st;
     -- Saída do interconector para a SDRAM: habilita de bytes.
     signal m_byteena      : std_logic_vector(3 downto 0);
     -- Saída do interconector para a SDRAM: habilita de leitura.
@@ -208,7 +208,7 @@ architecture behaviour of rv32im_sdram_flash_sim_test is
     -- Linhas de interrupção dos periféricos para o PLIC; uma ausente fica em zero.
     signal irq_lines      : std_logic_vector(PLIC_N_SOURCES downto 1) := (others => '0');
     -- Janela de periféricos: dado de escrita.
-    signal p_wdata        : word_t;
+    signal p_wdata        : word_st;
     -- Janela de periféricos: habilita de bytes.
     signal p_byteena      : std_logic_vector(3 downto 0);
     -- Janela de periféricos: escrita, leitura.
@@ -247,7 +247,7 @@ architecture behaviour of rv32im_sdram_flash_sim_test is
     signal sdram_init    : std_logic;
 
     -- Busca de instrucao em SDRAM: cache de instrucoes no clock do IF
-    signal ic_data        : word_t;
+    signal ic_data        : word_st;
     -- Cache de instruções: acesso concluído.
     signal ic_ready       : std_logic;
     -- Cache de instruções: seleção de região.
@@ -257,7 +257,7 @@ architecture behaviour of rv32im_sdram_flash_sim_test is
     -- Pedido de flush da cache de dados que o FENCE.I do núcleo faz antes de invalidar a cache de instruções.
     signal dc_flush       : std_logic;
     -- Porta de memória da cache de instruções: endereço.
-    signal id_addr        : addr_t;
+    signal id_addr        : addr_st;
     -- Porta de memória da cache de instruções: habilita de leitura.
     signal id_rden        : std_logic;
     -- Porta de memória da cache de instruções: avanço para a próxima palavra da linha.
@@ -265,7 +265,7 @@ architecture behaviour of rv32im_sdram_flash_sim_test is
     -- Porta de memória da cache de instruções: acesso concluído.
     signal id_ready       : std_logic;
     -- Porta de memória da cache de instruções: dado lido.
-    signal id_rdata       : word_t;
+    signal id_rdata       : word_st;
     -- Porta de memória da cache de instruções: pedido de linha de cache.
     signal id_line        : std_logic;
     -- Porta de memória da cache de instruções: linha larga lida de 96 bits.
@@ -282,9 +282,9 @@ architecture behaviour of rv32im_sdram_flash_sim_test is
     signal hpm_ext_events : std_logic_vector(2 downto 0);
 
     -- Roteador da cache de instruções: lado da SDRAM (porta de instruções do sdram_system)
-    signal si_addr  : addr_t;
+    signal si_addr  : addr_st;
     -- Roteador de instruções, lado da SDRAM: dado de escrita.
-    signal si_wdata : word_t;
+    signal si_wdata : word_st;
     -- Roteador de instruções, lado da SDRAM: habilita de bytes.
     signal si_be    : std_logic_vector(3 downto 0);
     -- Roteador de instruções, lado da SDRAM: habilita de leitura, habilita de escrita, pedido de linha de cache, avanço
@@ -301,16 +301,16 @@ architecture behaviour of rv32im_sdram_flash_sim_test is
     -- Roteador de instruções, lado da SDRAM: linha larga de escrita de 96 bits.
     signal si_wdx   : std_logic_vector(3 * XLEN - 1 downto 0);
     -- Roteador de instruções, lado da SDRAM: dado lido.
-    signal si_rdata : word_t;
+    signal si_rdata : word_st;
     -- Roteador de instruções, lado da SDRAM: linha larga lida de 96 bits.
     signal si_rdx   : std_logic_vector(3 * XLEN - 1 downto 0);
 
     -- Endereço de byte da RAM do SoC levado ao chip de SDRAM, na porta de instruções (execução a partir da RAM).
-    signal si_chip_addr : addr_t;
+    signal si_chip_addr : addr_st;
     -- Endereço de byte da RAM do SoC levado ao chip de SDRAM, na porta de dados.
-    signal sd_chip_addr : addr_t;
+    signal sd_chip_addr : addr_st;
     -- Porta de instruções do chip: endereço (FLASH em identidade ou RAM deslocada).
-    signal ins_addr     : addr_t;
+    signal ins_addr     : addr_st;
     -- Porta de instruções do chip: habilita de leitura.
     signal ins_rden     : std_logic;
     -- Porta de instruções do chip: pedido de linha.
@@ -320,18 +320,18 @@ architecture behaviour of rv32im_sdram_flash_sim_test is
     -- Porta de instruções do chip: acesso concluído.
     signal ins_rdy      : std_logic;
     -- Porta de instruções do chip: palavra lida.
-    signal ins_rdat     : word_t;
+    signal ins_rdat     : word_st;
     -- Porta de instruções do chip: palavras 1 a 3 da linha lida.
     signal ins_rdx      : std_logic_vector(3 * XLEN - 1 downto 0);
 
     -- Cache de dados: lado da memória
     signal dc_bypass        : std_logic;
     -- Porta de memória da cache de dados: endereço, dado de escrita, dado lido.
-    signal dd_addr          : addr_t;
+    signal dd_addr          : addr_st;
     -- Porta de memória da cache de dados: dado de escrita.
-    signal dd_wdata         : word_t;
+    signal dd_wdata         : word_st;
     -- Porta de memória da cache de dados: dado lido.
-    signal dd_rdata         : word_t;
+    signal dd_rdata         : word_st;
     -- Porta de memória da cache de dados: habilita de bytes.
     signal dd_be            : std_logic_vector(3 downto 0);
     -- Porta de memória da cache de dados: habilita de leitura, habilita de escrita, pedido de linha de cache, avanço
@@ -352,11 +352,11 @@ architecture behaviour of rv32im_sdram_flash_sim_test is
     signal dc_done, dc_busy : std_logic;
 
     -- Roteador da cache de dados: lado da SDRAM (porta de dados do sdram_system)
-    signal sd_addr        : addr_t;
+    signal sd_addr        : addr_st;
     -- Roteador de dados, lado da SDRAM: dado de escrita.
-    signal sd_wdata       : word_t;
+    signal sd_wdata       : word_st;
     -- Roteador de dados, lado da SDRAM: dado lido.
-    signal sd_rdata       : word_t;
+    signal sd_rdata       : word_st;
     -- Roteador de dados, lado da SDRAM: habilita de bytes.
     signal sd_be          : std_logic_vector(3 downto 0);
     -- Roteador de dados, lado da SDRAM: habilita de leitura, habilita de escrita, pedido de linha de cache, avanço para
@@ -375,17 +375,17 @@ architecture behaviour of rv32im_sdram_flash_sim_test is
     signal sd_wdx, sd_rdx : std_logic_vector(3 * XLEN - 1 downto 0);
 
     -- Lado da FLASH dos dois roteadores, o árbitro e o chip
-    signal fa_addr                        : addr_t;
+    signal fa_addr                        : addr_st;
     -- Roteador A, lado da FLASH: dado lido.
-    signal fa_rdata                       : word_t;
+    signal fa_rdata                       : word_st;
     -- Roteador B, lado da FLASH: endereço.
-    signal fb_addr                        : addr_t;
+    signal fb_addr                        : addr_st;
     -- Roteador B, lado da FLASH: dado lido.
-    signal fb_rdata                       : word_t;
+    signal fb_rdata                       : word_st;
     -- Roteador C, lado da FLASH: endereço.
-    signal fc_addr                        : addr_t;
+    signal fc_addr                        : addr_st;
     -- Roteador C, lado da FLASH: dado lido.
-    signal fc_rdata                       : word_t;
+    signal fc_rdata                       : word_st;
     -- Roteador de instruções, lado da FLASH: habilita de leitura; Roteador de instruções, lado da FLASH: pedido de
     -- linha
     -- de cache; Roteador de instruções, lado da FLASH: avanço para a próxima palavra da linha; Roteador de instruções,
@@ -436,7 +436,7 @@ begin
         report "a FLASH e a RAM não cabem no chip de SDRAM"
         severity failure;
 
-    u_pll : entity work.clk_gen_3way
+    inst_pll : entity work.clk_gen_3way
         port map (
             i_clk  => i_clk,
             i_rst  => i_rst,
@@ -445,7 +445,7 @@ begin
             o_clk2 => pll_clk_wb
         );
 
-    u_core : entity work.core
+    inst_core : entity work.core
         generic map (
             hpm_counters => hpm_counters, hpm_width => hpm_width, time_external => has_interrupts
         )
@@ -498,7 +498,7 @@ begin
             i_dc_done        => dc_done
         );
 
-    u_icache : entity work.icache
+    inst_icache : entity work.icache
         generic map (
             size_bits    => icache_size_bits, flash_base_kib => FLASH_BASE_KIB, flash_end_kib => FLASH_END_KIB,
             sel_from_kib => FLASH_BASE_KIB, check_addr => false
@@ -525,7 +525,7 @@ begin
             i_d_rdata_x    => id_rdx
         );
 
-    u_router_i : entity work.mem_region_router
+    inst_router_i : entity work.mem_region_router
         generic map (
             flash_window_kib => FLASH_END_KIB
         )
@@ -566,7 +566,7 @@ begin
     -- stdout): o hospedeiro as escreve atrás da cache, então nunca ficam guardadas nela
     dc_bypass <= '1' when m_addr(31 downto 12) = RAM_LAST_PAGE else '0';
 
-    u_dcache : entity work.dcache
+    inst_dcache : entity work.dcache
         generic map (
             size_bits   => dcache_size_bits, write_through => true, flash_base_kib => FLASH_BASE_KIB,
             flash_end_kib => FLASH_END_KIB
@@ -604,7 +604,7 @@ begin
             i_d_rdata_x    => dd_rdx
         );
 
-    u_router_d : entity work.mem_region_router
+    inst_router_d : entity work.mem_region_router
         generic map (
             flash_window_kib => FLASH_END_KIB
         )
@@ -651,7 +651,7 @@ begin
     sd_chip_addr <= ram_chip_addr(sd_addr);
     si_chip_addr <= ram_chip_addr(si_addr);
 
-    u_flash_arbiter : entity work.flash_arbiter
+    inst_flash_arbiter : entity work.flash_arbiter
         port map (
             i_clk       => pll_clk_idexmem,
             i_rst       => i_rst,
@@ -681,7 +681,7 @@ begin
     -- A face da FLASH (busca e leitura de dados) e a da RAM (busca de código que roda da RAM) dividem a porta de
     -- instruções do chip.
 
-    u_ins_arbiter : entity work.flash_arbiter
+    inst_ins_arbiter : entity work.flash_arbiter
         port map (
             i_clk       => pll_clk_idexmem,
             i_rst       => i_rst,
@@ -708,7 +708,7 @@ begin
             i_rdata_x   => ins_rdx
         );
 
-    u_interconnect : entity work.ext_interconnect
+    inst_interconnect : entity work.ext_interconnect
         generic map (
             periph_count      => PERIPH_COUNT,
             periph_bases      => addr_array_t(PERIPH_BASES),
@@ -750,7 +750,7 @@ begin
             i_p_rdata     => p_rdata
         );
 
-    u_uart : entity work.jtag_uart
+    inst_uart : entity work.jtag_uart
         port map (
             i_clk       => pll_clk_idexmem,
             i_rst       => i_rst,
@@ -787,7 +787,7 @@ begin
 
         end process;
 
-        u_clint : entity work.clint
+        inst_clint : entity work.clint
             generic map (
                 tick_cycles => clint_tick_cycles
             )
@@ -803,7 +803,7 @@ begin
                 o_mtime        => clint_mtime
             );
 
-        u_plic : entity work.plic
+        inst_plic : entity work.plic
             generic map (
                 n_sources => PLIC_N_SOURCES, priority_bits => PLIC_PRIORITY_BITS, addr_width => PLIC_ADDR_WIDTH
             )
@@ -821,7 +821,7 @@ begin
 
     end generate g_irq;
 
-    u_display : entity work.seg_display
+    inst_display : entity work.seg_display
         port map (
             i_clk       => pll_clk_idexmem,
             i_rst       => i_rst,
@@ -842,7 +842,7 @@ begin
         );
 
     -- A SDRAM e o seu modelo de chip; as portas de depuração do modelo ficam sem uso aqui
-    u_sdram : entity work.sdram_system
+    inst_sdram : entity work.sdram_system
         generic map (
             tck_ps         => sdram_tck_ps,
             init_cycles    => work.sdram_pkg.cycles(work.sdram_pkg.T_INIT_PS, sdram_tck_ps),
@@ -882,7 +882,7 @@ begin
             o_dbg_init_ok   => dbg_init_ok
         );
 
-    u_boot_memory : entity work.rom_simulation
+    inst_boot_memory : entity work.rom_simulation
         generic map (
             rom_file => boot_memory_file, size_bytes => 4 * 2 ** boot_memory_addr_width
         )

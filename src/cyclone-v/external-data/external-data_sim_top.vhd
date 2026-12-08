@@ -30,8 +30,8 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.utils_pkg.all;
 use work.external_data_map_pkg.all;
-use work.config_pkg.addr_t;
-use work.config_pkg.word_t;
+use work.config_pkg.addr_st;
+use work.config_pkg.word_st;
 use work.config_pkg.XLEN;
 use work.config_pkg.ADDR_BITS;
 use work.interconnect_pkg.all;
@@ -81,7 +81,7 @@ entity rv32im_external_data_sim_test is
         -- Endereço de palavra lido direto do modelo do chip de SDRAM.
         i_dbg_word_addr   : in    std_logic_vector(23 downto 0) := (others => '0');
         -- Palavra lida direto do modelo do chip de SDRAM.
-        o_dbg_word_data   : out   word_t;
+        o_dbg_word_data   : out   word_st;
         -- Clock da cadeia JTAG da UART.
         i_uart_tck        : in    std_logic                     := '0';
         -- Dado serial vindo do hospedeiro para a UART.
@@ -133,24 +133,24 @@ architecture behaviour of rv32im_external_data_sim_test is
     -- Pulso de retirada de uma instrução em EX, contado pelo testbench para medir os ciclos por instrução.
     signal core_retire     : std_logic;
     -- Causa da exceção sinalizada, no formato do mcause.
-    signal core_trap_cause : word_t;
+    signal core_trap_cause : word_st;
     -- PC da instrução que gerou a exceção sinalizada.
-    signal core_trap_pc    : word_t;
+    signal core_trap_pc    : word_st;
 
     -- Endereço de busca de instrução do núcleo.
-    signal if_addr          : addr_t;
+    signal if_addr          : addr_st;
     -- Habilita de leitura da busca de instrução.
     signal if_rden          : std_logic;
     -- Palavra lida da BOOT_MEMORY.
-    signal boot_memory_data : word_t;
+    signal boot_memory_data : word_st;
     -- Palavra lida da porta A da FLASH, pelo estágio IF.
-    signal flash_data       : word_t;
+    signal flash_data       : word_st;
     -- Endereço de byte da leitura de dado do estágio MEM na FLASH.
-    signal flash_addr2      : addr_t;
+    signal flash_addr2      : addr_st;
     -- Habilita da leitura de dado do estágio MEM na FLASH.
     signal flash_rden2      : std_logic;
     -- Palavra lida da porta B da FLASH, pelo estágio MEM.
-    signal flash_data2      : word_t;
+    signal flash_data2      : word_st;
     -- Índice de palavra da porta B da FLASH.
     signal flash_address_b  : std_logic_vector(rom_addr_width - 1 downto 0);
     -- Habilita de leitura da porta B da FLASH.
@@ -158,7 +158,7 @@ architecture behaviour of rv32im_external_data_sim_test is
     -- Habilita de escrita da porta B da FLASH.
     signal flash_wren_b     : std_logic;
     -- Dado de escrita da porta B da FLASH.
-    signal flash_data_b     : word_t;
+    signal flash_data_b     : word_st;
     -- Núcleo parado pelo carregador da FLASH, em '0' enquanto o hospedeiro não manda o comando de parada.
     signal flash_halt       : std_logic;
     -- Reset do núcleo e do que ele usa: o reset do topo ou a parada do carregador, como na placa.
@@ -170,22 +170,22 @@ architecture behaviour of rv32im_external_data_sim_test is
     -- Endereço de palavra do comando da porta JTAG ao carregador de FLASH.
     signal flash_cmd_addr   : std_logic_vector(23 downto 0);
     -- Dado do comando da porta JTAG ao carregador de FLASH.
-    signal flash_cmd_data   : word_t;
+    signal flash_cmd_data   : word_st;
     -- Resposta do carregador à porta JTAG.
     signal flash_done_tog   : std_logic;
     -- Endereço de palavra da resposta do carregador de FLASH.
     signal flash_rsp_addr   : std_logic_vector(23 downto 0);
     -- Dado da resposta do carregador de FLASH.
-    signal flash_rsp_data   : word_t;
+    signal flash_rsp_data   : word_st;
     -- Estado da resposta do carregador de FLASH.
     signal flash_rsp_status : std_logic_vector(7 downto 0);
 
     -- Porta de RAM interna do núcleo, sem uso nesta plataforma (a RAM é a SDRAM).
-    signal ram_addr    : addr_t;
+    signal ram_addr    : addr_st;
     -- Dado de escrita da RAM interna, sem uso.
-    signal ram_wdata   : word_t;
+    signal ram_wdata   : word_st;
     -- Dado lido da RAM interna, fixo em zero.
-    signal ram_rdata   : word_t := (others => '0');
+    signal ram_rdata   : word_st := (others => '0');
     -- Habilita da RAM interna, sem uso.
     signal ram_en      : std_logic;
     -- Habilita de escrita da RAM interna, sem uso.
@@ -196,11 +196,11 @@ architecture behaviour of rv32im_external_data_sim_test is
     signal ram_byteena : std_logic_vector(3 downto 0);
 
     -- Porta externa do núcleo: endereço.
-    signal sdram_addr    : addr_t;
+    signal sdram_addr    : addr_st;
     -- Porta externa do núcleo: dado de escrita.
-    signal sdram_wdata   : word_t;
+    signal sdram_wdata   : word_st;
     -- Porta externa do núcleo: dado lido.
-    signal sdram_rdata   : word_t;
+    signal sdram_rdata   : word_st;
     -- Porta externa do núcleo: máscara de bytes.
     signal sdram_byteena : std_logic_vector(3 downto 0);
     -- Porta externa do núcleo: leitura.
@@ -215,11 +215,11 @@ architecture behaviour of rv32im_external_data_sim_test is
     signal mem_advance   : std_logic;
 
     -- Atrás do interconector: endereço da SDRAM.
-    signal m_addr     : addr_t;
+    signal m_addr     : addr_st;
     -- Atrás do interconector: dado de escrita.
-    signal m_wdata    : word_t;
+    signal m_wdata    : word_st;
     -- Atrás do interconector: dado lido.
-    signal m_rdata    : word_t;
+    signal m_rdata    : word_st;
     -- Atrás do interconector: máscara de bytes.
     signal m_byteena  : std_logic_vector(3 downto 0);
     -- Atrás do interconector: leitura.
@@ -231,7 +231,7 @@ architecture behaviour of rv32im_external_data_sim_test is
     -- Janela de periféricos: endereço de registrador.
     signal p_addr     : std_logic_vector(13 downto 0);
     -- Janela de periféricos: dado de escrita.
-    signal p_wdata    : word_t;
+    signal p_wdata    : word_st;
     -- Janela de periféricos: máscara de bytes.
     signal p_byteena  : std_logic_vector(3 downto 0);
     -- Janela de periféricos: escrita e leitura por slot.
@@ -265,11 +265,11 @@ architecture behaviour of rv32im_external_data_sim_test is
     -- A cache de dados não guarda a última página da SDRAM, onde o hospedeiro e o programa se encontram.
     signal dc_bypass        : std_logic;
     -- Lado da memória da cache de dados, ligado direto ao sdram_system.
-    signal dd_addr          : addr_t;
+    signal dd_addr          : addr_st;
     -- Porta de memória da cache de dados: dado de escrita.
-    signal dd_wdata         : word_t;
+    signal dd_wdata         : word_st;
     -- Porta de memória da cache de dados: dado lido.
-    signal dd_rdata         : word_t;
+    signal dd_rdata         : word_st;
     -- Porta de memória da cache de dados: habilita de bytes.
     signal dd_be            : std_logic_vector(3 downto 0);
     -- Porta de memória da cache de dados: habilita de leitura, habilita de escrita, pedido de linha de cache, avanço
@@ -293,7 +293,7 @@ begin
 
     core_reset <= i_rst or flash_halt;
 
-    u_pll : entity work.clk_gen_3way
+    inst_pll : entity work.clk_gen_3way
         port map (
             i_clk  => i_clk,
             i_rst  => i_rst,
@@ -302,7 +302,7 @@ begin
             o_clk2 => pll_clk_wb
         );
 
-    u_core : entity work.core
+    inst_core : entity work.core
         generic map (
             hpm_counters => hpm_counters,
             hpm_width    => hpm_width
@@ -351,7 +351,7 @@ begin
     -- Sem cache de instruções nem chip de FLASH, só a cache de dados conta eventos.
     hpm_ext_events <= '0' & dc_miss & '0';
 
-    u_boot_memory : entity work.rom_simulation
+    inst_boot_memory : entity work.rom_simulation
         generic map (
             rom_file => boot_memory_file, size_bytes => BOOT_BYTES
         )
@@ -363,7 +363,7 @@ begin
         );
 
     -- A FLASH, uma só cópia de duas portas: A para a busca, B para o dado do estágio MEM e para o carregador.
-    u_flash : entity work.flash_simulation
+    inst_flash : entity work.flash_simulation
         generic map (
             size_bytes => ROM_BYTES, rom_file => rom_file
         )
@@ -382,7 +382,7 @@ begin
 
     -- O carregador da FLASH: repassa a leitura do estágio MEM e, com o núcleo parado por um comando da porta JTAG,
     -- escreve a imagem que o hospedeiro manda.
-    u_flash_loader : entity work.flash_loader
+    inst_flash_loader : entity work.flash_loader
         generic map (
             addr_width => rom_addr_width
         )
@@ -408,7 +408,7 @@ begin
         );
 
     -- A porta JTAG do carregador, a do Virtual JTAG que na placa é o flash_jtag_shell.
-    u_flash_jtag : entity work.flash_jtag_core
+    inst_flash_jtag : entity work.flash_jtag_core
         port map (
             i_tck        => i_flash_tck,
             i_tdi        => i_flash_tdi,
@@ -432,7 +432,7 @@ begin
     -- stdout): o hospedeiro as escreve por trás da cache, então nunca ficam nela.
     dc_bypass <= '1' when m_addr(31 downto 12) = RAM_LAST_PAGE else '0';
 
-    u_dcache : entity work.dcache
+    inst_dcache : entity work.dcache
         generic map (
             size_bits   => dcache_size_bits, write_through => true, flash_base_kib => FLASH_BASE_KIB,
             flash_end_kib => FLASH_END_KIB
@@ -467,7 +467,7 @@ begin
             i_d_rdata_x   => dd_rdx
         );
 
-    u_interconnect : entity work.ext_interconnect
+    inst_interconnect : entity work.ext_interconnect
         generic map (
             periph_count  => PERIPH_COUNT,
             periph_bases  => addr_array_t(PERIPH_BASES),
@@ -508,7 +508,7 @@ begin
             i_p_rdata     => p_rdata
         );
 
-    u_uart : entity work.jtag_uart
+    inst_uart : entity work.jtag_uart
         port map (
             i_clk       => pll_clk_idexmem,
             i_rst       => core_reset,
@@ -527,7 +527,7 @@ begin
             i_state_uir => i_uart_state_uir
         );
 
-    u_display : entity work.seg_display
+    inst_display : entity work.seg_display
         port map (
             i_clk       => pll_clk_idexmem,
             i_rst       => core_reset,
@@ -549,7 +549,7 @@ begin
 
     -- A SDRAM e o modelo do chip; as portas de depuração do modelo ficam sem uso aqui e a porta de instruções fica
     -- ociosa.
-    u_sdram : entity work.sdram_system
+    inst_sdram : entity work.sdram_system
         generic map (
             tck_ps         => sdram_tck_ps,
             init_cycles    => work.sdram_pkg.cycles(work.sdram_pkg.T_INIT_PS, sdram_tck_ps),

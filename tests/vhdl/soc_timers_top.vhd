@@ -28,15 +28,15 @@ entity soc_timers_top is
         -- Habilitação de leitura da busca de instrução.
         o_if_rden   : out   std_logic;
         -- Palavra de instrução devolvida pelo testbench.
-        i_boot_data : in    word_t;
+        i_boot_data : in    word_st;
         -- Habilitação geral da RAM interna do núcleo.
         o_ram_en    : out   std_logic;
         -- Habilitação de escrita da RAM interna do núcleo.
         o_ram_wren  : out   std_logic;
         -- Endereço de byte do acesso à RAM interna.
-        o_ram_addr  : out   addr_t;
+        o_ram_addr  : out   addr_st;
         -- Dado de escrita na RAM interna.
-        o_ram_wdata : out   word_t
+        o_ram_wdata : out   word_st
     );
 end entity soc_timers_top;
 
@@ -49,7 +49,7 @@ architecture rtl of soc_timers_top is
 
 begin
 
-    u_soc : entity work.soc
+    inst_soc : entity work.soc
         generic map (
             boot_memory_size_bytes => 4096,
             rom_end_kib            => 1024,
