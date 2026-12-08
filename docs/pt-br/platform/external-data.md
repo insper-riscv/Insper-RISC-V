@@ -4,7 +4,7 @@
 
 O núcleo guarda a BOOT_MEMORY e a FLASH, e só a RAM fica fora dele. A FLASH é uma só cópia de uma memória de duas portas verdadeiras na FPGA, a mesma da [internal-mem](internal-mem.md), e a RAM é a SDRAM da placa, alcançada por uma cache de dados write-through. Não há cache de instruções nem chip de FLASH, porque a busca de instruções lê a FLASH direto.
 
-```
+```text
                      núcleo
         busca (IF)             estágio MEM
             |                   |        |

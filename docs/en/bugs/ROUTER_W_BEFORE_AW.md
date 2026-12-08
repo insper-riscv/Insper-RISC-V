@@ -25,3 +25,7 @@ again; the slave receives two data beats for one address.
 Every channel handshake that can complete on its own must be recorded in the clock in which it
 completes. A decision taken from one channel (here the address) must not let another channel
 complete before the decision is stored.
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../../LICENSE).

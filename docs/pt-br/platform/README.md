@@ -1,5 +1,7 @@
 # Plataformas
 
+🌐 [Português](README.md) · [English](README.en.md)
+
 Uma plataforma liga o núcleo, as memórias e os periféricos em algo que executa. Este repositório tem sete, mais as [dez plataformas](dez-plataformas.md) (quatro de teste, quatro na FPGA e duas de UART), que rodam o mesmo topo `modular_sim_top`.
 
 | Plataforma | Caminho | Descrição |
@@ -24,3 +26,7 @@ Os documentos comuns às duas descrevem o que o programa enxerga.
 | [interrupcoes.md](interrupcoes.md) | Interrupções de máquina: o PLIC, as fontes de cada periférico e os registradores de cada evento |
 | [stepper-motor.md](stepper-motor.md) | Ligação, mapa de registradores, sequência e teste do motor 28BYJ-48 com ULN2003 |
 | [timing/README.md](timing/README.md) | Linha de base de tempo (Fmax, caminhos críticos), de ciclos por instrução e dos cruzamentos de domínio da `de0-cv` |
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../LICENSE).

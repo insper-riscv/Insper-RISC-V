@@ -34,7 +34,7 @@ The choice of the bank by its header (section 5) enters the BOOT_MEMORY of `de0-
 
 Everything else (where `.data`, `.bss`, heap and stack live, the size of each section) is decided in the link of each test by the toolchain linker script, from the addresses in `rv32im-fpga.specs`. The BOOT_MEMORY knows nothing of this, because whoever copies `.data` and zeroes `.bss` is the `crt0` of the program itself. That is why the image of a test carries everything that varies in it.
 
-The MEM stage of this core does have a read path to the FLASH (port B of the FLASH, see [memoria.md](memoria.md#12-flash-the-firmware-of-each-test)). That is how the `crt0` reads the initial `.data` from the FLASH to copy it to the RAM, and how `.rodata` can stay resident in the FLASH (never copied to the RAM, see [memoria.md](memoria.md)).
+The MEM stage of this core does have a read path to the FLASH (port B of the FLASH, see [memoria.md](memoria.md#22-flash-the-firmware-of-each-test)). That is how the `crt0` reads the initial `.data` from the FLASH to copy it to the RAM, and how `.rodata` can stay resident in the FLASH (never copied to the RAM, see [memoria.md](memoria.md)).
 
 On platforms without banks nothing checks the integrity of the image before the jump, because JTAG is a local, physical and trusted link. On `de0-cv` the BOOT_MEMORY checks the magic, both CRC-32s and the size of each bank (section 5), as a system that receives updates over an untrusted link has to do. A signature stays out of scope, since the CRC-32 detects an interrupted or corrupted image, not a forged one.
 

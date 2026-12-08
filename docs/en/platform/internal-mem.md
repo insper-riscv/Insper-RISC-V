@@ -48,3 +48,7 @@ The electrical connection, registers and reference program are in the [stepper m
 | `make memory-map` | Agreement of each copy of the memory map with `platform.yaml` |
 | `make check-tops` | The simulation top elaborates in GHDL |
 | `make test` | cocotb per-entity tests of the platform RTL |
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../../LICENSE).

@@ -4,7 +4,7 @@
 
 O núcleo guarda só a BOOT_MEMORY. O chip de SDRAM da placa (64 MB, um controlador) é dividido em duas janelas, a FLASH (as instruções e as constantes, somente leitura para o núcleo) e a RAM (os dados). O núcleo as alcança por uma cache de instruções e uma cache de dados. Cada falha de cache vira um pedido de linha de quatro palavras, que um roteador de região leva ao chip pela porta de instruções (FLASH) ou pela porta de dados (RAM) do controlador.
 
-```
+```text
    cache de instruções          cache de dados (write-through)
             |                              |
        roteador I                      roteador D

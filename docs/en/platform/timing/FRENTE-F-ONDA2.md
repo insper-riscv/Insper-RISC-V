@@ -103,7 +103,16 @@ The real gap to 100 MHz is the worst core slack: 2.30 ns are missing in the wors
 
 ### 8.2. Paths above 10 ns of data
 
-The core destinations whose worst path exceeds 10 ns of data are 906 in seed 4 and 476 in seed 1 (of 20,000 destinations analyzed), concentrated in `ID/EX` (212 and 170), the Zihpm bank (178 and 37), `csr_file` (122 and 32), `EX/MEM` (121 and 111), `IF/ID` (97 and 70) and `dcache` (40 and 36).
+The core destinations whose worst path exceeds 10 ns of data are 906 in seed 4 and 476 in seed 1 (of 20,000 destinations analyzed), concentrated in:
+
+| Destination module | Seed 4 | Seed 1 |
+| :--- | ---: | ---: |
+| `ID/EX` | 212 | 170 |
+| Zihpm bank | 178 | 37 |
+| `csr_file` | 122 | 32 |
+| `EX/MEM` | 121 | 111 |
+| `IF/ID` | 97 | 70 |
+| `dcache` | 40 | 36 |
 
 ### 8.3. List by logic levels (seed 4)
 

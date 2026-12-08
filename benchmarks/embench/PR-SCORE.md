@@ -13,7 +13,7 @@ update, rather than just the first parent of the last rebased commit.
 
 The overall index is:
 
-```
+```text
 100 × GM over profiles (GM over programs (previous-main cycles / merged-main cycles))
 ```
 
@@ -23,7 +23,7 @@ weight. Complete, verified paired coverage is required for every planned
 profile/program. Missing or incompatible measurements leave the total unavailable.
 The shortened workload produces a CI index, not an official full Embench score.
 
-## Simulation and bot comments
+## 1. Simulation and bot comments
 
 Measurements use hosted GHDL simulation. They include cycles, retired instructions,
 CPI, IPC and branching/memory/compute mix. They do not measure physical FPGA clock,
@@ -36,7 +36,7 @@ merge/squash/rebase commit. Unmerged PRs, unrelated commits, fork runs and manua
 runs cannot receive these automatic comments. The write-token workflow checks out
 trusted main code only. The workflow must reach main before comments can activate.
 
-## Runner budget and merge checks
+## 2. Runner budget and merge checks
 
 The benchmark matrix uses at most **four measuring runners**, and one fixed
 `embench-refs/heads/main` concurrency group permits only one active benchmark workflow.
@@ -54,7 +54,7 @@ not cancelled by another merge. GitHub retains at most one pending run in a
 concurrency group, so a burst of merges can replace an older pending run; the
 next run still compares its exact main-before and main-after commits.
 
-## Caches and verification
+## 3. Caches and verification
 
 Both comparison sides use the same content-keyed cache paths. Keys cover processor
 sources, instrumentation, tools, workload, profiles and programs. Records must
@@ -65,3 +65,7 @@ their successful results for subsequent main comparisons.
 Tests cover score arithmetic, incomplete results, main-only triggering, worker
 limits, merged-commit association, unmerged/direct-push rejection, stale comments
 and artifact validation. Actual performance claims require benchmark JSON/CSV.
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../LICENSE).

@@ -4,7 +4,7 @@
 
 The core holds the BOOT_MEMORY and the FLASH, and only the RAM sits outside it. The FLASH is a single copy of a true dual-port memory inside the FPGA, the same one as in [internal-mem](internal-mem.md), and the RAM is the board's SDRAM, reached through a write-through data cache. There is no instruction cache and no FLASH chip, because the instruction fetch reads the FLASH directly.
 
-```
+```text
                      core
         fetch (IF)             MEM stage
             |                   |        |

@@ -29,7 +29,7 @@ The sum is 11.0 to 11.5 ns of data against the 10 ns period. The cause is struct
 
 The files are in `dados/frente-f-onda2/` and run on PC1, with the Quartus lock. The full Quartus reports and logs are not versioned; regenerate them with `run-sementes.sh` on the build of seed N.
 
-```
+```bash
 export TIMING_DIR=/tmp/timing          # holds the .tcl files of this folder
 flock /tmp/quartus-workstation.lock \
   printf "6000 1\n6000 2\n6000 3\n6000 4\n6000 5\n" | \

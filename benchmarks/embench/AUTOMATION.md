@@ -13,7 +13,7 @@ explicitly marked. All 19 pinned Embench IoT programs run on every available
 named profile, with the same compiler, adapter, memory model and workload.
 No historical version of the Insper processor is used as the comparison.
 
-## Reading the results
+## 1. Reading the results
 
 Each profile has candidate and base tables with per-program cycles, retired
 instructions, CPI, IPC, normalized index and branching/memory/compute mix.
@@ -35,7 +35,7 @@ score. Merge deltas use measured cycles directly. Manual `workload=full`
 preserves the upstream loops. Operation categories overlap and are local
 diagnostic summaries, not separate official Embench scores.
 
-## Integrity and resources
+## 2. Integrity and resources
 
 Each measuring container is limited to 8 GiB RAM, no swap and two CPUs.
 Programs and comparison sides run serially within a job. Up to four measuring jobs
@@ -67,3 +67,7 @@ See [README.md](README.md) for reproduction and metric definitions and
 
 See [PR-SCORE.md](PR-SCORE.md) for the complete overall-index formula, shared main
 cache, optional merge behavior, and safe bot comment publisher.
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../LICENSE).

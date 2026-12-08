@@ -93,7 +93,7 @@ programa. Por isso a imagem de um teste carrega tudo o que varia nela.
 
 O estágio MEM deste core tem, de fato, um caminho de leitura até FLASH
 (a porta B da FLASH, ver
-[memoria.md](memoria.md#12-flash-o-firmware-de-cada-teste)):
+[memoria.md](memoria.md#22-flash-o-firmware-de-cada-teste)):
 é assim que o `crt0` lê o `.data` inicial da FLASH pra copiá-lo pra RAM, e
 é assim que `.rodata` consegue ficar residente em FLASH (nunca copiado pra
 RAM, ver [memoria.md](memoria.md)).

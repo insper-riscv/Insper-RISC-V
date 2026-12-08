@@ -143,3 +143,7 @@ Two rules keep the netlists free of warnings.
 2. `ext_interconnect.vhd` is analyzed without any file of a submodule, so no Quartus attribute reaches the netlist. If a future proof needs a file with `altera_attribute`, the formal netlist must be generated from a copy without that attribute.
 
 The tests of the guard are in `formal/aggregate_test.sh`, which injects a warning into GHDL and into `sby` of a real run and requires it to fail.
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../../LICENSE).

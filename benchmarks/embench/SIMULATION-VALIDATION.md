@@ -1,4 +1,4 @@
-# Simulation-only CI validation — 2026-11-12
+# Simulation-only CI validation, 2026-11-12
 
 The PR workflow now requires only hosted GHDL simulation. The reusable
 physical workflow and its runner-label configuration were removed. There
@@ -35,3 +35,7 @@ unchanged. Existing exact-input caches remain valid. Clock, Fmax and MIPS
 are intentionally not reported as measured simulation results.
 
 No board was accessed and no main merge was performed.
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../LICENSE).

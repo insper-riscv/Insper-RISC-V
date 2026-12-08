@@ -2,7 +2,7 @@
 > See [SIMULATION-VALIDATION.md](SIMULATION-VALIDATION.md) for the rollback checks.
 > The entries below preserve their original measurement context.
 
-# Integration validation — 2026-11-11
+# Integration validation, 2026-11-11
 
 This file records the earlier simulation-only validation. The current
 simulation-only contract is documented in [AUTOMATION.md](AUTOMATION.md).
@@ -18,7 +18,7 @@ The downloaded summary was independently checked for 11 distinct profiles,
 revision/tool/workload metadata, and 209 matching CSV rows. No failed or
 missing program was excluded from an aggregate.
 
-## Complete CI workload
+## 1. Complete CI workload
 
 | Profile | Verified programs | Measurement wall time (minutes) |
 |---|---:|---:|
@@ -41,7 +41,7 @@ in the Actions summary use measured core cycles and retirement events.
 The `embench-summary` artifact contains Markdown, per-profile JSON and CSV;
 batch artifacts contain simulator logs. Retention is 14 days.
 
-## Independent checks
+## 2. Independent checks
 
 - All 16 adapter regression tests passed, including incomplete reports,
   comparison direction, cache corruption/profile binding, source/config
@@ -84,7 +84,7 @@ missing rows retain aligned Markdown columns and expose no numeric IPC.
 The 16 adapter tests, report lint/type/complexity checks and workflow lint
 also passed after changing automatic triggers to PR events only.
 
-## Additional unchanged-loop test
+## 3. Additional unchanged-loop test
 
 WikiSort was also executed locally in `full` mode on RV32IM with its
 original local scale factor of two. Its original verifier passed:
@@ -101,7 +101,7 @@ matrix have **not** been run in full. The automatic CI suite runs all
 algorithms and verifiers with reduced repetition counts, as documented in
 [the methodology](README.md).
 
-## Scope and limits
+## 4. Scope and limits
 
 The branch starts at main commit
 `dfdf585e87355a739916cd3140adc40e21982aa3`, independently of the SDK and KPI
@@ -116,3 +116,7 @@ workflow was simulation-only at that time; later [manual FPGA validation](HARDWA
 records physical counters, clock verification and Quartus timing/resources.
 Power was not measured. CI indices are not
 certified full-duration Embench scores or comparisons with an old Insper CPU.
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../LICENSE).

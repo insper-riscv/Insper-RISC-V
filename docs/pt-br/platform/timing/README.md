@@ -1,6 +1,6 @@
 # Linha de base de tempo e de ciclos por instrução da plataforma `de0-cv`
 
-🌐 [Português](README.md) · [English](../../../en/platform/timing/README.md)
+🌐 [Português](README.md) · [English](README.en.md)
 
 ## 1. Escopo
 

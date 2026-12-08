@@ -18,3 +18,7 @@ Um escravo com `awready` em nível baixo e `wready` em nível alto aceita W sozi
 ## 3. Como evitar
 
 Todo handshake de canal que pode terminar sozinho precisa ser registrado no clock em que termina. Uma decisão tomada a partir de um canal (aqui, o endereço) não pode deixar outro canal terminar antes de a decisão ser guardada.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../LICENSE).

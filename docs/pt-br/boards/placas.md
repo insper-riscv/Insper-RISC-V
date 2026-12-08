@@ -31,3 +31,7 @@ Todas as placas declaram `console.default: jtag`: o console é a JTAG UART pelo 
 ## 4. Periféricos externos
 
 [perifericos-por-placa.md](perifericos-por-placa.md) traz os papéis de entrada e saída e de periférico de cada placa, as plataformas de exemplo de `src/periph-examples/` e os pinos compartilhados.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../LICENSE).

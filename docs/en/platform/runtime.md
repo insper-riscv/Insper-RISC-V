@@ -23,7 +23,7 @@ riscv32-unknown-elf-gcc --specs=picolibc.specs -print-file-name=crt0-hosted.o
 
 `rv32im-fpga.specs`, in `src/simulation/internal-mem/runtime/`, is a GCC specification file, written by `riscv-tools generate-memory-map` from `platform.yaml` (the addresses and sizes are not written by hand). It includes `picolibc.specs` and adds only what belongs to this hardware:
 
-```
+```text
 %include <picolibc.specs>
 %rename link rv32imfpga_picolibc_link
 

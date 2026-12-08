@@ -62,3 +62,7 @@ The PLIC window is 4 MiB, at the base given by the `platform.yaml` (`0xF0000000`
 ## 5. Verification
 
 Each peripheral has an entity test and a formal proof of what its interrupt adds (documents of each peripheral in the Peripherals repository). The programs of `asm-plic/` in the Tests repository exercise every source end to end on the simulated `modular` platform: they enable the cause in the peripheral and in the PLIC, raise the event, enter the handler, claim, service, complete and check; a separate program checks priority, tie, threshold and priority zero with two sources.
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../../LICENSE).

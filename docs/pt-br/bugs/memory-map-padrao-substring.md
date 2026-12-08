@@ -43,7 +43,7 @@ constante da RAM casa.
 | Situação | Resultado |
 | :--- | :--- |
 | padrão antigo, core com as duas constantes | 1 divergência |
-| padrão novo, mesmo core | `internal-mem`: 43 verificações ok; `sdram`: 47 ok |
+| padrão novo, mesmo core | `internal-mem` com 43 verificações ok e `sdram` com 47 ok |
 
 ## 6. Como evitar
 

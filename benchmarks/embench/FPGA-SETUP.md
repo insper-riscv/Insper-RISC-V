@@ -10,3 +10,7 @@ preserved in Git history at commit
 `c6c87452c4355570db3a8a7ecd08432b7c2a089f`.
 
 See [AUTOMATION.md](AUTOMATION.md) for the current CI contract.
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../LICENSE).

@@ -216,3 +216,7 @@ memories:
 ```
 
 A tabela das placas e o nível alvo de cada uma estão em [placas.md](placas.md).
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../LICENSE).

@@ -246,7 +246,7 @@ A verificação mede 14 perfis (12 na DE0-Nano, sem as caches de 64 kbit, que n�
 
 O deslocamento da DE10-Nano (-633 ALMs) é o que o topo da DE0-CV carrega a mais, com o controlador de SDRAM de 16 bits, e o da DE0-Nano (-436 LEs) vem das memórias menores da plataforma dela (FLASH de 12 KiB e RAM de 8 KiB, que cabem nos 66 blocos da EP4CE22). As duas tabelas valem em outro dispositivo da família com erro abaixo de 10 % depois do deslocamento do núcleo.
 
-### DE10-Nano
+### 8.1. DE10-Nano
 
 | Perfil | Medido | Previsto | Erro (%) | Previsto deslocado | Erro deslocado (%) |
 | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -265,7 +265,7 @@ O deslocamento da DE10-Nano (-633 ALMs) é o que o topo da DE0-CV carrega a mais
 | `p7_ic64` | 4.812 | 5.268,7 | 9,49 | 4.635,7 | -3,66 |
 | `p7_dc64` | 5.225 | 5.616,1 | 7,48 | 4.983,1 | -4,63 |
 
-### DE0-Nano
+### 8.2. DE0-Nano
 
 | Perfil | Medido | Previsto | Erro (%) | Previsto deslocado | Erro deslocado (%) |
 | :--- | ---: | ---: | ---: | ---: | ---: |

@@ -1,5 +1,7 @@
 # Boards
 
+🌐 [Português](../../pt-br/boards/README.md) · [English](README.md)
+
 Boards are data: one package per board, one family per device and a chip catalog, and the Tools generates everything that depends on them. To add a board, follow [../guide/adicionar-placa.md](../guide/adicionar-placa.md).
 
 ## 1. Reference
