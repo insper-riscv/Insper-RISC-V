@@ -29,7 +29,7 @@ A soma dá 11,0 a 11,5 ns de dados contra o período de 10 ns. A causa é estrut
 
 Os arquivos estão em `dados/frente-f-onda2/` e rodam na PC1, com a trava do Quartus. Os relatórios completos e logs do Quartus não são versionados; regere-os com `run-sementes.sh` sobre a compilação da semente N.
 
-```
+```bash
 export TIMING_DIR=/tmp/timing          # contém os .tcl desta pasta
 flock /tmp/quartus-workstation.lock \
   printf "6000 1\n6000 2\n6000 3\n6000 4\n6000 5\n" | \

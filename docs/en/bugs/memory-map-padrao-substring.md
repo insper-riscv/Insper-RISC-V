@@ -35,7 +35,7 @@ The pattern of both maps (the `internal-mem` one and the `sdram` one) now requir
 | Situation | Result |
 | :--- | :--- |
 | old pattern, core with both constants | 1 divergence |
-| new pattern, same core | `internal-mem`: 43 checks ok, `sdram`: 47 ok |
+| new pattern, same core | `internal-mem` with 43 checks ok and `sdram` with 47 ok |
 
 ## 6. How to avoid it
 

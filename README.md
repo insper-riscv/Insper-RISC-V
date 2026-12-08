@@ -4,7 +4,7 @@
 
 ![Diagrama do pipeline](Core/docs/img/multi-stage-rv32m_pipeline_final-Pipeline.jpg)
 
-SoC RISC-V de 32 bits em VHDL. O núcleo é um pipeline em ordem de cinco estágios que implementa RV32IM com as extensões Zicsr, Zicntr, Zihpm, Zifencei e Zicclsm, em 60 perfis sobre a base RV32I e 60 sobre a RV32E gerados a partir de uma matriz, mais as extensões Zimop, Zicond, Zihintntl e Zihintpause ligadas por genéricos. Este repositório é o topo do projeto. Ele liga o núcleo (`Core`), as memórias (`Memory`), os periféricos (`Peripherals`), os blocos comuns (`Common-Components`) e a base comum (`Platform`) em cinco plataformas (três de simulação e duas da placa DE0-CV, Cyclone V), e guarda o projeto do Quartus, o runtime, o mapa de memória, os testbenches das plataformas e a integração contínua conjunta. O trabalho é dividido em repositórios da organização [insper-riscv](https://github.com/insper-riscv), um por responsabilidade.
+SoC RISC-V de 32 bits em VHDL. O núcleo é um pipeline em ordem de cinco estágios que implementa RV32IM com as extensões Zicsr, Zicntr, Zihpm, Zifencei e Zicclsm, em 480 perfis (240 sobre a base RV32I e 240 sobre a RV32E) gerados a partir de uma matriz, mais as extensões Zimop, Zicond, Zihintntl e Zihintpause ligadas por genéricos. Este repositório é o topo do projeto. Ele liga o núcleo (`Core`), as memórias (`Memory`), os periféricos (`Peripherals`), os blocos comuns (`Common-Components`) e a base comum (`Platform`) em sete plataformas (três de simulação, três da placa DE0-CV, Cyclone V, e uma da placa DE2-115, Cyclone IV E), e guarda o projeto do Quartus, o runtime, o mapa de memória, os testbenches das plataformas e a integração contínua conjunta. O trabalho é dividido em repositórios da organização [insper-riscv](https://github.com/insper-riscv), um por responsabilidade.
 
 ## 1. Documentação
 
@@ -12,7 +12,7 @@ SoC RISC-V de 32 bits em VHDL. O núcleo é um pipeline em ordem de cinco estág
 - [CONTRIBUTING.md](CONTRIBUTING.md): regras obrigatórias de contribuição, normas VHDL-2008, C23 e Python, regras de documentação e verificação antes de abrir Pull Request.
 - [CITATION.cff](CITATION.cff): metadados para citação do software.
 - [docs/pt-br/guide/](docs/pt-br/guide/README.md): guias (placa, adicionar uma placa nova, simulação, KPIs e nova arquitetura).
-- [docs/pt-br/platform/](docs/pt-br/platform/README.md): as cinco plataformas e as dez (quatro de teste, quatro na FPGA e duas de UART), com o mapa de memória, o boot, o runtime e a atualização de programa de cada uma.
+- [docs/pt-br/platform/](docs/pt-br/platform/README.md): as sete plataformas e as dez (quatro de teste, quatro na FPGA e duas de UART), com o mapa de memória, o boot, o runtime e a atualização de programa de cada uma.
 - [docs/pt-br/boards/](docs/pt-br/boards/README.md): a arquitetura multi-FPGA, o formato do pacote de placa (`Platform/boards/<placa>/board.yaml` e `pins.yaml`), a geração do projeto, a identificação pelo JTAG, o cabimento do perfil e a tabela das sete placas.
 - [docs/pt-br/bugs/](docs/pt-br/bugs): defeitos já diagnosticados.
 - [docs/pt-br/conformance/](docs/pt-br/conformance/riscv-nao-privilegiado.md): o relatório de conformidade com os capítulos 1, 2 e 4 a 11 do volume não privilegiado do RISC-V, com a evidência de cada requisito, e [riscv-privilegiado.md](docs/pt-br/conformance/riscv-privilegiado.md), o do volume privilegiado para o hart só com o modo máquina.
@@ -44,14 +44,16 @@ SoC RISC-V de 32 bits em VHDL. O núcleo é um pipeline em ordem de cinco estág
 | `src/simulation/template/` | Plataforma modelo mínima (RAM e ROM internas, UART sobre JTAG opcional, perfil `rv32i`), o ponto de partida do guia de nova arquitetura |
 | `src/cyclone-v/external-data/` | Plataforma da placa DE0-CV com a BOOT_MEMORY e a FLASH de duas portas dentro da FPGA (uma só cópia, regravada por JTAG) e a SDRAM atrás da cache de dados, mais JTAG UART e display. O topo do Quartus é `external-data_top.vhd` e o de simulação é `rv32im_external_data_sim_test` |
 | `src/cyclone-v/de0-cv/` | Plataforma da placa DE0-CV, com a BOOT_MEMORY no núcleo e a FLASH e a SDRAM atrás das caches, mais JTAG UART e display. O topo do Quartus é gerado por `riscv-tools board generate` (`build/de0-cv-de0-cv/`) e o de simulação é `rv32im_sdram_flash_sim_test` |
+| `src/cyclone-v/doom/` | Plataforma da placa DE0-CV ajustada para rodar o DOOM, com a FLASH e a RAM na SDRAM e o vídeo em 4:3 |
+| `src/cyclone-iv-e/doom-de2-115/` | A plataforma `doom` na placa DE2-115 (Cyclone IV E) |
 
-Todas as plataformas têm o `platform.yaml` e o `runtime/`. A `internal-mem` separa o projeto do Quartus em `quartus/` e os módulos próprios em `rtl/`, a `template` tem só o `rtl/`, a `modular` tem só o pacote do mapa (o topo de simulação e o testbench dela são os do `Platform`), e as da placa (`de0-cv` e `external-data`) guardam o projeto do Quartus, o topo e os scripts de síntese e programação na própria pasta.
+Todas as plataformas têm o `platform.yaml` e o `runtime/`. A `internal-mem` separa o projeto do Quartus em `quartus/` e os módulos próprios em `rtl/`, a `template` tem só o `rtl/`, a `modular` tem o pacote do mapa, o `config.yaml`, o `config_pkg.vhd` e as variantes (o topo de simulação e o testbench dela são os do `Platform`), e a `external-data` guarda o projeto do Quartus, o topo e os scripts de síntese e programação na própria pasta. As plataformas `de0-cv` e `doom` guardam o topo de simulação, as imagens `.mif` e o mapa na própria pasta, e o projeto do Quartus delas é gerado por `riscv-tools board generate`. As da DE2-115 (`doom-de2-115`, `de2-115` e `de2-115-n2`) guardam só o `platform.yaml`, o mapa, o `config.yaml` e o `runtime/`.
 
 | Pasta ou arquivo | Conteúdo |
 | :--- | :--- |
 | `platform.yaml` | Mapa de memória e a lista de cada cópia manuscrita dele, verificada por `riscv-tools check-memory-map` |
 | `config.yaml` | Configuração do `riscv-tools` para toolchain, memória, Quartus e simulação |
-| `quartus/`, ou a própria pasta nas plataformas da placa | Projeto do Quartus (`.qpf`, `.qsf`, `.sdc`, topo de hardware, imagens `.mif` e os scripts `<plataforma>_synth.tcl` e `<plataforma>_program.sh`) |
+| `quartus/`, ou a própria pasta na `external-data` | Projeto do Quartus (`.qpf`, `.qsf`, `.sdc`, topo de hardware, imagens `.mif` e os scripts `<plataforma>_synth.tcl` e `<plataforma>_program.sh`) |
 | `pll/` | IP da PLL |
 | `rtl/` | Topo de simulação e os módulos próprios da plataforma |
 | `runtime/` | `rv32im-fpga.specs`, `boot_memory.S`, `boot_memory.ld`, `_exit.c`, `stdio.c` e `spike_exit.S` |

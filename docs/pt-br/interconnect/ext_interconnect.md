@@ -143,3 +143,7 @@ Duas regras mantêm as netlists sem aviso.
 2. O `ext_interconnect.vhd` é analisado sem nenhum arquivo de submódulo, então nenhum atributo do Quartus chega à netlist. Se uma prova futura precisar de um arquivo com `altera_attribute`, a netlist formal deve ser gerada de uma cópia sem esse atributo.
 
 Os testes da guarda estão em `formal/aggregate_test.sh`, que injeta um aviso no GHDL e no `sby` de uma execução real e exige que ela falhe.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../LICENSE).

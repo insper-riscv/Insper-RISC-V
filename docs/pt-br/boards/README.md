@@ -1,5 +1,7 @@
 # Placas
 
+🌐 [Português](README.md) · [English](../../en/boards/README.md)
+
 As placas são dados: um pacote por placa, uma família por dispositivo e um catálogo de chips, e o Tools gera tudo o que depende delas. Para acrescentar uma placa, siga [../guide/adicionar-placa.md](../guide/adicionar-placa.md).
 
 ## 1. Referência

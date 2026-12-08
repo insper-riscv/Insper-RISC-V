@@ -1,5 +1,7 @@
 # Platforms
 
+🌐 [Português](../../pt-br/platform/README.md) · [English](README.md)
+
 A platform wires the core, the memories and the peripherals into something that runs. This repository has seven, plus the [ten platforms](dez-plataformas.md) (four for tests, four on the FPGA and two for the UART), which run the same `modular_sim_top` top.
 
 | Platform | Path | Description |
@@ -24,3 +26,7 @@ The documents common to both describe what the program sees.
 | [interrupcoes.md](interrupcoes.md) | Machine interrupts: the PLIC, the sources of each peripheral and the registers of each event |
 | [stepper-motor.md](stepper-motor.md) | Wiring, register map, sequence and test for the 28BYJ-48 motor with ULN2003 |
 | [timing/README.md](timing/README.md) | Timing baseline (Fmax, critical paths), cycles per instruction and clock domain crossings of the `de0-cv` |
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../../LICENSE).

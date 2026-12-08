@@ -62,3 +62,7 @@ A janela do PLIC é de 4 MiB, na base dada pelo `platform.yaml` (`0xF0000000` na
 ## 5. Verificação
 
 Cada periférico tem teste de entidade e prova formal do que a interrupção acrescenta (documentos de cada periférico no repositório Peripherals). Os programas de `asm-plic/` do repositório Tests exercitam, na plataforma `modular` simulada, cada fonte de ponta a ponta: habilitam a causa no periférico e no PLIC, provocam o evento, entram no handler, fazem claim, tratam, completam e conferem; um programa à parte confere prioridade, desempate, limiar e prioridade zero com duas fontes.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../LICENSE).

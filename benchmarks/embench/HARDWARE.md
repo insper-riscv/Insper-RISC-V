@@ -2,7 +2,7 @@
 
 This is a separate physical experiment, not the automatic simulation workflow. One complete platform/profile was tested on a DE0-CV: all 19 programs passed three times (57 runs). The DE2-115 was not programmed. No main-branch merge or PR was created.
 
-## Hardware and provenance
+## 1. Hardware and provenance
 
 CPU/platform sources: `d0a1e096cb06f092b98d11af10efd744f07f6222`; tracked RTL and platform files were unchanged. The additional firmware ports are `hardware_board.c` and `frequency_probe.c`; their hashes are recorded in the context.
 
@@ -12,7 +12,7 @@ Bitstream SHA-256: `30bebd2b1cd7a5a1abb3aada9ed578be104240d20c03098c3de163225074
 
 RAM cap: 8 GiB, swap disabled, two CPU cores. Observed cgroup memory peak: 1.887 GiB.
 
-## Clock and timing
+## 2. Clock and timing
 
 - Configured CPU/fetch clock: **76.923077 MHz**. SDRAM controller: **100 MHz**.
 - Independent host-reference check: **76.93 MHz**, conservative interval **76.21–77.67 MHz**. Two acknowledged cycle-counter snapshots were taken more than 120 seconds apart and bounded by host monotonic timestamps. The host clock is independent of the FPGA. JTAG request/response latency widens the interval; this is not a precision oscilloscope or frequency-counter measurement.
@@ -20,7 +20,7 @@ RAM cap: 8 GiB, swap disabled, two CPU cores. Observed cgroup memory peak: 1.887
 - The slow-85 C core domain restricted Fmax report is **85.98 MHz**. That report covers intra-clock paths only: it is not a verified maximum operating frequency of the complete multiclock system. The board was tested at 76.923077 MHz.
 - Compilation succeeded with **0 errors and 57 warnings**. The STA report preserves unconstrained reserved JTAG TDI/TMS inputs, asynchronous GPIO inout directions and reserved TDO; no unconstrained clocks were reported. The complete reports and warnings are retained in the evidence package.
 
-## Measurement and verification
+## 3. Measurement and verification
 
 The original pinned IoT 2.0 development snapshot and its inputs/verifiers were used. All original LOCAL_SCALE_FACTOR loops were kept, GLOBAL_SCALE_FACTOR=1, warmup=1, GNU C17 kernels at -O2, GNU C23 platform runtime, no LTO. XGBoost retained both its upstream verifier and the exact 126/128 classification guard.
 
@@ -28,7 +28,7 @@ The machine cycle and retirement counters are cleared/enabled in start_trigger a
 
 An independent two-instruction assembly loop ran with 4,096 and 8,192 iterations. Measured retirement counts were 8,196 and 16,388: an exact difference of **8,192**, as independently expected. Cycle counts were 16,391 and 32,775. No performance counters were silently added to bare RV32I/IM: the physical port requires Zicsr/Zicntr and only the complete platform above was tested.
 
-## Results
+## 4. Results
 
 Each row selects the actual middle-cycle sample of three passing runs. Retired-instruction counts were identical across repetitions for every program. The largest cycle range was **0.0087%** of its program median. All 57 samples remain in the raw JSON. Time and MIPS use the configured operating clock, cross-checked above.
 
@@ -62,6 +62,10 @@ No comparison with a previous Insper CPU, PR-base speed delta, power measurement
 
 Additional monitoring controls passed: nsichneu, sglib-combined and XGBoost each ran three more times with no RAM polling for three seconds after image loading. All nine first completion reads already reported success; retirement counts matched the original series. The largest absolute change between monitored and quiet medians was **0.0030%**. These selected controls quantify a small effect in this experiment; they do not establish zero monitoring overhead for every possible workload. The raw quiet-control.json preserves all nine measurements.
 
-## Reproducibility
+## 5. Reproducibility
 
 Small raw records, firmware hashes and the numeric table are retained in [evidence/de0-cv-20261111](evidence/de0-cv-20261111/). The laboratory evidence bundle additionally contains the tested standalone build/load/probe scripts, ELFs/disassembly, generated Quartus project, bitstream and full reports. It records a manual experiment; it does not install or register a GitHub self-hosted runner. Reusing it requires the same pinned sources/image and explicit board/cable verification. The FLASH loader uses the raw word address `memory.rom_base / 4`, including the boot gap.
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../LICENSE).

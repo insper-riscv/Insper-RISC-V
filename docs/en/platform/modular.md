@@ -162,3 +162,7 @@ The command writes, in the test repository, `config.generated.yaml` with the `FL
 The entries that extend `ModularIntegrated` (`extends` in `tests.json`) inherit the list of sources and change only the parameters. `make check-tops` elaborates the top and `make check-generics` checks that the top declares every `HAS_*` of the generated package.
 
 `ModularInterrupts` runs the `integrated` model with `HAS_ZICSR` on in the `config_pkg` and the `rom_irq_program.hex` image: the program writes the largest value to `mtimecmp`, reads `mip` (MTIP low), arms `mtimecmp` a few ticks ahead of `mtime` and waits for the MTIP bit of `mip`. The `mtimecmp` of the CLINT is cleared synchronously and the clock generator stops the clocks in reset, so the program writes it before reading `mip`.
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../../LICENSE).

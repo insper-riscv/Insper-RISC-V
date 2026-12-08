@@ -48,3 +48,7 @@ A ligação elétrica, os registradores e o programa de referência estão no do
 | `make memory-map` | Concordância de cada cópia do mapa de memória com o `platform.yaml` |
 | `make check-tops` | O topo de simulação elabora no GHDL |
 | `make test` | Testes por entidade em cocotb do RTL da plataforma |
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../LICENSE).

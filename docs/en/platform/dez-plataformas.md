@@ -95,3 +95,7 @@ riscv-tools --profile rv32im_zicclsm_zicntr_zihpm_zifencei \
 | `PlatformFpgaUartJtagUart` | The host reads the `H` that the program sends over the Virtual JTAG, delivers a byte and reads the echo plus 1 |
 
 `make check-tops` elaborates the top of each one, `make check-generics` checks that the top declares every `HAS_*` of the package and `make sources-check` checks the generated source lists.
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../../LICENSE).

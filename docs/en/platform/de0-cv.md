@@ -4,7 +4,7 @@
 
 The core holds only the BOOT_MEMORY. The SDRAM chip of the board (64 MB, one controller) is split into two windows, the FLASH (instructions and constants, read only for the core) and the RAM (data). The core reaches them through an instruction cache and a data cache. Each cache miss becomes a request for a line of four words, which a region router takes to the chip through the instruction port (FLASH) or the data port (RAM) of the controller.
 
-```
+```text
    instruction cache            data cache (write-through)
             |                              |
        router I                        router D

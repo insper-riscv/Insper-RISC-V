@@ -216,3 +216,7 @@ memories:
 ```
 
 The board table and the target level of each one are in [placas.md](placas.md).
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../../LICENSE).

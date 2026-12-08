@@ -95,3 +95,7 @@ O `--memory` do `riscv-tools` troca a combinação de memórias para uma execuç
 | `PlatformFpgaUartJtagUart` | O hospedeiro lê o `H` que o programa envia pelo Virtual JTAG, entrega um byte e lê o eco somado de 1 |
 
 `make check-tops` elabora o topo de cada uma, `make check-generics` confere que o topo declara todo `HAS_*` do pacote e `make sources-check` confere as listas de fontes geradas.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../LICENSE).

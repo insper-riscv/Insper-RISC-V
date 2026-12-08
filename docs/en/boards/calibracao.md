@@ -246,7 +246,7 @@ The verification measures 14 profiles (12 on the DE0-Nano, without the 64 kbit c
 
 The DE10-Nano shift (-633 ALMs) is what the DE0-CV top carries in addition, with the 16-bit SDRAM controller, and the DE0-Nano shift (-436 LEs) comes from the smaller memories of its platform (12 KiB FLASH and 8 KiB RAM, which fit the 66 blocks of the EP4CE22). Both tables hold on another device of the family with an error below 10 % after the core term shift.
 
-### DE10-Nano
+### 8.1. DE10-Nano
 
 | Profile | Measured | Predicted | Error (%) | Shifted prediction | Shifted error (%) |
 | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -265,7 +265,7 @@ The DE10-Nano shift (-633 ALMs) is what the DE0-CV top carries in addition, with
 | `p7_ic64` | 4,812 | 5,268.7 | 9.49 | 4,635.7 | -3.66 |
 | `p7_dc64` | 5,225 | 5,616.1 | 7.48 | 4,983.1 | -4.63 |
 
-### DE0-Nano
+### 8.2. DE0-Nano
 
 | Profile | Measured | Predicted | Error (%) | Shifted prediction | Shifted error (%) |
 | :--- | ---: | ---: | ---: | ---: | ---: |
