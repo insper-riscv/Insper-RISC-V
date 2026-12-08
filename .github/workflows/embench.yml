@@ -39,7 +39,7 @@ env:
 
 jobs:
   eligible:
-    name: Check benchmark trigger
+    name: "Benchmark: Trigger-Check"
     if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -252,7 +252,7 @@ jobs:
           retention-days: 14
 
   embench:
-    name: embench
+    name: "Benchmark: Embench"
     needs: [eligible, plan, measure]
     if: ${{ !cancelled() && needs.eligible.outputs.run == 'true' }}
     runs-on: ubuntu-26.04

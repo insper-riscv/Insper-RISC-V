@@ -932,12 +932,12 @@ The CI runs on every push, in nine jobs, inside the `ci-vhdl` image of Infra.
 
 | Job | What it checks |
 | :--- | :--- |
-| `reuse` | Reuses the result of an approved pull request of the same tree; when in doubt, runs everything |
-| `vhdl-syntax` | `make paths`, `check-vhdl-style` and `make check` |
-| `unit-tests` | `make unit-tests` |
-| `formal - yices`, `formal - bitwuzla`, `formal - abc-bmc3` | The formal proof, once per engine |
-| `formal` | Aggregates the engines; it is the check the branch ruleset requires |
-| `python-static-analysis` | `ruff`, `pycodestyle`, `pydocstyle`, `pylint`, `pyright`, `pyrefly`, `deptry`, `complexipy`, `codeclone`, `semgrep` and `uv audit` over the Python files |
+| `CI: Reuse` | Reuses the result of an approved pull request of the same tree; when in doubt, runs everything |
+| `VHDL: Syntax` | `make paths`, `check-vhdl-style` and `make check` |
+| `VHDL: Unit-Test` | `make unit-tests` |
+| `VHDL: Formal (yices)`, `VHDL: Formal (bitwuzla)`, `VHDL: Formal (abc-bmc3)` | The formal proof, once per engine |
+| `VHDL: Formal` | Aggregates the engines; it is the check the branch ruleset requires |
+| `Python: Lint` | `ruff`, `pycodestyle`, `pydocstyle`, `pylint`, `pyright`, `pyrefly`, `deptry`, `complexipy`, `codeclone`, `semgrep` and `uv audit` over the Python files |
 
 A new platform enters these jobs through the lists of step 4.4: `make paths` checks its files, `make check` elaborates its top and `make unit-tests` runs its test and checks the map.
 
