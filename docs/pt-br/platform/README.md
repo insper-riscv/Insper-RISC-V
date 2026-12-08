@@ -1,6 +1,6 @@
 # Plataformas
 
-🌐 [Português](README.md) · [English](README.en.md)
+🌐 [Português](README.md) · [English](../../en/platform/README.md)
 
 Uma plataforma liga o núcleo, as memórias e os periféricos em algo que executa. Este repositório tem sete, mais as [dez plataformas](dez-plataformas.md) (quatro de teste, quatro na FPGA e duas de UART), que rodam o mesmo topo `modular_sim_top`.
 

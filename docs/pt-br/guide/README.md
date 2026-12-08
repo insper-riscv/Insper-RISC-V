@@ -1,6 +1,6 @@
 # Guias
 
-🌐 [Português](README.md) · [English](README.en.md)
+🌐 [Português](README.md) · [English](../../en/guide/README.md)
 
 Os guias dizem como fazer uma tarefa de ponta a ponta com este repositório.
 
