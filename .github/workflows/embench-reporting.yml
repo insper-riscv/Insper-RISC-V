@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   reporting-tests:
-    name: Embench score and comment tests
+    name: "Benchmark: Reporting-Test"
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
