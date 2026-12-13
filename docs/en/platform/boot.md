@@ -44,12 +44,12 @@ The BOOT does not prepare `sp`, `gp`, `tp`, `.data` or `.bss`, which belong to t
 | On every platform the BOOT assembles, has `fence.i` only with Zifencei and exports `rv32_wait_restart` only with `RV32_TEST_WAIT`. It also assembles on the minimal core with no CSR instruction, on the complete core, on RV32E and in the application version | `tests/python/check_boot_contract.py` |
 | The real BOOT images that the simulation tests load are up to date with the sources | `tests/python/gen_de0_cv_boot_images.py --check` and `tests/python/gen_real_boot_images.py --check` |
 | The versioned `boot_memory_init.mif` of each board platform (`de0-cv`, `doom`, `external-data` and `internal-mem`), which `board generate` copies into the Quartus project, is what the current `boot_memory.S` and linker script assemble | `tests/python/gen_boot_memory_mifs.py --check`, run by the `--check` of `gen_de0_cv_boot_images.py` |
-| The real BOOT starts the program on the minimal core (`rv32i`), on a core with Zicsr and interrupts and on the complete one, and chooses the right bank in 13 cases | The `TemplateRealBoot`, `ModularRealBoot`, `De0CvBootBanks` and `ExternalDataFlashUpdate` tests of `tests.json` |
+| The real BOOT starts the program on the minimal core (`rv32i`), on a core with Zicsr and interrupts and on the complete one, and chooses the right bank in 15 cases | The `TemplateRealBoot`, `ModularRealBoot`, `De0CvBootBanks` and `ExternalDataFlashUpdate` tests of `tests.json` |
 
 
 ## 2. The boot sequence
 
-1. Reset enters `_reset` (`0x0`, in the BOOT_MEMORY) and the BOOT does what section 1.2 describes. It jumps to `0x1000` (`RV32_BOOT_ENTRY`) or, on platforms with banks, to the program start of the valid bank with the larger version (`0x1100` or `0x20100` on `de0-cv`), and hands over `a0` and `a1` at `0`. It does not initialize `sp` or `gp` and copies nothing.
+1. Reset enters `_reset` (`0x0`, in the BOOT_MEMORY) and the BOOT does what section 1.2 describes. It jumps to `0x1000` (`RV32_BOOT_ENTRY`) or, on platforms with banks, to the program start of the valid bank with the larger version (`0x1100` or `0x01000100` on `de0-cv`), and hands over `a0` and `a1` at `0`. It does not initialize `sp` or `gp` and copies nothing.
 2. At `0x1000` is the `_start` of the picolibc `crt0-hosted`. It sets `sp` (from `__stack`) and `gp` (from `__global_pointer$`) and calls `_cstart`.
 3. `_cstart` copies `.data` and `.tdata` from the FLASH to the RAM (with `memcpy`), zeroes `.bss` (with `memset`), prepares TLS (`_set_tls`) and runs the constructors (`__libc_init_array`).
 4. It calls `main(0, 0)` with `jal`, and whatever `main` returns goes to `exit`, which calls the project `_exit` (`src/simulation/internal-mem/runtime/_exit.c`). A test that ends with `RV32_PASS()` or `RV32_FAIL()` writes `tohost` and jumps straight to `rv32_wait_restart`, without going through `_exit`.
@@ -83,13 +83,13 @@ The addresses come from `picolibc.ld` and `rv32im-fpga.specs`, which `riscv-tool
 | heap | RAM, from `_end` to `__heap_end` | Managed by the picolibc `malloc`, through `sbrk` |
 | Stack | RAM, top at `0x0002FBE0` | Only the pointer (`sp`) is set, with 4 KB reserved |
 | `stdout` | RAM, `0x0002FBE0` to `0x0002FFE7` | Header zeroed by the BOOT_MEMORY (see [runtime.md](runtime.md)) |
-| `tohost` (`0x0002FFE8`) and `fromhost` (`0x0002FFF0`) | RAM | Zeroed on every entry to `_reset`, cold boot or restart, so the result of the previous test never leaks. HTIF convention, and only Spike uses it |
+| `tohost` (`0x0002FFE8`) and `fromhost` (`0x0002FFF0`) | RAM | Zeroed on every entry to `_reset`, cold boot or restart, so the result of the previous test never leaks. HTIF convention; the host reads `tohost` and writes `fromhost`, and Spike stops at `tohost` |
 
 ## 6. What this boot sequence deliberately does NOT do
 
 - **Handling of `ecall` and interrupts.** The BOOT only points `mtvec` to the safe handler that stops the core, and the program installs its own before depending on a trap.
 - **Multi-hart support.** It assumes a single hart, with no `mhartid`, and the core is single-hart.
-- **Data input.** There is no input device, and `stdin` returns end of file.
+- **Data input.** `internal-mem` reads `stdin` from the serial UART; on Spike, `stdin` returns end of file.
 - **PMP (Physical Memory Protection) and isolation.** The core does not implement PMP.
 - **Zeroed registers in `main()`.** The BOOT zeroes `x1` to `x31` on entry, but the bank selection and the `crt0` reuse them, so only the ones listed in section 3 have a defined value in `main()`.
 

@@ -45,12 +45,12 @@ A BOOT não prepara `sp`, `gp`, `tp`, `.data` nem `.bss`, que são do `crt0` do 
 | Em cada uma das plataformas, a BOOT monta, só tem `fence.i` com Zifencei e só exporta `rv32_wait_restart` com `RV32_TEST_WAIT`. Também monta no núcleo mínimo sem nenhuma instrução de CSR, no núcleo completo, no RV32E e na versão de aplicação | `tests/python/check_boot_contract.py` |
 | As imagens da BOOT real que os testes de simulação carregam estão em dia com os fontes | `tests/python/gen_de0_cv_boot_images.py --check` e `tests/python/gen_real_boot_images.py --check` |
 | O `boot_memory_init.mif` versionado de cada plataforma de placa (`de0-cv`, `doom`, `external-data` e `internal-mem`), que o `board generate` copia para o projeto do Quartus, é o que a `boot_memory.S` e o linker script atuais montam | `tests/python/gen_boot_memory_mifs.py --check`, rodado pelo `--check` do `gen_de0_cv_boot_images.py` |
-| A BOOT real inicia o programa no núcleo mínimo (`rv32i`), num núcleo com Zicsr e interrupções e no completo, e escolhe a banca certa em 13 casos | Os testes `TemplateRealBoot`, `ModularRealBoot`, `De0CvBootBanks` e `ExternalDataFlashUpdate` do `tests.json` |
+| A BOOT real inicia o programa no núcleo mínimo (`rv32i`), num núcleo com Zicsr e interrupções e no completo, e escolhe a banca certa em 15 casos | Os testes `TemplateRealBoot`, `ModularRealBoot`, `De0CvBootBanks` e `ExternalDataFlashUpdate` do `tests.json` |
 
 
 ## 2. A sequência de boot
 
-1. O reset entra em `_reset` (`0x0`, na BOOT_MEMORY) e a BOOT faz o que a seção 1.2 descreve. Ela salta para `0x1000` (`RV32_BOOT_ENTRY`), ou, nas plataformas com bancas, para o início do programa da banca válida de maior versão (`0x1100` ou `0x20100` na `de0-cv`), e entrega `a0` e `a1` em `0`. Não inicializa `sp` nem `gp` e não copia nada.
+1. O reset entra em `_reset` (`0x0`, na BOOT_MEMORY) e a BOOT faz o que a seção 1.2 descreve. Ela salta para `0x1000` (`RV32_BOOT_ENTRY`), ou, nas plataformas com bancas, para o início do programa da banca válida de maior versão (`0x1100` ou `0x01000100` na `de0-cv`), e entrega `a0` e `a1` em `0`. Não inicializa `sp` nem `gp` e não copia nada.
 2. Em `0x1000` está o `_start` do `crt0-hosted` da picolibc: ajusta `sp` (de `__stack`) e `gp` (de `__global_pointer$`) e chama o `_cstart`.
 3. O `_cstart` copia `.data` e `.tdata` da FLASH para a RAM (com `memcpy`), zera `.bss` (com `memset`), prepara o TLS (`_set_tls`) e roda os construtores (`__libc_init_array`).
 4. Chama `main(0, 0)` com `jal`, e o que `main` retornar vai para `exit`, que chama o `_exit` do projeto (`src/simulation/internal-mem/runtime/_exit.c`). Um teste que termina por `RV32_PASS()` ou `RV32_FAIL()` escreve o `tohost` e salta direto para o `rv32_wait_restart`, sem passar por `_exit`.
@@ -84,13 +84,13 @@ Os endereços vêm do `picolibc.ld` e de `rv32im-fpga.specs`, que o `riscv-tools
 | heap | RAM, de `_end` até `__heap_end` | Gerenciado pelo `malloc` da picolibc, via `sbrk` |
 | Pilha | RAM, topo em `0x0002FBE0` | Só o ponteiro (`sp`) é definido; 4 KB reservados |
 | `stdout` | RAM, `0x0002FBE0` a `0x0002FFE7` | Cabeçalho zerado pela BOOT_MEMORY (ver [runtime.md](runtime.md)) |
-| `tohost` (`0x0002FFE8`) e `fromhost` (`0x0002FFF0`) | RAM | Zerados a cada entrada em `_reset`, cold boot ou restart, pra nunca vazar o resultado do teste anterior. Convenção HTIF, e só o Spike a usa |
+| `tohost` (`0x0002FFE8`) e `fromhost` (`0x0002FFF0`) | RAM | Zerados a cada entrada em `_reset`, cold boot ou restart, pra nunca vazar o resultado do teste anterior. Convenção HTIF; o hospedeiro lê `tohost` e escreve `fromhost`, e o Spike para no `tohost` |
 
 ## 6. O que essa sequência de boot deliberadamente NÃO faz
 
 - **Tratamento de `ecall` e de interrupções.** A BOOT só aponta `mtvec` para o tratador seguro que para o núcleo, e o programa instala o próprio antes de depender de um trap.
 - **Suporte multi-hart.** Assume um único hart, sem `mhartid`; o core é single-hart.
-- **Entrada de dados.** Não há dispositivo de entrada: `stdin` devolve fim de arquivo.
+- **Entrada de dados.** A `internal-mem` lê `stdin` da UART serial; no Spike, `stdin` devolve fim de arquivo.
 - **PMP (Physical Memory Protection) / isolamento.** O núcleo não implementa PMP.
 - **Registradores zerados em `main()`.** A BOOT zera `x1` a `x31` na entrada, mas a seleção de banca e o `crt0` os reutilizam, então só os listados na seção 3 têm valor definido em `main()`.
 

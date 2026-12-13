@@ -2,9 +2,9 @@
 
 ## 1. What it is
 
-A single simulation top, `modular_sim_top` (`src/simulation/modular/`), instantiates the [SoC](../soc/soc.md) and adds the three-phase clock and the chip models to it. The SoC builds the core with four independent choices: the FLASH and the RAM direct or on the bus, and the instruction cache and the data cache present or not. A memory on the bus sits in a simulated chip model of configurable size. It serves any variation of the core (the `has_*` generics pick the extensions), runs the programs of the test repositories (section 7) and is the base of the ACT4 simulation of the 60 profiles.
+A single simulation top, `modular_sim_top` (`src/simulation/modular/`), instantiates the [SoC](../soc/soc.md) and adds the three-phase clock and the chip models to it. The SoC builds the core with four independent choices: the FLASH and the RAM direct or on the bus, and the instruction cache and the data cache present or not. A memory on the bus sits in a simulated chip model of configurable size. It serves any variation of the core (the `config_pkg` picks the extensions), runs the programs of the test repositories (section 7) and is the base of the ACT4 simulation of the 60 profiles.
 
-The top also wires, through generics, optional board peripherals (switches, buttons, displays and the two UARTs) that the [ten platforms](dez-plataformas.md) use; without them the peripheral window table has only the CLINT and the external controller, when the interrupts are on.
+The top also wires, through generics, optional board peripherals (switches, buttons, displays and the two UARTs) that the [ten platforms](dez-plataformas.md) use; the window table always carries the peripherals of `platform.yaml`, and without the generic the peripheral is not instantiated.
 
 Every combination has the BOOT_MEMORY, the boot memory that leaves the CPU in a known state, and the ROM always starts right after it.
 
@@ -81,7 +81,7 @@ Both simulated chips serve word requests without a cache. The FLASH and the SDRA
 
 ## 4. Memory map
 
-The map comes from generics and holds for the core and for the top. The default value of each one is in `src/simulation/modular/platform.yaml`, which is the source of the map, and `riscv-tools generate-memory-map` carries it to the `modular_map_pkg.vhd` package that the top uses, to the `memory_map.h` header of the runtime, to the linker specs file and to the linker script of the BOOT_MEMORY (`make generate`, and `make generate-check` verifies it in CI). The values are those of the ACT4 simulation. The package also carries the `HAS_*` of the platform (`HAS_E` among them), which the top does not pass on as generics: the core and the SoC read the base and the extensions from the `config_pkg`. It also carries `BOOT_MEMORY_BITS` (12) and `FLASH_STORAGE_BYTES` (1048576). The default choice is the `memory` section of `platform.yaml` (both memories in the core, no cache), which yields `FLASH_ON_BUS`, `RAM_ON_BUS`, `HAS_ICACHE` and `HAS_DCACHE`; `--memory` of `riscv-tools` replaces it for one run, and each test overrides it through the parameters of `tests.json`. The checks of `riscv-tools check-memory-map` (`checks` of `platform.yaml`) cover the hand-written copy of the RAM base in the tests and the platform header of the test repository. `HAS_ZIMOP`, `HAS_ZICOND` and `HAS_SSCOFPMF` come from the package, turned on by `core.extensions` of `platform.yaml`; the last one needs `Zihpm` and `Interrupts` in `core.extensions`.
+The map comes from generics and holds for the core and for the top. The default value of each one is in `src/simulation/modular/platform.yaml`, which is the source of the map, and `riscv-tools generate-memory-map` carries it to the `modular_map_pkg.vhd` package that the top uses, to the `memory_map.h` header of the runtime, to the linker specs file and to the linker script of the BOOT_MEMORY (`make generate`, and `make generate-check` verifies it in CI). The values are those of the ACT4 simulation. The package also carries the `HAS_*` of the platform, which the top does not pass on as generics: the core and the SoC read the base and the extensions from the `config_pkg`. It also carries `BOOT_MEMORY_BITS` (12) and `FLASH_STORAGE_BYTES` (1048576). The default choice is the `memory` section of `platform.yaml` (both memories in the core, no cache), which yields `FLASH_ON_BUS`, `RAM_ON_BUS`, `HAS_ICACHE` and `HAS_DCACHE`; `--memory` of `riscv-tools` replaces it for one run, and each test overrides it through the parameters of `tests.json`. The checks of `riscv-tools check-memory-map` (`checks` of `platform.yaml`) cover the hand-written copy of the RAM base in the tests and the platform header of the test repository. `HAS_ZIMOP`, `HAS_ZICOND` and `HAS_SSCOFPMF` come from the package, turned on by `core.extensions` of `platform.yaml`; the last one needs `Zihpm` and `Interrupts` in `core.extensions`.
 
 | Region | Start | End | Generics |
 | :--- | :--- | :--- | :--- |
@@ -98,7 +98,7 @@ Every size is a power of two, checked at elaboration time by the `log2_exact` of
 
 | Generic | Unit | Default |
 | :--- | :--- | :--- |
-| `boot_memory_size_bytes` | bytes | 4096, multiple of 1 KiB |
+| `boot_memory_size_bytes` | bytes | 4096, power of two of at least 1 KiB |
 | `rom_size_bytes` | bytes | 1048576 (1 MB) |
 | `ram_size_bytes` | bytes | 1048576 (1 MB) |
 | `icache_size_bits` | bits | 4096 (4 kbit) |
@@ -124,20 +124,20 @@ GHDL allocates the memory arrays on the stack, so simulating 1 MB memories needs
 
 ```bash
 ulimit -s unlimited
-riscv-tools --profile rv32im_zicclsm_zicntr_zihpm_zifencei \
+riscv-tools --profile rv32im_zicclsm_zicntr_zihpm_zifencei_zimop_zicond \
   --memory rom=ext,ram=int,icache=on,dcache=off \
   platform sync --prefix Insper-RISC-V \
   --source Insper-RISC-V/src/simulation/modular/config.yaml \
   --output tools/riscv_build/config.generated.yaml
 ```
 
-The command writes, in the test repository, `config.generated.yaml` with the `FLASH_ON_BUS`, `RAM_ON_BUS`, `HAS_ICACHE` and `HAS_DCACHE` generics and the text of the `config_pkg` of the profile in `sim.config_pkg`, which the simulation compiles in place of the `config_pkg.vhd` of the platform (the base and the extensions of the profile are not generics of the top). A file that extends it and points `paths.include_dir` to the header directory of the modular platform (`tools/riscv_build/include-modular` of the test repository, with the map of section 4) compiles and simulates the programs of `c/` and `asm/` with `compile --emit hex` and `sim`.
+The command writes, in the test repository, `config.generated.yaml` with the `ROM_EXTERNAL`, `RAM_EXTERNAL`, `HAS_ICACHE`, `HAS_DCACHE`, `ICACHE_SIZE_BITS` and `DCACHE_SIZE_BITS` generics and the text of the `config_pkg` of the profile in `sim.config_pkg`, which the simulation compiles in place of the `config_pkg.vhd` of the platform (the base and the extensions of the profile are not generics of the top). A file that extends it and points `paths.include_dir` to the header directory of the modular platform (`tools/riscv_build/include-modular` of the test repository, with the map of section 4) compiles and simulates the programs of `c/` and `asm/` with `compile --emit hex` and `sim`.
 
 | Item | Behavior on the modular platform |
 | :--- | :--- |
 | BOOT_MEMORY | Clears the standard-output header, `tohost` and `fromhost` and jumps to the ROM; it does not run `fence.i`, because the simulation starts from empty caches |
 | Standard output | Linear 1 KiB buffer at the top of the RAM |
-| UART and display | No peripheral wired: the `uart-echo`, `uart-tx` and `uart-errors` programs do not apply |
+| Display | Not wired; the timer, the switches, the keys and both UARTs are on |
 | Testbench | Watches the bus of the RAM of the core and the external bus at the same time, detects the `tohost` write and, in tests with a `golden.json`, checks the RAM rebuilt from the writes |
 | Time limit | 2000000 core cycles |
 
@@ -159,7 +159,7 @@ The command writes, in the test repository, `config.generated.yaml` with the `FL
 | `ModularBridgeCaches` | via port, instruction cache | via port, data cache |
 | `ModularInterrupts` | in the core, with `HAS_ZICSR` of the `config_pkg` and the CLINT in the peripheral window | in the core |
 
-The entries that extend `ModularIntegrated` (`extends` in `tests.json`) inherit the list of sources and change only the parameters. `make check-tops` elaborates the top and `make check-generics` checks that the top declares every `HAS_*` of the generated package.
+The entries that extend `ModularIntegrated` (`extends` in `tests.json`) inherit the list of sources and change only the parameters. `make check-tops` elaborates the top and `make check-generics` checks that the top declares the `HAS_*` of the generated package that are not ISA ones (the caches).
 
 `ModularInterrupts` runs the `integrated` model with `HAS_ZICSR` on in the `config_pkg` and the `rom_irq_program.hex` image: the program writes the largest value to `mtimecmp`, reads `mip` (MTIP low), arms `mtimecmp` a few ticks ahead of `mtime` and waits for the MTIP bit of `mip`. The `mtimecmp` of the CLINT is cleared synchronously and the clock generator stops the clocks in reset, so the program writes it before reading `mip`.
 

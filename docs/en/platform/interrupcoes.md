@@ -16,16 +16,18 @@ Every peripheral with events the software cares about exposes a level output `o_
 
 ## 2. Sources
 
-The identifier of a source is the same in every platform that has it. It comes from the `interrupts.sources` list of the `platform.yaml`, from which `generate-memory-map` writes `IRQ_<NAME>` into the VHDL package and `RV32_IRQ_<NAME>` into the runtime header. The modular top repeats the numbers in the `LINE_<NAME>` constants, and `make check-irq-sources` checks both sides.
+The identifier of a source holds for the platform that declares it; line 5 is `TIMER` in `modular` and `KBD` in `doom`. It comes from the `interrupts.sources` list of the `platform.yaml`, from which `generate-memory-map` writes `IRQ_<NAME>` into the VHDL package and `RV32_IRQ_<NAME>` into the runtime header. The modular top repeats the numbers in the `LINE_<NAME>` constants, and `make check-irq-sources` checks both sides.
 
 | Id | Name | Peripheral | Platforms |
 | ---: | :--- | :--- | :--- |
 | 1 | `UART` | Serial UART on pins | `modular` |
-| 2 | `UART_JTAG` | UART over JTAG | `modular`, `de0-cv` |
+| 2 | `UART_JTAG` | UART over JTAG | `modular`, `de0-cv`, `doom`, `de2-115` and others |
 | 3 | `SWITCHES` | GPIO of the SW slide switches | `modular` |
 | 4 | `KEYS` | GPIO of the KEY push buttons | `modular` |
 | 5 | `TIMER` | General-purpose timer | `modular` |
-| 6 | `FLASH` | FLASH controller | `de0-cv` (simulation top) |
+| 5 | `KBD` | PS/2 keyboard | `doom` |
+| 6 | `FLASH` | FLASH controller | `modular`, `de0-cv-emulated`, `de2-115` |
+| 7 | `SD` | SD card | `doom` |
 
 ## 3. Events of each peripheral
 

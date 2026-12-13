@@ -81,7 +81,7 @@ No `config.yaml`: `toolchain.specs` aponta para o `rv32im-fpga.specs`, `paths.so
 
 ## 5. Saída de dados (`stdout`)
 
-O core não tem nenhuma saída externa. O `stdout` (e `stderr`) é um buffer de 1 KB na RAM, que o host lê por JTAG depois do teste. A região fica no topo da RAM, fora do espaço que o linker dá ao programa:
+Na `internal-mem`, o `stdout` (e `stderr`) vai à UART serial e é espelhado num buffer de 1 KB na RAM, que o host lê por JTAG depois do teste. A região fica no topo da RAM, fora do espaço que o linker dá ao programa:
 
 | Endereço | Conteúdo |
 | :--- | :--- |
@@ -89,7 +89,7 @@ O core não tem nenhuma saída externa. O `stdout` (e `stderr`) é um buffer de 
 | `0x0002FBE4` | `truncated`: 1 quando algum byte não coube |
 | `0x0002FBE8` | `data`: 1024 bytes |
 
-O buffer é linear: quando enche, a escrita para e `truncated` fica em 1. A BOOT_MEMORY zera o cabeçalho a cada início. Não há entrada: a leitura devolve fim de arquivo. `printf`, `puts` e `putchar` funcionam sem alteração no código C; o teste `c/stdout-printf` confere o conteúdo e o `c/stdout-truncate` confere o estouro. O host lê essa região com o `dump-ram`, no endereço `0x27BE0` relativo ao início da RAM.
+O buffer é linear: quando enche, a escrita para e `truncated` fica em 1. A BOOT_MEMORY zera o cabeçalho a cada início. O `stdin` da `internal-mem` lê a UART; no Spike devolve fim de arquivo. `printf`, `puts` e `putchar` funcionam sem alteração no código C; o teste `c/stdout-printf` confere o conteúdo e o `c/stdout-truncate` confere o estouro. O host lê essa região com o `dump-ram`, no endereço `0x27BE0` relativo ao início da RAM.
 
 O `printf` completo (com suporte a `double`) custa cerca de 12 KB dos 28 KB da FLASH.
 
@@ -100,7 +100,7 @@ O programa de um teste termina no `rv32_wait_restart`, que no hardware é códig
 ## 7. Limites conhecidos
 
 - O ISA é `rv32im`: sem ponto flutuante em hardware (`float` e `double` rodam por software, pela libgcc). Decidir isso com calma antes de portar código que use.
-- O `crt0` e a `libc.a` não usam CSR, e a picolibc não faz semihosting. O núcleo implementa Zicsr e traps (ver o Core), mas o runtime não configura `mtvec`.
+- O `crt0` e a `libc.a` não usam CSR, e a picolibc não faz semihosting. O núcleo implementa Zicsr e traps (ver o Core), e a BOOT aponta `mtvec` para `rv32_boot_trap`, que o `crt0` não altera.
 
 ---
 

@@ -28,7 +28,7 @@ The choice of the bank by its header (section 5) enters the BOOT_MEMORY of `de0-
 
 | Agreement | Value | Who uses it |
 | :--- | :--- | :--- |
-| Program entry | `0x1000`, the picolibc `_start` (`picolibc.ld` puts `.init` at the beginning of the FLASH); on `de0-cv`, `0x1100` or `0x20100`, the program start of each bank | The BOOT_MEMORY jumps there |
+| Program entry | `0x1000`, the picolibc `_start` (`picolibc.ld` puts `.init` at the beginning of the FLASH); on `de0-cv`, `0x1100` or `0x01000100`, the program start of each bank | The BOOT_MEMORY jumps there |
 | `rv32_wait_restart` | `0x100` | The program jumps there when it ends |
 | Words at the top of the RAM | `fromhost` `0x2FFF0`, `tohost` `0x2FFE8`, `stdout` header `0x2FBE0` (generated from `platform.yaml` into `memory_map.h`) | The BOOT_MEMORY zeroes them, the program and the host use them |
 
@@ -48,8 +48,8 @@ The FLASH of the `de0-cv` has two banks for the program update in the field, dec
 
 | Bank | Start | Size | Program start |
 | :--- | :--- | :--- | :--- |
-| A | `0x00001000` | 124 KiB | `0x00001100` |
-| B | `0x00020000` | 128 KiB | `0x00020100` |
+| A | `0x00001000` | 16 MiB minus 4 KiB | `0x00001100` |
+| B | `0x01000000` | 16 MiB | `0x01000100` |
 
 Each bank starts with a 256-byte header page (magic, size, CRC-32 of the payload, version and header CRC; the format is in the `flash_image` module of Tools), and the program follows it. The update routine writes the payload first and the header last, so a valid header marks a bank whose update finished. The boot memory checks the header and the CRC-32 of the payload of each bank and jumps to the valid one with the larger version, bank A winning a tie and the core waiting in `rv32_wait_restart` when none is valid. The policy and the cost of the check are in the [entry contract](contrato-de-entrada.md), section 6.6.
 
@@ -64,7 +64,7 @@ A program for bank B is compiled with `--specs` pointing at its specs file, and 
 
 ## 6. The update protocol in the firmware
 
-The host packs the program with `riscv-tools flash-image pack` and sends it over the JTAG UART with `riscv-tools flash-image send image.bin --config <config>`; `flash-image verify` checks an image without sending it. The UART stream is the image with no framing, the 256-byte header page first and then as many payload bytes as the size field of the header says. The firmware of one bank receives the image and updates the other bank in six steps.
+The host packs the program with `riscv-tools flash-image pack` and sends it over the JTAG UART with `riscv-tools --config <config> flash-image send image.bin`; `flash-image verify` checks an image without sending it. The UART stream is the image with no framing, the 256-byte header page first and then as many payload bytes as the size field of the header says. The firmware of one bank receives the image and updates the other bank in six steps.
 
 | Step | What happens |
 | :--- | :--- |
@@ -88,11 +88,11 @@ An update interrupted before step 5 ends leaves the header of the bank erased, a
 | Complete update | `c-sdram-update/flash-update` of the Tests repository | The program of bank A receives the image of bank B, updates, restarts and the BOOT_MEMORY runs bank B |
 | Interrupted update | `c-sdram-update/flash-update-interrupted` | The header of bank B is not written and the BOOT_MEMORY returns to bank A |
 
-The update programs run on the simulation top of `de0-cv` with `HAS_FLASH_CONTROLLER`, which adds the controller, the two-port storage and the command chip, with the erase and program waits in the generics `FLASH_ERASE_LATENCY` and `FLASH_PROGRAM_LATENCY`. The Tests repository runs them with a fast chip and with a slow one.
+The update programs run on the simulation top of `de0-cv-emulated` with `HAS_FLASH_CONTROLLER`, which adds the controller, the two-port storage and the command chip, with the erase and program waits in the generics `FLASH_ERASE_LATENCY` and `FLASH_PROGRAM_LATENCY`. The Tests repository runs them with a fast chip and with a slow one.
 
 ## 8. On the board
 
-The board top has the controller, the two-port storage and the command port of the chip, the same as the simulation. The JTAG loader and the command port share port B of the storage: with the core halted the port belongs to the loader, and with the core running it belongs to the command port. The two caches receive the invalidation by region, and the `FLASH` line (source 6) of the PLIC signals the end or the refusal of a command.
+The top of a board with the `FLASH_CTRL` peripheral and the emulated FLASH has the controller, the two-port storage and the command port of the chip, the same as the simulation; `de0-cv` has no such controller. The JTAG loader and the command port share port B of the storage: with the core halted the port belongs to the loader, and with the core running it belongs to the command port. The two caches receive the invalidation by region, and the `FLASH` line (source 6) of the PLIC signals the end or the refusal of a command.
 
 | Virtual JTAG instance | Owner |
 | :--- | :--- |

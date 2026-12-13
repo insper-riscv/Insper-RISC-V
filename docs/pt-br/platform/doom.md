@@ -14,7 +14,7 @@ A organização das duas janelas é a da plataforma [de0-cv](de0-cv.md). Esta p�
 | FLASH (`type: sdram`) | `0x00001000` | `0x3FF000` (4 MiB menos 4 KiB) | Busca e leitura pelas caches, somente leitura para o núcleo |
 | RAM (`type: sdram`) | `0x40000000` | 60 MiB | Leitura e escrita pelas caches |
 | Memória interna da cache de dados | `0x43BE8000` | 32 KiB | Leitura e escrita em dois ciclos, dentro da RAM, sem passar pela SDRAM |
-| Periféricos | `0x80000000` | janelas de 256 MB | Leitura e escrita, sem cache |
+| Periféricos | `0x80000000` | uma janela por periférico, do tamanho do `platform.yaml` | Leitura e escrita, sem cache |
 
 Dentro do chip de 64 MiB, a RAM começa no byte 0 (`offset: 0`), o que mantém os endereços de chip que a WAD e o bloco de medição sempre tiveram, e a FLASH começa no byte `0x3C01000` (`offset`), isto é, 60 MiB mais a base `0x1000`. Os 4 KiB do topo da RAM (`0x43BFF000` a `0x43BFFFFF`), que a cache de dados ignora, guardam as palavras compartilhadas com o hospedeiro.
 
@@ -33,10 +33,10 @@ A BOOT_MEMORY é a comum (`Platform/src/boot/boot_core.S`) e, como a plataforma 
 | Passo | Operação |
 | :--- | :--- |
 | 1 | Gerar a imagem plana, a partir de `0x1000` (`doom.bin`) |
-| 2 | `riscv-tools --root . load-flash --platform src/cyclone-v/doom/platform.yaml --image doom.bin --address 0x1000` |
-| 3 | O comando prende o núcleo, grava a janela da FLASH, confere o CRC-32 calculado na placa e solta o núcleo |
+| 2 | Gravar a imagem como em [doom-instalacao.md](doom-instalacao.md), seção 6 |
+| 3 | O roteiro prende o núcleo, grava a janela da FLASH, confere o CRC-32 calculado na placa e solta o núcleo |
 
-O descritor do comando está em `flash_load` e `sdram_windows` do repositório Tools. Uma reconfiguração do FPGA apaga a SDRAM, e a imagem é gravada de novo depois dela; o botão de reset da placa reinicia só o núcleo e preserva a FLASH. As WADs do jogo não ficam na SDRAM de partida: a porta lê o cartão microSD (seção 7.7).
+Uma reconfiguração do FPGA apaga a SDRAM, e a imagem é gravada de novo depois dela; o botão de reset da placa reinicia só o núcleo e preserva a FLASH. As WADs do jogo não ficam na SDRAM de partida: a porta lê o cartão microSD (seção 7.7).
 
 ## 4. Relógios e fechamento do tempo
 

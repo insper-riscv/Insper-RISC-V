@@ -81,7 +81,7 @@ mínimo é:
 
 | Combinado | Valor | Quem usa |
 | :--- | :--- | :--- |
-| Entrada do programa | `0x1000`, o `_start` da picolibc (o `picolibc.ld` põe `.init` no começo da FLASH); na `de0-cv`, `0x1100` ou `0x20100`, o início do programa de cada banca | BOOT_MEMORY salta pra lá |
+| Entrada do programa | `0x1000`, o `_start` da picolibc (o `picolibc.ld` põe `.init` no começo da FLASH); na `de0-cv`, `0x1100` ou `0x01000100`, o início do programa de cada banca | BOOT_MEMORY salta pra lá |
 | `rv32_wait_restart` | `0x100` | o programa salta pra lá ao terminar |
 | Palavras do topo da RAM | `fromhost` `0x2FFF0`, `tohost` `0x2FFE8`, cabeçalho do `stdout` `0x2FBE0` (gerados do `platform.yaml` em `memory_map.h`) | BOOT_MEMORY as zera, o programa e o host as usam |
 
@@ -120,8 +120,8 @@ A FLASH da `de0-cv` tem duas bancas para a atualização de programa em campo, d
 
 | Banca | Início | Tamanho | Início do programa |
 | :--- | :--- | :--- | :--- |
-| A | `0x00001000` | 124 KiB | `0x00001100` |
-| B | `0x00020000` | 128 KiB | `0x00020100` |
+| A | `0x00001000` | 16 MiB menos 4 KiB | `0x00001100` |
+| B | `0x01000000` | 16 MiB | `0x01000100` |
 
 Cada banca começa por uma página de cabeçalho de 256 bytes (magia, tamanho, CRC-32 da carga, versão e CRC do cabeçalho; o formato está no módulo `flash_image` do Tools), e o programa vem logo depois. A rotina de atualização grava a carga primeiro e o cabeçalho por último, então um cabeçalho válido indica uma banca cuja atualização terminou. A memória de boot confere o cabeçalho e o CRC-32 da carga de cada banca e salta para a válida de maior versão, com a banca A vencendo um empate e a espera no `rv32_wait_restart` quando nenhuma vale. A política e o custo da conferência estão no [contrato de entrada](contrato-de-entrada.md), seção 6.6.
 
@@ -136,7 +136,7 @@ Um programa para a banca B compila com `--specs` apontando para o arquivo de spe
 
 ## 6. O protocolo de atualização no firmware
 
-O hospedeiro empacota o programa com `riscv-tools flash-image pack` e o envia pela UART sobre JTAG com `riscv-tools flash-image send imagem.bin --config <config>`; `flash-image verify` confere uma imagem sem enviá-la. O fluxo da UART é a imagem sem enquadramento, a página de cabeçalho de 256 bytes primeiro e depois tantos bytes de carga quanto o campo de tamanho do cabeçalho diz. O firmware de uma banca recebe a imagem e atualiza a outra banca em seis passos.
+O hospedeiro empacota o programa com `riscv-tools flash-image pack` e o envia pela UART sobre JTAG com `riscv-tools --config <config> flash-image send imagem.bin`; `flash-image verify` confere uma imagem sem enviá-la. O fluxo da UART é a imagem sem enquadramento, a página de cabeçalho de 256 bytes primeiro e depois tantos bytes de carga quanto o campo de tamanho do cabeçalho diz. O firmware de uma banca recebe a imagem e atualiza a outra banca em seis passos.
 
 | Passo | O que acontece |
 | :--- | :--- |
@@ -160,11 +160,11 @@ Uma atualização interrompida antes do passo 5 terminar deixa o cabeçalho da b
 | Atualização completa | `c-sdram-update/flash-update` do repositório Tests | O programa da banca A recebe a imagem da banca B, atualiza, reinicia e a BOOT_MEMORY executa a banca B |
 | Atualização interrompida | `c-sdram-update/flash-update-interrupted` | O cabeçalho da banca B não é gravado e a BOOT_MEMORY volta para a banca A |
 
-Os programas de atualização rodam no topo de simulação da `de0-cv` com `HAS_FLASH_CONTROLLER`, que acrescenta o controlador, o armazenamento de duas portas e o chip de comandos, com as esperas de apagar e de gravar nos genéricos `FLASH_ERASE_LATENCY` e `FLASH_PROGRAM_LATENCY`. O repositório Tests os roda com um chip rápido e com um lento.
+Os programas de atualização rodam no topo de simulação da `de0-cv-emulated` com `HAS_FLASH_CONTROLLER`, que acrescenta o controlador, o armazenamento de duas portas e o chip de comandos, com as esperas de apagar e de gravar nos genéricos `FLASH_ERASE_LATENCY` e `FLASH_PROGRAM_LATENCY`. O repositório Tests os roda com um chip rápido e com um lento.
 
 ## 8. Na placa
 
-O topo da placa tem o controlador, o armazenamento de duas portas e a porta de comandos do chip, os mesmos da simulação. O carregador JTAG e a porta de comandos dividem a porta B do armazenamento: com o núcleo parado a porta é do carregador, e com o núcleo em execução é da porta de comandos. As duas caches recebem a invalidação por região, e a linha `FLASH` (fonte 6) do PLIC sinaliza o fim ou a recusa de um comando.
+O topo de uma placa com o periférico `FLASH_CTRL` e a FLASH emulada tem o controlador, o armazenamento de duas portas e a porta de comandos do chip, os mesmos da simulação; a `de0-cv` não tem esse controlador. O carregador JTAG e a porta de comandos dividem a porta B do armazenamento: com o núcleo parado a porta é do carregador, e com o núcleo em execução é da porta de comandos. As duas caches recebem a invalidação por região, e a linha `FLASH` (fonte 6) do PLIC sinaliza o fim ou a recusa de um comando.
 
 | Instância do Virtual JTAG | Dono |
 | :--- | :--- |

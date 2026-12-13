@@ -4,7 +4,7 @@ This document describes the memory of the `internal-mem` platform. The one of `d
 
 ## 1. Summary
 
-The core (`rv32im_pipeline_core`) models the memory hierarchy of a real SoC with **3 logical roles**, implemented in **3 physical memory instances**:
+The core models the memory hierarchy of a real SoC with **3 logical roles**, implemented in **3 physical memory instances**:
 
 | Role | Physical instance | Rewritten over JTAG? | Who accesses it |
 | :--- | :--- | :--- | :--- |
@@ -12,7 +12,7 @@ The core (`rv32im_pipeline_core`) models the memory hierarchy of a real SoC with
 | FLASH | `FLASH` | Yes, at each test change, by the JTAG loader | Port A for the IF and port B for the MEM and the loader |
 | RAM | `RAM` | No (JTAG only reads and writes data) | IF never. MEM always |
 
-This is called **modified Harvard**. A "true" Harvard would have fully independent instruction and data buses, with no overlap. Here, IF fetches instructions from the BOOT_MEMORY and the FLASH (never from the RAM), and the MEM stage (load and store) only touches the RAM, **except** for one deliberate opening. The MEM stage can also read the FLASH through its port B, only so the bootloader copies `.data` from the FLASH to the RAM at boot. This is the only exception to the instruction and data separation, see [FLASH: the firmware of each test](#22-flash-the-firmware-of-each-test) below.
+This is called **modified Harvard**. A "true" Harvard would have fully independent instruction and data buses, with no overlap. Here, IF fetches instructions from the BOOT_MEMORY and the FLASH (never from the RAM), and the MEM stage (load and store) only touches the RAM, **except** for one deliberate opening. The MEM stage can also read the FLASH through its port B, only so `crt0` copies `.data` from the FLASH to the RAM at boot. This is the only exception to the instruction and data separation, see [FLASH: the firmware of each test](#22-flash-the-firmware-of-each-test) below.
 
 ## 2. The three roles in detail
 
@@ -26,7 +26,7 @@ It is generic on purpose and knows nothing about a test. The picolibc `crt0`, in
 
 The real program of each test (`.init`, `.text` and `.rodata`, plus the initial image of `.data`), rewritten by the JTAG loader (`flash_loader`, from Memory) every time a test changes. Physically it is a true dual-port `altsyncram` (not a real flash), **a single copy**, but architecturally it represents the non-volatile storage. It is only rewritten explicitly between runs, never by the CPU at run time.
 
-Port A is the instruction fetch (IF) and port B is the data read of the MEM stage, which the `.data` copy loop of `boot_memory.S` uses (`lw a0, 0(t1)`, where `t1` points into the FLASH, the LMA of `.data`). The loader halts the core (its halt output feeds `core_reset`), writes the image through port B and releases the core, which restarts from the BOOT_MEMORY. With the core running the write enable is forced to `'0'` in hardware, and the core only reads. The protocol is in the Memory documentation (`flash_loader`), and the host picks this path with `quartus.rom_write_method: jtag_loader`.
+Port A is the instruction fetch (IF) and port B is the data read of the MEM stage, which the `.data` copy loop of `crt0` uses (`lw a0, 0(t1)`, where `t1` points into the FLASH, the LMA of `.data`). The loader halts the core (its halt output feeds `core_reset`), writes the image through port B and releases the core, which restarts from the BOOT_MEMORY. With the core running the write enable is forced to `'0'` in hardware, and the core only reads. The protocol is in the Memory documentation (`flash_loader`), and the host picks this path with `quartus.rom_write_method: jtag_loader`.
 
 ### 2.3. RAM: the real data
 
@@ -45,11 +45,7 @@ Port A is the instruction fetch (IF) and port B is the data read of the MEM stag
 | tohost | `0x0002FFE8` | 2 words | N/A | N/A |
 | `__stack` (initial sp) | `0x0002FBE0` | N/A | N/A | N/A |
 
-The FLASH takes `0x00001000` to `0x00008000` (**28K**), where the RAM starts. The top of the RAM (`ram_base + ram_words*4 = 0x30000`) and its base must fall on multiples of 4096 bytes, because the boot memory builds the end of the RAM with `lui t0, 0x30` (with no `addi` after), and `lui` only zeroes the low 12 bits. Since the FLASH starts at `0x1000`, its end must also be a multiple of 4096:
-
-$$0x1000 + \text{FLASH\_SIZE} \equiv 0 \pmod{4096}$$
-
-This requires `FLASH_SIZE` to be a multiple of 4096, and 28K ($7 \times 4096 = 28672$) works and ends exactly at the base of the RAM.
+The FLASH takes `0x00001000` to `0x00008000` (**28K**), where the RAM starts.
 
 ### 3.1. The RAM block limit
 

@@ -29,7 +29,7 @@ Os caminhos dentro do `config.yaml` são relativos à raiz do repositório. O ca
 
 ## 4. UART serial
 
-A janela de periférico 4, em `0xC0000000`, contém a UART serial física. Ela opera em 115200 baud, 8N1, e possui filas independentes de transmissão e recepção com 16 bytes cada. O topo de hardware liga RX ao pino M16 e TX ao pino C16 da DE0-CV. O topo de simulação expõe as mesmas linhas para o testbench.
+A janela de periférico 1, em `0xC0000000`, contém a UART serial física. Ela opera em 115200 baud, 8N1, e possui filas independentes de transmissão e recepção com 16 bytes cada. O topo de hardware liga RX ao pino M16 e TX ao pino C16 da DE0-CV. O topo de simulação expõe as mesmas linhas para o testbench.
 
 O mapa tem `TX_DATA` em `0xC0000000`, `RX_DATA` em `0xC0000004`, `STATUS` em `0xC0000008` e `CONTROL` em `0xC000000C`. O contrato completo dos registradores e das filas está na [documentação da UART serial](https://github.com/insper-riscv/Peripherals/blob/main/docs/pt-br/UART/serial_uart.md).
 
@@ -37,7 +37,7 @@ Esta UART é diferente da UART sobre JTAG da plataforma `de0-cv`. Os dois perif�
 
 ## 5. GPIO do motor
 
-A janela de periférico 1, em `0x90000000`, contém um GPIO de quatro bits. O topo de hardware liga os bits 0 a 3 aos pinos H16, A12, H15 e B12 do GPIO_1. O topo de simulação expõe o mesmo vetor para o testbench conferir a sequência escrita pela CPU.
+A janela de periférico 0, em `0x90000000`, contém um GPIO de quatro bits. O topo de hardware liga os bits 0 a 3 aos pinos H16, A12, H15 e B12 do GPIO_1. O topo de simulação expõe o mesmo vetor para o testbench conferir a sequência escrita pela CPU.
 
 A ligação elétrica, os registradores e o programa de referência estão no documento do [motor de passos](stepper-motor.md).
 

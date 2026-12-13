@@ -4,7 +4,7 @@ Este documento descreve a memória da plataforma `internal-mem`. A da `de0-cv`, 
 
 ## 1. Resumo
 
-O core (`rv32im_pipeline_core`) modela a hierarquia de memória de uma SoC de
+O core modela a hierarquia de memória de uma SoC de
 verdade com **3 papéis lógicos**, implementados em **3 instâncias físicas**
 de memória:
 
@@ -19,7 +19,7 @@ barramentos de instrução e dado totalmente independentes, sem nenhuma
 sobreposição. Aqui, IF busca instrução de BOOT_MEMORY/FLASH (nunca de RAM), e o
 estágio MEM (load/store) só toca RAM, **exceto** por uma abertura
 deliberada: o estágio MEM também consegue ler a FLASH pela porta B dela, só
-para o bootloader copiar `.data` de FLASH pra RAM no boot. Essa é a única
+para o `crt0` copiar `.data` de FLASH pra RAM no boot. Essa é a única
 exceção à separação instrução/dado: ver
 [FLASH: o "firmware" de cada teste](#22-flash-o-firmware-de-cada-teste)
 abaixo.
@@ -55,7 +55,7 @@ mas arquiteturalmente representa o armazenamento não-volátil: só é regravada
 explicitamente entre execuções, nunca pela CPU em tempo de execução.
 
 A porta A é a busca de instrução (IF) e a porta B é a leitura de dado do estágio
-MEM, que o loop de cópia de `.data` de `boot_memory.S` usa (`lw a0, 0(t1)`, onde `t1`
+MEM, que o laço de cópia de `.data` do `crt0` usa (`lw a0, 0(t1)`, onde `t1`
 aponta pra dentro de FLASH, o LMA de `.data`). O carregador para o core (a saída
 de parada dele entra no `core_reset`), escreve a imagem pela porta B e solta o core,
 que reinicia pela BOOT_MEMORY; com o core em execução a escrita é forçada a `'0'` em
@@ -86,11 +86,7 @@ palavras, convenção HTIF, com 2 palavras livres) e o buffer do `stdout`
 | tohost                 | `0x0002FFE8` | 2 palavras       | N/A      | N/A       |
 | `__stack` (sp inicial) | `0x0002FBE0` | N/A                | N/A      | N/A       |
 
-A FLASH ocupa `0x00001000` a `0x00008000` (**28K**), onde começa a RAM. O topo da RAM (`ram_base + ram_words*4 = 0x30000`) e a base precisam cair em múltiplos de 4096 bytes, porque a memória de boot monta o fim da RAM com `lui t0, 0x30` (sem `addi` depois), e o `lui` só zera os 12 bits baixos. Como a FLASH começa em `0x1000`, o fim dela tem de ser múltiplo de 4096 também:
-
-$$0x1000 + \text{FLASH\_SIZE} \equiv 0 \pmod{4096}$$
-
-Isso exige que `FLASH_SIZE` seja múltiplo de 4096, e 28K ($7 \times 4096 = 28672$) serve e termina exatamente na base da RAM.
+A FLASH ocupa `0x00001000` a `0x00008000` (**28K**), onde começa a RAM.
 
 ### 3.1. O limite de blocos de RAM
 

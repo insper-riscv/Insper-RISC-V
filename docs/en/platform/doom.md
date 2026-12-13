@@ -14,7 +14,7 @@ The organization of the two windows is that of the [de0-cv](de0-cv.md) platform.
 | FLASH (`type: sdram`) | `0x00001000` | `0x3FF000` (4 MiB minus 4 KiB) | Fetch and read through the caches, read only for the core |
 | RAM (`type: sdram`) | `0x40000000` | 60 MiB | Read and write through the caches |
 | Internal memory of the data cache | `0x43BE8000` | 32 KiB | Read and write in two cycles, inside the RAM, without going through the SDRAM |
-| Peripherals | `0x80000000` | windows of 256 MB | Read and write, no cache |
+| Peripherals | `0x80000000` | one window per peripheral, sized by `platform.yaml` | Read and write, no cache |
 
 Inside the 64 MiB chip, the RAM starts at byte 0 (`offset: 0`), which keeps the chip addresses that the WAD and the measurement block have always had, and the FLASH starts at byte `0x3C01000` (`offset`), that is, 60 MiB plus the base `0x1000`. The 4 KiB at the top of the RAM (`0x43BFF000` to `0x43BFFFFF`), which the data cache ignores, hold the words shared with the host.
 
@@ -33,10 +33,10 @@ The BOOT_MEMORY is the common one (`Platform/src/boot/boot_core.S`) and, since t
 | Step | Operation |
 | :--- | :--- |
 | 1 | Build the flat image, starting at `0x1000` (`doom.bin`) |
-| 2 | `riscv-tools --root . load-flash --platform src/cyclone-v/doom/platform.yaml --image doom.bin --address 0x1000` |
-| 3 | The command holds the core, writes the FLASH window, checks the CRC-32 computed on the board and releases the core |
+| 2 | Write the image as in [doom-instalacao.md](doom-instalacao.md), section 6 |
+| 3 | The script holds the core, writes the FLASH window, checks the CRC-32 computed on the board and releases the core |
 
-The command is described in `flash_load` and `sdram_windows` of the Tools repository. A reconfiguration of the FPGA erases the SDRAM, and the image is written again after it; the reset button of the board restarts only the core and keeps the FLASH. The WADs of the game are not in the SDRAM at start: the port reads them from the microSD card (section 7.7).
+A reconfiguration of the FPGA erases the SDRAM, and the image is written again after it; the reset button of the board restarts only the core and keeps the FLASH. The WADs of the game are not in the SDRAM at start: the port reads them from the microSD card (section 7.7).
 
 ## 4. Clocks and timing closure
 

@@ -24,7 +24,7 @@ The core holds the BOOT_MEMORY and the FLASH, and only the RAM sits outside it. 
 | BOOT_MEMORY | `0x00000000` | 4 KiB | Fetch and read, direct |
 | FLASH | `0x00001000` | 252 KiB window, up to `0x00040000` | Fetch through port A and data read through port B, read only for the core |
 | SDRAM | `0x40000000` | 64 MB | Data read and write through the data cache; there is no instruction fetch |
-| Peripherals | `0x80000000` | 256 MB windows | Read and write, uncached |
+| Peripherals | `0x80000000` | one window per peripheral, sized by `platform.yaml` | Read and write, uncached |
 
 Because the instruction fetch does not reach the SDRAM, no code runs from it. The top 4 KB of the SDRAM hold the words that the host writes behind the cache (`tohost`, `fromhost` and the `stdout` buffer), and the data cache ignores them.
 

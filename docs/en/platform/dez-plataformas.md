@@ -57,11 +57,11 @@ Each peripheral takes a window of the region from `0x80000000`, whose base and s
 
 | Peripheral | Block | Board pin | Index | Base | Platforms |
 | :--- | :--- | :--- | ---: | :--- | :--- |
-| `SWITCHES` | 10-pin GPIO | `SW` | 1 | `0x90000000` | 5 to 8 |
-| `KEYS` | 4-pin GPIO | `KEY` | 2 | `0xA0000000` | 5 to 8 |
-| `UART` on the pins | `UART/serial` | two pins, TX and RX | 3 | `0xB0000000` | 10 |
-| `UART` over JTAG | `UART/jtag` | JTAG cable | 4 | `0xC0000000` | 9 |
-| `DISPLAY` | display | `HEX0` to `HEX5` | 5 | `0xD0000000` | 5 to 8 |
+| `SWITCHES` | 10-pin GPIO | `SW` | 0 | `0x90000000` | 5 to 8 |
+| `KEYS` | 4-pin GPIO | `KEY` | 1 | `0xA0000000` | 5 to 8 |
+| `UART` on the pins | `UART/serial` | two pins, TX and RX | 0 | `0xB0000000` | 10 |
+| `UART` over JTAG | `UART/jtag` | JTAG cable | 0 | `0xC0000000` | 9 |
+| `DISPLAY` | display | `HEX0` to `HEX5` | 2 | `0xD0000000` | 5 to 8 |
 
 On the test platforms the peripheral window has no device: a read answers zero and a write has no effect. The GPIO blocks read the synchronized pins at word 9 of the window (offset `0x24`), with the pins as inputs after the reset.
 
@@ -77,7 +77,7 @@ On the test platforms the peripheral window has no device: a read answers zero a
 ```bash
 ulimit -s unlimited
 riscv-tools --root . generate-memory-map --platform src/cyclone-v/fpga-external/platform.yaml
-riscv-tools --profile rv32im_zicclsm_zicntr_zihpm_zifencei \
+riscv-tools --profile rv32im_zicclsm_zicntr_zihpm_zifencei_zimop_zicond \
   --config src/cyclone-v/fpga-external/config.yaml compile --emit hex ...
 ```
 
@@ -94,7 +94,7 @@ riscv-tools --profile rv32im_zicclsm_zicntr_zihpm_zifencei \
 | `PlatformFpgaUartPinsUart` | The program sends `0x55` on TX, the test closes the line back to RX and the program receives the byte with `RX_VALID` |
 | `PlatformFpgaUartJtagUart` | The host reads the `H` that the program sends over the Virtual JTAG, delivers a byte and reads the echo plus 1 |
 
-`make check-tops` elaborates the top of each one, `make check-generics` checks that the top declares every `HAS_*` of the package and `make sources-check` checks the generated source lists.
+`make check-tops` elaborates the top of each one, `make check-generics` checks that the top declares the `HAS_*` of the package that are not ISA ones (the caches) and `make sources-check` checks the generated source lists.
 
 ---
 

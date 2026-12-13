@@ -24,7 +24,7 @@ O núcleo guarda a BOOT_MEMORY e a FLASH, e só a RAM fica fora dele. A FLASH é
 | BOOT_MEMORY | `0x00000000` | 4 KiB | Busca e leitura, direto |
 | FLASH | `0x00001000` | 252 KiB de janela, até `0x00040000` | Busca pela porta A e leitura de dado pela porta B, somente leitura para o núcleo |
 | SDRAM | `0x40000000` | 64 MB | Leitura e escrita de dado pela cache de dados; não há busca de instruções |
-| Periféricos | `0x80000000` | janelas de 256 MB | Leitura e escrita, sem cache |
+| Periféricos | `0x80000000` | uma janela por periférico, do tamanho do `platform.yaml` | Leitura e escrita, sem cache |
 
 Como a busca de instruções não alcança a SDRAM, nenhum código roda a partir dela. Os 4 KB do topo da SDRAM guardam as palavras que o hospedeiro escreve por trás da cache (`tohost`, `fromhost` e o buffer de `stdout`), e a cache de dados as ignora.
 

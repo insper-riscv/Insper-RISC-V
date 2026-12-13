@@ -10,8 +10,8 @@ A UART física permanece em `0xC0000000` e nos pinos já usados do GPIO_0. Os do
 
 | Periférico | Base | Janela |
 | :--- | :--- | ---: |
-| GPIO do motor | `0x90000000` | 1 |
-| UART física | `0xC0000000` | 4 |
+| GPIO do motor | `0x90000000` | 0 |
+| UART física | `0xC0000000` | 1 |
 
 ## 2. Ligação elétrica
 
@@ -79,8 +79,7 @@ O movimento é bloqueante: durante aproximadamente 2,048 s a CPU não chama `sca
 Para compilar e programar a imagem interativa:
 
 ```bash
-cd ~/PFE/Stepper-Motor/Tests
-export PATH="$HOME/.local/opt/insper-riscv32-elf/bin:$HOME/.local/opt/insper-spike/bin:$PATH"
+cd Tests
 riscv-tools --config tools/riscv_build/config.stepper-motor.yaml generate-header
 riscv-tools --config tools/riscv_build/config.stepper-motor.yaml compile --emit mif
 riscv-tools --config tools/riscv_build/config.stepper-motor.yaml program build-stepper/real/stepper-uart.mif
@@ -93,8 +92,7 @@ Depois da programação, abra o adaptador serial em 115200 baud, 8N1. Quando `RE
 A simulação de `stepper-motor` confere nos quatro pinos do topo a sequência direta produzida pelo autoteste. Para `stepper-uart`, o testbench espera `READY`, envia `e` pelo RX, exige `ESQUERDA` no TX e confere a sequência inversa nos quatro pinos. Ele termina depois do autoteste rápido, sem gastar tempo simulando os 1024 passos temporizados. O teste físico confirma o movimento, o sentido e a ligação das bobinas.
 
 ```bash
-cd ~/PFE/Stepper-Motor/Tests
-export PATH="$HOME/.local/opt/insper-riscv32-elf/bin:$HOME/.local/opt/insper-spike/bin:$PATH"
+cd Tests
 riscv-tools --config tools/riscv_build/config.stepper-motor.yaml generate-header
 riscv-tools --config tools/riscv_build/config.stepper-motor.yaml compile --emit mif
 riscv-tools --config tools/riscv_build/config.stepper-motor.yaml program build-stepper/real/stepper-motor.mif
