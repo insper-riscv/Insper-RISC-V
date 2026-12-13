@@ -32,6 +32,10 @@ uv run --no-project python scripts/compare_kpis.py \
 | `docs/current_2026_1.json` | Gerado pelo `kpi_report.py` |
 | `scripts/kpi_pipeline.json` | Exemplo de relatório no formato do `kpi_report.py` |
 
+## 4. Embench IoT
+
+O workflow `embench` compara o desempenho por ciclo de uma mudança na `main` com o da `main` anterior, usando os programas do Embench IoT nos perfis do Core, só em simulação. Ele roda depois do merge e também por disparo manual. O método, os limites e a reprodução estão em [AUTOMATION.md](../../../benchmarks/embench/AUTOMATION.md).
+
 ---
 
 Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../LICENSE).

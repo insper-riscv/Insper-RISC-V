@@ -2,7 +2,9 @@
 
 🌐 [Português](README.md) · [English](../../en/platform/README.md)
 
-Uma plataforma liga o núcleo, as memórias e os periféricos em algo que executa. Este repositório tem doze, mais as [dez plataformas](dez-plataformas.md) (quatro de teste, quatro na FPGA e duas de UART), que rodam o mesmo topo `modular_sim_top`.
+Uma plataforma liga o núcleo, as memórias e os periféricos em algo que executa. Este repositório tem as da tabela abaixo e as [dez plataformas](dez-plataformas.md) (quatro de teste, quatro com periféricos da DE0-CV e duas de UART), que rodam o mesmo topo `modular_sim_top`.
+
+## 1. Plataformas
 
 | Plataforma | Caminho | Descrição |
 | :--- | :--- | :--- |
@@ -19,6 +21,8 @@ Uma plataforma liga o núcleo, as memórias e os periféricos em algo que execut
 | [modular](modular.md) | `src/simulation/modular/` | Topo de simulação configurável que cobre as 9 combinações válidas de ROM e RAM internas ou externas com e sem cache de instruções e de dados, com memórias e caches de tamanho em potência de dois, e roda os programas do repositório Tests |
 | [template](template.md) | `src/simulation/template/` | Plataforma modelo mínima (RAM e ROM internas, UART sobre JTAG opcional, perfil `rv32i`) que o guia de nova arquitetura copia |
 
+## 2. Documentos comuns
+
 Os documentos comuns às plataformas descrevem o que o programa enxerga.
 
 | Documento | Conteúdo |
@@ -31,6 +35,38 @@ Os documentos comuns às plataformas descrevem o que o programa enxerga.
 | [interrupcoes.md](interrupcoes.md) | Interrupções de máquina: o PLIC, as fontes de cada periférico e os registradores de cada evento |
 | [stepper-motor.md](stepper-motor.md) | Ligação, mapa de registradores, sequência e teste do motor 28BYJ-48 com ULN2003 |
 | [timing/README.md](timing/README.md) | Linha de base de tempo (Fmax, caminhos críticos), de ciclos por instrução e dos cruzamentos de domínio da `de0-cv` |
+
+## 3. Conteúdo da pasta de uma plataforma
+
+| Pasta ou arquivo | Conteúdo |
+| :--- | :--- |
+| `platform.yaml` | Mapa de memória, perfil do núcleo e a lista de cada cópia manuscrita do mapa, conferida por `riscv-tools check-memory-map` |
+| `config.yaml` | Configuração do `riscv-tools` para toolchain, memória, Quartus e simulação |
+| `config_pkg.vhd` e `*_map_pkg.vhd` | Constantes de elaboração e mapa em VHDL, gerados do `platform.yaml` por `make generate` |
+| `runtime/` | Arquivo `.specs`, código de boot, script de ligação e as funções de saída e de término do programa |
+| `rtl/` | Topo de simulação e módulos próprios da plataforma |
+| `quartus/` e `pll/` | Projeto do Quartus escrito à mão e IP da PLL |
+| `testbench/` | Testbench cocotb que decide PASS ou FAIL de um programa |
+
+Cada plataforma traz só o que usa.
+
+| Plataforma | Particularidade da pasta |
+| :--- | :--- |
+| `internal-mem` | O projeto do Quartus fica em `quartus/` e os módulos próprios em `rtl/` |
+| `template` | Tem só o `rtl/` de próprio |
+| `modular` | Usa o topo de simulação e o testbench do `Platform`, e tem as variantes de memória em `variants/` |
+| `external-data` | Guarda o projeto do Quartus, o topo e os scripts de síntese e programação na própria pasta |
+| `de0-cv`, `de0-cv-emulated` e `doom` | Guardam o topo de simulação e as imagens `.mif` na própria pasta |
+| Placas com projeto gerado | O `riscv-tools board generate` escreve o projeto do Quartus em `build/<plataforma>-<placa>/` |
+
+Há ainda duas famílias de pastas sem programa próprio.
+
+| Caminho | Conteúdo |
+| :--- | :--- |
+| `src/calibration/<placa>/` | Plataformas medidas pela [calibração](../boards/calibracao.md) do estimador de recursos |
+| `src/periph-examples/<placa>/` | Plataformas de exemplo dos [periféricos externos](../boards/perifericos-por-placa.md) |
+
+Os testes por entidade do VHDL das plataformas ficam em `tests/python/`, com o catálogo `tests.json` que os conduz.
 
 ---
 
