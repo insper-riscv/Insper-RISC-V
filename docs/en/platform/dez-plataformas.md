@@ -1,4 +1,4 @@
-# The ten platforms: four for tests, four on the FPGA and two for the UART
+# The ten platforms: four for tests, four with DE0-CV peripherals and two for the UART
 
 ## 1. What they are
 
@@ -7,8 +7,8 @@ Each combination of memory and peripherals is a platform with its own `platform.
 | Group | How many | Where it runs | Peripherals |
 | :--- | ---: | :--- | :--- |
 | Test | 4 | Simulation | None |
-| FPGA | 4 | DE0-CV | Switches, seven-segment displays and buttons |
-| UART | 2 | DE0-CV | UART over JTAG or UART on the pins |
+| FPGA | 4 | Simulation | Switches, seven-segment displays and buttons of the DE0-CV |
+| UART | 2 | Simulation | UART over JTAG or UART on the pins |
 
 ## 2. The memory combinations
 
@@ -69,8 +69,16 @@ On the test platforms the peripheral window has no device: a read answers zero a
 
 1. `riscv-tools generate-memory-map` writes, from each `platform.yaml`, the `modular_map_pkg.vhd` package in the folder of the platform, the `runtime/memory_map.h` header, the linker specs file and the linker script of the BOOT_MEMORY (`make generate`, and `make generate-check` verifies).
 2. The package of each platform is called `modular_map_pkg`, the name the top uses, and the source list of the platform carries the package of its own folder. The `<name>_sim_top` component of the `provides` (with the platform name in snake_case) lists the sources in the right order.
-3. The memory combination and the `HAS_*` of the profile reach the top through the package. The peripherals enter through the `has_switches`, `has_keys`, `has_display`, `has_uart_jtag` and `has_uart_pins` generics of the top, which the `sim.parameters` of each platform `config.yaml` turns on, and the table indices of the peripherals are the `switches_index`, `keys_index`, `display_index`, `uart_jtag_index` and `uart_pins_index` generics. Both UARTs enter through the same `console` entity of the Peripherals (see `Peripherals/docs/en/UART/console.md`): `has_uart_jtag` instantiates the `jtag` backend and `has_uart_pins` the `pinos` backend, and each stays wired to its PLIC source (`UART` at id 1 and `UART_JTAG` at id 2).
-4. The peripheral ports of the top are `io_sw` and `io_key` (the GPIO blocks), `o_display_hex` and `o_display_value`, the `i_uart_*` and `o_uart_tdo` ports of the Virtual JTAG and the `i_uart_rx` and `o_uart_tx` pins. The I/O roles take their width and polarity from generics (`switches_width`, `keys_width`, `display_digits`, `*_active_low`), with the DE0-CV values as default; width zero omits the role (see the [SoC](../soc/soc.md) document).
+3. The memory combination and the `HAS_*` of the profile reach the top through the package. The peripherals enter through the generics of the table below, which the `sim.parameters` of each platform `config.yaml` turns on. Both UARTs enter through the same `console` entity of the Peripherals (see `Peripherals/docs/en/UART/console.md`), and each stays wired to its PLIC source (`UART` at id 1 and `UART_JTAG` at id 2).
+4. The I/O roles take their width and polarity from generics (`switches_width`, `keys_width`, `display_digits`, `*_active_low`), with the DE0-CV values as default. Width zero omits the role (see the [SoC](../soc/soc.md) document).
+
+| Peripheral | Presence generic | Index generic | Top ports |
+| :--- | :--- | :--- | :--- |
+| Switches | `has_switches` | `switches_index` | `io_sw` |
+| Buttons | `has_keys` | `keys_index` | `io_key` |
+| Display | `has_display` | `display_index` | `o_display_hex`, `o_display_value` |
+| UART over JTAG | `has_uart_jtag` | `uart_jtag_index` | `i_uart_*`, `o_uart_tdo` |
+| UART on the pins | `has_uart_pins` | `uart_pins_index` | `i_uart_rx`, `o_uart_tx` |
 
 ## 7. How to use
 

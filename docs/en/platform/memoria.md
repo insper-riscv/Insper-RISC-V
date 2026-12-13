@@ -38,7 +38,8 @@ Port A is the instruction fetch (IF) and port B is the data read of the MEM stag
 | :--- | :--- | :--- | :--- | :--- |
 | BOOT_MEMORY | `0x00000000` | 4K | 1024 | 10 |
 | FLASH | `0x00001000` | 28K | 7168 | 13 |
-| RAM (physical space) | `0x00008000` | 160K | 40960 | 16 |
+| RAM (map window) | `0x00008000` | 160K | 40960 | N/A |
+| RAM (physical memory) | `0x00008000` | 256K | 65536 | 16 |
 | RAM (usable, `rv32im-fpga.specs`) | `0x00008000` | 160K minus 24 minus 1032 bytes | N/A | N/A |
 | `stdout` (header and data) | `0x0002FBE0` | 1032 bytes | N/A | N/A |
 | fromhost | `0x0002FFF0` | 2 words | N/A | N/A |

@@ -1,6 +1,6 @@
 # How a new program starts running: FLASH rewrite and boot handoff
 
-Changing the test on the board combines two distinct mechanisms. One is generic, from `riscv-tools` itself (rewriting a memory over JTAG without recompiling or reprogramming the whole FPGA). The other is specific to this project (how control gets from the fixed BOOT_MEMORY to the program just written into the FLASH). The second is the same problem any remote firmware update system has to solve (see "What the BOOT_MEMORY and the program agree on" below). The side receiving the update is already running code compiled **before** the update existed, so both sides (the one that updates and the one that is updated) must agree beforehand on where everything lives.
+Changing the test on the board combines two distinct mechanisms. One is generic, from `riscv-tools` itself (rewriting a memory over JTAG without recompiling or reprogramming the whole FPGA). The other is specific to this project (how control gets from the fixed BOOT_MEMORY to the program just written into the FLASH). The second is the same problem any remote firmware update system has to solve (see section 3). The side receiving the update is already running code compiled **before** the update existed, so both sides (the one that updates and the one that is updated) must agree beforehand on where everything lives.
 
 ## 1. The full sequence
 
@@ -92,7 +92,9 @@ The update programs run on the simulation top of `de0-cv-emulated` with `HAS_FLA
 
 ## 8. On the board
 
-The top of a board with the `FLASH_CTRL` peripheral and the emulated FLASH has the controller, the two-port storage and the command port of the chip, the same as the simulation; `de0-cv` has no such controller. The JTAG loader and the command port share port B of the storage: with the core halted the port belongs to the loader, and with the core running it belongs to the command port. The two caches receive the invalidation by region, and the `FLASH` line (source 6) of the PLIC signals the end or the refusal of a command.
+The top of a board with the `FLASH_CTRL` peripheral and the emulated FLASH has the controller, the two-port storage and the command port of the chip, the same as the simulation; `de0-cv` has no such controller.
+
+The JTAG loader and the command port share port B of the storage. With the core halted the port belongs to the loader, and with the core running it belongs to the command port. The two caches receive the invalidation by region, and the `FLASH` line (source 6) of the PLIC signals the end or the refusal of a command.
 
 | Virtual JTAG instance | Owner |
 | :--- | :--- |

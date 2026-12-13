@@ -5,8 +5,7 @@ genérico, do próprio `riscv-tools` (reescrever uma memória via JTAG
 sem recompilar/reprogramar a FPGA inteira), e um específico deste
 projeto (como o controle chega da BOOT_MEMORY fixa até o programa recém
 escrito em FLASH). O segundo é o mesmo problema que qualquer sistema
-de atualização remota de firmware precisa resolver (ver "O que a
-BOOT_MEMORY e o programa combinam" abaixo): quem recebe a atualização já
+de atualização remota de firmware precisa resolver (veja a seção 3): quem recebe a atualização já
 está rodando código compilado **antes** da atualização existir, então
 os dois lados (o que atualiza e o que é atualizado) precisam
 concordar de antemão sobre onde tudo mora.
@@ -164,7 +163,9 @@ Os programas de atualização rodam no topo de simulação da `de0-cv-emulated` 
 
 ## 8. Na placa
 
-O topo de uma placa com o periférico `FLASH_CTRL` e a FLASH emulada tem o controlador, o armazenamento de duas portas e a porta de comandos do chip, os mesmos da simulação; a `de0-cv` não tem esse controlador. O carregador JTAG e a porta de comandos dividem a porta B do armazenamento: com o núcleo parado a porta é do carregador, e com o núcleo em execução é da porta de comandos. As duas caches recebem a invalidação por região, e a linha `FLASH` (fonte 6) do PLIC sinaliza o fim ou a recusa de um comando.
+O topo de uma placa com o periférico `FLASH_CTRL` e a FLASH emulada tem o controlador, o armazenamento de duas portas e a porta de comandos do chip, os mesmos da simulação; a `de0-cv` não tem esse controlador.
+
+O carregador JTAG e a porta de comandos dividem a porta B do armazenamento. Com o núcleo parado a porta é do carregador, e com o núcleo em execução é da porta de comandos. As duas caches recebem a invalidação por região, e a linha `FLASH` (fonte 6) do PLIC sinaliza o fim ou a recusa de um comando.
 
 | Instância do Virtual JTAG | Dono |
 | :--- | :--- |

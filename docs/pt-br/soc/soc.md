@@ -32,7 +32,7 @@ Cada região que o núcleo alcança tem uma face de portas. A face de uma regiã
 
 Uma cache só existe do lado do barramento: a cache de instruções exige `rom_external` e a cache de dados exige `ram_external`, a regra estrita do `check_isa` do `config_pkg`. As combinações válidas de FLASH, RAM e caches são as 9 que o `check_isa` do `config_pkg` aceita, e o núcleo alcança cada memória pelo barramento exatamente quando a plataforma a liga a ele.
 
-$$\text{rom\_via\_porta} = \text{flash\_on\_bus} \qquad \text{ram\_via\_porta} = \text{ram\_on\_bus}$$
+O núcleo alcança a FLASH pelo barramento com `rom_external` e a RAM com `ram_external`.
 
 Todo endereço fora da BOOT_MEMORY, da FLASH e da RAM sai pela porta externa e chega ao interconector, que o envia a um periférico da tabela de janelas ou o termina em erro (ver [interconector](../interconnect/ext_interconnect.md)). Sem interconector, todo acesso externo termina em erro.
 
@@ -48,7 +48,7 @@ Os papéis de E/S têm a largura por generic, e um papel de largura zero é omit
 | Botões | `has_keys` | `keys_width` | `keys_active_low` | `io_keys` |
 | Display | `has_display` | `display_digits` | `display_active_low` | `o_display_hex`, `o_display_value` |
 
-As chaves e os botões são blocos GPIO, e o display é o registrador `seg_display`. Cada papel de GPIO é um único grupo com os pinos em ordem natural e a polaridade do papel replicada em todos os pinos (`pin_active_low`), e o SoC liga a palavra de leitura inteira à janela do periférico, com os bits acima da largura em zero. Os dois periféricos aceitam largura zero (o papel é omitido) e têm o generic de polaridade, descritos nos documentos do repositório Peripherals. O console em pinos recebe a polaridade das suas duas linhas de `uart_tx_invert` e `uart_rx_invert`. O console sobre JTAG e o console em pinos têm as portas `i_uart_*`, `o_uart_tdo`, `i_uart_rx` e `o_uart_tx`, e o temporizador, o CLINT e o PLIC não têm porta de placa.
+As chaves e os botões são blocos GPIO, e o display é o registrador `seg_display`. Cada papel de GPIO é um único grupo com os pinos em ordem natural e a polaridade do papel replicada em todos os pinos (`pin_active_low`), e o SoC liga a palavra de leitura inteira à janela do periférico, com os bits acima da largura em zero. O GPIO e o display aceitam largura zero (o papel é omitido) e têm generic de polaridade, descritos nos documentos do repositório Peripherals. O console em pinos recebe a polaridade das suas duas linhas de `uart_tx_invert` e `uart_rx_invert`. O console sobre JTAG e o console em pinos têm as portas `i_uart_*`, `o_uart_tdo`, `i_uart_rx` e `o_uart_tx`, e o temporizador, o CLINT e o PLIC não têm porta de placa.
 
 ## 5. Mapa e generics
 
@@ -75,7 +75,7 @@ O mapa de memória chega por generics, sem valor padrão: `boot_memory_size_byte
 
 ### 5.2. Cortes de caminho crítico e atualização de programa
 
-Os generics abaixo ligam o que as placas de relógio alto precisam, todos desligados por padrão para que as plataformas de simulação fiquem como estavam.
+Os generics abaixo ligam o que as placas de relógio alto precisam, todos desligados por padrão.
 
 | Generic | Efeito |
 | :--- | :--- |
@@ -119,11 +119,16 @@ Cada periférico de instância única liga a sua interrupção a uma linha fixa 
 | 5, 7, 8 e seguintes | Um temporizador por linha, na ordem de `peripherals` (a 5 é a primeira livre) |
 | 6 | Controlador de FLASH |
 
-O número de fontes (`plic_n_sources`) cobre a maior linha de temporizador. O `make check-irq-sources` confere as linhas fixas contra a lista `interrupts.sources` de cada `platform.yaml` e recusa um temporizador preso numa delas.
+O número de fontes (`plic_n_sources`) cobre a maior linha de temporizador. O `make check-irq-sources` confere as linhas fixas contra a lista `interrupts.sources` dos `platform.yaml` da `modular` e da `de0-cv` e recusa um temporizador preso numa delas.
 
 ### 6.1. N temporizadores
 
-O `soc` gera, por `for generate` sobre `timer_indices`, uma instância do temporizador para cada elemento: `p_we`, `p_re` e a fatia de `p_rdata` do índice dele, e a saída de interrupção na linha `timer_irq_ids` correspondente (zero deixa o temporizador sem linha). As asserções recusam um índice fora da tabela ou de outro periférico, duas linhas iguais, uma linha acima de `plic_n_sources` ou numa linha fixa. As tabelas vêm do pacote de mapa (`TIMER_INDICES` e `TIMER_IRQ_IDS`) e o topo `modular_sim_top` as liga com `has_timer`.
+O `soc` gera, por `for generate` sobre `timer_indices`, uma instância do temporizador para cada elemento, com `p_we`, `p_re` e a fatia de `p_rdata` do índice dele. A saída de interrupção vai para a linha `timer_irq_ids` correspondente, e zero deixa o temporizador sem linha. As tabelas vêm do pacote de mapa (`TIMER_INDICES` e `TIMER_IRQ_IDS`), e o topo `modular_sim_top` as liga com `has_timer`.
+
+| A elaboração recusa | Condição |
+| :--- | :--- |
+| Índice | Fora da tabela ou de outro periférico |
+| Linha | Repetida, acima de `plic_n_sources` ou numa linha fixa |
 
 ## 7. Verificação
 

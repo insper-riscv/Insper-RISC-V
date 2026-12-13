@@ -11,8 +11,8 @@ A Cyclone V 5CEBA4F23 with BOOT_MEMORY, FLASH and RAM inside the FPGA. It is the
 | `platform.yaml` | The memory map (the memory block, reserved words, boot entry points and peripheral windows) and the list of each hand-written copy of it, checked by `riscv-tools check-memory-map` |
 | `quartus/` | The Quartus project of the board, with `core_fpga_test.vhd` (hardware top), `.qpf`, `.qsf`, `.sdc` and the initial `.mif` images |
 | `pll/` | The PLL IP (50 MHz in three phases) and `pll_sim.vhd`, the behavioral substitute that simulates it |
-| `rtl/` | The simulation top `rv32i3stage_core_sim_test` (plain VHDL arrays in place of the memory IPs), `clk_gen_3way` and `Blinky` |
-| `runtime/` | What the platform adds to the toolchain picolibc, with `rv32im-fpga.specs`, `boot_memory.S`, `boot_memory.ld`, `memory_map.h`, `_exit.c`, `stdio.c` and `spike_exit.S` |
+| `rtl/` | The simulation top `rv32i3stage_core_sim_test` (plain VHDL arrays in place of the memory IPs), `Blinky`, `config_pkg.vhd` and the map package; `clk_gen_3way` comes from `Platform/src/simulation/` |
+| `runtime/` | What the platform adds to the toolchain picolibc, with `rv32im-fpga.specs`, `boot_memory.S`, `boot_memory.ld`, `memory_map.h`, `boot_config.h`, `_exit.c`, `stdio.c` and `spike_exit.S` |
 | `testbench/` | `test_c_program.py`, the cocotb testbench that watches the RAM write bus, the UART and the motor sequence |
 | `config.yaml`, `config.fpga-sim.yaml` | `riscv-tools` configuration for the platform, of the simulation top and of the hardware top over the Intel `altera_mf` models |
 

@@ -2,7 +2,7 @@
 
 ## 1. What it is
 
-The `doom` platform is the `de0-cv` tuned to run DOOM (the `doomgeneric` port, about 540 KiB with the code, the constants and the initial data). The core keeps only the BOOT_MEMORY. The SDRAM chip of the board (64 MB, one controller) is split in two windows, the FLASH (the instructions and the constants, 4 MiB at the top of the chip, read only for the core) and the RAM (the data, 60 MiB from the start of the chip), both behind the instruction cache and the data cache. There is no FLASH emulated in M10K blocks, no FLASH controller and no loader: the host writes the image into the FLASH window through the debug port of the SDRAM (`riscv-tools load-flash`) and releases the core, and the BOOT_MEMORY jumps to `0x1000`.
+The `doom` platform is the `de0-cv` tuned to run DOOM (the `doomgeneric` port, about 540 KiB with the code, the constants and the initial data). The core keeps only the BOOT_MEMORY. The SDRAM chip of the board (64 MB, one controller) is split in two windows, the FLASH (the instructions and the constants, 4 MiB at the top of the chip, read only for the core) and the RAM (the data, 60 MiB from the start of the chip), both behind the instruction cache and the data cache. There is no FLASH emulated in M10K blocks, no FLASH controller and no loader: the host writes the image into the FLASH window with the `load_flash.py` script of [doom-instalacao.md](doom-instalacao.md) and releases the core, and the BOOT_MEMORY jumps to `0x1000`.
 
 The organization of the two windows is that of the [de0-cv](de0-cv.md) platform. This page describes what the `doom` changes: the map, the clocks, the video, the SD card and the tests.
 
@@ -16,7 +16,7 @@ The organization of the two windows is that of the [de0-cv](de0-cv.md) platform.
 | Internal memory of the data cache | `0x43BE8000` | 32 KiB | Read and write in two cycles, inside the RAM, without going through the SDRAM |
 | Peripherals | `0x80000000` | one window per peripheral, sized by `platform.yaml` | Read and write, no cache |
 
-Inside the 64 MiB chip, the RAM starts at byte 0 (`offset: 0`), which keeps the chip addresses that the WAD and the measurement block have always had, and the FLASH starts at byte `0x3C01000` (`offset`), that is, 60 MiB plus the base `0x1000`. The 4 KiB at the top of the RAM (`0x43BFF000` to `0x43BFFFFF`), which the data cache ignores, hold the words shared with the host.
+Inside the 64 MiB chip, the RAM starts at byte 0 (`offset: 0`), where the chip addresses of the WAD and of the measurement block are, and the FLASH starts at byte `0x3C01000` (`offset`), that is, 60 MiB plus the base `0x1000`. The 4 KiB at the top of the RAM (`0x43BFF000` to `0x43BFFFFF`), which the data cache ignores, hold the words shared with the host.
 
 | Word | Address | Use |
 | :--- | :--- | :--- |
@@ -34,9 +34,9 @@ The BOOT_MEMORY is the common one (`Platform/src/boot/boot_core.S`) and, since t
 | :--- | :--- |
 | 1 | Build the flat image, starting at `0x1000` (`doom.bin`) |
 | 2 | Write the image as in [doom-instalacao.md](doom-instalacao.md), section 6 |
-| 3 | The script holds the core, writes the FLASH window, checks the CRC-32 computed on the board and releases the core |
+| 3 | The script writes the FLASH window and checks it by reading back; programming the `.sof` again restarts the core |
 
-A reconfiguration of the FPGA erases the SDRAM, and the image is written again after it; the reset button of the board restarts only the core and keeps the FLASH. The WADs of the game are not in the SDRAM at start: the port reads them from the microSD card (section 7.7).
+A reconfiguration of the FPGA keeps the image while the board stays powered, and powering the board off erases it; the reset button of the board restarts only the core and keeps the FLASH. The WADs of the game are not in the SDRAM at start: the port reads them from the microSD card (section 7.7).
 
 ## 4. Clocks and timing closure
 
@@ -121,7 +121,7 @@ The second channel of the Y cable (`PS2_CLK2` on E2 and `PS2_DAT2` on G1) belong
 
 ### 7.2. Indexed video in 4:3
 
-The `io.video` of the `platform.yaml` asks for an indexed 320x200 framebuffer (8 bits per pixel and a palette of 256 entries of 12 bits, the width of the DE0-CV converter), magnified twice horizontally (`scale: 2`) and by 12/5 vertically (`scale_y: 12/5`). The mode is the default of the board, 640x480 at 60 Hz with a 25 MHz pixel clock, and the 640x480 image fills the whole screen in 4:3, without the 40-line black bands that the 2x2 magnification left.
+The `io.video` of the `platform.yaml` asks for an indexed 320x200 framebuffer (8 bits per pixel and a palette of 256 entries of 12 bits, the width of the DE0-CV converter), magnified twice horizontally (`scale: 2`) and by 12/5 vertically (`scale_y: 12/5`). The mode is the default of the board, 640x480 at 60 Hz with a 25 MHz pixel clock, and the 640x480 image fills the whole screen in 4:3.
 
 The source line of displayed line $n$ is
 

@@ -29,7 +29,7 @@ O periférico $i$ é acertado por um endereço $a$ quando
 
 $$a \wedge \texttt{PERIPH\_MASKS}(i) = \texttt{PERIPH\_BASES}(i)$$
 
-A janela é a menor potência de dois que contém os registradores, com no mínimo 16 bytes, e os bits `periph_addr_width + 1` a 2 do endereço são o deslocamento de palavra dentro dela (14 bits e 64 KiB no padrão, 20 bits e 4 MiB para o PLIC). O que passa dos registradores dentro da janela é o padding (o SoC passa ao interconector a janela inteira como tamanho, então ele é vazio): com `STRICT_PERIPH` o acesso ao padding terminaria em erro, e sem ele a leitura dá 0 e a escrita não tem efeito.
+A janela é a menor potência de dois que contém os registradores, com no mínimo 16 bytes, e os bits `periph_addr_width + 1` a 2 do endereço são o deslocamento de palavra dentro dela (14 bits e 64 KiB no padrão, 20 bits e 4 MiB para o PLIC). O padding é o trecho de uma janela além dos registradores. No SoC ele é vazio, porque cada periférico recebe a janela inteira. Com `strict_periph`, um acesso ao padding termina em erro; sem ele, a leitura dá 0 e a escrita não tem efeito.
 
 ### 2.2. A decisão por acesso
 
@@ -56,7 +56,7 @@ O `error` sobe junto com o `ready` e fica até `mem_advance`. O núcleo o recebe
 
 O valor padrão dos generics é a tabela de oito janelas de `0x80000000 | i << 28`, máscara `0xF0000000` e 64 KiB de registradores, e só a RAM em `0x40000000` a `0x43FFFFFF` no barramento: é o que os testes de entidade usam. As portas `p_we` e `p_re` são one-hot pelo índice da tabela, e `p_rdata` guarda uma palavra de `XLEN` bits por índice.
 
-Na `de0-cv-emulated` a tabela tem cinco janelas. A `de0-cv` não tem o controlador de FLASH e usa quatro, na mesma ordem a partir do índice 0 (UART, display, CLINT e PLIC).
+Na `de0-cv-emulated` a tabela tem cinco janelas.
 
 | Índice | Base | Periférico |
 | ---: | :--- | :--- |
@@ -65,6 +65,8 @@ Na `de0-cv-emulated` a tabela tem cinco janelas. A `de0-cv` não tem o controlad
 | 2 | `0xD0000000` | Display de 7 segmentos |
 | 3 | `0xE0000000` | CLINT (`msip`, `mtimecmp` e `mtime`; janela de 64 KiB) |
 | 4 | `0xF0000000` | PLIC (janela de 4 MiB; ver [Interrupções da plataforma](../platform/interrupcoes.md)) |
+
+A `de0-cv` não tem o controlador de FLASH, e os índices 0 a 3 dela são UART, display, CLINT e PLIC.
 
 ### 2.4. Interrupções de máquina
 
@@ -76,7 +78,7 @@ O CLINT e o PLIC entram como escravos pelo mesmo caminho dos outros periféricos
 | `o_irq_timer` do CLINT (`mtime >= mtimecmp`) | `i_irq_timer` | MTIP, bit 7 |
 | `o_meip` do PLIC | `i_irq_external` | MEIP, bit 11 |
 
-O `mtime` do CLINT é um contador próprio, que soma 1 a cada $\texttt{CLINT\_TICK\_CYCLES} = clock\_hz / mtime\_hz$ ciclos do núcleo e o CSR `time` da Zicntr, que o núcleo atende, é o sombreamento somente leitura dele: a saída `o_mtime` do CLINT chega à porta `i_mtime` do núcleo. A base do CLINT, o `mtime_hz` e o `clock_hz` saem da seção `interrupts` do `platform.yaml`, e nenhum endereço do CLINT é escrito à mão no topo nem no runtime. O núcleo só habilita as interrupções com `has_interrupts` e Zicsr, e as linhas do `EXT_IRQ` ficam em zero enquanto nenhum periférico do topo gera uma.
+O `mtime` do CLINT é um contador próprio, que soma 1 a cada $\texttt{CLINT\_TICK\_CYCLES} = clock\_hz / mtime\_hz$ ciclos do núcleo e o CSR `time` da Zicntr, que o núcleo atende, é o sombreamento somente leitura dele: a saída `o_mtime` do CLINT chega à porta `i_mtime` do núcleo. A base do CLINT, o `mtime_hz` e o `clock_hz` saem da seção `interrupts` do `platform.yaml`, e nenhum endereço do CLINT é escrito à mão no topo nem no runtime. O núcleo só habilita as interrupções com `HAS_INTERRUPTS` e `HAS_ZICSR` do `config_pkg`, e as linhas do `EXT_IRQ` ficam em zero enquanto nenhum periférico do topo gera uma.
 
 ## 3. O handshake
 
@@ -110,6 +112,7 @@ Os testes rodam aqui, com o barramento do Memory e a UART sobre JTAG do Peripher
 | `AxiRouter` | O roteador sozinho: os dois escravos, rajadas, W antes de AW e DECERR |
 | `AxiSlavePeriphBank` | O banco de periféricos sozinho: um pulso por beat, SLVERR para beat malformado e para o padding, DECERR sem janela |
 | `ExtInterconnect` | O interconector sozinho, com a tabela padrão: um pulso por acesso, o `error` de um buraco do mapa e do padding, e o `error` mantido até o avanço |
+| `ExtAxiInterconnect` e `ExtAxiInterconnectWriteThrough` | O `ext_axi_interconnect` sozinho, sem e com escrita direta |
 
 O defeito achado no roteador pela leitura das regras de handshake está em [ROUTER_W_BEFORE_AW.md](../bugs/ROUTER_W_BEFORE_AW.md).
 
@@ -140,7 +143,7 @@ Um aviso é uma linha com a palavra `warning` ou `warnings`, em qualquer caixa, 
 Duas regras mantêm as netlists sem aviso.
 
 1. Um sinal exposto como `dbg_<sinal>` que o GHDL removeu da netlist (porque um mutante tirou o único leitor) é ligado a zero, nunca deixado sem driver, pois um fio sem driver é livre e podia fazer uma propriedade falhar sem que o defeito fosse a causa.
-2. O `ext_interconnect.vhd` é analisado sem nenhum arquivo de submódulo, então nenhum atributo do Quartus chega à netlist. Se uma prova futura precisar de um arquivo com `altera_attribute`, a netlist formal deve ser gerada de uma cópia sem esse atributo.
+2. O `ext_interconnect.vhd` é analisado só com os pacotes `utils_pkg` e `config_pkg` do Common-Components e o `interconnect_pkg`, sem arquivo que tenha atributo do Quartus, então nenhum chega à netlist. Se uma prova futura precisar de um arquivo com `altera_attribute`, a netlist formal deve ser gerada de uma cópia sem esse atributo.
 
 Os testes da guarda estão em `formal/guard_test.sh`, que injeta um aviso no GHDL e no `sby` de uma execução real e exige que ela falhe.
 

@@ -2,7 +2,7 @@
 
 ## 1. O que ela é
 
-A plataforma `doom` é a `de0-cv` ajustada para rodar o DOOM (porta `doomgeneric`, cerca de 540 KiB com o código, as constantes e os dados iniciais). O núcleo guarda só a BOOT_MEMORY. O chip de SDRAM da placa (64 MB, um controlador) é dividido em duas janelas, a FLASH (as instruções e as constantes, 4 MiB no topo do chip, somente leitura para o núcleo) e a RAM (os dados, 60 MiB desde o começo do chip), ambas atrás da cache de instruções e da cache de dados. Não há FLASH emulada em blocos M10K, controlador de FLASH nem carregador: o hospedeiro grava a imagem na janela da FLASH pela porta de depuração da SDRAM (`riscv-tools load-flash`) e solta o núcleo, e a BOOT_MEMORY salta para `0x1000`.
+A plataforma `doom` é a `de0-cv` ajustada para rodar o DOOM (porta `doomgeneric`, cerca de 540 KiB com o código, as constantes e os dados iniciais). O núcleo guarda só a BOOT_MEMORY. O chip de SDRAM da placa (64 MB, um controlador) é dividido em duas janelas, a FLASH (as instruções e as constantes, 4 MiB no topo do chip, somente leitura para o núcleo) e a RAM (os dados, 60 MiB desde o começo do chip), ambas atrás da cache de instruções e da cache de dados. Não há FLASH emulada em blocos M10K, controlador de FLASH nem carregador: o hospedeiro grava a imagem na janela da FLASH pelo roteiro `load_flash.py` de [doom-instalacao.md](doom-instalacao.md) e solta o núcleo, e a BOOT_MEMORY salta para `0x1000`.
 
 A organização das duas janelas é a da plataforma [de0-cv](de0-cv.md). Esta página descreve o que a `doom` muda: o mapa, os relógios, o vídeo, o cartão SD e os testes.
 
@@ -16,7 +16,7 @@ A organização das duas janelas é a da plataforma [de0-cv](de0-cv.md). Esta p�
 | Memória interna da cache de dados | `0x43BE8000` | 32 KiB | Leitura e escrita em dois ciclos, dentro da RAM, sem passar pela SDRAM |
 | Periféricos | `0x80000000` | uma janela por periférico, do tamanho do `platform.yaml` | Leitura e escrita, sem cache |
 
-Dentro do chip de 64 MiB, a RAM começa no byte 0 (`offset: 0`), o que mantém os endereços de chip que a WAD e o bloco de medição sempre tiveram, e a FLASH começa no byte `0x3C01000` (`offset`), isto é, 60 MiB mais a base `0x1000`. Os 4 KiB do topo da RAM (`0x43BFF000` a `0x43BFFFFF`), que a cache de dados ignora, guardam as palavras compartilhadas com o hospedeiro.
+Dentro do chip de 64 MiB, a RAM começa no byte 0 (`offset: 0`), que é onde ficam os endereços de chip da WAD e do bloco de medição, e a FLASH começa no byte `0x3C01000` (`offset`), isto é, 60 MiB mais a base `0x1000`. Os 4 KiB do topo da RAM (`0x43BFF000` a `0x43BFFFFF`), que a cache de dados ignora, guardam as palavras compartilhadas com o hospedeiro.
 
 | Palavra | Endereço | Uso |
 | :--- | :--- | :--- |
@@ -34,9 +34,9 @@ A BOOT_MEMORY é a comum (`Platform/src/boot/boot_core.S`) e, como a plataforma 
 | :--- | :--- |
 | 1 | Gerar a imagem plana, a partir de `0x1000` (`doom.bin`) |
 | 2 | Gravar a imagem como em [doom-instalacao.md](doom-instalacao.md), seção 6 |
-| 3 | O roteiro prende o núcleo, grava a janela da FLASH, confere o CRC-32 calculado na placa e solta o núcleo |
+| 3 | O roteiro grava a janela da FLASH e confere por releitura; reprogramar o `.sof` reinicia o núcleo |
 
-Uma reconfiguração do FPGA apaga a SDRAM, e a imagem é gravada de novo depois dela; o botão de reset da placa reinicia só o núcleo e preserva a FLASH. As WADs do jogo não ficam na SDRAM de partida: a porta lê o cartão microSD (seção 7.7).
+Uma reconfiguração do FPGA preserva a imagem enquanto a placa fica ligada, e desligar a placa a apaga; o botão de reset da placa reinicia só o núcleo e preserva a FLASH. As WADs do jogo não ficam na SDRAM de partida: a porta lê o cartão microSD (seção 7.7).
 
 ## 4. Relógios e fechamento do tempo
 
@@ -122,7 +122,7 @@ O segundo canal do cabo Y (`PS2_CLK2` em E2 e `PS2_DAT2` em G1) pertence a um mo
 
 ### 7.2. Vídeo indexado em 4:3
 
-O `io.video` do `platform.yaml` pede um framebuffer indexado de 320x200 (8 bits por pixel e uma paleta de 256 entradas de 12 bits, a largura do conversor da DE0-CV), ampliado duas vezes na horizontal (`scale: 2`) e por 12/5 na vertical (`scale_y: 12/5`). O modo é o padrão da placa, 640x480 a 60 Hz com clock de pixel de 25 MHz, e a imagem de 640x480 preenche a tela inteira em 4:3, sem as faixas pretas de 40 linhas que a ampliação 2x2 deixava.
+O `io.video` do `platform.yaml` pede um framebuffer indexado de 320x200 (8 bits por pixel e uma paleta de 256 entradas de 12 bits, a largura do conversor da DE0-CV), ampliado duas vezes na horizontal (`scale: 2`) e por 12/5 na vertical (`scale_y: 12/5`). O modo é o padrão da placa, 640x480 a 60 Hz com clock de pixel de 25 MHz, e a imagem de 640x480 preenche a tela inteira em 4:3.
 
 A linha de origem da linha exibida $n$ é
 

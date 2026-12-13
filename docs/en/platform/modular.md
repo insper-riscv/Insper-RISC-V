@@ -2,7 +2,7 @@
 
 ## 1. What it is
 
-A single simulation top, `modular_sim_top` (`src/simulation/modular/`), instantiates the [SoC](../soc/soc.md) and adds the three-phase clock and the chip models to it. The SoC builds the core with four independent choices: the FLASH and the RAM direct or on the bus, and the instruction cache and the data cache present or not. A memory on the bus sits in a simulated chip model of configurable size. It serves any variation of the core (the `config_pkg` picks the extensions), runs the programs of the test repositories (section 7) and is the base of the ACT4 simulation of the 60 profiles.
+A single simulation top, `modular_sim_top` (`src/simulation/modular/`), instantiates the [SoC](../soc/soc.md) and adds the three-phase clock and the chip models to it. The SoC builds the core with four independent choices: the FLASH and the RAM direct or on the bus, and the instruction cache and the data cache present or not. A memory on the bus sits in a simulated chip model of configurable size. It serves any variation of the core (the `config_pkg` picks the extensions), runs the programs of the test repositories (section 7) and is the base of the ACT4 simulation of the Core profiles.
 
 The top also wires, through generics, optional board peripherals (switches, buttons, displays and the two UARTs) that the [ten platforms](dez-plataformas.md) use; the window table always carries the peripherals of `platform.yaml`, and without the generic the peripheral is not instantiated.
 
@@ -49,7 +49,7 @@ The four architectures that the test repositories and ACT4 use are the following
 | C | `rom=ext,ram=int,icache=on,dcache=off` | external | internal | instruction |
 | D | `rom=ext,ram=ext,icache=on,dcache=on` | external | external | both |
 
-When not given, the `has_icache` and `has_dcache` generics are `rom_external` or `HAS_ICACHE` of the package, and `ram_external` or `HAS_DCACHE` of the package. The four original models (`integrated`, `external-data`, `external-instruction` and `external`) remain the architectures A, B, C and D, chosen by `rom_external` and `ram_external` alone.
+When not given, the `has_icache` and `has_dcache` generics are `rom_external` or `HAS_ICACHE` of the package, and `ram_external` or `HAS_DCACHE` of the package. The names `integrated`, `external-data`, `external-instruction` and `external` stand for the architectures A, B, C and D, chosen by `rom_external` and `ram_external`.
 
 ## 3. Data paths
 
@@ -81,7 +81,15 @@ Both simulated chips serve word requests without a cache. The FLASH and the SDRA
 
 ## 4. Memory map
 
-The map comes from generics and holds for the core and for the top. The default value of each one is in `src/simulation/modular/platform.yaml`, which is the source of the map, and `riscv-tools generate-memory-map` carries it to the `modular_map_pkg.vhd` package that the top uses, to the `memory_map.h` header of the runtime, to the linker specs file and to the linker script of the BOOT_MEMORY (`make generate`, and `make generate-check` verifies it in CI). The values are those of the ACT4 simulation. The package also carries the `HAS_*` of the platform, which the top does not pass on as generics: the core and the SoC read the base and the extensions from the `config_pkg`. It also carries `BOOT_MEMORY_BITS` (12) and `FLASH_STORAGE_BYTES` (1048576). The default choice is the `memory` section of `platform.yaml` (both memories in the core, no cache), which yields `FLASH_ON_BUS`, `RAM_ON_BUS`, `HAS_ICACHE` and `HAS_DCACHE`; `--memory` of `riscv-tools` replaces it for one run, and each test overrides it through the parameters of `tests.json`. The checks of `riscv-tools check-memory-map` (`checks` of `platform.yaml`) cover the hand-written copy of the RAM base in the tests and the platform header of the test repository. `HAS_ZIMOP`, `HAS_ZICOND` and `HAS_SSCOFPMF` come from the package, turned on by `core.extensions` of `platform.yaml`; the last one needs `Zihpm` and `Interrupts` in `core.extensions`.
+The map comes from generics and holds for the core and for the top. Its source is `src/simulation/modular/platform.yaml`, and the values are those of the ACT4 simulation.
+
+| Item | Origin and use |
+| :--- | :--- |
+| Generated files | `riscv-tools generate-memory-map` writes the `modular_map_pkg.vhd` package, `memory_map.h`, the linker specs file and the linker script of the BOOT_MEMORY (`make generate`; CI verifies with `make generate-check`) |
+| `HAS_*` constants | They come from `core.extensions`; the core and the SoC read them from the `config_pkg`, and the top does not pass them on as generics. `HAS_SSCOFPMF` needs `Zihpm` and `Interrupts` |
+| Fixed sizes | `BOOT_MEMORY_BITS` (12) and `FLASH_STORAGE_BYTES` (1048576) |
+| Memory choice | The `memory` section gives the default (both memories in the core, no cache), which yields `FLASH_ON_BUS`, `RAM_ON_BUS`, `HAS_ICACHE` and `HAS_DCACHE`. `--memory` of `riscv-tools` replaces the choice for one run, and each test overrides it through the parameters of `tests.json` |
+| Checks | `riscv-tools check-memory-map` covers, through the `checks` section, the handwritten copy of the RAM base in the tests and the platform header of the test repository |
 
 | Region | Start | End | Generics |
 | :--- | :--- | :--- | :--- |
@@ -135,7 +143,7 @@ The command writes, in the test repository, `config.generated.yaml` with the `RO
 
 | Item | Behavior on the modular platform |
 | :--- | :--- |
-| BOOT_MEMORY | Clears the standard-output header, `tohost` and `fromhost` and jumps to the ROM; it does not run `fence.i`, because the simulation starts from empty caches |
+| BOOT_MEMORY | Clears the standard-output header, `tohost` and `fromhost` and jumps to the ROM; it runs `fence.i` only when the profile has Zifencei |
 | Standard output | Linear 1 KiB buffer at the top of the RAM |
 | Display | Not wired; the timer, the switches, the keys and both UARTs are on |
 | Testbench | Watches the bus of the RAM of the core and the external bus at the same time, detects the `tohost` write and, in tests with a `golden.json`, checks the RAM rebuilt from the writes |
