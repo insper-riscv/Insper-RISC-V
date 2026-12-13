@@ -117,7 +117,7 @@ The validator compares what the platform requires with what the board offers and
 riscv-tools --root . check-memory-map --platform src/<family>/<board>/platform.yaml
 ```
 
-Each difference is an error (`E`) or a warning (`W`) with a code from V1 to V19, listed in [../boards/plataforma-e-placa.md](../boards/plataforma-e-placa.md). The most common errors on a new board are the following.
+Each difference is an error (`E`) or a warning (`W`) with a code from V1 to V29, listed in [../boards/plataforma-e-placa.md](../boards/plataforma-e-placa.md). The most common errors on a new board are the following.
 
 | Rule | Typical cause | Fix |
 | :--- | :--- | :--- |

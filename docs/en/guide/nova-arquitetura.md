@@ -41,7 +41,7 @@ The model platform has this shape.
   BOOT_MEMORY 4 KiB  --+
   ROM 28 KiB      --+--  núcleo (perfil do platform.yaml)  --  RAM 32 KiB
   (duas portas)                     |
-                                    +-- janela de periféricos (bit 31 = 1) -- UART sobre JTAG (id 4)
+                                    +-- janela de periféricos (bit 31 = 1) -- UART over JTAG (index 0, `0xC0000000`)
 ```
 
 ## 2. Prepare the environment
@@ -55,7 +55,7 @@ cd Insper-RISC-V
 
 | Expected output | Common error and cause |
 | :--- | :--- |
-| Four submodules downloaded (`Common-Components`, `Core`, `Memory`, `Peripherals`) | Empty submodule folders, from a clone without `--recurse-submodules`. Run `git submodule update --init --recursive` |
+| Five submodules downloaded (`Common-Components`, `Core`, `Memory`, `Peripherals`, `Platform`) | Empty submodule folders, from a clone without `--recurse-submodules`. Run `git submodule update --init --recursive` |
 
 ### 2.2. Tools
 
@@ -169,7 +169,7 @@ riscv-tools --root . check-memory-map --platform src/simulation/exemplo/platform
 
 | Expected output | Common error and cause |
 | :--- | :--- |
-| Four `generated:` lines (specs, `boot_memory.ld`, `memory_map.h`, VHDL package) and `memory map OK` | `reserved stdout ... is not inside a RAM region`, because the reserved addresses ended up outside the RAM after changing the size |
+| Six `generated:` lines (specs, `boot_memory.ld`, `boot_config.h`, `memory_map.h`, VHDL package and `config_pkg.vhd`) and `memory map OK` | `reserved stdout ... is not inside a RAM region`, because the reserved addresses ended up outside the RAM after changing the size |
 | `HAS_M` true and `RAM_END_KIB` equal to 96 in the generated package | `profile` with a name that is not in `matrix.yaml` |
 
 When the map changes, run the first command again. With `--check` at the end, the same command writes nothing and fails if any generated file is out of date.
@@ -183,7 +183,7 @@ The `paths.yaml` gets the lines of the platform and its `platform.yaml` in the l
 ```bash
 awk '/^  - \{name: template /{l=$0; gsub(/template/,"exemplo",l); b=b l "\n"; last=NR} {a[NR]=$0} END{for(i=1;i<=NR;i++){print a[i]; if(i==last) printf "%s", b}}' paths.yaml > paths.novo
 mv paths.novo paths.yaml
-sed -i 's#src/simulation/template/platform.yaml\]}#src/simulation/template/platform.yaml, src/simulation/exemplo/platform.yaml]}#' paths.yaml
+sed -i '/name: platforms,/s#src/simulation/template/platform.yaml#&, src/simulation/exemplo/platform.yaml#' paths.yaml
 ```
 
 The integration test of the top is a copy of the one of the model platform, with its images, and enters `tests/python/tests.json`.
@@ -271,9 +271,9 @@ The name of a profile is the base followed by the extensions in the order of `Co
 | Part | Values |
 | :--- | :--- |
 | Base | `rv32i` (32 registers) or `rv32e` (16) |
-| Extensions, in this order | `zicclsm`, `zicsr`, `zicntr`, `zihpm`, `zifencei`, `zmmul`, `m` |
+| Extensions, in this order | `zicclsm`, `zicsr`, `zicntr`, `zihpm`, `zifencei`, `zimop`, `zicond`, `zmmul`, `m` |
 
-`zicntr` and `zihpm` imply `zicsr`, so the name never cites `zicsr` next to them; `m` implies `zmmul`, and `m` and `zmmul` do not appear together. All other combinations are valid, which gives 60 profiles per base and 120 in total. To list them:
+`zicntr` and `zihpm` imply `zicsr`, so the name never cites `zicsr` next to them; `m` implies `zmmul`, and `m` and `zmmul` do not appear together. All other combinations are valid, which gives 240 profiles per base and 480 in total. To list them:
 
 ```bash
 riscv-tools profiles --spec Core/profiles/matrix.yaml --format names
@@ -281,11 +281,11 @@ riscv-tools profiles --spec Core/profiles/matrix.yaml --format names
 
 ### 5.2. Extensions outside the matrix
 
-The extensions `Zimop`, `Zicond`, `Zihintntl` and `Zihintpause` are not part of the profile name. The platform lists them in `core.extensions` of the `platform.yaml` (`- Zimop`, `- Zicond`), and the generated package carries `HAS_ZIMOP` and `HAS_ZICOND` true.
+The extensions `Zihintntl`, `Zihintpause`, `Interrupts`, `Sscofpmf` and `AccessFaults` are not part of the profile name and survive `--profile`. The platform lists them in `core.extensions` of the `platform.yaml`, and the generated package carries the `HAS_*` constant of each one set to true.
 
 ### 5.3. How the top passes the profile to the `core`
 
-`generate-memory-map` writes one `HAS_*` constant per extension in the package (`HAS_E`, `HAS_M`, `HAS_ZICSR` and the others). The top exposes them as `has_*` generics of the same name, with the constant as default value, and connects them to the generics of the `core` (step 6.3). The value comes from the `profile` of the `platform.yaml`.
+`generate-memory-map` writes one `HAS_*` constant per extension in the package (`HAS_E`, `HAS_M`, `HAS_ZICSR` and the others). The core and the SoC read the base and the extensions from these constants of the `config_pkg`, and the top declares no extension generic (step 6.3). The values come from the `core` block of the `platform.yaml`.
 
 To run the same platform over another profile without editing it, pass the global option `--profile`.
 
@@ -305,7 +305,7 @@ The simulation top of the model platform has six blocks, which the example keeps
 
 | Instance | Entity | Origin |
 | :--- | :--- | :--- |
-| `inst_clock` | `clk_gen_3way` | `src/simulation/internal-mem/rtl/` |
+| `inst_clock` | `clk_gen_3way` | `Platform/src/simulation/` |
 | `inst_core` | `core` | `Core/src/core/` |
 | `inst_boot_memory` | `rom_simulation` | `Memory/src/ROM/SoC/` |
 | `inst_rom` | `rom_simulation` (two ports) | `Memory/src/ROM/SoC/` |
@@ -320,17 +320,17 @@ The memory sizes are power-of-two generics whose default value comes from the ge
 
 ### 6.3. Profile and map in the `core`
 
-The core has no extension generic: it reads the base and the extensions from the `HAS_*` constants of the generated `config_pkg` of the platform, which the top compiles in place of the default package of Common-Components. The `generic map` of the `core` carries only what does not come from the package (`hpm_counters`, `hpm_width`, `tick_cycles`, `time_external`). The top that instantiates the SoC keeps one `has_*` generic per extension, with the `HAS_*` constant of the map package as default value, and the SoC asserts that `has_dcache` equals the constant of the `config_pkg`. The region limits (`flash_end_kib`, `ram_base_kib`, `ram_end_kib`) and the window table (`periph_count`, `periph_bases`, `periph_masks`, `periph_sizes`, `strict_periph`) receive the constants of the package. If the profile of step 4.2 turns on `M`, `has_m` already arrives true, and nothing else changes in the top.
+The core has no extension generic: it reads the base and the extensions from the `HAS_*` constants of the generated `config_pkg` of the platform, which the top compiles in place of the default package of Common-Components. The `generic map` of the `core` carries only what does not come from the package (`hpm_counters`, `hpm_width`, `tick_cycles`, `time_external`). The top declares no extension generic either. The region limits (`flash_end_kib`, `ram_base_kib`, `ram_end_kib`) and the window table (`periph_count`, `periph_bases`, `periph_masks`, `periph_sizes`, `strict_periph`) receive the constants of the package. If the profile of step 4.2 turns on `M`, the `HAS_M` constant is already true, and nothing else changes in the top.
 
 A simulation parameter that names a generic the top does not declare fails at elaboration with `cannot find in top entity generic`; the top that does not instantiate the SoC declares no extension generic, and the extension of a test changes by swapping the `config_pkg` of the source list.
 
 ### 6.4. Window of each peripheral
 
-The external bus of the core delivers to the top the address, the write data and the read and write enables. The UART answers when the four highest address bits are those of `UART_BASE`, which comes from the package, and the read data returns to the core in the cycle after the request. For a new peripheral, repeat the pattern: a selector by address, the enables filtered by the selector, the read data registered. For several peripherals on a board platform, use the `ext_interconnect` interconnect of `Platform/src/interconnect/`, which separates the SDRAM from the peripheral window and hands the word offset to each one (`de0-cv_top.vhd` shows the usage).
+The external bus of the core delivers to the top the address, the write data and the read and write enables. The UART answers when the address falls in its window (`window_hit` with `UART_BASE` and `PERIPH_MASKS`, which come from the package), and the read data returns to the core in the cycle after the request. For a new peripheral, repeat the pattern: a selector by address, the enables filtered by the selector, the read data registered. For several peripherals on a board platform, use the `ext_interconnect` interconnect of `Platform/src/interconnect/`, which separates the SDRAM from the peripheral window and hands the word offset to each one (`Platform/src/soc/soc.vhd` shows the usage).
 
 ### 6.5. Interrupts
 
-The core receives the machine interrupts through three level ports, `i_irq_software`, `i_irq_timer` and `i_irq_external`, all with default value `'0'`. They only have effect with the `has_interrupts` generic true and `has_zicsr` on, and then `mip` mirrors the three ports and `mie` masks them. The CLINT (`Peripherals/src/CLINT/soc/`) delivers `o_irq_timer` and `o_irq_software`, and the PLIC (`Peripherals/src/PLIC/soc/`) gathers the peripheral lines into `o_meip`. Each one is an ordinary peripheral, with its own window (step 6.4), and its outputs connect directly to the ports of the core.
+The core receives the machine interrupts through three level ports, `i_irq_software`, `i_irq_timer` and `i_irq_external`, all with default value `'0'`. They only have effect with the `HAS_INTERRUPTS` and `HAS_ZICSR` constants true, and then `mip` mirrors the three ports and `mie` masks them. The CLINT (`Peripherals/src/CLINT/soc/`) delivers `o_irq_timer` and `o_irq_software`, and the PLIC (`Peripherals/src/PLIC/soc/`) gathers the peripheral lines into `o_meip`. Each one is an ordinary peripheral, with its own window (step 6.4), and its outputs connect directly to the ports of the core.
 
 ### 6.6. CONTRIBUTING conventions
 
@@ -356,12 +356,7 @@ riscv-tools --root . check-vhdl-style
 
 ```bash
 mkdir -p build/exemplo
-ghdl -a --std=08 --workdir=build/exemplo $(riscv-tools vhdl-sort \
-    $(find Common-Components/src Core/src -name '*.vhd' -not -path 'Core/src/common/*') \
-    Memory/src/RAM/SoC/ram_simulation.vhd Memory/src/ROM/SoC/rom_simulation.vhd \
-    Peripherals/src/UART/jtag/jtag_uart.vhd \
-    Platform/src/simulation/clk_gen_3way.vhd \
-    src/simulation/exemplo/rtl/*.vhd)
+ghdl -a --std=08 --workdir=build/exemplo $(riscv-tools --root . sources exemplo_sim_top)
 ghdl -e --std=08 --workdir=build/exemplo exemplo_sim_top
 ```
 
@@ -511,7 +506,7 @@ riscv-tools --config tools/riscv_build/config.exemplo.yaml sim
 | Expected output | Common error and cause |
 | :--- | :--- |
 | `arithmetic-add: PASS`, `multiply: PASS` and `stdout-printf: PASS`, with the label `(rv32im)` on the last two | `timed out after ... cycles without a result`, when `rv32_platform.h` kept the addresses of another platform and the program writes `tohost` where the testbench does not look |
-| `compile` generates `manifest.json` with the programs | `cannot find in top entity generic 'has_interrupts'`, when the top does not declare the `has_*` generics of step 6.3 (the name changes with the missing generic) |
+| `compile` generates `manifest.json` with the programs | `cannot find in top entity generic`, when the `config.yaml` passes a generic the top does not declare |
 | | `rv32_test.h: No such file or directory`, from skipping `generate-header` |
 | | `region ... overflowed` at link time, when the program does not fit in the 28 KiB ROM |
 
@@ -521,7 +516,7 @@ Inside `Insper-RISC-V`, `make test TEST=ExemploSimTop` runs the integration test
 
 ### 9.1. What is certified
 
-The ACT4 suite certifies a core profile, not a memory map. The `Certification` repository runs each of the 120 profiles of `Core/profiles/matrix.yaml` on the modular simulation platform (`src/simulation/modular`), with 1 MB of ROM and RAM. A profile without `Zifencei` runs with the memories inside the chip, and a profile with `Zifencei` runs with the ROM and the RAM behind the 4 kbit caches. The target of each profile (UDB, Sail configuration, `test_config.yaml`) and the `config.profile-<profile>.yaml` or `config.flash-<profile>.yaml` are already in the repository, generated by `tools/riscv_build/gen_profiles.py` and `gen_flash_profiles.py` from the profile matrix of the submodule.
+The ACT4 suite certifies a core profile, not a memory map. The `Certification` repository runs the 120 combinations of `I` or `E`, `M`, `Zmmul`, `Zicsr`, `Zicntr`, `Zihpm`, `Zifencei` and `Zicclsm` on the modular simulation platform (`src/simulation/modular`), with 1 MB of ROM and RAM. A profile without `Zifencei` runs with the memories inside the chip, and a profile with `Zifencei` runs with the ROM and the RAM behind the 4 kbit caches. The target of each profile (UDB, Sail configuration, `test_config.yaml`) and the `config.profile-<profile>.yaml` or `config.flash-<profile>.yaml` are already in the repository, generated by `tools/riscv_build/gen_profiles.py` and `gen_flash_profiles.py` from the profile matrix of the submodule.
 
 For the new platform, the certification holds for the profile it chooses in step 4.2. Its memory map is proved by the program of step 8.3.
 
@@ -680,7 +675,7 @@ begin
                 leds_reg <= i_data_in(led_count - 1 downto 0);
             end if;
         end if;
-    end process p_write;
+    end process proc_write;
 
     o_data_out <= std_logic_vector(resize(unsigned(leds_reg), 32))
                   when i_address = ADDR_LEDS else (others => '0');
@@ -774,11 +769,11 @@ A platform repository uses the peripheral after the `Peripherals` submodule poin
 
 ```yaml
 peripherals:
-  - {name: UART, base: 0xC0000000, size: 1K}
-  - {name: LED,  base: 0xD0000000, size: 1K}
+  UART: {base: 0xC0000000, size: 1K}
+  LED:  {base: 0xD0000000, size: 1K}
 ```
 
-After `generate-memory-map`, the package gains `LED_BASE` and `LED_INDEX`, and one window in the `PERIPH_BASES` and `PERIPH_MASKS` tables, and `memory_map.h` gains `RV32_LED_BASE`. In the top, the window selector, the filtered enables and the read data follow the pattern of step 6.4, and the source `led_register.vhd` enters the `sim.vhdl_sources` list of the `config.yaml`, the `Makefile` of the platform and the `.qsf`, if there is a board.
+After `generate-memory-map`, the package gains `LED_BASE` and `LED_INDEX`, and one window in the `PERIPH_BASES` and `PERIPH_MASKS` tables, and `memory_map.h` gains `RV32_LED_BASE`. In the top, the window selector, the filtered enables and the read data follow the pattern of step 6.4, and the source `led_register.vhd` is declared in the `requires` of the top, followed by `make generate-sources`.
 
 ## 12. Add a new memory type
 
@@ -843,7 +838,7 @@ begin
                 words(to_integer(unsigned(i_addr))) <= i_data_in;
             end if;
         end if;
-    end process p_access;
+    end process proc_access;
 
 end architecture rtl;
 ```
@@ -928,7 +923,7 @@ make generate-check
 
 ### 13.2. What the CI runs
 
-The CI runs on every push, in eleven jobs, inside the `ci-vhdl` image of Infra.
+The CI runs on every push, in the jobs below, inside the `ci-vhdl` image of Infra.
 
 | Job | What it checks |
 | :--- | :--- |
@@ -940,6 +935,7 @@ The CI runs on every push, in eleven jobs, inside the `ci-vhdl` image of Infra.
 | `Python: Lint` | `ruff`, `pycodestyle`, `pydocstyle`, `pylint`, `pyright`, `pyrefly`, `deptry`, `complexipy`, `codeclone`, `semgrep` and `uv audit` over the Python files |
 | `Repository: Guides` | `riscv-tools check-guides` over the Markdown and the Bash scripts (`lint.yml`) |
 | `Repository: Tree` | `riscv-tools check-tree --kind top` (`tree.yml`) |
+| `VHDL: Boot-Memory-Images` | The boot memory images of the tests are the ones the sources build (`ci-elf` image) |
 
 A new platform enters these jobs through the lists of step 4.4: `make paths` checks its files, `make check` elaborates its top and `make unit-tests` runs its test and checks the map.
 
@@ -963,7 +959,7 @@ In a pull request from someone outside the project, the CI only starts after a m
 | `soc/` folder and a folder per family | The `soc` side runs in simulation and on any FPGA; the family side keeps only what depends on a megafunction |
 | `src/common/` as a submodule in Core, Memory and Peripherals | The common blocks have a single origin (`Common-Components`), and each repository builds on its own |
 | The top only connects | A reusable block lives in the repository that owns it, and the platform instantiates it through the submodule |
-| `has_*` generics in the top | `riscv-tools` runs the same platform over any profile by passing `-g has_*`, without editing the VHDL |
+| Extensions in the `config_pkg` | `riscv-tools` runs the same platform over any profile with `--profile`, which swaps the `config_pkg` without editing the VHDL |
 | Each module checks only what is its own | Each repository has its own tests and proofs, and this repository runs only the integration |
 | Certification per profile | The ACT4 result depends on the core implementation, not on the memory map the platform chooses |
 
@@ -978,7 +974,7 @@ In a pull request from someone outside the project, the CI only starts after a m
 | `boot` | Yes | `entry` in an executable region and `wait_restart` in the first region |
 | `peripherals` | Yes | Map NAME to `base` and `size` |
 | `flash` | No | FLASH region and the banks (`name`, `base`, `size`) that the board writes and executes |
-| `generate` | Yes | `specs`, `bank_specs`, `boot_ld`, `runtime`, `banks_h` and `vhdl`, each with the `path` to write |
+| `generate` | Yes | `specs`, `bank_specs`, `boot_ld`, `runtime`, `banks_h`, `boot_config_h`, `config_pkg` and `vhdl`, each with the `path` to write |
 | `config` | Yes | `rom`, `ram` and `addr_widths`, what the `config.yaml` reads from the map |
 | `checks` | No | Hand-written copies to check, each with `name`, `file`, `pattern` or `yaml`, and `expect` |
 
@@ -988,7 +984,7 @@ In a pull request from someone outside the project, the CI only starts after a m
 | :--- | :--- |
 | `reserved stdout ... is not inside a RAM region` | The reserved words ended up outside the RAM after changing the size or the base |
 | `generated files are out of date` | The `platform.yaml` changed without running `generate-memory-map` |
-| `cannot find in top entity generic 'has_e'` | The simulated top does not declare the thirteen `has_*` generics |
+| `cannot find in top entity generic` | The `config.yaml` passes a generic the simulated top does not declare |
 | `timed out after ... cycles without a result` | The `rv32_platform.h` header of the test project has the `tohost` of another platform, or the BOOT_MEMORY does not jump to the start of the ROM |
 | `rv32_test.h: No such file or directory` | `generate-header` did not run for the platform configuration |
 | `unit "..." not found` | A source is missing in the `ghdl` list, or the list is out of order |

@@ -41,7 +41,7 @@ A plataforma modelo tem esta forma.
   BOOT_MEMORY 4 KiB  --+
   ROM 28 KiB      --+--  núcleo (perfil do platform.yaml)  --  RAM 32 KiB
   (duas portas)                     |
-                                    +-- janela de periféricos (bit 31 = 1) -- UART sobre JTAG (id 4)
+                                    +-- janela de periféricos (bit 31 = 1) -- UART sobre JTAG (índice 0, `0xC0000000`)
 ```
 
 ## 2. Preparar o ambiente
@@ -55,7 +55,7 @@ cd Insper-RISC-V
 
 | Saída esperada | Erro comum e causa |
 | :--- | :--- |
-| Quatro submódulos baixados (`Common-Components`, `Core`, `Memory`, `Peripherals`) | Pastas de submódulo vazias, por clone sem `--recurse-submodules`. Rode `git submodule update --init --recursive` |
+| Cinco submódulos baixados (`Common-Components`, `Core`, `Memory`, `Peripherals`, `Platform`) | Pastas de submódulo vazias, por clone sem `--recurse-submodules`. Rode `git submodule update --init --recursive` |
 
 ### 2.2. Ferramentas
 
@@ -169,7 +169,7 @@ riscv-tools --root . check-memory-map --platform src/simulation/exemplo/platform
 
 | Saída esperada | Erro comum e causa |
 | :--- | :--- |
-| Quatro linhas `generated:` (specs, `boot_memory.ld`, `memory_map.h`, pacote VHDL) e `memory map OK` | `reserved stdout ... is not inside a RAM region`, porque os endereços reservados ficaram fora da RAM depois de mudar o tamanho |
+| Seis linhas `generated:` (specs, `boot_memory.ld`, `boot_config.h`, `memory_map.h`, pacote VHDL e `config_pkg.vhd`) e `memory map OK` | `reserved stdout ... is not inside a RAM region`, porque os endereços reservados ficaram fora da RAM depois de mudar o tamanho |
 | `HAS_M` verdadeiro e `RAM_END_KIB` igual a 96 no pacote gerado | `profile` com nome que não está em `matrix.yaml` |
 
 Quando o mapa mudar, rode o primeiro comando de novo. Com `--check` no fim, o mesmo comando não escreve nada e falha se algum arquivo gerado estiver fora de data.
@@ -183,7 +183,7 @@ O `paths.yaml` ganha as linhas da plataforma e a sua `platform.yaml` na lista de
 ```bash
 awk '/^  - \{name: template /{l=$0; gsub(/template/,"exemplo",l); b=b l "\n"; last=NR} {a[NR]=$0} END{for(i=1;i<=NR;i++){print a[i]; if(i==last) printf "%s", b}}' paths.yaml > paths.novo
 mv paths.novo paths.yaml
-sed -i 's#src/simulation/template/platform.yaml\]}#src/simulation/template/platform.yaml, src/simulation/exemplo/platform.yaml]}#' paths.yaml
+sed -i '/name: platforms,/s#src/simulation/template/platform.yaml#&, src/simulation/exemplo/platform.yaml#' paths.yaml
 ```
 
 O teste de integração do topo é uma cópia do da plataforma modelo, com as suas imagens, e entra no `tests/python/tests.json`.
@@ -271,9 +271,9 @@ O nome de um perfil é a base seguida das extensões na ordem de `Core/profiles/
 | Parte | Valores |
 | :--- | :--- |
 | Base | `rv32i` (32 registradores) ou `rv32e` (16) |
-| Extensões, nessa ordem | `zicclsm`, `zicsr`, `zicntr`, `zihpm`, `zifencei`, `zmmul`, `m` |
+| Extensões, nessa ordem | `zicclsm`, `zicsr`, `zicntr`, `zihpm`, `zifencei`, `zimop`, `zicond`, `zmmul`, `m` |
 
-`zicntr` e `zihpm` implicam `zicsr` e por isso o nome nunca cita `zicsr` junto delas; `m` implica `zmmul`, e `m` e `zmmul` não aparecem juntas. Todas as demais combinações são válidas, o que dá 60 perfis por base e 120 no total. Para listá-los:
+`zicntr` e `zihpm` implicam `zicsr` e por isso o nome nunca cita `zicsr` junto delas; `m` implica `zmmul`, e `m` e `zmmul` não aparecem juntas. Todas as demais combinações são válidas, o que dá 240 perfis por base e 480 no total. Para listá-los:
 
 ```bash
 riscv-tools profiles --spec Core/profiles/matrix.yaml --format names
@@ -281,11 +281,11 @@ riscv-tools profiles --spec Core/profiles/matrix.yaml --format names
 
 ### 5.2. Extensões fora da matriz
 
-As extensões `Zimop`, `Zicond`, `Zihintntl` e `Zihintpause` não fazem parte do nome do perfil. A plataforma as lista em `core.extensions` do `platform.yaml` (`- Zimop`, `- Zicond`), e o pacote gerado traz `HAS_ZIMOP` e `HAS_ZICOND` verdadeiros.
+As extensões `Zihintntl`, `Zihintpause`, `Interrupts`, `Sscofpmf` e `AccessFaults` não fazem parte do nome do perfil e sobrevivem ao `--profile`. A plataforma as lista em `core.extensions` do `platform.yaml`, e o pacote gerado traz a constante `HAS_*` de cada uma verdadeira.
 
 ### 5.3. Como o topo passa o perfil ao `core`
 
-O `generate-memory-map` escreve no pacote uma constante `HAS_*` por extensão (`HAS_E`, `HAS_M`, `HAS_ZICSR` e as outras). O topo as expõe como genéricos `has_*` de mesmo nome, com a constante como valor padrão, e os liga aos genéricos do `core` (passo 6.3). O valor vem do `profile` do `platform.yaml`.
+O `generate-memory-map` escreve no pacote uma constante `HAS_*` por extensão (`HAS_E`, `HAS_M`, `HAS_ZICSR` e as outras). O núcleo e o SoC leem a base e as extensões dessas constantes do `config_pkg`, e o topo não declara genérico de extensão (passo 6.3). Os valores vêm do bloco `core` do `platform.yaml`.
 
 Para rodar a mesma plataforma sobre outro perfil sem editá-la, passe a opção global `--profile`.
 
@@ -305,7 +305,7 @@ O topo de simulação da plataforma modelo tem seis blocos, que o exemplo manté
 
 | Instância | Entidade | Origem |
 | :--- | :--- | :--- |
-| `inst_clock` | `clk_gen_3way` | `src/simulation/internal-mem/rtl/` |
+| `inst_clock` | `clk_gen_3way` | `Platform/src/simulation/` |
 | `inst_core` | `core` | `Core/src/core/` |
 | `inst_boot_memory` | `rom_simulation` | `Memory/src/ROM/SoC/` |
 | `inst_rom` | `rom_simulation` (duas portas) | `Memory/src/ROM/SoC/` |
@@ -320,17 +320,17 @@ Os tamanhos das memórias são genéricos em potência de dois, cujo valor padr�
 
 ### 6.3. Perfil e mapa no `core`
 
-O núcleo não tem genérico de extensão: ele lê a base e as extensões das constantes `HAS_*` do `config_pkg` gerado da plataforma, que o topo compila no lugar do pacote padrão do Common-Components. O `generic map` do `core` leva só o que não vem do pacote (`hpm_counters`, `hpm_width`, `tick_cycles`, `time_external`). O topo que instancia o SoC mantém um genérico `has_*` por extensão, com a constante `HAS_*` do pacote do mapa como valor padrão, e o SoC confere em asserção que `has_dcache` vale o mesmo que a constante do `config_pkg`. Os limites das regiões (`flash_end_kib`, `ram_base_kib`, `ram_end_kib`) e a tabela de janelas (`periph_count`, `periph_bases`, `periph_masks`, `periph_sizes`, `strict_periph`) recebem as constantes de mesmo nome do pacote. Se o perfil do passo 4.2 liga o `M`, `has_m` já chega verdadeiro, e nada mais muda no topo.
+O núcleo não tem genérico de extensão: ele lê a base e as extensões das constantes `HAS_*` do `config_pkg` gerado da plataforma, que o topo compila no lugar do pacote padrão do Common-Components. O `generic map` do `core` leva só o que não vem do pacote (`hpm_counters`, `hpm_width`, `tick_cycles`, `time_external`). O topo também não declara genérico de extensão. Os limites das regiões (`flash_end_kib`, `ram_base_kib`, `ram_end_kib`) e a tabela de janelas (`periph_count`, `periph_bases`, `periph_masks`, `periph_sizes`, `strict_periph`) recebem as constantes de mesmo nome do pacote. Se o perfil do passo 4.2 liga o `M`, a constante `HAS_M` já chega verdadeira, e nada mais muda no topo.
 
 Um parâmetro de simulação que nomeia um genérico que o topo não declara falha na elaboração com `cannot find in top entity generic`; o topo que não instancia o SoC não declara os genéricos de extensão, e a extensão de um teste muda trocando o `config_pkg` da lista de fontes.
 
 ### 6.4. Janela de cada periférico
 
-O barramento externo do núcleo entrega ao topo o endereço, o dado de escrita e os enables de leitura e escrita. A UART responde quando os quatro bits mais altos do endereço são os de `UART_BASE`, que vem do pacote, e o dado lido volta ao núcleo no ciclo seguinte ao pedido. Para um periférico novo, repita o padrão: um seletor pelo endereço, os enables filtrados pelo seletor, o dado de leitura registrado. Para vários periféricos numa plataforma de placa, use a interconexão `ext_interconnect` do `Platform/src/interconnect/`, que separa a SDRAM da janela de periféricos e entrega o deslocamento de palavra a cada um (`de0-cv_top.vhd` mostra o uso).
+O barramento externo do núcleo entrega ao topo o endereço, o dado de escrita e os enables de leitura e escrita. A UART responde quando o endereço cai na janela dela (`window_hit` com `UART_BASE` e `PERIPH_MASKS`, que vêm do pacote), e o dado lido volta ao núcleo no ciclo seguinte ao pedido. Para um periférico novo, repita o padrão: um seletor pelo endereço, os enables filtrados pelo seletor, o dado de leitura registrado. Para vários periféricos numa plataforma de placa, use a interconexão `ext_interconnect` do `Platform/src/interconnect/`, que separa a SDRAM da janela de periféricos e entrega o deslocamento de palavra a cada um (`Platform/src/soc/soc.vhd` mostra o uso).
 
 ### 6.5. Interrupções
 
-O núcleo recebe as interrupções de máquina por três portas de nível, `i_irq_software`, `i_irq_timer` e `i_irq_external`, todas com valor padrão `'0'`. Elas só têm efeito com o genérico `has_interrupts` verdadeiro e `has_zicsr` ligado, e então o `mip` espelha as três portas e o `mie` as mascara. O CLINT (`Peripherals/src/CLINT/soc/`) entrega `o_irq_timer` e `o_irq_software`, e o PLIC (`Peripherals/src/PLIC/soc/`) reúne as linhas dos periféricos em `o_meip`. Cada um é um periférico comum, com janela própria (passo 6.4), e as suas saídas ligam diretamente às portas do núcleo.
+O núcleo recebe as interrupções de máquina por três portas de nível, `i_irq_software`, `i_irq_timer` e `i_irq_external`, todas com valor padrão `'0'`. Elas só têm efeito com as constantes `HAS_INTERRUPTS` e `HAS_ZICSR` verdadeiras, e então o `mip` espelha as três portas e o `mie` as mascara. O CLINT (`Peripherals/src/CLINT/soc/`) entrega `o_irq_timer` e `o_irq_software`, e o PLIC (`Peripherals/src/PLIC/soc/`) reúne as linhas dos periféricos em `o_meip`. Cada um é um periférico comum, com janela própria (passo 6.4), e as suas saídas ligam diretamente às portas do núcleo.
 
 ### 6.6. Convenções do CONTRIBUTING
 
@@ -356,12 +356,7 @@ riscv-tools --root . check-vhdl-style
 
 ```bash
 mkdir -p build/exemplo
-ghdl -a --std=08 --workdir=build/exemplo $(riscv-tools vhdl-sort \
-    $(find Common-Components/src Core/src -name '*.vhd' -not -path 'Core/src/common/*') \
-    Memory/src/RAM/SoC/ram_simulation.vhd Memory/src/ROM/SoC/rom_simulation.vhd \
-    Peripherals/src/UART/jtag/jtag_uart.vhd \
-    Platform/src/simulation/clk_gen_3way.vhd \
-    src/simulation/exemplo/rtl/*.vhd)
+ghdl -a --std=08 --workdir=build/exemplo $(riscv-tools --root . sources exemplo_sim_top)
 ghdl -e --std=08 --workdir=build/exemplo exemplo_sim_top
 ```
 
@@ -511,7 +506,7 @@ riscv-tools --config tools/riscv_build/config.exemplo.yaml sim
 | Saída esperada | Erro comum e causa |
 | :--- | :--- |
 | `arithmetic-add: PASS`, `multiply: PASS` e `stdout-printf: PASS`, com o rótulo `(rv32im)` nos dois últimos | `timed out after ... cycles without a result`, quando o `rv32_platform.h` ficou com os endereços de outra plataforma e o programa escreve o `tohost` onde o testbench não olha |
-| `compile` gera `manifest.json` com os programas | `cannot find in top entity generic 'has_interrupts'`, quando o topo não declara os genéricos `has_*` do passo 6.3 (o nome muda com o genérico que falta) |
+| `compile` gera `manifest.json` com os programas | `cannot find in top entity generic`, quando o `config.yaml` passa um genérico que o topo não declara |
 | | `rv32_test.h: No such file or directory`, por pular o `generate-header` |
 | | `region ... overflowed` na ligação, quando o programa não cabe na ROM de 28 KiB |
 
@@ -521,7 +516,7 @@ Dentro do `Insper-RISC-V`, o `make test TEST=ExemploSimTop` roda o teste de inte
 
 ### 9.1. O que se certifica
 
-A suíte ACT4 certifica um perfil do núcleo, e não um mapa de memória. O repositório `Certification` roda cada um dos 120 perfis de `Core/profiles/matrix.yaml` na plataforma modular de simulação (`src/simulation/modular`), com ROM e RAM de 1 MB. Um perfil sem `Zifencei` roda com as memórias dentro do chip, e um perfil com `Zifencei` roda com a ROM e a RAM atrás das caches de 4 kbit. O alvo de cada perfil (UDB, configuração do Sail, `test_config.yaml`) e o `config.profile-<perfil>.yaml` ou `config.flash-<perfil>.yaml` já estão no repositório, gerados por `tools/riscv_build/gen_profiles.py` e `gen_flash_profiles.py` a partir da matriz de perfis do submódulo.
+A suíte ACT4 certifica um perfil do núcleo, e não um mapa de memória. O repositório `Certification` roda as 120 combinações de `I` ou `E`, `M`, `Zmmul`, `Zicsr`, `Zicntr`, `Zihpm`, `Zifencei` e `Zicclsm` na plataforma modular de simulação (`src/simulation/modular`), com ROM e RAM de 1 MB. Um perfil sem `Zifencei` roda com as memórias dentro do chip, e um perfil com `Zifencei` roda com a ROM e a RAM atrás das caches de 4 kbit. O alvo de cada perfil (UDB, configuração do Sail, `test_config.yaml`) e o `config.profile-<perfil>.yaml` ou `config.flash-<perfil>.yaml` já estão no repositório, gerados por `tools/riscv_build/gen_profiles.py` e `gen_flash_profiles.py` a partir da matriz de perfis do submódulo.
 
 Para a plataforma nova, a certificação vale para o perfil que ela escolhe no passo 4.2. O mapa de memória dela é provado pelo programa do passo 8.3.
 
@@ -680,7 +675,7 @@ begin
                 leds_reg <= i_data_in(led_count - 1 downto 0);
             end if;
         end if;
-    end process p_write;
+    end process proc_write;
 
     o_data_out <= std_logic_vector(resize(unsigned(leds_reg), 32))
                   when i_address = ADDR_LEDS else (others => '0');
@@ -774,11 +769,11 @@ Um repositório de plataforma usa o periférico depois que o ponteiro do submód
 
 ```yaml
 peripherals:
-  - {name: UART, base: 0xC0000000, size: 1K}
-  - {name: LED,  base: 0xD0000000, size: 1K}
+  UART: {base: 0xC0000000, size: 1K}
+  LED:  {base: 0xD0000000, size: 1K}
 ```
 
-Depois de `generate-memory-map`, o pacote ganha `LED_BASE` e `LED_INDEX`, e uma janela nas tabelas `PERIPH_BASES`, e `PERIPH_MASKS`, e o `memory_map.h`, `RV32_LED_BASE`. No topo, o seletor da janela, os enables filtrados e o dado de leitura seguem o padrão do passo 6.4, e a fonte `led_register.vhd` entra na lista `sim.vhdl_sources` do `config.yaml`, no `Makefile` da plataforma e no `.qsf`, se houver placa.
+Depois de `generate-memory-map`, o pacote ganha `LED_BASE` e `LED_INDEX`, e uma janela nas tabelas `PERIPH_BASES`, e `PERIPH_MASKS`, e o `memory_map.h`, `RV32_LED_BASE`. No topo, o seletor da janela, os enables filtrados e o dado de leitura seguem o padrão do passo 6.4, e a fonte `led_register.vhd` é declarada no `requires` do topo, seguida de `make generate-sources`.
 
 ## 12. Adicionar um tipo de memória novo
 
@@ -843,7 +838,7 @@ begin
                 words(to_integer(unsigned(i_addr))) <= i_data_in;
             end if;
         end if;
-    end process p_access;
+    end process proc_access;
 
 end architecture rtl;
 ```
@@ -928,7 +923,7 @@ make generate-check
 
 ### 13.2. O que o CI roda
 
-O CI roda a cada push, em onze jobs, dentro da imagem `ci-vhdl` do Infra.
+O CI roda a cada push, nos jobs abaixo, dentro da imagem `ci-vhdl` do Infra.
 
 | Job | O que confere |
 | :--- | :--- |
@@ -940,6 +935,7 @@ O CI roda a cada push, em onze jobs, dentro da imagem `ci-vhdl` do Infra.
 | `Python: Lint` | `ruff`, `pycodestyle`, `pydocstyle`, `pylint`, `pyright`, `pyrefly`, `deptry`, `complexipy`, `codeclone`, `semgrep` e `uv audit` sobre os arquivos Python |
 | `Repository: Guides` | `riscv-tools check-guides` sobre o Markdown e os scripts Bash (`lint.yml`) |
 | `Repository: Tree` | `riscv-tools check-tree --kind top` (`tree.yml`) |
+| `VHDL: Boot-Memory-Images` | As imagens da BOOT dos testes são as que os fontes montam (imagem `ci-elf`) |
 
 Uma plataforma nova entra nesses jobs pelas listas do passo 4.4: o `make paths` confere os arquivos dela, o `make check` elabora o topo e o `make unit-tests` roda o teste dela e confere o mapa.
 
@@ -963,7 +959,7 @@ Num pull request de alguém de fora do projeto, o CI só começa depois que um m
 | Pasta `soc/` e pasta por família | O lado `soc` roda em simulação e em qualquer FPGA; o lado da família guarda só o que depende de uma megafunção |
 | `src/common/` como submódulo em Core, Memory e Peripherals | Os blocos comuns têm uma só origem (`Common-Components`), e cada repositório compila sozinho |
 | O topo só conecta | Um bloco reutilizável mora no repositório dono dele, e a plataforma o instancia por submódulo |
-| Genéricos `has_*` no topo | O `riscv-tools` roda a mesma plataforma sobre qualquer perfil passando `-g has_*`, sem editar o VHDL |
+| Extensões no `config_pkg` | O `riscv-tools` roda a mesma plataforma sobre qualquer perfil com `--profile`, que troca o `config_pkg` sem editar o VHDL |
 | Cada módulo confere só o que é dele | Cada repositório tem os próprios testes e provas, e este repositório roda só a integração |
 | Certificação por perfil | O resultado do ACT4 depende da implementação do núcleo, e não do mapa de memória que a plataforma escolhe |
 
@@ -978,7 +974,7 @@ Num pull request de alguém de fora do projeto, o CI só começa depois que um m
 | `boot` | Sim | `entry` numa região executável e `wait_restart` na primeira região |
 | `peripherals` | Sim | Mapa NOME para `base` e `size` |
 | `flash` | Não | Região da FLASH e as bancas (`name`, `base`, `size`) que a placa grava e executa |
-| `generate` | Sim | `specs`, `bank_specs`, `boot_ld`, `runtime`, `banks_h` e `vhdl`, cada um com o `path` a escrever |
+| `generate` | Sim | `specs`, `bank_specs`, `boot_ld`, `runtime`, `banks_h`, `boot_config_h`, `config_pkg` e `vhdl`, cada um com o `path` a escrever |
 | `config` | Sim | `rom`, `ram` e `addr_widths`, o que o `config.yaml` lê do mapa |
 | `checks` | Não | Cópias escritas à mão a conferir, cada uma com `name`, `file`, `pattern` ou `yaml`, e `expect` |
 
@@ -988,7 +984,7 @@ Num pull request de alguém de fora do projeto, o CI só começa depois que um m
 | :--- | :--- |
 | `reserved stdout ... is not inside a RAM region` | As palavras reservadas ficaram fora da RAM depois de mudar o tamanho ou a base |
 | `generated files are out of date` | O `platform.yaml` mudou sem rodar `generate-memory-map` |
-| `cannot find in top entity generic 'has_e'` | O topo simulado não declara os treze genéricos `has_*` |
+| `cannot find in top entity generic` | O `config.yaml` passa um genérico que o topo simulado não declara |
 | `timed out after ... cycles without a result` | O cabeçalho `rv32_platform.h` do projeto de testes tem o `tohost` de outra plataforma, ou a BOOT_MEMORY não salta para o início da ROM |
 | `rv32_test.h: No such file or directory` | O `generate-header` não rodou para a configuração da plataforma |
 | `unit "..." not found` | Falta uma fonte na lista do `ghdl`, ou a lista está fora de ordem |
