@@ -14,7 +14,7 @@ Cada placa descreve em `board.yaml` os pinos que o FPGA alcança, por papel de e
 | `de0-nano-soc` | `leds`, `switches`, `keys`, `gpio`, `clock_extra` | `adc` (LTC2308) |
 | `mkr-vidor-4000` | `gpio` | `i2c`, `spi`, `serial` |
 
-## 2. Papéis novos desta versão
+## 2. Fonte dos papéis de `gpio` e de barramento
 
 | Placa | Papel | Sinais | Fonte |
 | :--- | :--- | :--- | :--- |
@@ -40,14 +40,13 @@ Os pinos abaixo constam em `pins.yaml` com selo e fonte e não têm papel no `bo
 
 A USB da DE2-115 é a interface HPI do CY7C67200, de modo que o acesso de DMA à memória interna do chip passa pelo barramento de dados da própria tabela 4-25 e a placa não leva pinos de requisição nem de confirmação de DMA.
 
-## 4. Selos de certeza dos pinos novos
+## 4. Selos de certeza dos pinos
 
-| Selo | Quando vale | Pinos novos |
-| :--- | :--- | :--- |
-| `manual` | O número do pino foi lido numa tabela do manual ou no documento da placa | Os da Vidor em `bMKR_*` (bola conferida no pinout) e `bPEX_*` e `iPEX_*` (bola conferida no esquemático) |
-| `repo` | O pino foi lido no `.qsf` do repositório | Nenhum pino novo |
-| `inferred` | O pino veio de fonte de terceiro | Nenhum pino novo |
-| `measured` | O pino foi lido de uma placa real | Nenhum pino novo |
+| Selo | Quando vale |
+| :--- | :--- |
+| `manual` | O número do pino foi lido numa tabela do manual ou no documento da placa |
+| `repo` | O pino foi lido no `.qsf` do repositório |
+| `inferred` | O pino veio de fonte de terceiro |
 
 O padrão de E/S dos pinos da Vidor segue a tensão de 3,3 V do datasheet, e a escolha de `3.3-V LVTTL` entre os padrões de 3,3 V do Quartus é do projeto. A direção de `iPEX_*` vem do `.qsf` e o esquemático não a confirma.
 

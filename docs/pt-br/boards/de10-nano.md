@@ -45,7 +45,7 @@ O console do SoC é a JTAG UART (`console.default: jtag`) pelo nó de Virtual JT
 
 ### 6.1. A decisão
 
-Nenhuma das duas placas tem memória ligada ao fabric. O pacote declara só memória emulada em M10K (decisão DM4): cerca de 696 KB na DE10-Nano e 307 KB na DE0-Nano-SoC, menos caches e banco de registradores. O perfil do ACT4 com 1 MB de RAM não cabe nesses blocos.
+Nenhuma das duas placas tem memória ligada ao fabric. O pacote declara só memória emulada em M10K: cerca de 696 KB na DE10-Nano e 307 KB na DE0-Nano-SoC, menos caches e banco de registradores. O perfil do ACT4 com 1 MB de RAM não cabe nesses blocos.
 
 ### 6.2. Caminhos para a DDR3 do HPS
 
@@ -70,7 +70,7 @@ As duas exigem o componente HPS no Platform Designer, a configuração dos pinos
 
 ### 6.4. Conclusão do estudo
 
-O backend só se justifica se a DE10-Nano precisar rodar o perfil de 1 MB. A recomendação é manter a decisão DM4 (memória emulada) e retomar o estudo se o laboratório quiser esse perfil nessa placa. Os valores deste capítulo sobre as pontes e o preloader vêm do manual da placa (seções 5.4 e 7.3 da ficha) e do conhecimento da arquitetura do HPS, e precisam ser conferidos no manual de referência do Cyclone V HPS, que não está em `Docs/`.
+O backend só se justifica se a DE10-Nano precisar rodar o perfil de 1 MB. A recomendação é manter a memória emulada e retomar o estudo se o laboratório quiser esse perfil nessa placa. Os valores deste capítulo sobre as pontes e o preloader vêm do manual da placa (seções 5.4 e 7.3) e do conhecimento da arquitetura do HPS, e precisam ser conferidos no manual de referência do Cyclone V HPS.
 
 ## 7. Níveis de suporte
 

@@ -19,7 +19,18 @@ Os arquivos em `Platform/boards/` pertencem ao repositório `Platform`, montado 
 
 ## 2. Plataforma de calibração
 
-Cada família é medida na sua placa de referência com a mesma plataforma de calibração, que troca a cada medida o perfil, os extras, as caches e os generics do Zihpm. A plataforma tem a BOOT_MEMORY de 4 KiB, a FLASH emulada (28 KiB, ou 12 KiB na Vidor) com carregador e JTAG, o console pela JTAG UART, o display e o controlador de FLASH. Esses blocos existem em todos os perfis e ficam dentro do termo do núcleo, de modo que os termos de cada periférico valem zero (`absorbed` na tabela). Alguns coeficientes de extensões pequenas saem negativos (por exemplo `extensions.Zimop` na Cyclone IV E e `extras.Sscofpmf` na Cyclone 10 LP), porque a síntese reorganiza a lógica quando a extensão liga e o perfil com ela sai menor que a base. O coeficiente guarda a diferença medida, e o estimador a soma com o sinal que ela tem. A RAM é o que muda de uma placa para outra, e na Vidor as memórias ficam dentro dos 504 kbit do 10CL016, porque acima disso a síntese converte a RAM em lógica e o custo das caches de 64 e 128 kbit deixa de ser o da cache.
+Cada família é medida na sua placa de referência com a mesma plataforma de calibração, que troca a cada medida o perfil, os extras, as caches e os generics do Zihpm. Os blocos da tabela existem em todos os perfis.
+
+| Bloco fixo da plataforma | Detalhe |
+| :--- | :--- |
+| BOOT_MEMORY | 4 KiB |
+| FLASH emulada | 28 KiB, ou 12 KiB na Vidor, com carregador e JTAG |
+| Console | JTAG UART |
+| Outros | Display e controlador de FLASH |
+
+Os blocos fixos ficam dentro do termo do núcleo, então o termo de cada periférico vale zero (`absorbed` na tabela). Alguns coeficientes de extensões pequenas saem negativos (por exemplo `extensions.Zimop` na Cyclone IV E e `extras.Sscofpmf` na Cyclone 10 LP), porque a síntese reorganiza a lógica quando a extensão liga e o perfil com ela sai menor que a base. O coeficiente guarda a diferença medida, e o estimador a soma com o sinal que ela tem.
+
+A RAM é o que muda de uma placa para outra. Na Vidor as memórias ficam dentro dos 504 kbit do 10CL016, porque acima disso a síntese converte a RAM em lógica e o custo das caches de 64 e 128 kbit deixa de ser o da cache.
 
 | Família | Placa de medida | Dispositivo | Unidade | RAM da plataforma |
 | :--- | :--- | :--- | :--- | :--- |

@@ -12,6 +12,7 @@ This guide takes a clean clone of `Insper-RISC-V` to a new platform running in s
 | Memory | `Memory` | BOOT_MEMORY, ROM and FLASH (including the two-port FLASH), RAM and SDRAM, caches, FLASH chip and region router |
 | Peripherals | `Peripherals` | UART, GPIO, timer, CLINT, external interrupt controller, FLASH controller and display, each with a `soc` side (family independent) and, when needed, a per-family side |
 | Common-Components | `Common-Components` | Multiplexers, registers and utility packages, present as a submodule in the other three |
+| Platform | `Platform` | SoC, external interconnect, boot code, board packages and modular simulation top |
 | Insper-RISC-V | this repository | Pins the version of each submodule and holds the platforms, which connect the blocks |
 
 ### 1.2. What the platform contains
@@ -79,7 +80,7 @@ make all
 
 ### 2.4. Quartus (board only)
 
-For a Cyclone V FPGA platform, install Quartus Prime Lite on the host and leave `quartus_sh`, `quartus_pgm` and `jtagconfig` in the `PATH`. Chapter 10 uses them.
+For a board platform, install Quartus Prime Lite on the host, with the support for the device family, and leave `quartus_sh`, `quartus_pgm` and `jtagconfig` in the `PATH`. Chapter 10 uses them.
 
 ## 3. Create the platform folder
 
@@ -285,7 +286,7 @@ The extensions `Zihintntl`, `Zihintpause`, `Interrupts`, `Sscofpmf` and `AccessF
 
 ### 5.3. How the top passes the profile to the `core`
 
-`generate-memory-map` writes one `HAS_*` constant per extension in the package (`HAS_E`, `HAS_M`, `HAS_ZICSR` and the others). The core and the SoC read the base and the extensions from these constants of the `config_pkg`, and the top declares no extension generic (step 6.3). The values come from the `core` block of the `platform.yaml`.
+`generate-memory-map` writes the `IS_E` constant (base E) and one `HAS_*` constant per extension in the package (`HAS_M`, `HAS_ZICSR` and the others). The core and the SoC read the base and the extensions from these constants of the `config_pkg`, and the top declares no extension generic (step 6.3). The values come from the `core` block of the `platform.yaml`.
 
 To run the same platform over another profile without editing it, pass the global option `--profile`.
 
@@ -320,7 +321,9 @@ The memory sizes are power-of-two generics whose default value comes from the ge
 
 ### 6.3. Profile and map in the `core`
 
-The core has no extension generic: it reads the base and the extensions from the `HAS_*` constants of the generated `config_pkg` of the platform, which the top compiles in place of the default package of Common-Components. The `generic map` of the `core` carries only what does not come from the package (`hpm_counters`, `hpm_width`, `tick_cycles`, `time_external`). The top declares no extension generic either. The region limits (`flash_end_kib`, `ram_base_kib`, `ram_end_kib`) and the window table (`periph_count`, `periph_bases`, `periph_masks`, `periph_sizes`, `strict_periph`) receive the constants of the package. If the profile of step 4.2 turns on `M`, the `HAS_M` constant is already true, and nothing else changes in the top.
+The core has no extension or map generic. It reads the base, the extensions and the map from the generated `config_pkg` of the platform, which the top compiles in place of the default package of Common-Components. The `generic map` of the `core` carries only what does not come from the package (`time_external`, `tick_cycles`, `hpm_counters`, `hpm_width` and `early_addr`). The top declares no extension generic either.
+
+The region limits (`rom_end_kib`, `ram_base_kib` and `ram_end_kib`) and the window table (`periph_count`, `periph_bases`, `periph_masks` and `strict_periph`) are generics of the `soc` entity, for the top that instantiates it. If the profile of step 4.2 turns on `M`, the `HAS_M` constant is already true, and nothing else changes in the top.
 
 A simulation parameter that names a generic the top does not declare fails at elaboration with `cannot find in top entity generic`; the top that does not instantiate the SoC declares no extension generic, and the extension of a test changes by swapping the `config_pkg` of the source list.
 
@@ -419,7 +422,7 @@ It gathers, for `riscv-tools`, what belongs to the platform. No address or memor
 | `sim.parameters` | `BOOT_MEMORY_FILE` and `ROM_FILE` with the images of each program |
 | `emulator.sources` | `spike_exit.S` |
 
-The `sim.vhdl_sources` list is not edited by hand. It comes from the component of the top in the `provides` of the platform `paths.yaml`, which declares the components the top requires, and `make generate-sources` writes it in analysis order. If the top gains a peripheral, its component enters the `requires` of the top and the list is regenerated.
+The `sim.vhdl_sources` list is not edited by hand. It comes from the component of the top in the `provides` of the root `paths.yaml`, which declares the components the top requires, and `make generate-sources` writes it in analysis order. If the top gains a peripheral, its component enters the `requires` of the top and the list is regenerated.
 
 The sources of the core, in dependency order, come from:
 
@@ -773,7 +776,7 @@ peripherals:
   LED:  {base: 0xD0000000, size: 1K}
 ```
 
-After `generate-memory-map`, the package gains `LED_BASE` and `LED_INDEX`, and one window in the `PERIPH_BASES` and `PERIPH_MASKS` tables, and `memory_map.h` gains `RV32_LED_BASE`. In the top, the window selector, the filtered enables and the read data follow the pattern of step 6.4, and the source `led_register.vhd` is declared in the `requires` of the top, followed by `make generate-sources`.
+After `generate-memory-map`, the package gains `LED_BASE`, `LED_INDEX` and an entry in `PERIPH_BASES` and `PERIPH_MASKS`, and `memory_map.h` gains `RV32_LED_BASE`. In the top, the window selector, the filtered enables and the read data follow the pattern of step 6.4, and the source `led_register.vhd` is declared in the `requires` of the top, followed by `make generate-sources`.
 
 ## 12. Add a new memory type
 
@@ -923,7 +926,7 @@ make generate-check
 
 ### 13.2. What the CI runs
 
-The CI runs on every push, in the jobs below, inside the `ci-vhdl` image of Infra.
+The CI runs on every pull request and every push to `main`, in the jobs below, inside the `ci-vhdl` image of Infra.
 
 | Job | What it checks |
 | :--- | :--- |
@@ -935,6 +938,7 @@ The CI runs on every push, in the jobs below, inside the `ci-vhdl` image of Infr
 | `Python: Lint` | `ruff`, `pycodestyle`, `pydocstyle`, `pylint`, `pyright`, `pyrefly`, `deptry`, `complexipy`, `codeclone`, `semgrep` and `uv audit` over the Python files |
 | `Repository: Guides` | `riscv-tools check-guides` over the Markdown and the Bash scripts (`lint.yml`) |
 | `Repository: Tree` | `riscv-tools check-tree --kind top` (`tree.yml`) |
+| `Repository: Version-Bump` | A pull request that changes code bumps the project version (`version-bump.yml`) |
 | `VHDL: Boot-Memory-Images` | The boot memory images of the tests are the ones the sources build (`ci-elf` image) |
 
 A new platform enters these jobs through the lists of step 4.4: `make paths` checks its files, `make check` elaborates its top and `make unit-tests` runs its test and checks the map.

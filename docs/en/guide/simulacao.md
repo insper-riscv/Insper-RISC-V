@@ -13,7 +13,7 @@
 | Clock | `clk_gen_3way`, pulses of a base clock three times faster | `pll_sim.vhd`, three 50 MHz clocks, 50 % duty cycle, shifted 0, 6667 and 13333 ps, like the real PLL |
 | Reset | Active high (`i_rst`) | `i_fpga_reset_n`, active low, plus the wait for the PLL `locked` |
 
-The core (`rv32im_pipeline_core.vhd`) is the same in both profiles.
+The core (the `core` entity, from the Core repository) is the same in both profiles.
 
 The real PLL (`src/simulation/internal-mem/pll/pll.vhd`) wraps an `altera_pll` IP whose simulation model is SystemVerilog, which GHDL does not run. The file `src/simulation/internal-mem/pll/pll_sim.vhd` has the same entity and ports, with the parameters of `pll_0002.v`, and takes its place only in simulation. It is not part of the Quartus project.
 
@@ -22,9 +22,11 @@ The real PLL (`src/simulation/internal-mem/pll/pll.vhd`) wraps an `altera_pll` I
 1. The Quartus simulation library, `altera_mf_components.vhd` and `altera_mf.vhd`, in `<Quartus>/eda/sim_lib/`. It comes with Quartus, so this profile runs where Quartus is installed, and not on a GitHub-hosted runner.
 2. The `QUARTUS_ROOTDIR` variable pointing to the `quartus` directory of the installation (for example `/opt/altera_lite/25.1std/quartus`).
 3. GHDL, GCC with picolibc and Spike, as in the default sim (the `ci-elf` image has all three).
-4. The Core, Memory and Peripherals checkouts next to the test project (`../Core`, `../Memory`, `../Peripherals`), or the submodules of this repository.
+4. The `Insper-RISC-V` submodule of the Tests repository cloned with `git submodule update --init --recursive`.
 
 ## 3. How to run
+
+The commands run at the root of the [Tests](https://github.com/insper-riscv/Tests) repository, whose configurations extend those of `src/simulation/internal-mem/`.
 
 ```bash
 export QUARTUS_ROOTDIR=/opt/altera_lite/25.1std/quartus
@@ -43,7 +45,7 @@ uv run riscv-tools --config tools/riscv_build/config.fpga-sim.yaml \
 
 `compile --emit mif` generates the images and goldens in `build/real/`, and `sim` with the new profile reads those images, generates the BOOT_MEMORY `.mif` and runs the tests. The `altera_mf` library is analyzed once per run inside `build/sim/sim_work/<simulation-profile>/libraries`. The profile name combines the top with a stable fingerprint of the full configuration, avoiding reuse of incompatible artifacts between profiles.
 
-The `sim-fpga.yml` workflow does the same on the self-hosted runner, inside the `ci-elf` image, with Quartus mounted read-only. It only runs manually and asks for the same confirmation (`FPGA_RUN_SECRET`) as `real.yml`.
+The `sim-fpga.yml` workflow of the Tests repository does the same on the self-hosted runner, inside the `ci-elf` image, with Quartus mounted read-only. It only runs manually and asks for the same confirmation (`FPGA_RUN_SECRET`) as `real.yml`.
 
 ## 4. What the verification does
 

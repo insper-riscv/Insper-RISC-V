@@ -19,7 +19,18 @@ The files in `Platform/boards/` belong to the `Platform` repository, mounted as 
 
 ## 2. Calibration platform
 
-Each family is measured on its reference board with the same calibration platform, which changes the profile, the extras, the caches and the Zihpm generics at each measurement. The platform has the 4 KiB BOOT_MEMORY, the emulated FLASH (28 KiB, or 12 KiB on the Vidor) with loader and JTAG, the console through the JTAG UART, the display and the FLASH controller. These blocks exist in every profile and stay inside the core term, so the term of each peripheral is zero (`absorbed` in the table). Some coefficients of small extensions come out negative (for example `extensions.Zimop` on the Cyclone IV E and `extras.Sscofpmf` on the Cyclone 10 LP), because the synthesis reorganizes the logic when the extension turns on and the profile with it comes out smaller than the base. The coefficient keeps the measured difference, and the estimator adds it with the sign it has. The RAM is what changes from one board to the other, and on the Vidor the memories stay inside the 504 kbit of the 10CL016, because above that the synthesis converts the RAM into logic and the cost of the 64 and 128 kbit caches stops being the cost of the cache.
+Each family is measured on its reference board with the same calibration platform, which changes the profile, the extras, the caches and the Zihpm generics at each measurement. The blocks of the table exist in every profile.
+
+| Fixed block of the platform | Detail |
+| :--- | :--- |
+| BOOT_MEMORY | 4 KiB |
+| Emulated FLASH | 28 KiB, or 12 KiB on the Vidor, with loader and JTAG |
+| Console | JTAG UART |
+| Others | Display and FLASH controller |
+
+The fixed blocks stay inside the core term, so the term of each peripheral is zero (`absorbed` in the table). Some coefficients of small extensions come out negative (for example `extensions.Zimop` on the Cyclone IV E and `extras.Sscofpmf` on the Cyclone 10 LP), because the synthesis reorganizes the logic when the extension turns on and the profile with it comes out smaller than the base. The coefficient keeps the measured difference, and the estimator adds it with the sign it has.
+
+The RAM is what changes from one board to the other. On the Vidor the memories stay inside the 504 kbit of the 10CL016, because above that the synthesis converts the RAM into logic and the cost of the 64 and 128 kbit caches stops being the cost of the cache.
 
 | Family | Measuring board | Device | Unit | Platform RAM |
 | :--- | :--- | :--- | :--- | :--- |
