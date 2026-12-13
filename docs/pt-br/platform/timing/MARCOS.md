@@ -6,6 +6,8 @@
 
 Este documento mede a `de0-cv` com o núcleo final (Core `8a828cc`, que já traz os passos F.P1 a F.P3) nos relógios dos marcos M1 (50 MHz) e M2 (66,7 MHz) da frente F, e compara com a linha de base de [README.md](README.md). A referência é o pior cenário do Quartus: modelo lento a 85 °C no setup, modelo rápido a 0 °C no hold, pior das sementes 1 a 5.
 
+Os caminhos `de0-cv.qsf`, `de0-cv_synth.tcl` e `pll/sdram_platform_pll.v` citados aqui são os da árvore medida. O projeto Quartus da `de0-cv` é gerado por `riscv-tools board generate`.
+
 ## 2. Condições da medição
 
 | Item | Valor |

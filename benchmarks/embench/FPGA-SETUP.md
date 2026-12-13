@@ -1,6 +1,6 @@
 # FPGA setup is not required for Embench CI
 
-The current `embench` PR workflow uses hosted GHDL simulation only.
+The current `embench` workflow uses hosted GHDL simulation only.
 It does not call a physical workflow or require an organization runner.
 Do not provision FPGA access just to enable this check.
 

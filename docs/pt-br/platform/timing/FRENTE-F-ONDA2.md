@@ -6,6 +6,8 @@
 
 Este documento mede a `de0-cv` com os passos F.P4 (classificação do endereço registrada em EX/MEM) e F.P5 (laço da busca e cache de instruções) e confere o marco M3 (relógio do núcleo entre 80 e 100 MHz). Os passos estão descritos em `Core/docs/pt-br/timing/P4_*.md` e `P5_*.md` e em `Memory/docs/pt-br/cache/icache.md`. A referência é o pior cenário do Quartus: modelo lento a 85 °C no setup, modelo rápido a 0 °C no hold.
 
+Os caminhos `de0-cv.qsf`, `de0-cv_synth.tcl` e `pll/sdram_platform_pll.v` citados aqui são os da árvore medida. O projeto Quartus da `de0-cv` é gerado por `riscv-tools board generate`.
+
 ## 2. Condições da medição
 
 | Item | Valor |

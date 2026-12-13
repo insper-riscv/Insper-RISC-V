@@ -11,7 +11,7 @@ See [validation evidence and tested limits](VALIDATION.md) for the first
 complete 209-measurement Actions run and the independent adapter checks.
 The separate [manual FPGA experiment](HARDWARE.md) records 57 passing
 physical runs, an independent clock check and the fresh Quartus reports.
-The current PR workflow uses **simulation only** on hosted GitHub runners.
+The `embench` workflow (after a merge into `main`, or manual) uses **simulation only** on hosted GitHub runners.
 No FPGA, Quartus, JTAG or lab runner provisioning is required.
 See [AUTOMATION.md](AUTOMATION.md) for the current contract and metrics.
 Physical evidence and manual harnesses are retained as historical material;
@@ -134,7 +134,7 @@ For this already registered workflow, the review branch can also be run
 through the GitHub CLI without merging anything into main:
 
 ```sh
-gh workflow run embench.yml --ref embench-ci -f scope=named -f workload=ci -f compare_ref=main
+gh workflow run embench.yml --ref <your-branch> -f scope=named -f workload=ci -f compare_ref=main
 ```
 
 `all + full` exceeds GitHub's 256-job matrix limit and is rejected with an
@@ -163,12 +163,12 @@ explicit count/percentage units.
 
 All jobs use read-only repository permissions and no deployment credentials.
 All benchmark jobs run on hosted GitHub machines, without board access.
-This workflow adds no PR comments, merges or automatic commits. Existing
+The `embench` workflow makes no merges or automatic commits; `embench-comment` posts the result as a comment on the merged PR. Existing
 CI checks remain intact.
 
 ## 3. Local reproduction
 
-Use the same pinned image as `.github/workflows/embench.yml`. Mount this
+Use the same image as `.github/workflows/embench.yml` (`ci-elf:latest`). Mount this
 checkout and an upstream checkout at the suite's pinned commit. Inside that
 container, from this repository's root:
 
