@@ -75,7 +75,7 @@ The `buses` key ties each external peripheral of the platform (a `kind` of `Peri
 | `serial` | `rx`, `tx`, `cts` (optional), `rts` (optional) | No |
 | `hdmi_audio` | `mclk`, `sclk`, `lrclk`, `i2s0` | No |
 | `spi` | `sclk`, `mosi`, `miso`, `cs_n` | No |
-| `adc` | Depends on the chip: `adc128s022` (`cs_n`, `sclk`, `saddr`, `sdat`), `ltc2308` (`convst`, `sck`, `sdi`, `sdo`), `max10` (none) | Yes, required |
+| `adc` | Depends on the chip: `adc128s022` (`cs_n`, `sclk`, `saddr`, `sdat`), `ltc2308` (`convst`, `sck`, `sdi`, `sdo`), `max10` (`clk10`) | Yes, required |
 | `adxl345` | `cs_n`, `sclk`, `mosi`, `miso` (optional), `int1` (optional) | No |
 
 Video is not in `buses`; it is the `io.video` role. A board that declares in `buses` a role with FPGA-side pins only leaves out what sits on the HPS, and the `adxl345` role of the DE0-Nano uses `I2C_SCLK` and `I2C_SDAT` as `sclk` and `mosi`, because `G_SENSOR_CS_N` low selects the three-wire SPI mode on the same pins as the I2C.
@@ -157,7 +157,7 @@ modes:
 
 ### 4.4. Default mode and platform override
 
-`platform.yaml` can ask for another mode in `io.video`, and all three fields are optional.
+`platform.yaml` can ask for another mode in `io.video`, and every field is optional. The table lists the ones that pick the mode.
 
 | Field | Meaning |
 | :--- | :--- |

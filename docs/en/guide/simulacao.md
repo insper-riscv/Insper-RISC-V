@@ -43,6 +43,8 @@ uv run riscv-tools --config tools/riscv_build/config.fpga-sim.yaml \
 
 `compile --emit mif` generates the images and goldens in `build/real/`, and `sim` with the new profile reads those images, generates the BOOT_MEMORY `.mif` and runs the tests. The `altera_mf` library is analyzed once per run inside `build/sim/sim_work/<simulation-profile>/libraries`. The profile name combines the top with a stable fingerprint of the full configuration, avoiding reuse of incompatible artifacts between profiles.
 
+The `sim-fpga.yml` workflow does the same on the self-hosted runner, inside the `ci-elf` image, with Quartus mounted read-only. It only runs manually and asks for the same confirmation (`FPGA_RUN_SECRET`) as `real.yml`.
+
 ## 4. What the verification does
 
 The test module (`src/simulation/internal-mem/testbench/test_c_program.py`) is the same for both profiles. It watches the RAM write bus (`ram_wren`, `ram_en`, `ram_addr`, `ram_wdata`, `ram_byteena`), looks for the write to `tohost` (1 is PASS, `(code << 1) | 1` is FAIL) and, in memory tests, compares the reconstructed RAM content with the golden. The hardware top profile only changes what it drives, through environment variables (`sim.env`): clock and reset name, period, sampling clock (`pll_clk_idexmem`, the RAM one) and cycle limit.

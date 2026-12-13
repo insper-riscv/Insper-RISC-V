@@ -39,7 +39,7 @@ The cable name has no `[bus-port]` suffix, so the USB port does not come from th
 
 ## 5. Console
 
-The console of the SoC is the JTAG UART (`console.default: jtag`) through the Virtual JTAG node of the fabric. The Virtual JTAG sits behind the FPGA on the chain, and Tools reaches it by position `@2` without handling the HPS. The USB UART of the board belongs to the HPS and does not reach the fabric; `ARDUINO_IO[0]` (RXD) and `ARDUINO_IO[1]` (TXD) serve an external adapter if the `pinos` backend is chosen.
+The console of the SoC is the JTAG UART (`console.default: jtag`) through the Virtual JTAG node of the fabric. The Virtual JTAG sits behind the FPGA on the chain, and Tools reaches it by position `@2` without handling the HPS. The USB UART of the board belongs to the HPS and does not reach the fabric; `ARDUINO_IO[0]` (RXD) and `ARDUINO_IO[1]` (TXD) could serve an external adapter, but the package declares no `console.uart`, so `console: pinos` is refused (V4).
 
 ## 6. Memory and the DDR3 of the HPS
 
@@ -82,7 +82,7 @@ A backend is justified only if the DE10-Nano must run the 1 MB profile. The reco
 
 ## 8. Expansion pins
 
-Both boards have the same roles. The `gpio` role is bidirectional and numbers `GPIO_0` from 0 to 35, `GPIO_1` from 36 to 71 and the Arduino from 72 to 87. `FPGA_CLK3_50` shares its pin with `FPGA_CLK1_50` (table 3-5).
+Both boards have the same roles. The `gpio` role is bidirectional and numbers `GPIO_0` from 0 to 35, `GPIO_1` from 36 to 71 and the Arduino from 72 to 87. According to the manual, `FPGA_CLK3_50` (pin E11) shares the source of `FPGA_CLK1_50` (pin V11) (table 3-5).
 
 | Role | Signals | Pins | Manual | Level |
 | :--- | :--- | ---: | :--- | :--- |

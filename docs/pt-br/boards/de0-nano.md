@@ -40,12 +40,12 @@ O estimador roda no `board generate` e no `check-memory-map` e escreve `capacity
 
 | Recurso | Estimado | Ajuste do Quartus | Capacidade |
 | :--- | ---: | ---: | ---: |
-| Elementos lógicos | 7.465 | 8.992 | 22.320 |
+| Elementos lógicos | 9.320 | 8.992 | 22.320 |
 | Blocos de RAM | 35 | 316.096 bits | 66 blocos, 608.256 bits |
 | PLLs | 1 | 1 | 4 |
-| Pinos | | 49 | 154 |
+| Pinos | | 49 | 153 |
 
-A estimativa fica 17 % abaixo do ajuste, porque a razão ajuste sobre síntese da tabela da Cyclone IV E está invertida para a unidade de LE. O perfil completo da DE0-CV nesta placa é recusado com o erro V11: precisa de 240 blocos de RAM, e a placa tem 66.
+A estimativa fica 4 % acima do ajuste. O perfil completo da DE0-CV nesta placa é recusado com o erro V11: precisa de 240 blocos de RAM, e a placa tem 66.
 
 ## 5. Tempo
 

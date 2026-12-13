@@ -39,7 +39,7 @@ O nome do cabo não leva o sufixo `[bus-porta]`, e por isso a porta USB não vem
 
 ## 5. Console
 
-O console do SoC é a JTAG UART (`console.default: jtag`) pelo nó de Virtual JTAG do fabric. O Virtual JTAG fica atrás do FPGA na cadeia, e o Tools o alcança pela posição `@2`, sem tratar o HPS. A UART USB da placa pertence ao HPS e não chega ao fabric; `ARDUINO_IO[0]` (RXD) e `ARDUINO_IO[1]` (TXD) servem a um adaptador externo se o backend `pinos` for escolhido.
+O console do SoC é a JTAG UART (`console.default: jtag`) pelo nó de Virtual JTAG do fabric. O Virtual JTAG fica atrás do FPGA na cadeia, e o Tools o alcança pela posição `@2`, sem tratar o HPS. A UART USB da placa pertence ao HPS e não chega ao fabric; `ARDUINO_IO[0]` (RXD) e `ARDUINO_IO[1]` (TXD) podem servir a um adaptador externo, mas o pacote não declara `console.uart`, e por isso `console: pinos` é recusado (V4).
 
 ## 6. Memória e a DDR3 do HPS
 
@@ -82,7 +82,7 @@ O backend só se justifica se a DE10-Nano precisar rodar o perfil de 1 MB. A rec
 
 ## 8. Pinos de expansão
 
-As duas placas têm os mesmos papéis. O papel `gpio` é bidirecional e numera `GPIO_0` de 0 a 35, `GPIO_1` de 36 a 71 e o Arduino de 72 a 87. `FPGA_CLK3_50` divide o pino com `FPGA_CLK1_50` (tabela 3-5).
+As duas placas têm os mesmos papéis. O papel `gpio` é bidirecional e numera `GPIO_0` de 0 a 35, `GPIO_1` de 36 a 71 e o Arduino de 72 a 87. Segundo o manual, `FPGA_CLK3_50` (pino E11) compartilha a fonte do `FPGA_CLK1_50` (pino V11) (tabela 3-5).
 
 | Papel | Sinais | Pinos | Manual | Nível |
 | :--- | :--- | ---: | :--- | :--- |

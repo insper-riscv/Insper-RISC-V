@@ -4,7 +4,7 @@
 
 ## 1. Estado
 
-A plataforma `de0-cv` roda o núcleo e a busca a 76,923077 MHz (1000 MHz dividido por 13), com a fase do núcleo em 7500 ps, valores de `pll.core_clock_hz` e `pll.core_phase_ps` do `platform.yaml`. As cinco sementes fecham o setup no modelo lento a 85 °C e o hold no modelo rápido a 0 °C em todos os domínios, com a pior folga de núcleo de +0,562 ns ([FRENTE-F-ONDA2.md](FRENTE-F-ONDA2.md), seção 9). O controlador da SDRAM e o `DRAM_CLK` fecham a 100 MHz com mais de +1,1 ns. Os 100 MHz faltam no laço do estágio EX.
+A plataforma `de0-cv` roda o núcleo e a busca a 76,923077 MHz (1000 MHz dividido por 13), com a fase do núcleo em 7500 ps, valores de `clocks.core.mhz` e `clocks.core.phase_ps` do `platform.yaml`. As cinco sementes fecham o setup no modelo lento a 85 °C e o hold no modelo rápido a 0 °C em todos os domínios, com a pior folga de núcleo de +0,562 ns ([FRENTE-F-ONDA2.md](FRENTE-F-ONDA2.md), seção 9). O controlador da SDRAM e o `DRAM_CLK` fecham a 100 MHz com mais de +1,1 ns. Os 100 MHz faltam no laço do estágio EX.
 
 | Frequência | Núcleo, pior de 5 sementes | Observação |
 | :--- | ---: | :--- |
@@ -53,7 +53,7 @@ O roteiro `run-sementes.sh` copia o repositório por semente, troca a frequênci
 | # | Critério | Como se verifica |
 | :--- | :--- | :--- |
 | 1 | As cinco sementes fecham o setup no modelo lento a 85 °C em todos os domínios (núcleo, busca, SDRAM, `DRAM_CLK`, JTAG) e o hold no modelo rápido a 0 °C | `output_files/de0-cv.sta.summary` de cada semente, tabela em `FRENTE-F-ONDA2.md` |
-| 2 | `platform.yaml` traz `pll.core_clock_hz: 100000000`, a fase que fechou e `interrupts.clock_hz` coerente; `make check-memory-map` passa | `riscv-tools check-memory-map` |
+| 2 | `platform.yaml` traz `clocks.core.mhz: 100`, a fase que fechou e `interrupts.clock_hz` coerente; `make check-memory-map` passa | `riscv-tools check-memory-map` |
 | 3 | Todos os programas da placa passam e os ELFs do ACT4 do perfil completo passam, na placa | `tools/board/board_run.py run` e `certify-board` |
 | 4 | `make test` e `make formal` do Core, a prova da `icache` e os testes de plataforma passam | CI dos repositórios |
 | 5 | O CPI base dos programas do Tests é registrado antes e depois | [CPI-BASE.md](CPI-BASE.md) |

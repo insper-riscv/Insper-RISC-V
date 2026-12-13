@@ -81,7 +81,7 @@ In `config.yaml`, `toolchain.specs` points to `rv32im-fpga.specs`, `paths.source
 
 ## 5. Data output (`stdout`)
 
-The core has no external output. `stdout` (and `stderr`) is a 1 KB buffer in the RAM, which the host reads over JTAG after the test. The region sits at the top of the RAM, outside the space the linker gives the program:
+On `internal-mem`, `stdout` (and `stderr`) goes to the serial UART and is mirrored in a 1 KB buffer in the RAM, which the host reads over JTAG after the test. The region sits at the top of the RAM, outside the space the linker gives the program:
 
 | Address | Content |
 | :--- | :--- |
@@ -89,7 +89,7 @@ The core has no external output. `stdout` (and `stderr`) is a 1 KB buffer in the
 | `0x0002FBE4` | `truncated`, 1 when some byte did not fit |
 | `0x0002FBE8` | `data`, 1024 bytes |
 
-The buffer is linear. When it fills, writing stops and `truncated` stays at 1. The BOOT_MEMORY zeroes the header at every start. There is no input, and a read returns end of file. `printf`, `puts` and `putchar` work with no change in the C code. The `c/stdout-printf` test checks the content and `c/stdout-truncate` checks the overflow. The host reads this region with `dump-ram`, at address `0x27BE0` relative to the start of the RAM.
+The buffer is linear. When it fills, writing stops and `truncated` stays at 1. The BOOT_MEMORY zeroes the header at every start. The `stdin` of `internal-mem` reads the UART; on Spike it returns end of file. `printf`, `puts` and `putchar` work with no change in the C code. The `c/stdout-printf` test checks the content and `c/stdout-truncate` checks the overflow. The host reads this region with `dump-ram`, at address `0x27BE0` relative to the start of the RAM.
 
 The full `printf` (with `double` support) costs about 12 KB of the 28 KB of the FLASH.
 
@@ -100,7 +100,7 @@ The program of a test ends in `rv32_wait_restart`, which on the hardware is BOOT
 ## 7. Known limits
 
 - The ISA is `rv32im`, with no hardware floating point (`float` and `double` run in software, through libgcc). Decide this carefully before porting code that uses them.
-- The `crt0` and `libc.a` do not use CSRs, and picolibc does not do semihosting. The core implements Zicsr and traps (see the Core), but the runtime does not configure `mtvec`.
+- The `crt0` and `libc.a` do not use CSRs, and picolibc does not do semihosting. The core implements Zicsr and traps (see the Core), and the BOOT points `mtvec` at `rv32_boot_trap`, which `crt0` does not change.
 
 ---
 

@@ -18,7 +18,7 @@ The `platform.yaml` describes the memory map, the Core profile, the peripheral w
 | `clocks.fetch` | `{mhz, phase_ps}` | Clock of the instruction memories, with phase relative to `core`; without it the core clock applies |
 | `clocks.mem` | `{mhz}` | Ceiling of the device controller clock; the effective one is the smaller of it and the chip limit |
 | `console` | `jtag` or `pinos` | `jtag` is the default; `pinos` requires a UART on pins on the board |
-| `io.<role>` | `{count, need}` | Roles `leds`, `switches`, `keys` and `display`; `need` is `required` or `optional` |
+| `io.<role>` | `{count, need}` | Roles `leds`, `switches`, `keys`, `display`, `leds_green`, `gpio`, `ex_io`, `hsmc` and `clock_extra` (the last four only `optional`; video has its own fields in [formato.md](formato.md)); `need` is `required` or `optional` |
 
 Each clock is written once. The PLL, the `.sdc` and `interrupts.clock_hz` derive from `clocks`, and the phase of the clock that leaves through the SDRAM pin belongs to the board (`memories.sdram.clk_phase_ps`).
 
@@ -54,8 +54,9 @@ memory:
   data:
     - type: sdram
       base: 0x40000000
-      size: 64M
+      size: 128M
       on_bus: true
+      fetch: true
       cache:
         size_bits: 32768
 
@@ -142,14 +143,24 @@ The rules run in `check-memory-map`, in `board generate` and before compiling. E
 | V17 | E | The JTAG chain read from the cable is not the board's |
 | V18 | W | Family without calibration, `null` capacity or `null` coefficient of a profile term |
 | V19 | E | Bus width the backend cannot slice (8 and 16 on NOR, 16 and 32 on SRAM and SDRAM) |
+| V20 | E or W | Unknown or incompatible video mode |
+| V21 | E | Pixel clock the PLL cannot make |
+| V22 | E | Framebuffer that does not fit |
+| V23 | E or W | Missing peripheral role or chip (warning if optional) |
+| V24 | E | Pin the entity needs and the board does not wire |
+| V25 | E | Signal used by two peripherals |
+| V26 | E | `pins` signal that does not exist or has the wrong direction or width |
+| V27 | E or W | Pin used twice |
+| V28 | W | Signal that belongs to a board component |
+| V29 | W | Memory in logic (`storage: lut`) that a board without MLAB or the JTAG cannot reach |
 
 Message examples.
 
 ```text
 E platform 'de0-cv' requires sdram (64M) but board 'de0-nano' provides sdram of 32M
-E memory.instructions[0].type flash is not provided by board 'de0-cv' (provides: none); use type emulated
+E memory.instructions[0].type flash is not provided by board 'de0-cv' (provides: sdram); use type: emulated
 E flash bank B base 0x7F000 is not a multiple of the NOR sector 0x10000 of chip S29GL064N90
-E pin M16 for SPI_FLASH_CS is inferred, not confirmed; pass --accept-inferred-pins
+E pin <PIN> for <SIGNAL> is inferred, not confirmed; pass --accept-inferred-pins
 ```
 
 ---

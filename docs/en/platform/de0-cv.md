@@ -28,7 +28,7 @@ The sizes and the bases come from `platform.yaml`, and the default of the board 
 | BOOT_MEMORY | `0x00000000` | 4 KiB | Fetch and read, direct, uncached |
 | FLASH | `0x00001000` | up to `0x02000000` (32 MiB minus 4 KiB) | Fetch and read through the caches, read only for the core |
 | RAM | `0x40000000` | 32 MiB | Fetch, read and write through the caches |
-| Peripherals | `0x80000000` | windows of 256 MB | Read and write, uncached |
+| Peripherals | `0x80000000` | one window per peripheral, sized by `platform.yaml` | Read and write, uncached |
 
 In the chip, the FLASH occupies the start with the address of the SoC, without subtraction, and the RAM starts right after the end of the FLASH. With 32 MiB and 32 MiB, bit 25 of the byte address picks the half of the chip (0 in the FLASH, 1 in the RAM). The 4 KB at the top of the RAM hold the words the host writes behind the caches (`tohost`, `fromhost` and the `stdout` buffer). The data cache ignores them: a load goes to memory as a word, without bringing a line, and a store is only passed on.
 
@@ -42,7 +42,7 @@ Both regions use `on_bus: true`, that is, the CPU reaches them through the bus (
 4. **Read window.** The router serves the read of the FLASH up to its end (`FLASH_END` of the map package), and returns zero above it. The window comes from the map, not from a fixed value.
 5. **Restart.** The boot memory runs `fence.i` before reading the FLASH. The instruction invalidates the instruction cache and the data cache, so the check of the banks and the new program the host wrote do not find lines of the previous one. The FLASH has two banks, and the boot memory jumps to the one with the highest version whose header and CRC-32 match ([entry contract](contrato-de-entrada.md), section 6.6); without a valid bank the core waits in the restart loop.
 6. **Host.** Only the JTAG writes the FLASH: the host uses the debug port of the SDRAM (instance 3 of the Virtual JTAG), which is a master of the controller arbiter. The platform has no FLASH controller and no PLIC line 6.
-7. **Trap.** The `LEDR1` of the top lights when the core pulses `o_trap_take` and stays lit until the next reset, including the one of the `KEY4` button (`FPGA_RESET_N`), which restarts only the core and not the SDRAM controller, so the content of the FLASH survives.
+7. **Trap.** The generated top does not signal a trap on a LED; `LEDR0` indicates a display failure. The `KEY4` button (`FPGA_RESET_N`) restarts only the core and not the SDRAM controller, so the content of the FLASH survives.
 
 ## 4. Sizes and latencies
 

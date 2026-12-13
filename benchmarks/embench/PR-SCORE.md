@@ -3,7 +3,7 @@
 Automatic benchmarks run only after a PR is merged into `main`. A main push is
 checked against GitHub's merged-PR metadata before any benchmark job starts.
 Opening, updating or closing an unmerged PR never starts a benchmark. Explicit
-manual runs remain available on main only.
+manual runs are also available on feature branches.
 
 The candidate is the resulting main commit (`github.sha`). The baseline is main
 immediately before that update (`github.event.before`). This compares the incoming
@@ -39,7 +39,7 @@ trusted main code only. The workflow must reach main before comments can activat
 ## 2. Runner budget and merge checks
 
 The benchmark matrix uses at most **four measuring runners**, and one fixed
-`embench-refs/heads/main` concurrency group permits only one active benchmark workflow.
+`embench-<repository>` concurrency group permits only one active benchmark workflow.
 Planning and summary jobs run before/after measurement; the bot uses a brief
 separate job. This avoids occupying the organization's 20-runner pool with
 concurrent per-PR matrices. SDK and reporting checks run once per PR commit,

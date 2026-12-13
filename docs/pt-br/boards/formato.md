@@ -75,7 +75,7 @@ A chave `buses` liga cada periférico externo da plataforma (`kind` de `Peripher
 | `serial` | `rx`, `tx`, `cts` (opcional), `rts` (opcional) | Não |
 | `hdmi_audio` | `mclk`, `sclk`, `lrclk`, `i2s0` | Não |
 | `spi` | `sclk`, `mosi`, `miso`, `cs_n` | Não |
-| `adc` | Depende do chip: `adc128s022` (`cs_n`, `sclk`, `saddr`, `sdat`), `ltc2308` (`convst`, `sck`, `sdi`, `sdo`), `max10` (nenhum) | Sim, obrigatória |
+| `adc` | Depende do chip: `adc128s022` (`cs_n`, `sclk`, `saddr`, `sdat`), `ltc2308` (`convst`, `sck`, `sdi`, `sdo`), `max10` (`clk10`) | Sim, obrigatória |
 | `adxl345` | `cs_n`, `sclk`, `mosi`, `miso` (opcional), `int1` (opcional) | Não |
 
 O vídeo não entra em `buses`; ele é o papel `io.video`. Uma placa que declara em `buses` um papel só com pinos do lado FPGA deixa de fora o que fica no HPS, e o papel `adxl345` da DE0-Nano usa `I2C_SCLK` e `I2C_SDAT` como `sclk` e `mosi`, porque o `G_SENSOR_CS_N` em nível baixo seleciona o modo SPI de três fios nos mesmos pinos do I2C.
@@ -157,7 +157,7 @@ modes:
 
 ### 4.4. Modo padrão e sobrescrita pela plataforma
 
-O `platform.yaml` pode pedir outro modo em `io.video`, e os três campos são opcionais.
+O `platform.yaml` pode pedir outro modo em `io.video`, e todos os campos são opcionais. A tabela traz os que escolhem o modo.
 
 | Campo | Significado |
 | :--- | :--- |

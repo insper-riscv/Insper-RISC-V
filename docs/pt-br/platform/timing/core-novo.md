@@ -6,6 +6,8 @@
 
 Este documento registra a compilação completa no Quartus dos três topos do Insper-RISC-V com o Core novo (Zimop e Zicond como `extras:`, Zihintntl, Zihintpause e interrupções com `has_interrupts`, padrão `false`) e o custo do mecanismo de interrupções ligado na `de0-cv`. Ele complementa a [linha de base](README.md), que mediu o perfil completo antes desses recursos, e é a referência de área e de Fmax anterior a qualquer decisão sobre os 100 MHz. Nenhum arquivo de RTL foi alterado.
 
+Os caminhos `de0-cv.qsf`, `de0-cv_synth.tcl` e `pll/sdram_platform_pll.v` citados aqui são os da árvore medida. O projeto Quartus da `de0-cv` é gerado por `riscv-tools board generate`.
+
 ## 2. Condições da medição
 
 | Item | Valor |

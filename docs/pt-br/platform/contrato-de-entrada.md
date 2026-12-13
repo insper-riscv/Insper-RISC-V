@@ -19,8 +19,8 @@ O firmware começa a executar no endereço `boot.entry` do `platform.yaml`, com 
 | Item | Estado na entrada |
 | :--- | :--- |
 | Contador de programa | `boot.entry`; na `de0-cv`, o início do programa da banca escolhida (seção 6.6) |
-| Interrupções | Desligadas, porque a BOOT_MEMORY não escreve nenhum CSR e vale o valor de reset de `mstatus`, `mie` e `mip` |
-| CSRs | Todos com o valor de reset |
+| Interrupções | Desligadas; com Zicsr a BOOT zera `mstatus`, `mie` e `mip` |
+| CSRs | Zerados pelos fragmentos das extensões, com `mtvec` em `rv32_boot_trap` |
 | Cache de instruções | Sem linhas do programa anterior, pelo `fence.i` executado antes do salto |
 | Palavras compartilhadas no topo da RAM (`stdout`, `tohost` e `fromhost`) | Zeradas |
 | Restante da RAM | Indefinido |
@@ -66,15 +66,15 @@ Há duas políticas de salto, conforme a plataforma tenha ou não bancas na FLAS
 | Mecanismo | Plataformas | Quem mantém o núcleo fora da FLASH durante a escrita |
 | :--- | :--- | :--- |
 | Carregador da FLASH | FLASH interna de duas portas, reescrita pela JTAG ([internal-mem](internal-mem.md)) | O hardware: a saída de parada do carregador segura o núcleo em reset |
-| Escrita com o núcleo estacionado | Chip de FLASH atrás das caches, escrito pela memória interna do Quartus ([de0-cv](de0-cv.md)) | O protocolo: o núcleo espera no `rv32_wait_restart`, na BOOT_MEMORY, e só sai quando o hospedeiro escreve `fromhost` |
+| Escrita com o núcleo estacionado | Chip de FLASH atrás das caches, escrito pela porta de depuração da SDRAM ([de0-cv](de0-cv.md)) | O protocolo: o núcleo espera no `rv32_wait_restart`, na BOOT_MEMORY, e só sai quando o hospedeiro escreve `fromhost` |
 
 ### 6.1. Partida a frio
 
-1. A FPGA é programada com o `.sof`, que já traz a BOOT_MEMORY e a imagem inicial da FLASH.
+1. A FPGA é programada com o `.sof`, que já traz a BOOT_MEMORY e, onde a FLASH é interna, a imagem inicial dela.
 2. Com o PLL travado, o reset do núcleo é solto. O reset do núcleo é a combinação do PLL destravado, do botão da placa e, onde há carregador, da saída de parada dele.
 3. O carregador sai do reset com a parada desligada, então o núcleo não fica retido.
 4. O núcleo busca o endereço `0x0`, executa o `_reset`, zera `fromhost`, `tohost` e o cabeçalho do `stdout`, executa o `fence.i` do fragmento Zifencei, quando o núcleo tem a extensão, e salta para `boot.entry`.
-5. O que o núcleo encontra em `boot.entry` é a imagem inicial do `.sof`. Na `internal-mem` é um programa de teste. Na `de0-cv` a FLASH inicial não tem cabeçalho de imagem válido, então a BOOT_MEMORY não salta para banca nenhuma e estaciona o núcleo no `rv32_wait_restart` até o hospedeiro gravar uma imagem.
+5. O que o núcleo encontra em `boot.entry` é a imagem inicial do `.sof`. Na `internal-mem` é um programa de teste. Na `de0-cv` a FLASH é uma janela da SDRAM, sem cabeçalho de imagem válido depois da programação, então a BOOT_MEMORY não salta para banca nenhuma e estaciona o núcleo no `rv32_wait_restart` até o hospedeiro gravar uma imagem.
 
 Nas plataformas sem bancas nenhuma etapa da partida a frio confere a FLASH antes do salto. Na `de0-cv` a etapa 4 inclui a escolha da banca.
 
@@ -92,7 +92,7 @@ O hospedeiro não escreve `fromhost` nesse caminho. O reinício vem da liberaç�
 ### 6.3. Troca de teste com o núcleo estacionado
 
 1. O hospedeiro zera `tohost` pela porta de depuração da SDRAM.
-2. Escreve a imagem da FLASH pela memória interna do Quartus. O núcleo está no laço do `rv32_wait_restart`, que fica na BOOT_MEMORY, sem cache, e por isso não executa nada da FLASH que está sendo reescrita.
+2. Escreve a imagem da FLASH pela porta de depuração da SDRAM. O núcleo está no laço do `rv32_wait_restart`, que fica na BOOT_MEMORY, sem cache, e por isso não executa nada da FLASH que está sendo reescrita.
 3. Escreve um valor diferente de zero em `fromhost`.
 4. O laço lê `fromhost`, sai e salta para o `_reset`, que zera as palavras compartilhadas, executa o `fence.i` do fragmento Zifencei para descartar as linhas do programa anterior e salta para `boot.entry`, ou, na `de0-cv`, para a banca que a seção 6.6 escolhe.
 
@@ -134,7 +134,7 @@ Uma banca vale quando a magia confere, o CRC do cabeçalho confere, o tamanho é
 
 O salto entrega ao firmware o estado da seção 2, com `a0` e `a1` em `0`, e o endereço é o início do programa da banca, `base + 0x100`. A atualização grava o cabeçalho por último, de modo que uma banca interrompida no meio da gravação nunca vale, e o CRC-32 da carga também recusa uma banca corrompida depois de gravada.
 
-A conferência é um CRC-32 bit a bit, sem tabela e sem pilha, sobre uma palavra de 32 bits por vez, com os 32 passos de bit desenrolados em sequência (a BOOT_MEMORY só busca instrução, então não há tabela a ler). A BOOT_MEMORY executa cerca de 166 instruções por palavra da carga, com um único desvio tomado por palavra, o que dá cerca de 5,4 milhões de ciclos para uma banca de 128 KiB cheia (0,07 s no clock de `pll.core_clock_hz` do `platform.yaml`), e o código inteiro, junto do `_reset` e do `rv32_wait_restart`, são 940 bytes de instruções que terminam no endereço `0x480` dos 4 KiB. Ela usa só os registradores do RV32E, e `sp`, `gp` e `tp` servem de rascunho porque o `_start` do programa os inicializa.
+A conferência é um CRC-32 bit a bit, sem tabela e sem pilha, sobre uma palavra de 32 bits por vez, com os 32 passos de bit desenrolados em sequência (a BOOT_MEMORY só busca instrução, então não há tabela a ler). A BOOT_MEMORY executa cerca de 166 instruções por palavra da carga, com um único desvio tomado por palavra, o que dá cerca de 700 milhões de ciclos para uma carga de 16 MiB (cerca de 9 s no clock de `clocks.core.mhz` do `platform.yaml`), e o código inteiro, junto do `_reset` e do `rv32_wait_restart`, terminam no endereço `0x73C` dos 4 KiB. Ela usa só os registradores do RV32E, e `sp`, `gp` e `tp` servem de rascunho porque o `_start` do programa os inicializa.
 
 ## 7. Recomeço pelo ambiente de teste
 
@@ -146,7 +146,7 @@ O mesmo contrato de estado e de registradores vale em todas as plataformas, e s�
 
 | Plataforma | `boot.entry` | Região do firmware |
 | :--- | :--- | :--- |
-| [de0-cv](de0-cv.md) | `0x1000` | FLASH, 252 KiB |
+| [de0-cv](de0-cv.md) | `0x1000` | FLASH, 32 MiB menos 4 KiB |
 | [internal-mem](internal-mem.md) | `0x1000` | FLASH, 28 KiB |
 | [modular](modular.md) | `0x1000` | Conforme o modelo de memória escolhido |
 

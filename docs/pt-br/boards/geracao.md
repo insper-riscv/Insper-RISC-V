@@ -40,6 +40,7 @@ O mapa de memória é escrito nos caminhos que o campo `generate` da plataforma 
 | `--target` | Componente cujo fecho de fontes entra no `.qsf`; sem ele vale o `top` da plataforma |
 | `--seed` | Semente do posicionamento, padrão 5 |
 | `--accept-inferred-pins` | Aceita construir com pino `inferred` |
+| `--no-boot-image` | Não falha sem `boot_memory_init.mif` ao lado do `platform.yaml`; sem o arquivo a BOOT_MEMORY sai vazia |
 | `--check` | Não escreve; sai com status 1 se o projeto ou o mapa no disco diferem do que seria gerado |
 
 Os avisos (papel opcional ausente, fase do relógio do pino de memória não medida, backend sem entidade) saem em `stderr`. Uma entrada inválida sai com status 2, e um perfil que passa de 100 % de um recurso recusa a geração.
@@ -63,8 +64,9 @@ O topo só liga. Nenhuma lógica nasce nele além do reset.
 | `emulado` da RAM | Porta de RAM sobre o bloco de memória | Tamanho, latência |
 | `dispositivo/sdram` | Pontes de dados e de instruções, árbitro, mestre de depuração, casca de Virtual JTAG e controlador | Largura (16 ou 32 bits), bits de linha, coluna e banco, tempos do chip, período de `mem` |
 | `dispositivo/nor` | Controlador de FLASH NOR de 8 bits com leitura em página e comandos | Ciclos de acesso aleatório e de página, tamanho do setor |
+| `dispositivo/sram` | Controlador `sram_ctrl`, árbitro e acesso do hospedeiro | Largura e tempos do chip |
 
-Uma região com `dispositivo/sram`, `flash-interna` ou `serial` não gera instância: o topo avisa e deixa a região parada.
+Os dados e as instruções em `dispositivo/sram` geram o controlador `sram_ctrl`, com árbitro e acesso do hospedeiro. A FLASH interna e a serial não têm `type` no `platform.yaml`.
 
 ## 5. PLL e restrições por família
 

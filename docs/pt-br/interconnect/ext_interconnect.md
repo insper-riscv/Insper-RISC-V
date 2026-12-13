@@ -56,7 +56,7 @@ O `error` sobe junto com o `ready` e fica até `mem_advance`. O núcleo o recebe
 
 O valor padrão dos generics é a tabela de oito janelas de `0x80000000 | i << 28`, máscara `0xF0000000` e 64 KiB de registradores, e só a RAM em `0x40000000` a `0x43FFFFFF` no barramento: é o que os testes de entidade usam. As portas `p_we` e `p_re` são one-hot pelo índice da tabela, e `p_rdata` guarda uma palavra de `XLEN` bits por índice.
 
-Na `de0-cv` a tabela tem cinco janelas.
+Na `de0-cv-emulated` a tabela tem cinco janelas. A `de0-cv` não tem o controlador de FLASH e usa quatro, na mesma ordem a partir do índice 0 (UART, display, CLINT e PLIC).
 
 | Índice | Base | Periférico |
 | ---: | :--- | :--- |
@@ -83,7 +83,7 @@ O `mtime` do CLINT é um contador próprio, que soma 1 a cada $\texttt{CLINT\_TI
 O core segura o acesso na porta até o `ready`, que fica alto como nível até `mem_advance`.
 
 1. Um acesso à memória passa direto: os strobes de leitura e escrita vão à ponte e o seu `ready` e o seu dado voltam, qualquer que seja o número de ciclos que ela leve.
-2. Um acesso a periférico leva um ciclo: o interconector envia um pulso de leitura ou de escrita ao escravo e depois mantém o `ready` alto até `mem_advance`. Um acesso sem escravo leva o mesmo ciclo, sem pulso, e mantém `ready` e `error` altos até `mem_advance`. Um pipeline que continua parado por outro motivo não repete o pulso, então uma leitura que retira um byte de uma fila retira um só.
+2. Um acesso a periférico é registrado primeiro. O interconector envia o pulso de leitura ou de escrita no ciclo seguinte e sobe o `ready` no ciclo depois do pulso, mantendo-o até `mem_advance`. Um acesso sem escravo leva os mesmos ciclos, sem pulso, e mantém `ready` e `error` altos até `mem_advance`. Um pipeline que continua parado por outro motivo não repete o pulso, então uma leitura que retira um byte de uma fila retira um só.
 3. O dado de um load é copiado quando o load avança, e a escolha do escravo é registrada ao mesmo tempo. O acesso seguinte, já na porta enquanto o load está no último estágio, não o perturba.
 
 ## 4. A variante AXI4

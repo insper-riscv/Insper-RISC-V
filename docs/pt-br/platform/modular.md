@@ -2,9 +2,9 @@
 
 ## 1. O que ela é
 
-Um único topo de simulação, `modular_sim_top` (`src/simulation/modular/`), instancia o [SoC](../soc/soc.md) e lhe acrescenta o relógio de três fases e os modelos de chip. O SoC monta o núcleo com quatro escolhas independentes: a FLASH e a RAM direta ou no barramento, e a cache de instruções e a de dados presentes ou não. Uma memória no barramento fica num modelo de chip simulado, de tamanho configurável. Serve a qualquer variação do núcleo (os genéricos `has_*` escolhem as extensões), roda os programas dos repositórios de teste (seção 7) e é a base da simulação do ACT4 dos 60 perfis.
+Um único topo de simulação, `modular_sim_top` (`src/simulation/modular/`), instancia o [SoC](../soc/soc.md) e lhe acrescenta o relógio de três fases e os modelos de chip. O SoC monta o núcleo com quatro escolhas independentes: a FLASH e a RAM direta ou no barramento, e a cache de instruções e a de dados presentes ou não. Uma memória no barramento fica num modelo de chip simulado, de tamanho configurável. Serve a qualquer variação do núcleo (o `config_pkg` escolhe as extensões), roda os programas dos repositórios de teste (seção 7) e é a base da simulação do ACT4 dos 60 perfis.
 
-O topo liga também, por genéricos, periféricos opcionais da placa (chaves, botões, displays e as duas UART) que as [dez plataformas](dez-plataformas.md) usam; sem eles a tabela de janelas de periféricos tem só o CLINT e o controlador externo, quando as interrupções estão ligadas.
+O topo liga também, por genéricos, periféricos opcionais da placa (chaves, botões, displays e as duas UART) que as [dez plataformas](dez-plataformas.md) usam; a tabela de janelas traz sempre os periféricos do `platform.yaml`, e sem o genérico o periférico não é instanciado.
 
 Todas as combinações têm a BOOT_MEMORY, a memória de inicialização que deixa a CPU num estado conhecido, e a ROM sempre começa logo depois dela.
 
@@ -81,7 +81,7 @@ Os dois chips simulados atendem pedidos de palavra sem cache. A FLASH e a SDRAM 
 
 ## 4. Mapa de memória
 
-O mapa vem de genéricos e vale para o núcleo e para o topo. O valor padrão de cada um está em `src/simulation/modular/platform.yaml`, que é a fonte do mapa, e o `riscv-tools generate-memory-map` o leva ao pacote `modular_map_pkg.vhd` que o topo usa, ao cabeçalho `memory_map.h` do runtime, ao arquivo de specs do ligador e ao script de ligação da BOOT_MEMORY (`make generate`, e `make generate-check` confere no CI). Os valores são os da simulação do ACT4. O pacote traz também os `HAS_*` da plataforma (`HAS_E` entre eles), que o topo não repassa como genéricos: o núcleo e o SoC leem a base e as extensões do `config_pkg`. Traz ainda `BOOT_MEMORY_BITS` (12) e `FLASH_STORAGE_BYTES` (1048576). A escolha padrão é a seção `memory` do `platform.yaml` (as duas memórias do núcleo, sem cache), de onde saem `FLASH_ON_BUS`, `RAM_ON_BUS`, `HAS_ICACHE` e `HAS_DCACHE`; `--memory` do `riscv-tools` a troca para uma execução, e cada teste a sobrescreve pelos parâmetros do `tests.json`. As conferências do `riscv-tools check-memory-map` (`checks` do `platform.yaml`) cobrem a cópia manuscrita da base da RAM nos testes e o cabeçalho de plataforma do repositório de teste. `HAS_ZIMOP`, `HAS_ZICOND` e `HAS_SSCOFPMF` vêm do pacote, ligados por `core.extensions` do `platform.yaml`; o último exige `Zihpm` e `Interrupts` em `core.extensions`.
+O mapa vem de genéricos e vale para o núcleo e para o topo. O valor padrão de cada um está em `src/simulation/modular/platform.yaml`, que é a fonte do mapa, e o `riscv-tools generate-memory-map` o leva ao pacote `modular_map_pkg.vhd` que o topo usa, ao cabeçalho `memory_map.h` do runtime, ao arquivo de specs do ligador e ao script de ligação da BOOT_MEMORY (`make generate`, e `make generate-check` confere no CI). Os valores são os da simulação do ACT4. O pacote traz também os `HAS_*` da plataforma, que o topo não repassa como genéricos: o núcleo e o SoC leem a base e as extensões do `config_pkg`. Traz ainda `BOOT_MEMORY_BITS` (12) e `FLASH_STORAGE_BYTES` (1048576). A escolha padrão é a seção `memory` do `platform.yaml` (as duas memórias do núcleo, sem cache), de onde saem `FLASH_ON_BUS`, `RAM_ON_BUS`, `HAS_ICACHE` e `HAS_DCACHE`; `--memory` do `riscv-tools` a troca para uma execução, e cada teste a sobrescreve pelos parâmetros do `tests.json`. As conferências do `riscv-tools check-memory-map` (`checks` do `platform.yaml`) cobrem a cópia manuscrita da base da RAM nos testes e o cabeçalho de plataforma do repositório de teste. `HAS_ZIMOP`, `HAS_ZICOND` e `HAS_SSCOFPMF` vêm do pacote, ligados por `core.extensions` do `platform.yaml`; o último exige `Zihpm` e `Interrupts` em `core.extensions`.
 
 | Região | Início | Fim | Genéricos |
 | :--- | :--- | :--- | :--- |
@@ -98,7 +98,7 @@ Todo tamanho é uma potência de dois, verificada em tempo de elaboração pelo 
 
 | Genérico | Unidade | Padrão |
 | :--- | :--- | :--- |
-| `boot_memory_size_bytes` | bytes | 4096, múltiplo de 1 KiB |
+| `boot_memory_size_bytes` | bytes | 4096, potência de dois de pelo menos 1 KiB |
 | `rom_size_bytes` | bytes | 1048576 (1 MB) |
 | `ram_size_bytes` | bytes | 1048576 (1 MB) |
 | `icache_size_bits` | bits | 4096 (4 kbit) |
@@ -124,20 +124,20 @@ O `src/simulation/modular/config.yaml` leva a plataforma ao `riscv-tools`: o run
 
 ```bash
 ulimit -s unlimited
-riscv-tools --profile rv32im_zicclsm_zicntr_zihpm_zifencei \
+riscv-tools --profile rv32im_zicclsm_zicntr_zihpm_zifencei_zimop_zicond \
   --memory rom=ext,ram=int,icache=on,dcache=off \
   platform sync --prefix Insper-RISC-V \
   --source Insper-RISC-V/src/simulation/modular/config.yaml \
   --output tools/riscv_build/config.generated.yaml
 ```
 
-O comando escreve, no repositório de teste, o `config.generated.yaml` com os genéricos `FLASH_ON_BUS`, `RAM_ON_BUS`, `HAS_ICACHE` e `HAS_DCACHE`, e o texto do `config_pkg` do perfil em `sim.config_pkg`, que a simulação compila no lugar do `config_pkg.vhd` da plataforma (a base e as extensões do perfil não são genéricos do topo). Um arquivo que o estenda e aponte `paths.include_dir` para o diretório de cabeçalhos da plataforma modular (`tools/riscv_build/include-modular` do repositório de teste, com o mapa da seção 4) compila e simula os programas de `c/` e `asm/` com `compile --emit hex` e `sim`.
+O comando escreve, no repositório de teste, o `config.generated.yaml` com os genéricos `ROM_EXTERNAL`, `RAM_EXTERNAL`, `HAS_ICACHE`, `HAS_DCACHE`, `ICACHE_SIZE_BITS` e `DCACHE_SIZE_BITS`, e o texto do `config_pkg` do perfil em `sim.config_pkg`, que a simulação compila no lugar do `config_pkg.vhd` da plataforma (a base e as extensões do perfil não são genéricos do topo). Um arquivo que o estenda e aponte `paths.include_dir` para o diretório de cabeçalhos da plataforma modular (`tools/riscv_build/include-modular` do repositório de teste, com o mapa da seção 4) compila e simula os programas de `c/` e `asm/` com `compile --emit hex` e `sim`.
 
 | Item | Comportamento na plataforma modular |
 | :--- | :--- |
 | BOOT_MEMORY | Zera o cabeçalho da saída padrão, `tohost` e `fromhost` e salta para a ROM; não executa `fence.i`, porque a simulação parte de caches vazias |
 | Saída padrão | Buffer linear de 1 KiB no topo da RAM |
-| UART e display | Sem periférico ligado: os programas `uart-echo`, `uart-tx` e `uart-errors` não se aplicam |
+| Display | Sem periférico ligado; o temporizador, as chaves, os botões e as duas UART estão ligados |
 | Testbench | Vigia o barramento da RAM do núcleo e o barramento externo ao mesmo tempo, detecta a escrita de `tohost` e, nos testes com `golden.json`, confere a RAM reconstruída das escritas |
 | Tempo limite | 2000000 ciclos do núcleo |
 
@@ -159,7 +159,7 @@ O comando escreve, no repositório de teste, o `config.generated.yaml` com os ge
 | `ModularBridgeCaches` | via porta, cache de instruções | via porta, cache de dados |
 | `ModularInterrupts` | do núcleo, com `HAS_ZICSR` do `config_pkg` e CLINT na janela de periféricos | do núcleo |
 
-As entradas que estendem `ModularIntegrated` (`extends` no `tests.json`) herdam a lista de fontes e trocam só os parâmetros. `make check-tops` elabora o topo e `make check-generics` confere que o topo declara todo `HAS_*` do pacote gerado.
+As entradas que estendem `ModularIntegrated` (`extends` no `tests.json`) herdam a lista de fontes e trocam só os parâmetros. `make check-tops` elabora o topo e `make check-generics` confere que o topo declara os `HAS_*` do pacote gerado que não são de ISA (as caches).
 
 O `ModularInterrupts` roda o modelo `integrated` com `HAS_ZICSR` ligado no `config_pkg` e a imagem `rom_irq_program.hex`: o programa escreve o maior valor no `mtimecmp`, lê o `mip` (MTIP baixo), arma o `mtimecmp` poucos ticks à frente do `mtime` e espera o bit MTIP do `mip`. O `mtimecmp` do CLINT é limpo de forma síncrona e o gerador de clock para os clocks durante o reset, então o programa o escreve antes de ler o `mip`.
 

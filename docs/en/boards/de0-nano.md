@@ -40,12 +40,12 @@ The estimator runs in `board generate` and in `check-memory-map` and writes `cap
 
 | Resource | Estimated | Quartus fit | Capacity |
 | :--- | ---: | ---: | ---: |
-| Logic elements | 7,465 | 8,992 | 22,320 |
+| Logic elements | 9,320 | 8,992 | 22,320 |
 | RAM blocks | 35 | 316,096 bits | 66 blocks, 608,256 bits |
 | PLLs | 1 | 1 | 4 |
-| Pins | | 49 | 154 |
+| Pins | | 49 | 153 |
 
-The estimate is 17 % below the fit, because the fit over synthesis ratio of the Cyclone IV E table is inverted for the LE unit. The full profile of the DE0-CV on this board is refused with error V11: it needs 240 RAM blocks, and the board has 66.
+The estimate is 4 % above the fit. The full profile of the DE0-CV on this board is refused with error V11: it needs 240 RAM blocks, and the board has 66.
 
 ## 5. Timing
 

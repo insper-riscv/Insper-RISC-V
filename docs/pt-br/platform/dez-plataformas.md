@@ -57,11 +57,11 @@ Cada periférico ocupa uma janela da região a partir de `0x80000000`, de base e
 
 | Periférico | Bloco | Pino da placa | Índice | Base | Plataformas |
 | :--- | :--- | :--- | ---: | :--- | :--- |
-| `SWITCHES` | GPIO de 10 pinos | `SW` | 1 | `0x90000000` | 5 a 8 |
-| `KEYS` | GPIO de 4 pinos | `KEY` | 2 | `0xA0000000` | 5 a 8 |
-| `UART` pelos pinos | `UART/serial` | dois pinos, TX e RX | 3 | `0xB0000000` | 10 |
-| `UART` pelo JTAG | `UART/jtag` | cabo JTAG | 4 | `0xC0000000` | 9 |
-| `DISPLAY` | display | `HEX0` a `HEX5` | 5 | `0xD0000000` | 5 a 8 |
+| `SWITCHES` | GPIO de 10 pinos | `SW` | 0 | `0x90000000` | 5 a 8 |
+| `KEYS` | GPIO de 4 pinos | `KEY` | 1 | `0xA0000000` | 5 a 8 |
+| `UART` pelos pinos | `UART/serial` | dois pinos, TX e RX | 0 | `0xB0000000` | 10 |
+| `UART` pelo JTAG | `UART/jtag` | cabo JTAG | 0 | `0xC0000000` | 9 |
+| `DISPLAY` | display | `HEX0` a `HEX5` | 2 | `0xD0000000` | 5 a 8 |
 
 Nas plataformas de teste a janela de periféricos não tem dispositivo: uma leitura responde zero e uma escrita não tem efeito. Os GPIO leem os pinos sincronizados na palavra 9 da janela (deslocamento `0x24`), com os pinos como entrada depois do reset.
 
@@ -77,7 +77,7 @@ Nas plataformas de teste a janela de periféricos não tem dispositivo: uma leit
 ```bash
 ulimit -s unlimited
 riscv-tools --root . generate-memory-map --platform src/cyclone-v/fpga-external/platform.yaml
-riscv-tools --profile rv32im_zicclsm_zicntr_zihpm_zifencei \
+riscv-tools --profile rv32im_zicclsm_zicntr_zihpm_zifencei_zimop_zicond \
   --config src/cyclone-v/fpga-external/config.yaml compile --emit hex ...
 ```
 
@@ -94,7 +94,7 @@ O `--memory` do `riscv-tools` troca a combinação de memórias para uma execuç
 | `PlatformFpgaUartPinsUart` | O programa envia `0x55` pelo TX, o teste fecha a linha no RX e o programa recebe o byte com `RX_VALID` |
 | `PlatformFpgaUartJtagUart` | O hospedeiro lê o `H` que o programa envia pelo Virtual JTAG, entrega um byte e lê o eco somado de 1 |
 
-`make check-tops` elabora o topo de cada uma, `make check-generics` confere que o topo declara todo `HAS_*` do pacote e `make sources-check` confere as listas de fontes geradas.
+`make check-tops` elabora o topo de cada uma, `make check-generics` confere que o topo declara os `HAS_*` do pacote que não são de ISA (as caches) e `make sources-check` confere as listas de fontes geradas.
 
 ---
 

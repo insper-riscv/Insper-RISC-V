@@ -24,7 +24,7 @@ The `gpio` role is bidirectional and numbers `GPIO_0` from 0 to 35 and `GPIO_1` 
 | `gpio` | `GPIO_0[35:0]`, `GPIO_1[35:0]` | 72 | 3.5, table 3-7 | 3.3 V |
 | `clock_extra` | `CLOCK2_50`, `CLOCK3_50`, `CLOCK4_50` | 3 | 3.4, table 3-6 | 3.3 V |
 
-Only in `pins.yaml`, with no role: the PS/2 (`PS2_CLK`, `PS2_DAT`, `PS2_CLK2` and `PS2_DAT2`, section 3.7, table 3-11), the VGA (section 3.6, table 3-10), the SD card (section 3.8, table 3-12) and the `SPI_FLASH_*`, which exist only in the `.qsf` and coincide with `GPIO_0` pins.
+PS/2 (`PS2_CLK`, `PS2_DAT`, `PS2_CLK2` and `PS2_DAT2`, section 3.7, table 3-11) is the `ps2` role and the SD card (section 3.8, table 3-12) is the `sd` role, both in `buses`; VGA (section 3.6, table 3-10) is the `io.video` role. Only the `SPI_FLASH_*` stay in `pins.yaml` with no role; they exist only in the `.qsf` and coincide with `GPIO_0` pins.
 
 ---
 

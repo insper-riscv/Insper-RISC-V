@@ -28,7 +28,7 @@ Os tamanhos e as bases vêm do `platform.yaml`, e o padrão da placa divide o ch
 | BOOT_MEMORY | `0x00000000` | 4 KiB | Busca e leitura, direto, sem cache |
 | FLASH | `0x00001000` | até `0x02000000` (32 MiB menos 4 KiB) | Busca e leitura pelas caches, somente leitura para o núcleo |
 | RAM | `0x40000000` | 32 MiB | Busca, leitura e escrita pelas caches |
-| Periféricos | `0x80000000` | janelas de 256 MB | Leitura e escrita, sem cache |
+| Periféricos | `0x80000000` | uma janela por periférico, do tamanho do `platform.yaml` | Leitura e escrita, sem cache |
 
 No chip, a FLASH ocupa o começo com o endereço do SoC, sem subtração, e a RAM começa logo depois do fim da FLASH. Com 32 MiB e 32 MiB, o bit 25 do endereço de byte escolhe a metade do chip (0 na FLASH, 1 na RAM). Os 4 KB do topo da RAM guardam as palavras que o hospedeiro escreve por trás das caches (`tohost`, `fromhost` e o buffer de `stdout`). A cache de dados as ignora: um load vai à memória como palavra, sem trazer linha, e um store só é repassado.
 
@@ -42,7 +42,7 @@ As duas regiões usam `on_bus: true`, isto é, a CPU as alcança pelo barramento
 4. **Janela de leitura.** O roteador atende a leitura da FLASH até o fim dela (`FLASH_END` do pacote de mapa), e acima disso devolve zero. A janela vem do mapa, e não de um valor fixo.
 5. **Reinício.** A memória de boot executa `fence.i` antes de ler a FLASH. A instrução invalida a cache de instruções e a de dados, então a conferência das bancas e o programa novo que o hospedeiro gravou não encontram linhas do anterior. A FLASH tem duas bancas, e a memória de boot salta para a de maior versão cujo cabeçalho e CRC-32 conferem ([contrato de entrada](contrato-de-entrada.md), seção 6.6); sem banca válida o núcleo espera no laço de reinício.
 6. **Hospedeiro.** Só o JTAG escreve a FLASH: o hospedeiro usa a porta de depuração da SDRAM (instância 3 do Virtual JTAG), que é um mestre do árbitro do controlador. A plataforma não tem controlador de FLASH, nem a linha 6 do PLIC.
-7. **Trap.** O `LEDR1` do topo acende quando o núcleo pulsa `o_trap_take` e fica aceso até o próximo reset, inclusive o do botão `KEY4` (`FPGA_RESET_N`), que reinicia só o núcleo e não o controlador da SDRAM, então o conteúdo da FLASH sobrevive.
+7. **Trap.** O topo gerado não sinaliza trap em LED; o `LEDR0` indica falha do display. O botão `KEY4` (`FPGA_RESET_N`) reinicia só o núcleo e não o controlador da SDRAM, então o conteúdo da FLASH sobrevive.
 
 ## 4. Tamanhos e latências
 

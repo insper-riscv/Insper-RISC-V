@@ -6,10 +6,12 @@ Os dois scripts rodam da raiz do repositório.
 
 ```bash
 # 1. Gerar os KPIs da versão atual
-python3 scripts/kpi_report.py --output docs/current_2026_1.json
+uv run --no-project python scripts/kpi_report.py \
+  --quartus-dir src/simulation/internal-mem/quartus \
+  --output docs/current_2026_1.json
 
 # 2. Comparar com o baseline do grupo anterior
-python3 scripts/compare_kpis.py \
+uv run --no-project python scripts/compare_kpis.py \
   --baseline docs/baseline_2025_2.json \
   --current  docs/current_2026_1.json
 ```
@@ -28,7 +30,7 @@ python3 scripts/compare_kpis.py \
 | :--- | :--- |
 | `docs/baseline_2025_2.json` | Foto do grupo anterior, que não se edita |
 | `docs/current_2026_1.json` | Gerado pelo `kpi_report.py` |
-| `scripts/kpi_pipeline.json` | Descrição do pipeline de KPIs |
+| `scripts/kpi_pipeline.json` | Exemplo de relatório no formato do `kpi_report.py` |
 
 ---
 

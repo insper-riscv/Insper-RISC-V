@@ -19,8 +19,8 @@ The firmware starts executing at the `boot.entry` address of `platform.yaml`, wi
 | Item | State at entry |
 | :--- | :--- |
 | Program counter | `boot.entry`; on `de0-cv`, the start of the program of the chosen bank (section 6.6) |
-| Interrupts | Off, because the BOOT_MEMORY writes no CSR and the reset value of `mstatus`, `mie` and `mip` holds |
-| CSRs | All at their reset value |
+| Interrupts | Off; with Zicsr the BOOT zeroes `mstatus`, `mie` and `mip` |
+| CSRs | Zeroed by the extension fragments, with `mtvec` at `rv32_boot_trap` |
 | Instruction cache | Free of lines from the previous program, through the `fence.i` executed before the jump |
 | Shared words at the top of the RAM (`stdout`, `tohost` and `fromhost`) | Zeroed |
 | Rest of the RAM | Undefined |
@@ -66,15 +66,15 @@ There are two jump policies, depending on whether the platform has banks in the 
 | Mechanism | Platforms | Who keeps the core out of the FLASH during the write |
 | :--- | :--- | :--- |
 | FLASH loader | Internal two-port FLASH, rewritten over JTAG ([internal-mem](internal-mem.md)) | The hardware: the halt output of the loader holds the core in reset |
-| Write with the core parked | FLASH chip behind the caches, written through the Quartus in-system memory ([de0-cv](de0-cv.md)) | The protocol: the core waits in `rv32_wait_restart`, in the BOOT_MEMORY, and leaves only when the host writes `fromhost` |
+| Write with the core parked | FLASH chip behind the caches, written through the debug port of the SDRAM ([de0-cv](de0-cv.md)) | The protocol: the core waits in `rv32_wait_restart`, in the BOOT_MEMORY, and leaves only when the host writes `fromhost` |
 
 ### 6.1. Cold start
 
-1. The FPGA is programmed with the `.sof`, which already carries the BOOT_MEMORY and the initial image of the FLASH.
+1. The FPGA is programmed with the `.sof`, which already carries the BOOT_MEMORY and, where the FLASH is internal, its initial image.
 2. When the PLL locks, the core reset is released. The core reset combines the unlocked PLL, the board button and, where there is a loader, its halt output.
 3. The loader leaves reset with the halt off, so the core is not held.
 4. The core fetches address `0x0`, runs `_reset`, zeroes `fromhost`, `tohost` and the `stdout` header, runs the `fence.i` of the Zifencei fragment, when the core has the extension, and jumps to `boot.entry`.
-5. What the core finds at `boot.entry` is the initial image of the `.sof`. On `internal-mem` it is a test program. On `de0-cv` the initial FLASH has no valid image header, so the BOOT_MEMORY jumps to no bank and parks the core in `rv32_wait_restart` until the host writes an image.
+5. What the core finds at `boot.entry` is the initial image of the `.sof`. On `internal-mem` it is a test program. On `de0-cv` the FLASH is a window of the SDRAM, with no valid image header after programming, so the BOOT_MEMORY jumps to no bank and parks the core in `rv32_wait_restart` until the host writes an image.
 
 On platforms without banks no step of the cold start checks the FLASH before the jump. On `de0-cv` step 4 includes the choice of the bank.
 
@@ -92,7 +92,7 @@ The host does not write `fromhost` on this path. The restart comes from releasin
 ### 6.3. Test change with the core parked
 
 1. The host zeroes `tohost` through the SDRAM debug port.
-2. It writes the FLASH image through the Quartus in-system memory. The core is in the `rv32_wait_restart` loop, which sits in the BOOT_MEMORY, uncached, so it executes nothing from the FLASH being rewritten.
+2. It writes the FLASH image through the debug port of the SDRAM. The core is in the `rv32_wait_restart` loop, which sits in the BOOT_MEMORY, uncached, so it executes nothing from the FLASH being rewritten.
 3. It writes a nonzero value to `fromhost`.
 4. The loop reads `fromhost`, exits and jumps to `_reset`, which zeroes the shared words, runs the `fence.i` of the Zifencei fragment to drop the lines of the previous program and jumps to `boot.entry`, or, on `de0-cv`, to the bank that section 6.6 chooses.
 
@@ -134,7 +134,7 @@ A bank is valid when the magic matches, the header CRC matches, the size is a no
 
 The jump hands the firmware the state of section 2, with `a0` and `a1` at `0`, and the address is the start of the program of the bank, `base + 0x100`. The update writes the header last, so a bank interrupted in the middle of the write is never valid, and the CRC-32 of the payload also refuses a bank corrupted after it was written.
 
-The check is a bitwise CRC-32, with no table and no stack, one 32-bit word at a time, with the 32 bit steps unrolled in sequence (the BOOT_MEMORY only fetches instructions, so there is no table to read). The BOOT_MEMORY executes about 166 instructions per word of the payload, with a single taken branch per word, which is about 5.4 million cycles for a full 128 KiB bank (0.07 s at the `pll.core_clock_hz` clock of platform.yaml), and the whole code, together with `_reset` and `rv32_wait_restart`, is 940 bytes of instructions that end at address `0x480` of the 4 KiB. It uses only the registers of RV32E, and `sp`, `gp` and `tp` are scratch because the `_start` of the program sets them.
+The check is a bitwise CRC-32, with no table and no stack, one 32-bit word at a time, with the 32 bit steps unrolled in sequence (the BOOT_MEMORY only fetches instructions, so there is no table to read). The BOOT_MEMORY executes about 166 instructions per word of the payload, with a single taken branch per word, which is about 700 million cycles for a 16 MiB payload (about 9 s at the `clocks.core.mhz` clock of `platform.yaml`), and the whole code, together with `_reset` and `rv32_wait_restart`, ends at address `0x73C` of the 4 KiB. It uses only the registers of RV32E, and `sp`, `gp` and `tp` are scratch because the `_start` of the program sets them.
 
 ## 7. Restart by the test environment
 
@@ -146,7 +146,7 @@ The same state and register contract holds on every platform, and only the value
 
 | Platform | `boot.entry` | Firmware region |
 | :--- | :--- | :--- |
-| [de0-cv](de0-cv.md) | `0x1000` | FLASH, 252 KiB |
+| [de0-cv](de0-cv.md) | `0x1000` | FLASH, 32 MiB minus 4 KiB |
 | [internal-mem](internal-mem.md) | `0x1000` | FLASH, 28 KiB |
 | [modular](modular.md) | `0x1000` | According to the chosen memory model |
 

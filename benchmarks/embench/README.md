@@ -11,7 +11,7 @@ Veja [as evidências de validação e os limites testados](VALIDATION.md) para a
 execução completa de 209 medições no Actions e as verificações independentes do adaptador.
 O [experimento manual em FPGA](HARDWARE.md) separado registra 57 execuções físicas aprovadas,
 uma verificação independente de clock e os relatórios novos do Quartus.
-O workflow atual de PR usa **somente simulação** em runners hospedados do GitHub.
+O workflow `embench` (após o merge em `main` ou manual) usa **somente simulação** em runners hospedados do GitHub.
 Não é necessário provisionar FPGA, Quartus, JTAG nem runner de laboratório.
 Veja [AUTOMATION.md](AUTOMATION.md) para o contrato atual e as métricas.
 As evidências físicas e os harnesses manuais são mantidos como material
@@ -135,7 +135,7 @@ Para este workflow já registrado, a branch de revisão também pode ser executa
 pela CLI do GitHub sem fazer merge de nada em main:
 
 ```sh
-gh workflow run embench.yml --ref embench-ci -f scope=named -f workload=ci -f compare_ref=main
+gh workflow run embench.yml --ref <sua-branch> -f scope=named -f workload=ci -f compare_ref=main
 ```
 
 `all + full` excede o limite de 256 jobs da matriz do GitHub e é rejeitado com uma
@@ -164,12 +164,12 @@ unidades explícitas de contagem e porcentagem.
 
 Todos os jobs usam permissões somente leitura no repositório e nenhuma credencial de implantação.
 Todos os jobs de benchmark executam em máquinas hospedadas do GitHub, sem acesso a placas.
-Este workflow não adiciona comentários em PR, merges nem commits automáticos. As
+O workflow `embench` não faz merges nem commits automáticos; o `embench-comment` publica o resultado em um comentário no PR mesclado. As
 verificações de CI existentes permanecem intactas.
 
 ## 3. Reprodução local
 
-Use a mesma imagem fixada do `.github/workflows/embench.yml`. Monte este
+Use a mesma imagem do `.github/workflows/embench.yml` (`ci-elf:latest`). Monte este
 checkout e um checkout do upstream no commit fixado da suíte. Dentro desse
 contêiner, a partir da raiz deste repositório:
 

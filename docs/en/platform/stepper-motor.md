@@ -10,8 +10,8 @@ The physical UART remains at `0xC0000000` and on its existing GPIO_0 pins. Both 
 
 | Peripheral | Base | Window |
 | :--- | :--- | ---: |
-| Motor GPIO | `0x90000000` | 1 |
-| Physical UART | `0xC0000000` | 4 |
+| Motor GPIO | `0x90000000` | 0 |
+| Physical UART | `0xC0000000` | 1 |
 
 ## 2. Electrical connection
 
@@ -79,8 +79,7 @@ Movement is blocking: for approximately 2.048 s the CPU does not call `scanf` ag
 Build and program the interactive image with:
 
 ```bash
-cd ~/PFE/Stepper-Motor/Tests
-export PATH="$HOME/.local/opt/insper-riscv32-elf/bin:$HOME/.local/opt/insper-spike/bin:$PATH"
+cd Tests
 riscv-tools --config tools/riscv_build/config.stepper-motor.yaml generate-header
 riscv-tools --config tools/riscv_build/config.stepper-motor.yaml compile --emit mif
 riscv-tools --config tools/riscv_build/config.stepper-motor.yaml program build-stepper/real/stepper-uart.mif
@@ -93,8 +92,7 @@ After programming, open the serial adapter at 115200 baud, 8N1. When `READY` app
 The `stepper-motor` simulation checks the forward sequence produced by the self-test on all four top-level pins. For `stepper-uart`, the testbench waits for `READY`, sends `e` through RX, requires `ESQUERDA` on TX and checks the reverse sequence on the four pins. It finishes after the quick self-test instead of spending time simulating all 1024 timed steps. The physical test confirms movement, direction and coil wiring.
 
 ```bash
-cd ~/PFE/Stepper-Motor/Tests
-export PATH="$HOME/.local/opt/insper-riscv32-elf/bin:$HOME/.local/opt/insper-spike/bin:$PATH"
+cd Tests
 riscv-tools --config tools/riscv_build/config.stepper-motor.yaml generate-header
 riscv-tools --config tools/riscv_build/config.stepper-motor.yaml compile --emit mif
 riscv-tools --config tools/riscv_build/config.stepper-motor.yaml program build-stepper/real/stepper-motor.mif

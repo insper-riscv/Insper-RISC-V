@@ -6,6 +6,8 @@
 
 Este documento mede o passo F.P6 da frente de 100 MHz: o controlador da SDRAM e o pino `DRAM_CLK` da `de0-cv` deixam o relógio de 142,857 MHz e passam a 100 MHz, a frequência final do núcleo, e registra o que isso custa na taxa da SDRAM. As referências são o [marco M1](MARCOS.md) (controlador em 142,857 MHz) e a [linha de base](README.md).
 
+Os caminhos `de0-cv.qsf`, `de0-cv_synth.tcl` e `pll/sdram_platform_pll.v` citados aqui são os da árvore medida. O projeto Quartus da `de0-cv` é gerado por `riscv-tools board generate`.
+
 ## 2. Condições da medição
 
 | Item | Valor |

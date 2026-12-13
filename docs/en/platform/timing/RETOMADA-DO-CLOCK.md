@@ -4,7 +4,7 @@
 
 ## 1. State
 
-The `de0-cv` platform runs the core and the fetch at 76.923077 MHz (1000 MHz divided by 13), with the core phase at 7500 ps, the values of `pll.core_clock_hz` and `pll.core_phase_ps` in `platform.yaml`. The five seeds close the setup in the slow model at 85 °C and the hold in the fast model at 0 °C in every domain, with a worst core slack of +0.562 ns ([FRENTE-F-ONDA2.md](FRENTE-F-ONDA2.md), section 9). The SDRAM controller and `DRAM_CLK` close at 100 MHz with more than +1.1 ns. The 100 MHz are missing in the loop of stage EX.
+The `de0-cv` platform runs the core and the fetch at 76.923077 MHz (1000 MHz divided by 13), with the core phase at 7500 ps, the values of `clocks.core.mhz` and `clocks.core.phase_ps` in `platform.yaml`. The five seeds close the setup in the slow model at 85 °C and the hold in the fast model at 0 °C in every domain, with a worst core slack of +0.562 ns ([FRENTE-F-ONDA2.md](FRENTE-F-ONDA2.md), section 9). The SDRAM controller and `DRAM_CLK` close at 100 MHz with more than +1.1 ns. The 100 MHz are missing in the loop of stage EX.
 
 | Frequency | Core, worst of 5 seeds | Note |
 | :--- | ---: | :--- |
@@ -53,7 +53,7 @@ The script `run-sementes.sh` copies the repository per seed, changes the frequen
 | # | Criterion | How to check |
 | :--- | :--- | :--- |
 | 1 | The five seeds close the setup in the slow model at 85 °C in every domain (core, fetch, SDRAM, `DRAM_CLK`, JTAG) and the hold in the fast model at 0 °C | `output_files/de0-cv.sta.summary` of each seed, table in `FRENTE-F-ONDA2.md` |
-| 2 | `platform.yaml` has `pll.core_clock_hz: 100000000`, the phase that closed and a matching `interrupts.clock_hz`; `make check-memory-map` passes | `riscv-tools check-memory-map` |
+| 2 | `platform.yaml` has `clocks.core.mhz: 100`, the phase that closed and a matching `interrupts.clock_hz`; `make check-memory-map` passes | `riscv-tools check-memory-map` |
 | 3 | Every board program passes and the ACT4 ELFs of the full profile pass, on the board | `tools/board/board_run.py run` and `certify-board` |
 | 4 | `make test` and `make formal` of the Core, the `icache` proof and the platform tests pass | CI of the repositories |
 | 5 | The base CPI of the Tests programs is recorded before and after | [CPI-BASE.md](CPI-BASE.md) |

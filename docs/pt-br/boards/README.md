@@ -11,7 +11,7 @@ As placas são dados: um pacote por placa, uma família por dispositivo e um cat
 | [arquitetura.md](arquitetura.md) | Camadas, regiões e backends, contratos K1 a K9, matriz região, backend e placa, orçamento de RAM |
 | [formato.md](formato.md) | Campos do `board.yaml` e do `pins.yaml` |
 | [familias.md](familias.md) | Campos e valores das famílias de dispositivos |
-| [plataforma-e-placa.md](plataforma-e-placa.md) | Campos do `platform.yaml` que ligam a placa, catálogo de chips e regras V1 a V19 |
+| [plataforma-e-placa.md](plataforma-e-placa.md) | Campos do `platform.yaml` que ligam a placa, catálogo de chips e regras V1 a V29 |
 | [geracao.md](geracao.md) | O que o Tools gera, o topo gerado, o PLL e o `.sdc`, compilar e programar |
 | [identificacao-jtag.md](identificacao-jtag.md) | Como o Tools acha, escolhe e trava a placa |
 | [cabimento.md](cabimento.md) | Estimador, política de cabimento e confirmação pelo ajuste |

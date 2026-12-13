@@ -117,7 +117,7 @@ O validador compara o que a plataforma exige com o que a placa oferece e roda no
 riscv-tools --root . check-memory-map --platform src/<família>/<placa>/platform.yaml
 ```
 
-Cada diferença é um erro (`E`) ou um aviso (`W`) com um código de V1 a V19, listados em [../boards/plataforma-e-placa.md](../boards/plataforma-e-placa.md). Os erros mais comuns numa placa nova são os seguintes.
+Cada diferença é um erro (`E`) ou um aviso (`W`) com um código de V1 a V29, listados em [../boards/plataforma-e-placa.md](../boards/plataforma-e-placa.md). Os erros mais comuns numa placa nova são os seguintes.
 
 | Regra | Causa típica | Correção |
 | :--- | :--- | :--- |
