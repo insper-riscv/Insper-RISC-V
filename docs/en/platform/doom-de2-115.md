@@ -48,6 +48,8 @@ The Quartus project needs `riscv-tools` 1.54.1 or newer, which connects the `VGA
 riscv-tools --root . --config src/cyclone-iv-e/doom-de2-115/config.yaml program --compile-only --seed 6
 ```
 
+`riscv-tools board generate` copies the `boot_memory_init.mif` and the `init.mif` of the platform folder into the project, and without them the BOOT_MEMORY comes out zeroed in the `.sof` and the core does not start.
+
 The `.sof` comes out as `build/doom-de2-115-de2-115/output_files/doom_de2_115_de2_115.sof`. `doom_de2_115_de2_115.sta.summary`, in the same folder, lists the slack of each clock, and all of them must be positive.
 
 | Step | Operation |

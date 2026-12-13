@@ -33,6 +33,9 @@ ROOT = Path(__file__).resolve().parents[2]
 PLATFORMS = {
     "src/cyclone-v/de0-cv": "src/cyclone-v/de0-cv/boot_memory_init.mif",
     "src/cyclone-v/doom": "src/cyclone-v/doom/boot_memory_init.mif",
+    "src/cyclone-iv-e/doom-de2-115": (
+        "src/cyclone-iv-e/doom-de2-115/boot_memory_init.mif"
+    ),
     "src/cyclone-v/external-data": (
         "src/cyclone-v/external-data/boot_memory_init.mif"
     ),

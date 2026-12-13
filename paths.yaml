@@ -53,7 +53,7 @@ references:
   - {name: doom-de2-115 boot memory linker script, file: src/cyclone-iv-e/doom-de2-115/config.yaml, yaml: paths.boot_memory_linker_script, base: .}
   - {name: doom-de2-115 toolchain specs, file: src/cyclone-iv-e/doom-de2-115/config.yaml, yaml: toolchain.specs, base: .}
   - {name: doom-de2-115 Spike stand-in, file: src/cyclone-iv-e/doom-de2-115/config.yaml, yaml: emulator.sources, base: .}
-  - {name: doom-de2-115 platform files, paths: [src/cyclone-iv-e/doom-de2-115/runtime/memory_map.h, src/cyclone-iv-e/doom-de2-115/runtime/boot_config.h, src/cyclone-iv-e/doom-de2-115/runtime/rv32im-fpga.specs, src/cyclone-iv-e/doom-de2-115/doom_de2_115_map_pkg.vhd, src/cyclone-iv-e/doom-de2-115/config_pkg.vhd, docs/pt-br/platform/doom-de2-115.md, docs/en/platform/doom-de2-115.md]}
+  - {name: doom-de2-115 platform files, paths: [src/cyclone-iv-e/doom-de2-115/runtime/memory_map.h, src/cyclone-iv-e/doom-de2-115/runtime/boot_config.h, src/cyclone-iv-e/doom-de2-115/runtime/rv32im-fpga.specs, src/cyclone-iv-e/doom-de2-115/doom_de2_115_map_pkg.vhd, src/cyclone-iv-e/doom-de2-115/config_pkg.vhd, src/cyclone-iv-e/doom-de2-115/boot_memory_init.mif, src/cyclone-iv-e/doom-de2-115/init.mif, docs/pt-br/platform/doom-de2-115.md, docs/en/platform/doom-de2-115.md]}
   - {name: external-data sim sources, file: src/cyclone-v/external-data/config.yaml, yaml: sim.vhdl_sources, base: .}
   - {name: external-data sim python_path, file: src/cyclone-v/external-data/config.yaml, yaml: sim.python_path, base: .}
   - {name: external-data runtime sources, file: src/cyclone-v/external-data/config.yaml, yaml: paths.sources, base: .}

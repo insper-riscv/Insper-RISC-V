@@ -48,6 +48,8 @@ O projeto do Quartus exige o `riscv-tools` 1.54.1 ou mais novo, que liga o `VGA_
 riscv-tools --root . --config src/cyclone-iv-e/doom-de2-115/config.yaml program --compile-only --seed 6
 ```
 
+O `riscv-tools board generate` copia o `boot_memory_init.mif` e o `init.mif` da pasta da plataforma para o projeto, e sem eles a BOOT_MEMORY sai zerada no `.sof` e o núcleo não inicia.
+
 O `.sof` sai em `build/doom-de2-115-de2-115/output_files/doom_de2_115_de2_115.sof`. O `doom_de2_115_de2_115.sta.summary`, na mesma pasta, lista a folga de cada relógio, e todas precisam ser positivas.
 
 | Passo | Operação |
