@@ -38,10 +38,12 @@ A numeração dos capítulos é a do manual sem a Introdução, a mesma que a do
 | :--- | :--- | :--- |
 | cocotb `X` | Entrada `X` de `tests/python/tests.json` do Core | `make test TEST=X` no Core |
 | formal `arquivo` | `formal/<arquivo>.sv` do Core, com os mutantes que a prova rejeita | `make formal` no Core |
-| programa `P` | `asm/P`, `asm-sdram/P` ou `asm-hpm-reduced/P` do repositório Tests | `riscv-tools` do Tests, em simulação e na placa |
+| programa `P` | `asm/P`, `asm-sdram/P`, `asm-hpm-reduced/P` ou `c-sdram/P` do repositório Tests | `riscv-tools` do Tests, em simulação e na placa |
 | ACT4 `pasta` | Pasta de testes do ACT4 (`riscv-arch-test`) executada pelo repositório Certification, no perfil mínimo da extensão | Fluxo `certify` da Certification |
 
-O ACT4 cobre toda a pasta citada, e a contagem entre parênteses é o número de testes da pasta no ACT4 fixado em `vendor/riscv-arch-test`.
+A prova `counter64_props` e os mutantes `wrap_without_hi` e `wrap_on_lo_write` são do repositório Common-Components, onde o `make formal` os roda.
+
+O ACT4 cobre toda a pasta citada, e a contagem entre parênteses é o número de testes da pasta no ACT4 da imagem `ci-act4` na data do relatório.
 
 ## 3. Capítulo 1: RV32I
 
@@ -77,7 +79,7 @@ O ACT4 cobre toda a pasta citada, e a contagem entre parênteses é o número de
 | :--- | :--- | :--- | :--- |
 | I12 | `LB`, `LBU`, `LH`, `LHU`, `LW`, `SB`, `SH` e `SW` com extensão de sinal ou de zero | Conforme | cocotb `ExtenderRAM` e `StoreManager`, programas `load-byte-signed`, `load-byte-unsigned`, `load-halfword-signed`, `load-halfword-unsigned`, `load-word`, `store-byte-roundtrip`, `store-halfword-roundtrip`, `store-word-roundtrip`, `section6-loadstore` |
 | I13 | Um load ou store alinhado nunca gera exceção de desalinhamento | Conforme | formal `trap_unit_props` (os acessos alinhados nunca geram as causas 4 e 6, por indução) |
-| I14 | Um acesso desalinhado pode ser executado, emulado ou gerar trap, conforme o EEI | Escolha do EEI | Com `has_zicclsm` o Core executa o acesso em duas etapas na memória principal e gera as causas 4 e 6 (com `mtval` igual ao endereço) fora dela. Sem Zicclsm todo acesso desalinhado gera trap. cocotb `MisalignedUnit`, `CoreMisaligned`, `CoreMisalignedHalf`, `TrapUnit`, `TrapUnitNoZicclsm`, `TrapUnitExtFlash`, `TrapUnitExtRom`, formal `trap_unit_props` (os quatro mapas), programas `misaligned-crossing`, `trap-misaligned-ldst` e `misaligned-cache-lines`, ACT4 `rv32i/Zicclsm` (13) |
+| I14 | Um acesso desalinhado pode ser executado, emulado ou gerar trap, conforme o EEI | Escolha do EEI | Com `HAS_ZICCLSM` o Core executa o acesso em duas etapas na memória principal e gera as causas 4 e 6 (com `mtval` igual ao endereço) fora dela. Sem Zicclsm todo acesso desalinhado gera trap. cocotb `MisalignedUnit`, `CoreMisaligned`, `CoreMisalignedHalf`, `TrapUnit`, `TrapUnitNoZicclsm`, `TrapUnitExtFlash`, `TrapUnitExtRom`, formal `trap_unit_props` (os quatro mapas), programas `misaligned-crossing`, `trap-misaligned-ldst` e `misaligned-cache-lines`, ACT4 `rv32i/Zicclsm` (13) |
 | I15 | Um acesso desalinhado não precisa ser atômico | Conforme | O Core o faz em dois acessos de palavra no estágio MEM, sem garantia de atomicidade. Programa `misaligned-crossing` |
 | I16 | Um load com `rd = x0` ainda gera as exceções e os efeitos colaterais do acesso | Conforme | Programa `conformance-decode` (`lw x0` em endereço ímpar gera a causa 4 com `mtval` igual ao endereço efetivo) e programa `trap-mem-squash` |
 
@@ -105,7 +107,7 @@ O ACT4 cobre toda a pasta citada, e a contagem entre parênteses é o número de
 | :--- | :--- | :--- | :--- |
 | E1 | A RV32E tem 16 registradores de uso geral, `x0` a `x15`, com `x0` em zero | Conforme | cocotb `CoreRv32e`, ACT4 `rv32e/E` |
 | E2 | As codificações que usam `x16` a `x31` em `rd`, `rs1` ou `rs2` são reservadas | Escolha do EEI | O Core gera instrução ilegal (causa 2) sem escrever o destino. cocotb `CoreRv32e` e `CoreIllegalInstruction` |
-| E3 | Fora o banco de registradores, a RV32E é idêntica à RV32I | Conforme | O pipeline e o adiantamento não mudam com `has_e`. ACT4 `rv32e/E`, `rv32e/M` e `rv32e/Zmmul` |
+| E3 | Fora o banco de registradores, a RV32E é idêntica à RV32I | Conforme | O pipeline e o adiantamento não mudam com `IS_E`. ACT4 `rv32e/E`, `rv32e/M` e `rv32e/Zmmul` |
 | E4 | `misa` indica a extensão `E` no lugar da `I` | Conforme | cocotb `CsrFileRveNoM` |
 | E5 | A RV32E combina com as extensões M e Zmmul | Conforme | ACT4 `rv32e/M` e `rv32e/Zmmul`, cocotb `CoreRv32e` |
 

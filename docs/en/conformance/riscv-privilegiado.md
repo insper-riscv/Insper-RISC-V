@@ -43,8 +43,10 @@ The section numbering is the one of the privileged volume. Each requirement has 
 | :--- | :--- | :--- |
 | cocotb `X` | Entry `X` of `tests/python/tests.json` of the Core (or of Peripherals, on the CLINT rows) | `make test TEST=X` in the repository |
 | formal `file` or `proof` | `formal/<file>.sv` of the Core, with the mutants the proof rejects; the label `csri_safety` and the like are the proofs of `formal/run.sh` | `make formal` in the Core |
-| program `P` | `asm/P` or `asm-irq/P` of the Tests repository | `riscv-tools` of Tests, in simulation and on the board; the `asm-irq/` ones with `tests/python/runner.py irq-programs` |
+| program `P` | `asm/P`, `asm-irq/P` or `asm-plic/P` of the Tests repository | `riscv-tools` of Tests, in simulation and on the board; the `asm-irq/` ones with `tests/python/runner.py irq-programs` |
 | ACT4 `folder` | Test folder of the ACT4 (`riscv-arch-test`) that the Certification repository runs; the ACT4 of this version has no machine-mode tests beyond Zicsr, Zicntr, Zihpm and `I` | `certify` flow of the Certification |
+
+The `counter64_props` proof and the `wrap_without_hi` and `wrap_on_lo_write` mutants belong to the Common-Components repository, where `make formal` runs them.
 
 ## 3. Identification registers
 
@@ -55,7 +57,7 @@ Sections 3.1.1 to 3.1.5 and 3.1.17. The volume demands that all be readable; the
 | D1 | `misa` is readable in any implementation (zero would mean it does not exist) | Conforming | cocotb `CsrFile` (`test_reset_values`), programs `csr-rw-basic` and `priv-csr-priority` |
 | D2 | The `MXL` field is read-only and is 1 on RV32 | Conforming | cocotb `CsrFile`, `CsrFileNoM` and `CsrFileRveNoM`, formal `csr_file_props`, program `priv-csr-priority` |
 | D3 | The `Extensions` field announces the base (`I` or `E`) and the `M` extension; `E` reads as the complement of `I` | Conforming | cocotb `CsrFile`, `CsrFileNoM`, `CsrFileRveNoM`, formal `csr_file_props`, program `priv-csr-priority` |
-| D4 | If the environment accepts both `I` and `E`, `I` is selected at reset | EEI choice | Each profile has a single base, chosen at elaboration (`base_e`); the `misa` of the RV32E profile announces only `E`. cocotb `CsrFileRveNoM` |
+| D4 | If the environment accepts both `I` and `E`, `I` is selected at reset | EEI choice | Each profile has a single base, chosen at elaboration (`IS_E` of `config_pkg`); the `misa` of the RV32E profile announces only `E`. cocotb `CsrFileRveNoM` |
 | D5 | Reserved bits and the bits of extensions the hart lacks (`A`, `C`, `F`, `D`, `S`, `U`, `H`, `V`, `B`) read zero | Conforming | cocotb `CsrFile` (`test_field_masks`), formal `csr_file_props` |
 | D6 | `misa` is WARL: a write the hart does not accept leaves the value unchanged | Conforming | The Core does not let an extension be turned off: the write is ignored and raises no exception. cocotb `CsrFile`, program `csr-rw-basic` |
 | D7 | `Zmmul` without `M` does not set the `M` bit; the `M` bit means all `M` instructions are present | Conforming | cocotb `CsrFileNoM`, ACT4 `rv32i/Zmmul` (4) |
@@ -96,13 +98,13 @@ Section 3.1.7.
 | V3 | In vectored mode (`MODE` = 1) the exception goes to `BASE` and the interrupt to `BASE + 4 x cause` | Conforming | cocotb `CoreIrqVectored`, formal `stage_ex_irq_props`, programs `irq-vectored` and `irq-lcofi-priority` |
 | V4 | `MODE` of 2 or more is reserved | EEI choice | Bit 1 reads zero and bit 0 keeps the mode: a write with the reserved mode ends up direct or vectored according to bit 0. cocotb `CsrFileIrq`, program `irq-vectored` |
 | V5 | The vectored mode may need an alignment greater than 4 bytes | EEI choice | In that mode `BASE` is aligned to 64 bytes (bits 5:2 read zero), so `BASE + 4 x cause` is a bit swap. Formal `csri_safety` (mutant `irq_mtvec_unaligned_vector`), program `irq-vectored` |
-| V6 | Without interrupts the vectored mode has no effect | Conforming | Without `has_interrupts` the `MODE` bit reads zero. cocotb `CsrFileNoIrq`, formal `csrio_safety` |
+| V6 | Without interrupts the vectored mode has no effect | Conforming | Without `HAS_INTERRUPTS` the `MODE` bit reads zero. cocotb `CsrFileNoIrq`, formal `csrio_safety` |
 | V7 | The reset value of `mtvec` and the reset and NMI vectors belong to the platform | EEI choice | `mtvec` clears at reset, and the platform reset vector is address 0 of the `BOOT_MEMORY`. cocotb `CsrFile` (`test_reset_values`), `docs/en/platform/boot.md` |
 | V8 | NMI vector (Smrnmi) | Not applicable | The Core implements no NMI |
 
 ## 6. Interrupts: `mip`, `mie` and the entry
 
-Sections 3.1.8, 3.1.9 and Table 16. Interrupt 13 (counter overflow) belongs to Sscofpmf and is turned on by the `has_sscofpmf` generic.
+Sections 3.1.8, 3.1.9 and Table 16. Interrupt 13 (counter overflow) belongs to Sscofpmf and is turned on by the `HAS_SSCOFPMF` constant of `config_pkg`.
 
 | ID | Requirement | Status | Evidence |
 | :--- | :--- | :--- | :--- |
@@ -147,13 +149,13 @@ Section 3.1.15, Tables 16 and 17, and 3.6. The exceptions that depend on modes, 
 | ID | Requirement | Status | Evidence |
 | :--- | :--- | :--- | :--- |
 | X1 | Cause 0 (instruction address misaligned) comes from a taken jump or branch with a misaligned target, with `mepc` at the jump and `mtval` at the target; a branch not taken does not raise it | Conforming | Program `trap-misaligned-jump`, cocotb `CoreMisalignedJump` and `TrapUnit`, formal `trap_unit_props` |
-| X2 | Cause 1 (instruction access fault) for an access that violates a PMA; the manual strongly recommends it be precise | Conforming | With `has_access_faults` (on in the `de0-cv` by `AccessFaults` in `core.extensions`) a fetch outside ROM, RAM and the external window traps with `mtval` equal to the PC. cocotb `TrapUnitAccessFaults`, formal `trap_af_safety` (mutants `af_fetch_below_illegal`, `af_fetch_tval_ea`), program `access-fetch-fault` |
+| X2 | Cause 1 (instruction access fault) for an access that violates a PMA; the manual strongly recommends it be precise | Conforming | With `HAS_ACCESS_FAULTS` (on in the `de0-cv` by `AccessFaults` in `core.extensions`) a fetch outside ROM, RAM and the external window traps with `mtval` equal to the PC. cocotb `TrapUnitAccessFaults`, formal `trap_af_safety` (mutants `af_fetch_below_illegal`, `af_fetch_tval_ea`), program `access-fetch-fault` |
 | X3 | Cause 2 (illegal instruction) covers a reserved or nonexistent encoding, an unsupported `SYSTEM` instruction, a nonexistent CSR and a write to a read-only CSR | Conforming | cocotb `CoreIllegalInstruction`, `CoreTrapPriority`, `ControlUnit`, `CsrDecode`, programs `trap-illegal`, `conformance-decode` and `priv-csr-priority`, formal `trap_unit_props` |
 | X4 | The debug CSRs (`0x7B0` to `0x7BF`) and trigger CSRs (`0x7A0` to `0x7A3`) do not exist outside debug mode and raise an illegal instruction | Conforming | cocotb `CoreTrapPriority` (`dcsr`, `dpc`, `dscratch0`, `dscratch1`, `0x7B4`, `0x7BF`, `tselect`, `tdata1`), program `priv-csr-priority` (debug block) |
 | X5 | The CSRs of modes and extensions the hart lacks (`sstatus`, `satp`, `medeleg`, `mideleg`, `mcounteren`, `menvcfg`, `mseccfg`, `mtinst`, `mtval2`, PMP, `scountovf`) raise an illegal instruction | Conforming | cocotb `CoreTrapPriority`, `CsrFile` (`test_unknown_csr_is_illegal`), `CsrFileZihpm`, formal `csr_file_props` and `csr_hpm_props`, program `trap-illegal` |
 | X6 | Cause 3 (breakpoint) comes from `EBREAK`, with `mepc` at the instruction and no other operation | Conforming | Program `trap-ecall-ebreak`, cocotb `TrapUnit` and `CoreTrapSignal`, formal `trap_unit_props` |
 | X7 | Causes 4 and 6 (misaligned load and store address) are optional, and the hart may execute the access or trap | EEI choice | With Zicclsm the Core executes the misaligned access in main memory and traps outside it (`mtval` is the effective address); without Zicclsm every misaligned access traps. cocotb `TrapUnit`, `TrapUnitNoZicclsm`, `CoreMisaligned`, programs `trap-misaligned-ldst` and `misaligned-crossing`, ACT4 `rv32i/Zicclsm` (13) |
-| X8 | Causes 5 and 7 (load and store access fault) for an access that violates a PMA, such as a write to read-only memory | Conforming | With `has_access_faults` a load outside the map traps with cause 5 and a store outside the map or into the ROM with cause 7, with `mtval` equal to the address, before the misalignment, and without touching the memory. cocotb `TrapUnitAccessFaults`, `RegExMemFaults`, formal `trap_af_safety` (mutants `af_load_uses_write_flag`, `af_store_after_misaligned`, `af_store_fault_cause_load`), programs `access-load-fault` and `access-store-fault` |
+| X8 | Causes 5 and 7 (load and store access fault) for an access that violates a PMA, such as a write to read-only memory | Conforming | With `HAS_ACCESS_FAULTS` a load outside the map traps with cause 5 and a store outside the map or into the ROM with cause 7, with `mtval` equal to the address, before the misalignment, and without touching the memory. cocotb `TrapUnitAccessFaults`, `RegExMemFaults`, formal `trap_af_safety` (mutants `af_fault_before_misaligned`, `af_store_fault_cause_load`), programs `access-load-fault` and `access-store-fault` |
 | X9 | Causes 8 and 9 (`ECALL` from U and S), 10, 12, 13 and 15 (page faults), 14 and 17 | Not applicable | The Core has neither U and S modes nor virtual memory |
 | X10 | Causes 16 (double trap, Smdbltrp), 18 (software check, Zicfilp and Zicfiss) and 19 (hardware error) | Not applicable | The Core has neither these extensions nor hardware error detection |
 | X11 | Cause 11 (environment call from M-mode) comes from `ECALL`, with `mepc` at the instruction and no other operation | Conforming | Program `trap-ecall-ebreak`, cocotb `TrapUnit` and `CoreTrapSignal`, formal `trap_unit_props`, ACT4 `rv32i/I` (39) |
@@ -199,7 +201,7 @@ Sections 3.1.10 to 3.1.12. The Zihpm conformance, row by row, is also in [Core/d
 | C3 | A CSR write takes effect after the instruction completes, and an explicit write beats the increment of the cycle | Conforming | Formal `counter64_props` and `csr_cntr_props`, programs `cntr-write` and `cntr-instret-exact` |
 | C4 | The 29 counters `mhpmcounter3` to `mhpmcounter31` (and the `h` halves) exist as WARL, and a counter fixed at zero is legal | Conforming | The 29 addresses exist, with `hpm_counters` real counters and the others at zero. cocotb `CsrFileZihpm*`, `HpmCounterBank*`, formal `csr_hpm_props`, programs `hpm-full` and `hpm-sweep`, ACT4 `rv32i/Zihpm` (2) |
 | C5 | `mhpmevent3` to `mhpmevent31` are 64-bit WARL selectors, event 0 is none and the meaning of the events belongs to the platform | EEI choice | 4-bit code, with the nine-event table documented in `Core/docs/en/ISA/Zihpm/description.md`. cocotb `HpmCounterBankAll64`, programs `hpm-inhibit-select` and `hpm-branch-count` |
-| C6 | `mhpmeventnh` exists only with Sscofpmf | Conforming | Without `has_sscofpmf` the addresses `0x723` to `0x73F` are nonexistent. cocotb `CsrFileSscofpmfOff`, formal `csrh_safety` |
+| C6 | `mhpmeventnh` exists only with Sscofpmf | Conforming | Without `HAS_SSCOFPMF` the addresses `0x723` to `0x73F` are nonexistent. cocotb `CsrFileSscofpmfOff`, formal `csrh_safety` |
 | C7 | `mcountinhibit` is a 32-bit WARL: `CY` (bit 0), `IR` (bit 2) and `HPMn` inhibit the increment, bit 1 is zero, and accessibility does not change | Conforming | cocotb `CsrFileZicntr`, `CsrFileZihpm*`, formal `csr_cntr_props` and `csr_hpm_props`, programs `hpm-inhibit-select` and `hpm-sweep` |
 | C8 | Without `mcountinhibit` the hart behaves as if it were zero | EEI choice | The register exists with Zicntr or Zihpm, and without both the address is nonexistent. cocotb `CsrFileNoZicntr` |
 | C9 | `mcounteren` exists only with U-mode | Conforming | Without U-mode the access is illegal. cocotb `CoreTrapPriority` |
@@ -208,7 +210,7 @@ Sections 3.1.10 to 3.1.12. The Zihpm conformance, row by row, is also in [Core/d
 
 ### 11.2. Sscofpmf
 
-Chapter 14. The extension is optional and the project implements it for Zihpm, behind the `has_sscofpmf` generic (off by default; the `de0-cv` turns it on with `Sscofpmf` in `core.extensions`). The complete matrix, with 13 rows, is in [Core/docs/en/ISA/Sscofpmf/conformance.md](../../../Core/docs/en/ISA/Sscofpmf/conformance.md).
+Chapter 14. The extension is optional and the project implements it for Zihpm, behind the `HAS_SSCOFPMF` constant of `config_pkg` (off by default; the `de0-cv` turns it on with `Sscofpmf` in `core.extensions`). The complete matrix, with 13 rows, is in [Core/docs/en/ISA/Sscofpmf/conformance.md](../../../Core/docs/en/ISA/Sscofpmf/conformance.md).
 
 | ID | Requirement | Status | Evidence |
 | :--- | :--- | :--- | :--- |
@@ -236,7 +238,7 @@ Section 3.2.1 and the sources of `MSIP`, `MTIP` and `MEIP` of 3.1.9. `mtime`, `m
 
 | ID | Requirement | Status | Evidence |
 | :--- | :--- | :--- | :--- |
-| L1 | `mtime` is a memory-mapped 64-bit read/write register that increments at a constant frequency and wraps | Conforming | CLINT of Peripherals: cocotb `CLINT`, `ClintMtime`, `ClintTick`, proofs `clint_mtime_props` and `clint_props`, program `irq-timer-basic` |
+| L1 | `mtime` is a memory-mapped 64-bit read/write register that increments at a constant frequency and wraps | Conforming | CLINT of Peripherals: cocotb `CLINT`, `ClintTick`, proof `clint_props`, program `irq-timer-basic` |
 | L2 | The platform states the period of the `mtime` tick | Conforming | `interrupts.mtime_hz` of `platform.yaml` generates `MTIME_HZ` and `CLINT_TICK_CYCLES` in the VHDL package and in the runtime header. Tools `test_interrupts`, `docs/en/platform/interrupcoes.md` |
 | L3 | `mtimecmp` is a memory-mapped 64-bit register | Conforming | SiFive layout. cocotb `CLINT`, proof `clint_props` |
 | L4 | The timer interrupt is pending while `mtime >= mtimecmp` (unsigned) and falls when `mtimecmp` becomes greater | Conforming | Proof `clint_props` (the 64-bit comparison and the fall of `MTIP`), programs `irq-timer-basic` and `plic-timer` |
@@ -253,7 +255,7 @@ Sections 3.6 and 3.7.
 | ID | Requirement | Status | Evidence |
 | :--- | :--- | :--- | :--- |
 | A1 | The physical memory attributes (PMA) of each region are fixed at design time and known to software | Conforming | The memory map of `platform.yaml` is the source, and `generate-memory-map` writes it to the VHDL, the linker and the runtime header |
-| A2 | A PMA violation (execution from a region with no fetch, write to read-only memory, access to a region without memory) raises a precise access fault, wherever possible | Conforming | With `has_access_faults`: see X2 and X8. The valid map (BOOT_MEMORY, FLASH and RAM in the core, and what the interconnect serves) comes from `platform.yaml`. On platforms without the `AccessFaults` extra the Core raises no causes 1, 5 and 7 (a platform choice) |
+| A2 | A PMA violation (execution from a region with no fetch, write to read-only memory, access to a region without memory) raises a precise access fault, wherever possible | Conforming | With `HAS_ACCESS_FAULTS`: see X2 and X8. The valid map (BOOT_MEMORY, FLASH and RAM in the core, and what the interconnect serves) comes from `platform.yaml`. On platforms without the `AccessFaults` extra the Core raises no causes 1, 5 and 7 (a platform choice) |
 | A3 | A misaligned access to main memory executes or traps, and execution need not be atomic | Conforming | Zicclsm. Program `misaligned-crossing`, ACT4 `rv32i/Zicclsm` (13) |
 | A4 | The atomicity PMAs (AMO, reservability), coherence and cacheability per region | Not applicable | The Core has neither the A extension nor coherence between harts |
 | A5 | PMP (`pmpcfg`, `pmpaddr`) and Smepmp (`mseccfg`) | Not applicable | The Core implements no PMP; the addresses `0x3A0` to `0x3EF` and `0x747` are illegal. cocotb `CoreTrapPriority` |
@@ -261,7 +263,7 @@ Sections 3.6 and 3.7.
 
 ### 14.1. Access faults
 
-The manual strongly recommends that PMA violations be precise exceptions, "wherever possible". The Core raises them with the `has_access_faults` generic (off by default; the `de0-cv` turns it on with `AccessFaults` in `core.extensions`). The valid map comes from `platform.yaml`: the Core knows the BOOT_MEMORY, the FLASH and the RAM through the `config_pkg`, and every address outside them leaves through the external port. The interconnect answers with `error` when no bus memory and no peripheral window serves the address (the `PERIPH_BASES`, `PERIPH_MASKS` and `PERIPH_SIZES` table of the map package), and the Core raises the load or store access fault through the `i_ext_error` port.
+The manual strongly recommends that PMA violations be precise exceptions, "wherever possible". The Core raises them with the `HAS_ACCESS_FAULTS` constant of `config_pkg` (off by default; the `de0-cv` turns it on with `AccessFaults` in `core.extensions`). The valid map comes from `platform.yaml`: the Core knows the BOOT_MEMORY, the FLASH and the RAM through the `config_pkg`, and every address outside them leaves through the external port. The interconnect answers with `error` when no bus memory and no peripheral window serves the address (the `PERIPH_BASES`, `PERIPH_MASKS` and `PERIPH_SIZES` table of the map package), and the Core raises the load or store access fault through the `i_ext_error` port.
 
 | Violation | Cause | `mtval` | Where it is decided |
 | :--- | :---: | :--- | :--- |
@@ -290,11 +292,11 @@ The validity of the data address leaves EX with the classification `reg_ex_mem` 
 
 ## 16. Gaps and choices
 
-There is no open gap. Two rows depend on the platform turning the extension on: access faults 1, 5 and 7 (X2, X8 and A2) only exist where `platform.yaml` has `AccessFaults` in `core.extensions`, today the `de0-cv`, and `time` mirrors `mtime` (L8) where there is a CLINT, today the `de0-cv` and the `modular`.
+There is no open gap. Two rows depend on the platform turning the extension on: access faults 1, 5 and 7 (X2, X8 and A2) only exist where `platform.yaml` has `AccessFaults` in `core.extensions` (the board platforms, not the calibration and peripheral-example ones), and `time` mirrors `mtime` (L8) wherever there is `Interrupts` and therefore a CLINT.
 
 The EEI choices that change what a program sees are: `mvendorid`, `marchid`, `mimpid` and `mconfigptr` are zero (D8 to D12); `mtval` is zero on the illegal instruction and on `EBREAK` (T8 and T9); the vectored mode of `mtvec` asks for a 64-byte aligned `BASE` (V5); `WFI` is a `nop` (I2); the interrupt beats the exception of the same instruction (Q11); `FENCE.I` makes an interrupt wait one cycle (Q12); the misaligned access to main memory runs in two steps (X7).
 
-A change in what the ACT4 or the Certification expect: the addresses `0x723` to `0x73F` (`mhpmeventNh`) and bit 13 of `mip` and `mie` exist on the platforms that turn Sscofpmf on (the `de0-cv`); the ACT4 profiles do not depend on them.
+A change in what the ACT4 or the Certification expect: the addresses `0x723` to `0x73F` (`mhpmeventNh`) and bit 13 of `mip` and `mie` exist on the platforms that turn Sscofpmf on (those with `Sscofpmf` in `platform.yaml`); the ACT4 profiles do not depend on them.
 
 ## 17. How to reproduce
 

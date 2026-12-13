@@ -56,7 +56,7 @@ The `error` rises together with the `ready` and stays until `mem_advance`. The c
 
 The default value of the generics is the table of eight windows at `0x80000000 | i << 28`, mask `0xF0000000` and 64 KiB of registers, with only the RAM at `0x40000000` to `0x43FFFFFF` on the bus: the entity tests use it. The `p_we` and `p_re` ports are one-hot by table index, and `p_rdata` holds one word of `XLEN` bits per index.
 
-On the `de0-cv` the table has five windows.
+On `de0-cv-emulated` the table has five windows. `de0-cv` has no FLASH controller and uses four, in the same order from index 0 (UART, display, CLINT and PLIC).
 
 | Index | Base | Peripheral |
 | ---: | :--- | :--- |
@@ -83,7 +83,7 @@ The `mtime` of the CLINT is a counter of its own, which adds 1 every $\texttt{CL
 The core holds the access on the port until `ready`, which stays high as a level until `mem_advance`.
 
 1. A memory access passes through: the read and write strobes go to the bridge and its `ready` and data come back, whatever the number of cycles it takes.
-2. A peripheral access takes one cycle: the interconnect sends one pulse of read or write to the slave, then keeps `ready` high until `mem_advance`. An access with no slave takes the same cycle, with no pulse, and keeps `ready` and `error` high until `mem_advance`. A pipeline that stays stopped for another reason does not repeat the pulse, so a read that removes a byte from a queue removes one.
+2. A peripheral access is registered first. The interconnect sends the read or write pulse on the next cycle and raises `ready` on the cycle after the pulse, keeping it until `mem_advance`. An access with no slave takes the same cycles, with no pulse, and keeps `ready` and `error` high until `mem_advance`. A pipeline that stays stalled for another reason does not repeat the pulse, so a read that pops a byte from a queue pops only one.
 3. The data of a load is copied when the load advances, and the choice of slave is registered at the same time. The next access, already on the port while the load is in its last stage, does not disturb it.
 
 ## 4. The AXI4 variant

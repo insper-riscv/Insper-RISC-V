@@ -71,15 +71,18 @@ O mapa de memória chega por generics, sem valor padrão: `boot_memory_size_byte
 | Presença dos periféricos | `has_switches`, `has_keys`, `has_display`, `has_uart_jtag`, `has_uart_pins` | `false` |
 | Largura dos papéis | `switches_width`, `keys_width`, `display_digits` | 10, 4 e 6 |
 | Polaridade dos pinos | `switches_active_low`, `keys_active_low`, `display_active_low`, `uart_tx_invert`, `uart_rx_invert` | `false`, exceto o display (`true`) |
+| Periféricos externos | `ext_indices`, `ext_irq_ids`, `ext_addr_width` (o SoC leva a janela deles às portas `o_ext_*`, `i_ext_rdata` e `i_ext_irq`) | nenhum, nenhum e 16 |
 
 ### 5.2. Cortes de caminho crítico e atualização de programa
 
-Cinco generics ligam o que as placas de relógio alto precisam, todos desligados por padrão para que as plataformas de simulação fiquem como estavam.
+Os generics abaixo ligam o que as placas de relógio alto precisam, todos desligados por padrão para que as plataformas de simulação fiquem como estavam.
 
 | Generic | Efeito |
 | :--- | :--- |
 | `registered_irqs` | As três linhas de interrupção entram no núcleo por um registrador, um ciclo de latência a mais, e saem do caminho que decide a tomada da interrupção |
 | `fast_icache_select` | A cache de instruções escolhe a região pelo endereço registrado e não confere o endereço a cada consulta; exige o relógio de busca defasado do relógio do núcleo |
+| `dcache_write_buffer`, `dcache_scratch_kib`, `dcache_scratch_base_kib` | Fila de escrita e memória interna da cache de dados (0 não tem) |
+| `early_fetch_addr` | As memórias de instrução leem o endereço do PC do ciclo seguinte; com cache de instruções exige `fast_icache_select` |
 | `has_dcache_bypass` e `bypass_page` | A página de 4 KiB indicada (a do topo da RAM) nunca fica na cache de dados, porque ali estão as palavras que o hospedeiro compartilha com o programa |
 | `has_flash_ctrl` e `flash_ctrl_index` | O controlador de FLASH da atualização de programa fica na janela do índice indicado, com a interrupção na linha 6 e os comandos do chip em `o_flash_cmd_*` e `i_flash_cmd_*` |
 | `i_inval_valid`, `i_inval_first` e `i_inval_last` (portas) | A região regravada da FLASH, que derruba as linhas das duas caches |
@@ -97,7 +100,7 @@ A elaboração do SoC para com `severity failure` quando uma combinação de gen
 | A tabela de janelas é alinhada, de máscara contígua e sem sobreposição | `periph_bases`, `periph_masks`, `periph_count` |
 | A FLASH e a RAM no barramento cabem nas janelas das caches | `cache_window_bits`, `rom_end_kib`, `ram_base_kib`, `ram_end_kib` |
 | Cada cache existente tem tamanho em potência de dois de pelo menos 256 bits | `icache_size_bits`, `dcache_size_bits` |
-| As opções de uma cache só valem com ela | `has_dcache_bypass` exige `HAS_DCACHE` do `config_pkg`, `fast_icache_select` exige `has_icache` |
+| As opções de uma cache só valem com ela | `has_dcache_bypass` exige `HAS_DCACHE` do `config_pkg`, `fast_icache_select` exige `has_icache`, `early_fetch_addr` com cache de instruções exige `fast_icache_select` |
 | A polaridade dos pinos da UART só vale no papel de pinos | `uart_tx_invert` e `uart_rx_invert` exigem `has_uart_pins` |
 | Um periférico presente tem índice dentro da tabela, e dois não dividem o mesmo índice | `clint_index`, `plic_index`, `switches_index`, `keys_index`, `display_index`, `uart_jtag_index`, `uart_pins_index`, `flash_ctrl_index` |
 
