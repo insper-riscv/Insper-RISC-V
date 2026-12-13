@@ -36,7 +36,7 @@ A numeração dos capítulos é a do manual sem a Introdução, a mesma que a do
 
 | Sigla | Onde fica | Como reproduzir |
 | :--- | :--- | :--- |
-| cocotb `X` | Entrada `X` de `tests/python/tests.json` do Core | `make test TEST=X` no Core |
+| cocotb `X` | Entrada `X` de `tests/python/tests.json` do Core (as entradas `Counter64*` são do Common-Components) | `make test TEST=X` no Core |
 | formal `arquivo` | `formal/<arquivo>.sv` do Core, com os mutantes que a prova rejeita | `make formal` no Core |
 | programa `P` | `asm/P`, `asm-sdram/P`, `asm-hpm-reduced/P` ou `c-sdram/P` do repositório Tests | `riscv-tools` do Tests, em simulação e na placa |
 | ACT4 `pasta` | Pasta de testes do ACT4 (`riscv-arch-test`) executada pelo repositório Certification, no perfil mínimo da extensão | Fluxo `certify` da Certification |
@@ -141,7 +141,7 @@ O ACT4 cobre toda a pasta citada, e a contagem entre parênteses é o número de
 
 | ID | Requisito | Situação | Evidência |
 | :--- | :--- | :--- | :--- |
-| K1 | O Zicntr depende do Zicsr | Conforme | A matriz de perfis implica `has_zicsr`, e o `core` falha na elaboração sem ele. `make profiles` no Core |
+| K1 | O Zicntr depende do Zicsr | Conforme | A matriz de perfis implica o Zicsr, e a elaboração falha com `HAS_ZICNTR` ligado sem `HAS_ZICSR` (`config_pkg`). `make profiles` no Core |
 | K2 | `cycle`, `time` e `instret` são contadores de 64 bits, lidos em duas metades no RV32 (`cycleh`, `timeh` e `instreth`) | Conforme | cocotb `Counter64`, `CsrFileZicntr`, formal `counter64_props`, ACT4 `rv32i/Zicntr` (2) |
 | K3 | Os contadores são somente leitura nos endereços `0xC00` a `0xC02` e `0xC80` a `0xC82`, e a leitura usa `CSRRS` com `rs1 = x0` | Conforme | Programa `cntr-readonly-illegal`, cocotb `CsrFileZicntr`, ACT4 `rv32i/Zicntr` (2) |
 | K4 | `cycle` conta ciclos de clock do núcleo e nunca retrocede | Conforme | Programas `cntr-cycle-monotonic` e `cntr-muldiv-cost`, formal `counter64_props` (monotonia sem escrita) e `csr_cntr_props` (modelo de 64 bits) |
@@ -158,7 +158,7 @@ A conformidade do Zihpm tem documento próprio, com a matriz das exigências do 
 
 | ID | Requisito | Situação | Evidência |
 | :--- | :--- | :--- | :--- |
-| H1 | O Zihpm depende do Zicsr | Conforme | `make profiles` e a asserção do `core` |
+| H1 | O Zihpm depende do Zicsr | Conforme | `make profiles` e a asserção do `config_pkg` |
 | H2 | `hpmcounter3` a `hpmcounter31` e as metades altas `hpmcounter3h` a `hpmcounter31h` são contadores de 64 bits somente leitura | Conforme | cocotb `CsrFileZihpmFull` e `CsrFileZihpm`, formal `csr_hpm_props`, programas `hpm-full` e `hpm-sweep`, ACT4 `rv32i/Zihpm` (2) |
 | H3 | Um contador não implementado gera instrução ilegal ou lê uma constante | Escolha do EEI | O Core lê zero e ignora a escrita. cocotb `CsrFileZihpmReduced`, programa `hpm-reduced`, formal `csr_hpm_props` |
 | H4 | O número, a largura e os eventos dos contadores são da plataforma | Escolha do EEI | Generics `hpm_counters` (0 a 29) e `hpm_width` (0 a 64). cocotb `HpmCounterBankAll64`, `HpmCounterBankFour33` e `Counter64Width20` a `Counter64Width63`, programas `hpm-reduced` e `hpm-sweep` |
@@ -221,7 +221,7 @@ A conformidade do Zihpm tem documento próprio, com a matriz das exigências do 
 | M6 | A latência não tem requisito | Conforme | O pipeline para por um número fixo de ciclos. Programas `cntr-muldiv-cost` e `hpm-muldiv-stall`, cocotb `CoreMulDiv` |
 | M7 | Os resultados chegam a quem os usa em seguida | Conforme | Programas `hazard-forwarding-mul`, `div-rem-back-to-back` e `trap-muldiv-load-use`, `wb-hold-crossing` |
 | M8 | O Zmmul tem só as quatro multiplicações, e a divisão é ilegal | Conforme | cocotb `CoreZmmul` e `MDecode`, ACT4 `rv32i/Zmmul` (4) e `rv32e/Zmmul` |
-| M9 | A M implica o Zmmul | Conforme | A matriz de perfis impede a coexistência dos nomes, e `has_m` inclui a multiplicação. `make profiles` no Core |
+| M9 | A M implica o Zmmul | Conforme | A matriz de perfis impede a coexistência dos nomes, e a multiplicação é ligada por `HAS_M` ou por `HAS_ZMMUL` (`config_pkg`). `make profiles` no Core |
 
 ## 13. Complementos de outros volumes
 

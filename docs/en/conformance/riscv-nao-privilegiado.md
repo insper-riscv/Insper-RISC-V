@@ -36,7 +36,7 @@ Chapters are numbered as in the manual without the Introduction, the same number
 
 | Tag | Where it lives | How to reproduce |
 | :--- | :--- | :--- |
-| cocotb `X` | Entry `X` of `tests/python/tests.json` in the Core | `make test TEST=X` in the Core |
+| cocotb `X` | Entry `X` of `tests/python/tests.json` in the Core (the `Counter64*` entries are in Common-Components) | `make test TEST=X` in the Core |
 | formal `file` | `formal/<file>.sv` in the Core, with the mutants the proof rejects | `make formal` in the Core |
 | program `P` | `asm/P`, `asm-sdram/P`, `asm-hpm-reduced/P` or `c-sdram/P` of the Tests repository | `riscv-tools` of Tests, in simulation and on the board |
 | ACT4 `folder` | ACT4 test folder (`riscv-arch-test`) run by the Certification repository, on the minimal profile of the extension | `certify` flow of Certification |
@@ -141,7 +141,7 @@ ACT4 covers the whole folder named, and the count in parentheses is the number o
 
 | ID | Requirement | Status | Evidence |
 | :--- | :--- | :--- | :--- |
-| K1 | Zicntr depends on Zicsr | Conforming | The profile matrix implies `has_zicsr`, and the `core` fails elaboration without it. `make profiles` in the Core |
+| K1 | Zicntr depends on Zicsr | Conforming | The profile matrix implies Zicsr, and elaboration fails with `HAS_ZICNTR` on without `HAS_ZICSR` (`config_pkg`). `make profiles` in the Core |
 | K2 | `cycle`, `time` and `instret` are 64-bit counters, read in two halves on RV32 (`cycleh`, `timeh` and `instreth`) | Conforming | cocotb `Counter64`, `CsrFileZicntr`, formal `counter64_props`, ACT4 `rv32i/Zicntr` (2) |
 | K3 | The counters are read-only at addresses `0xC00` to `0xC02` and `0xC80` to `0xC82`, and the read uses `CSRRS` with `rs1 = x0` | Conforming | Program `cntr-readonly-illegal`, cocotb `CsrFileZicntr`, ACT4 `rv32i/Zicntr` (2) |
 | K4 | `cycle` counts core clock cycles and never goes backwards | Conforming | Programs `cntr-cycle-monotonic` and `cntr-muldiv-cost`, formal `counter64_props` (monotonic without a write) and `csr_cntr_props` (64-bit model) |
@@ -158,7 +158,7 @@ Zihpm conformance has its own document, with the matrix of the requirements of t
 
 | ID | Requirement | Status | Evidence |
 | :--- | :--- | :--- | :--- |
-| H1 | Zihpm depends on Zicsr | Conforming | `make profiles` and the `core` assertion |
+| H1 | Zihpm depends on Zicsr | Conforming | `make profiles` and the `config_pkg` assertion |
 | H2 | `hpmcounter3` to `hpmcounter31` and the high halves `hpmcounter3h` to `hpmcounter31h` are read-only 64-bit counters | Conforming | cocotb `CsrFileZihpmFull` and `CsrFileZihpm`, formal `csr_hpm_props`, programs `hpm-full` and `hpm-sweep`, ACT4 `rv32i/Zihpm` (2) |
 | H3 | An unimplemented counter raises an illegal instruction or reads a constant | EEI choice | The Core reads zero and ignores the write. cocotb `CsrFileZihpmReduced`, program `hpm-reduced`, formal `csr_hpm_props` |
 | H4 | The number, width and events of the counters belong to the platform | EEI choice | Generics `hpm_counters` (0 to 29) and `hpm_width` (0 to 64). cocotb `HpmCounterBankAll64`, `HpmCounterBankFour33` and `Counter64Width20` to `Counter64Width63`, programs `hpm-reduced` and `hpm-sweep` |
@@ -221,7 +221,7 @@ Zihpm conformance has its own document, with the matrix of the requirements of t
 | M6 | Latency has no requirement | Conforming | The pipeline stalls for a fixed number of cycles. Programs `cntr-muldiv-cost` and `hpm-muldiv-stall`, cocotb `CoreMulDiv` |
 | M7 | Results reach whoever uses them next | Conforming | Programs `hazard-forwarding-mul`, `div-rem-back-to-back`, `trap-muldiv-load-use` and `wb-hold-crossing` |
 | M8 | Zmmul has only the four multiplications, and division is illegal | Conforming | cocotb `CoreZmmul` and `MDecode`, ACT4 `rv32i/Zmmul` (4) and `rv32e/Zmmul` |
-| M9 | M implies Zmmul | Conforming | The profile matrix forbids the two names together, and `has_m` includes the multiplication. `make profiles` in the Core |
+| M9 | M implies Zmmul | Conforming | The profile matrix forbids the two names together, and multiplication is turned on by `HAS_M` or by `HAS_ZMMUL` (`config_pkg`). `make profiles` in the Core |
 
 ## 13. Additions from other volumes
 

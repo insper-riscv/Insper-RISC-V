@@ -272,7 +272,7 @@ Atraso médio de dados por número de níveis:
 
 | Observação | O que sugere |
 | :--- | :--- |
-| No banco A os caminhos com 9 e 10 níveis são os de leitura de CSR realimentando a escrita dos contadores do Zihpm (691 destinos do banco com 10 níveis ou mais); no banco B esses caminhos somem e o máximo cai para 11 níveis em um único destino (`r_same`) e 9 nos demais | A leitura registrada cortou a lógica profunda real do laço do Zihpm |
+| No banco A os caminhos com 9 e 10 níveis são os de leitura de CSR realimentando a escrita dos contadores do Zihpm (691 destinos do banco com 10 níveis ou mais); no banco B esses caminhos somem: um só destino (`r_same`) chega a 11 níveis, um a 10, e os demais ficam em 9 ou menos | A leitura registrada cortou a lógica profunda real do laço do Zihpm |
 | O contador do Zihpm somando a si mesmo (`counter# -> counter#`) tem só 6 níveis e 10,6 a 11,4 ns de dados, mais que muitos caminhos de 9 níveis | O incrementador de 64 bits está mal posicionado ou mal mapeado (cada nível custa perto de 1,8 ns): é roteamento, e a correção é estrutural (dividir o contador em partes registradas com propagação de transporte atrasada, ou posicionar os 29 contadores perto do multiplexador) |
 | Na busca (`c2`) os caminhos têm no máximo 6 níveis e 5,0 ns, mas a folga é negativa por causa da janela de 5 ns e da saída lenta das RAMs (2,5 ns) | O limite da busca é a topologia do laço entre os dois relógios, e não a quantidade de lógica |
 | No controlador da SDRAM o máximo é 4 níveis e os 20 caminhos de mais níveis têm folga positiva (as folgas negativas do domínio vêm de outros caminhos, de menos níveis, ligados ao cruzamento com `DRAM_CLK`) | A lógica do controlador é rasa; o problema é de fase e de entrada e saída, ou seja, o passo F.P6 |
@@ -283,7 +283,7 @@ Atraso médio de dados por número de níveis:
 
 Os valores vêm de `dados/frente-f-onda2/tabela-sementes.tsv`, gerado por `dados/tabelar_resumos.py` a partir dos `.sta.summary` do Timing Analyzer (modelo lento, 1100 mV, 85 °C). Cada tabela lista, por semente, o pior setup, o pior hold e o domínio em que cada um ocorre. Os domínios são `core` (saída 3 da PLL), `fetch` (saída 2), `mem` (saída 0, controlador da SDRAM), `DRAM_CLK` (pino) e `jtag`; no topo `core_fpga_test` as saídas da PLL aparecem como `pll_c0` e `pll_c1`, e `pll_dram_clk` e `pll_vco` só têm largura mínima de pulso. O TSV traz também TNS, recovery, removal, largura mínima de pulso e o pior valor entre os quatro modelos de temperatura e tensão.
 
-As medições descrevem a plataforma congelada em 76,923077 MHz e os experimentos listados. Um novo ataque de frequência regera a tabela com `python3 dados/tabelar_resumos.py gerar dados/frente-f-onda2` sobre os `.resumo.txt` das sementes novas (o `.sta.summary` e o `.fit.summary` do Quartus renomeados), e `--check` confere o TSV contra eles. Os resumos brutos não são versionados, e as tabelas são a referência de partida para a próxima rodada.
+As medições descrevem as árvores e os relógios da seção 2. Um novo ataque de frequência regera a tabela com `python3 dados/tabelar_resumos.py gerar dados/frente-f-onda2` sobre os `.resumo.txt` das sementes novas (o `.sta.summary` e o `.fit.summary` do Quartus renomeados), e `--check` confere o TSV contra eles. Os resumos brutos não são versionados, e as tabelas são a referência de partida para a próxima rodada.
 
 ### 7.1. `b100p5000`
 

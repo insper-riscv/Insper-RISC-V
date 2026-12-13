@@ -42,7 +42,7 @@ The section numbering is the one of the privileged volume. Each requirement has 
 | Abbreviation | Where it is | How to reproduce |
 | :--- | :--- | :--- |
 | cocotb `X` | Entry `X` of `tests/python/tests.json` of the Core (or of Peripherals, on the CLINT rows) | `make test TEST=X` in the repository |
-| formal `file` or `proof` | `formal/<file>.sv` of the Core, with the mutants the proof rejects; the label `csri_safety` and the like are the proofs of `formal/run.sh` | `make formal` in the Core |
+| formal `file` or `proof` | `formal/<file>.sv` of the Core, with the mutants the proof rejects; the label `csri_safety` and the like are the proofs of `formal/run.py` | `make formal` in the Core |
 | program `P` | `asm/P`, `asm-irq/P` or `asm-plic/P` of the Tests repository | `riscv-tools` of Tests, in simulation and on the board; the `asm-irq/` ones with `tests/python/runner.py irq-programs` |
 | ACT4 `folder` | Test folder of the ACT4 (`riscv-arch-test`) that the Certification repository runs; the ACT4 of this version has no machine-mode tests beyond Zicsr, Zicntr, Zihpm and `I` | `certify` flow of the Certification |
 
@@ -292,11 +292,11 @@ The validity of the data address leaves EX with the classification `reg_ex_mem` 
 
 ## 16. Gaps and choices
 
-There is no open gap. Two rows depend on the platform turning the extension on: access faults 1, 5 and 7 (X2, X8 and A2) only exist where `platform.yaml` has `AccessFaults` in `core.extensions` (the board platforms, not the calibration and peripheral-example ones), and `time` mirrors `mtime` (L8) wherever there is `Interrupts` and therefore a CLINT.
+There is no open gap. Two rows depend on the platform turning the extension on: access faults 1, 5 and 7 (X2, X8 and A2) only exist where `platform.yaml` has `AccessFaults` in `core.extensions` (`de0-cv`, `de0-cv-emulated`, `doom`, `de2-115`, `de2-115-n2`, `doom-de2-115` and `de10-lite`), and `time` mirrors `mtime` (L8) wherever there is `Interrupts` and therefore a CLINT.
 
 The EEI choices that change what a program sees are: `mvendorid`, `marchid`, `mimpid` and `mconfigptr` are zero (D8 to D12); `mtval` is zero on the illegal instruction and on `EBREAK` (T8 and T9); the vectored mode of `mtvec` asks for a 64-byte aligned `BASE` (V5); `WFI` is a `nop` (I2); the interrupt beats the exception of the same instruction (Q11); `FENCE.I` makes an interrupt wait one cycle (Q12); the misaligned access to main memory runs in two steps (X7).
 
-A change in what the ACT4 or the Certification expect: the addresses `0x723` to `0x73F` (`mhpmeventNh`) and bit 13 of `mip` and `mie` exist on the platforms that turn Sscofpmf on (those with `Sscofpmf` in `platform.yaml`); the ACT4 profiles do not depend on them.
+Platforms with `Sscofpmf` in `platform.yaml` have the addresses `0x723` to `0x73F` (`mhpmeventNh`) and bit 13 of `mip` and `mie`. The ACT4 profiles do not depend on them.
 
 ## 17. How to reproduce
 

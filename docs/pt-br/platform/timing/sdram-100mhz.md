@@ -50,7 +50,7 @@ A soma é negativa nas cinco sementes, então nenhuma fase fecha o controlador e
 
 O controlador, o árbitro e o mestre de depuração passam a rodar em 100 MHz, na saída 0 da PLL, e o `DRAM_CLK` na saída 1, também em 100 MHz. O oscilador interno de 1000 MHz da PLL já dá os 100 MHz (divisor 10). A ponte da SDRAM mantém os toggles e os sincronizadores de dois flip-flops: o cruzamento com o núcleo vale para qualquer razão de frequência, e o limite de 10 ns do `.sdc` continua abaixo de duas bordas do controlador (20 ns) e do núcleo (20 ns a 100 MHz).
 
-A relação do caminho de leitura passa de 11,25 ns para $2 T - \varphi = 16{,}0$ ns com $\varphi$ = 4000 ps, e o das saídas contra o `DRAM_CLK` é a própria fase. Os tempos do chip em ciclos vêm de `SDRAM_TCK_PS` (10 000 ps), do `sdram` do `platform.yaml`:
+A relação do caminho de leitura passa de 11,25 ns para $2 T - \varphi = 16{,}0$ ns com $\varphi$ = 4000 ps, e o das saídas contra o `DRAM_CLK` é a própria fase. Os tempos do chip em ciclos vêm de `SDRAM_TCK_PS` (10 000 ps), derivado de `clocks.mem.mhz` do `platform.yaml`:
 
 | Tempo do chip | Ciclos a 7 ns | Ciclos a 10 ns |
 | :--- | ---: | ---: |
@@ -141,7 +141,7 @@ A opção escolhida é o controlador a 100 MHz com a ponte de razão 1 para 1, e
 | Objetivo | Comando |
 | :--- | :--- |
 | Compilar uma semente | `quartus_sh -t src/cyclone-v/de0-cv/de0-cv_synth.tcl <semente>`, numa cópia do repositório |
-| Mudar o relógio ou a fase do controlador | Editar `sdram.clock_hz` e `sdram.dram_clk_phase_ps` do `platform.yaml`, `output_clock_frequency0`, `output_clock_frequency1` e `phase_shift1` de `src/cyclone-v/de0-cv/pll/sdram_platform_pll.v`, e rodar `riscv-tools generate-memory-map`; o `check-memory-map` confere que os dois lados batem |
+| Mudar o relógio do controlador ou a fase | Editar `clocks.mem.mhz` do `platform.yaml` e rodar `riscv-tools board generate` e `riscv-tools generate-memory-map`; o `check-memory-map` confere os dois lados |
 | Simular com outro relógio | `SIM_CLOCK_PERIOD_NS` (período do `i_clk`, três vezes o do núcleo) e `SIM_EXTRA_CLOCKS=i_clk_mem:<ns>` com o parâmetro `SDRAM_TCK_PS=<ps>` do topo de simulação |
 
 ## 9. Marcos M1 e M2 com o controlador a 100 MHz
@@ -165,7 +165,7 @@ As fontes são as do merge com a trilha do núcleo da `onda2` (Core `a826b68`, p
 | Folga de hold não negativa no modelo rápido a 0 °C | Cumprida nas cinco sementes; a menor é +0,052 ns |
 | Suíte de hardware na placa com o bitstream da semente 5 | 127 programas da regressão e 17 programas da `sdram-flash` passam (`sdram-copy`, `sdram-loop`, `cache-sweep`, `code-sweep`, `flash-const`, `sdram-exec-copy`, `selfmod-repeat`, `sdram-memtest`, `sdram-bytes`, `sdram-refresh` e os demais); os três programas de UART por pinos ficam de fora porque a placa não tem UART ligada |
 
-O M1 fecha. A fase de 8250 ps fica versionada na PLL e na seção `pll` do `platform.yaml` depois dessa validação na placa.
+O M1 fecha. A fase de 8250 ps fica versionada na PLL e na seção `clocks` do `platform.yaml` depois dessa validação na placa.
 
 ### 9.2. Marco M2: 66,667 MHz
 
@@ -187,7 +187,7 @@ O [FRENTE-F-ONDA2.md](FRENTE-F-ONDA2.md) mede o núcleo e a busca a 83,333 MHz e
 
 Os valores vêm de `dados/sdram-100mhz/tabela-sementes.tsv`, gerado por `dados/tabelar_resumos.py` a partir dos `.sta.summary` do Timing Analyzer (modelo lento, 1100 mV, 85 °C). Cada tabela lista, por semente, o pior setup, o pior hold e o domínio em que cada um ocorre. Os domínios são `core` (saída 3 da PLL), `fetch` (saída 2), `mem` (saída 0, controlador da SDRAM), `DRAM_CLK` (pino) e `jtag`; no topo `core_fpga_test` as saídas da PLL aparecem como `pll_c0` e `pll_c1`, e `pll_dram_clk` e `pll_vco` só têm largura mínima de pulso. O TSV traz também TNS, recovery, removal, largura mínima de pulso e o pior valor entre os quatro modelos de temperatura e tensão. A ocupação por semente está em `dados/sdram-100mhz/tabela-ocupacao.tsv`.
 
-As medições descrevem a plataforma congelada em 76,923077 MHz e os experimentos listados. Um novo ataque de frequência regera a tabela com `python3 dados/tabelar_resumos.py gerar dados/sdram-100mhz` sobre os `.resumo.txt` das sementes novas (o `.sta.summary` e o `.fit.summary` do Quartus renomeados), e `--check` confere o TSV contra eles. Os resumos brutos não são versionados, e as tabelas são a referência de partida para a próxima rodada.
+As medições descrevem as árvores e os relógios da seção 2. Um novo ataque de frequência regera a tabela com `python3 dados/tabelar_resumos.py gerar dados/sdram-100mhz` sobre os `.resumo.txt` das sementes novas (o `.sta.summary` e o `.fit.summary` do Quartus renomeados), e `--check` confere o TSV contra eles. Os resumos brutos não são versionados, e as tabelas são a referência de partida para a próxima rodada.
 
 ### 10.1. `antes-142mhz`
 

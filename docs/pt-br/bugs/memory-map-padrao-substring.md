@@ -15,7 +15,7 @@ constante da base da SDRAM, o padrão da RAM passou a casar com ela também.
 
 ## 2. O mecanismo
 
-O core declara uma constante para a base da RAM interna e, agora, outra para a base da SDRAM.
+Na época do defeito, o core declarava uma constante para a base da RAM interna e outra para a base da SDRAM.
 O nome da segunda termina exatamente com o nome da primeira:
 
 | Constante | Valor | Nome |
@@ -29,7 +29,7 @@ primeira ocorrência do texto no arquivo; como a da SDRAM aparece antes, o valor
 
 ## 3. Quando acontece
 
-Só depois que o core declara as duas constantes. Antes disso o padrão casava uma única
+Só com o core declarando as duas constantes. Antes disso o padrão casava uma única
 vez e a verificação passava.
 
 ## 4. A correção
