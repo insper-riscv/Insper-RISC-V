@@ -11,7 +11,7 @@ Boards are data: one package per board, one family per device and a chip catalog
 | [arquitetura.md](arquitetura.md) | Layers, regions and backends, contracts K1 to K9, region, backend and board matrix, RAM budget |
 | [formato.md](formato.md) | Fields of the `board.yaml` and the `pins.yaml` |
 | [familias.md](familias.md) | Fields and values of the device families |
-| [plataforma-e-placa.md](plataforma-e-placa.md) | `platform.yaml` fields that link the board, chip catalog and rules V1 to V19 |
+| [plataforma-e-placa.md](plataforma-e-placa.md) | `platform.yaml` fields that link the board, chip catalog and rules V1 to V29 |
 | [geracao.md](geracao.md) | What the Tools generates, the generated top, the PLL and the `.sdc`, compile and program |
 | [identificacao-jtag.md](identificacao-jtag.md) | How the Tools finds, chooses and locks the board |
 | [cabimento.md](cabimento.md) | Estimator, fit policy and confirmation by the fit |

@@ -31,7 +31,7 @@ The `platform.yaml` describes resources in four groups, and each resource has a 
 | Group | Resources | `emulado` backend | `dispositivo` backend |
 | :--- | :--- | :--- | :--- |
 | Boot | `BOOT_MEMORY` | FPGA memory block with initial image (only backend) | Does not exist |
-| Program storage | `FLASH` and its banks | Dual-port memory block behind the chip model, with configurable latency | Parallel NOR FLASH, FPGA internal FLASH, serial FLASH |
+| Program storage | `FLASH` and its banks | Dual-port memory block behind the chip model, with configurable latency | Parallel NOR FLASH, FPGA internal FLASH, serial FLASH, SDRAM, SRAM |
 | Data | `RAM` | FPGA memory block | SDRAM with width by generic, asynchronous SRAM |
 | I/O | Console, switches, keys, LEDs, displays | Simulation model, or absent | Board pins, JTAG UART |
 
@@ -40,8 +40,8 @@ The `on_bus` field of a `memory` segment says whether it sits behind the externa
 | Backend | Region | Contract | Board resource (`needs`) |
 | :--- | :--- | :--- | :--- |
 | `emulado/bloco` | BOOT, FLASH, RAM | K3 under K2 | `block_ram` |
-| `dispositivo/sdram` | RAM | K2 over pins | `sdram` |
-| `dispositivo/sram` | RAM | K2 over pins | `sram` |
+| `dispositivo/sdram` | FLASH, RAM | K2 over pins | `sdram` |
+| `dispositivo/sram` | FLASH, RAM | K2 over pins | `sram` |
 | `dispositivo/nor` | FLASH | K2 and K4 | `nor` |
 | `dispositivo/flash-interna` | FLASH | K2 and K4 | `onchip_flash` |
 | `dispositivo/serial` | FLASH | K2 and K4 | `serial_flash` |
@@ -110,11 +110,13 @@ Legend: `sim` is a resource the board offers to the backend, `lim` is offered wi
 | FLASH, `dispositivo/nor` | não | sim (8 MB, 8 bits) | não | não | não | não |
 | FLASH, `dispositivo/flash-interna` | não | não | não | sim (up to 736 KB) | não | não |
 | FLASH, `dispositivo/serial` | não | não | EPCS64 | não | não | 2 MB QSPI |
+| FLASH, `dispositivo/sdram` | sim (16 bits, 64 MB) | sim (32 bits, 128 MB) | sim (16 bits, 32 MB) | sim (16 bits, 64 MB) | não | sim (16 bits, 8 MB) |
+| FLASH, `dispositivo/sram` | não | sim (16 bits, 2 MB) | não | não | não | não |
 | RAM, `emulado/bloco` | lim | lim | lim | lim | lim | lim |
 | RAM, `dispositivo/sdram` | sim (16 bits, 64 MB) | sim (32 bits, 128 MB) | sim (16 bits, 32 MB) | sim (16 bits, 64 MB) | não | sim (16 bits, 8 MB) |
 | RAM, `dispositivo/sram` | não | sim (16 bits, 2 MB) | não | não | não | não |
 | `jtag` console | sim | sim | sim | sim | sim | sim, through the emulated cable |
-| `pinos` console | não | sim (RS-232) | GPIO and adapter | Arduino IO0 and IO1 | Arduino IO0 and IO1 | D13 and D14 |
+| `pinos` console | não | sim (RS-232) | não | não | não | não |
 | Switches, keys, LEDs | 10, 4, 10 | 18, 4, 27 | 4, 2, 8 | 10, 2, 10 | 4, 2, 8 | none |
 | 7-segment display | 6 | 8 | none | 6 | none | none |
 

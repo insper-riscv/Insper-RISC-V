@@ -31,7 +31,7 @@ O arquivo `Platform/boards/families/<família>.yaml` guarda o que vale para todo
 | `max-10` | LE | `altpll`, 5 saídas | M9K de 9216 bits | `altera_onchip_flash` |
 | `cyclone-10-lp` | LE | `altpll`, 5 saídas | M9K de 9216 bits | não |
 
-O único Fmax medido é o da `cyclone-v` no grau `C7`. Cada família tem a tabela de calibração em `calibration/<família>.yaml`, descrita em [calibracao.md](calibracao.md), e o validador avisa quando ela falta (regra V18).
+O único Fmax medido é o da `cyclone-v` no grau `C7`. Cada família, menos a `cyclone-v-soc` (`calibration: null`), tem a tabela de calibração em `calibration/<família>.yaml`, descrita em [calibracao.md](calibracao.md), e o validador avisa quando ela falta (regra V18).
 
 ---
 

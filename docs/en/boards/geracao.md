@@ -40,6 +40,7 @@ The memory map is written at the paths the `generate` field of the platform decl
 | `--target` | Component whose source closure enters the `.qsf`; without it the `top` of the platform applies |
 | `--seed` | Placement seed, default 5 |
 | `--accept-inferred-pins` | Accepts building with an `inferred` pin |
+| `--no-boot-image` | Does not fail without `boot_memory_init.mif` next to `platform.yaml`; without the file the BOOT_MEMORY is empty |
 | `--check` | Writes nothing; exits with status 1 if the project or the map on disk differ from what would be generated |
 
 Warnings (optional role missing, memory pin clock phase not measured, backend without an entity) go to `stderr`. An invalid input exits with status 2, and a profile that exceeds 100 % of a resource refuses the generation.
@@ -63,8 +64,9 @@ The top only connects. No logic is born in it besides the reset.
 | `emulado` RAM | RAM port over the memory block | Size, latency |
 | `dispositivo/sdram` | Data and instruction bridges, arbiter, debug master, Virtual JTAG shell and controller | Width (16 or 32 bits), row, column and bank bits, chip timing, `mem` period |
 | `dispositivo/nor` | 8-bit NOR FLASH controller with page read and commands | Random and page access cycles, sector size |
+| `dispositivo/sram` | `sram_ctrl` controller, arbiter and host access | Width and chip timing |
 
-A region with `dispositivo/sram`, `flash-interna` or `serial` generates no instance: the top warns and leaves the region idle.
+Data and instructions on `dispositivo/sram` generate the `sram_ctrl` controller with an arbiter and host access. Internal and serial FLASH have no `type` in `platform.yaml`.
 
 ## 5. PLL and constraints per family
 

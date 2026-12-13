@@ -24,7 +24,7 @@ O papel `gpio` é bidirecional e numera `GPIO_0` de 0 a 35 e `GPIO_1` de 36 a 71
 | `gpio` | `GPIO_0[35:0]`, `GPIO_1[35:0]` | 72 | 3.5, tabela 3-7 | 3,3 V |
 | `clock_extra` | `CLOCK2_50`, `CLOCK3_50`, `CLOCK4_50` | 3 | 3.4, tabela 3-6 | 3,3 V |
 
-Ficam só no `pins.yaml`, sem papel: o PS/2 (`PS2_CLK`, `PS2_DAT`, `PS2_CLK2` e `PS2_DAT2`, seção 3.7, tabela 3-11), o VGA (seção 3.6, tabela 3-10), o cartão SD (seção 3.8, tabela 3-12) e os `SPI_FLASH_*`, que só existem no `.qsf` e coincidem com pinos do `GPIO_0`.
+O PS/2 (`PS2_CLK`, `PS2_DAT`, `PS2_CLK2` e `PS2_DAT2`, seção 3.7, tabela 3-11) é o papel `ps2` e o cartão SD (seção 3.8, tabela 3-12) é o papel `sd`, ambos em `buses`; o VGA (seção 3.6, tabela 3-10) é o papel `io.video`. Ficam só no `pins.yaml`, sem papel, os `SPI_FLASH_*`, que só existem no `.qsf` e coincidem com pinos do `GPIO_0`.
 
 ---
 

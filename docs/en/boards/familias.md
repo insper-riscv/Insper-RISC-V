@@ -31,7 +31,7 @@ The `Platform/boards/families/<family>.yaml` file keeps what holds for every dev
 | `max-10` | LE | `altpll`, 5 outputs | M9K of 9216 bits | `altera_onchip_flash` |
 | `cyclone-10-lp` | LE | `altpll`, 5 outputs | M9K of 9216 bits | no |
 
-The only measured Fmax is the `cyclone-v` one in grade `C7`. Each family has its calibration table in `calibration/<family>.yaml`, described in [calibracao.md](calibracao.md), and the validator warns when it is missing (rule V18).
+The only measured Fmax is the `cyclone-v` one in grade `C7`. Each family except `cyclone-v-soc` (`calibration: null`) has its calibration table in `calibration/<family>.yaml`, described in [calibracao.md](calibracao.md), and the validator warns when it is missing (rule V18).
 
 ---
 

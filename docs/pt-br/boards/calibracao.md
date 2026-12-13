@@ -26,9 +26,9 @@ Cada família é medida na sua placa de referência com a mesma plataforma de ca
 | Cyclone V | DE0-CV | 5CEBA4 | ALM | SDRAM de 16 bits, com o controlador dentro do termo do núcleo |
 | Cyclone IV E | DE2-115 | EP4CE115 | LE | emulada em blocos de 64 KiB, para o topo ser o mesmo da DE0-Nano e da Vidor |
 | MAX 10 | DE10-Lite | 10M50DA | LE | SDRAM de 16 bits, com o controlador dentro do termo do núcleo |
-| Cyclone 10 LP | MKR Vidor 4000 | 10CL016 | LE | emulada em blocos de 8 KiB, porque o controlador de SDRAM do Memory tem endereço de linha de 13 bits e a SDRAM da placa tem 12 |
+| Cyclone 10 LP | MKR Vidor 4000 | 10CL016 | LE | emulada em blocos de 8 KiB, porque o `sdram_dbg_master` do Memory atende de 32 a 128 MB e a SDRAM da placa tem 8 MB |
 
-Os termos `backends.sdram_32`, `backends.nor` e `backends.sram` não têm medida e ficam `null`, o que faz o estimador emitir V18 quando um perfil os pede. O termo `backends.sdram_16` vale zero nas famílias cuja plataforma tem a SDRAM e vale 1185,3 LEs na Cyclone IV E, a média da diferença medida na 10M50DA entre a plataforma com a SDRAM e a emulada (`raw/sdram-cost-max-10`, de 598 a 1660 LEs conforme o perfil), porque o `sdram_dbg_master` do Memory não aceita o chip da DE0-Nano. Cada cache tem o termo $c_0 = -32\,c_1$, porque o tamanho de 32 kbit já está no núcleo.
+Os termos `backends.sdram_32`, `backends.nor` e `backends.sram` não têm medida e ficam `null`, o que faz o estimador emitir V18 quando um perfil os pede. O termo `backends.sdram_16` vale zero nas famílias cuja plataforma tem a SDRAM e vale 1185,3 LEs na Cyclone IV E, a média da diferença medida na 10M50DA entre a plataforma com a SDRAM e a emulada (`raw/sdram-cost-max-10`, de 598 a 1660 LEs conforme o perfil), porque a plataforma de medida da Cyclone IV E tem a RAM emulada, e fica `null` na Cyclone 10 LP. Cada cache tem o termo $c_0 = -32\,c_1$, porque o tamanho de 32 kbit já está no núcleo.
 
 Cada plataforma de calibração fica em `src/calibration/<placa>/` com o pacote do mapa de memória gerado, e o campo `top` dela cita o componente `cal_<placa>_board` do `paths.yaml`, cujo fecho de `requires` é a lista de fontes do projeto que o `board generate` escreve.
 

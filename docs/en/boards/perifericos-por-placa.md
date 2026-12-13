@@ -29,14 +29,14 @@ The Vidor `gpio` role numbers `bMKR_D[14:0]` from 0 to 14, `bMKR_A[6:0]` from 15
 
 ## 3. Pins without a role
 
-The pins below are in `pins.yaml` with a seal and a source, and have no role in `board.yaml`, because the role registry of the Tools has no role that describes them.
+The pins below are in `pins.yaml` with a seal and a source, and have no role in `board.yaml`.
 
-| Board | Pins | Role the Tools lack |
+| Board | Pins | State of the role |
 | :--- | :--- | :--- |
 | `de10-lite` | `HEX0[7]` to `HEX5[7]` (decimal point, section 3.4, table 3-6) | Display with eight segments per digit; the `display` role has seven |
 | `de0-nano` | `GPIO_0_IN[1:0]`, `GPIO_1_IN[1:0]` and `GPIO_2_IN[2:0]` | Input-only GPIO; the `gpio` block uses a bidirectional cell |
 | `de2-115` | `OTG_DREQ` and `OTG_DACK`, which the manual does not list | None, because the board has no such signals |
-| `mkr-vidor-4000` | `oHDMI_TX[2:0]` and `oHDMI_CLK` (direct TMDS), `iMIPI_*`, `bMIPI_*` and `bWM_*` | Direct-TMDS `hdmi`, MIPI camera and Wi-Fi bridge |
+| `mkr-vidor-4000` | `oHDMI_TX[2:0]` and `oHDMI_CLK` (direct TMDS), `iMIPI_*`, `bMIPI_*` and `bWM_*` | Tools has `hdmi_tmds`, `mipi` and `wifi`, but the package does not declare them |
 
 The USB of the DE2-115 is the HPI interface of the CY7C67200, so DMA access to the internal memory of the chip goes through the data bus of table 4-25 itself, and the board carries no DMA request or acknowledge pins.
 
@@ -53,7 +53,7 @@ The I/O standard of the Vidor pins follows the 3.3 V of the datasheet, and the c
 
 ## 5. Example platforms
 
-Each board has in `src/periph-examples/<board>/` a platform that requests the external peripherals of its package, with absolute `base` and no overlap. All of them start from the calibration platform of the board (full profile, FLASH and RAM emulated in blocks) and add the `gpio` block and the external peripherals.
+Each board has in `src/periph-examples/<board>/` a platform that requests the external peripherals of its package, with absolute `base` and no overlap. All of them start from the calibration platform of the board (full profile; FLASH emulated in blocks; RAM in SDRAM on the DE0-CV and DE10-Lite, emulated in blocks on the others) and add the `gpio` block and the external peripherals.
 
 | Platform | External peripherals (name, `kind`, `base`) |
 | :--- | :--- |
@@ -65,7 +65,7 @@ Each board has in `src/periph-examples/<board>/` a platform that requests the ex
 | `de0-nano-soc-periph` | `ADC0` (`adc` LTC2308, `0x80010000`) |
 | `mkr-vidor-4000-periph` | `I2C0` (`0x8000C000`), `SPI0` (`spi`, `0x80011000`), `SERIAL` (`uart`, `0x80220000`) |
 
-Every platform also has the `GPIO` block (`gpio` of the `gpio` role, `0x80001000`). On the Vidor it gathers `D0` to `D6`, `A0` to `A6` and the Mini PCI Express in three groups. The window of `hdmi` is 256 KiB, and the `base` of each peripheral is a multiple of its window size.
+Every platform except `de0-nano-periph` has the `GPIO` block (`gpio` of the `gpio` role, `0x80001000`). On the Vidor it gathers `D0` to `D6`, `A0` to `A6` and the Mini PCI Express in three groups. The window of `hdmi` is 256 KiB, and the `base` of each peripheral is a multiple of its window size.
 
 ## 6. Shared pins
 

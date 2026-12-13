@@ -26,9 +26,9 @@ Each family is measured on its reference board with the same calibration platfor
 | Cyclone V | DE0-CV | 5CEBA4 | ALM | 16-bit SDRAM, with the controller inside the core term |
 | Cyclone IV E | DE2-115 | EP4CE115 | LE | emulated in 64 KiB blocks, so the top is the same as the DE0-Nano and the Vidor |
 | MAX 10 | DE10-Lite | 10M50DA | LE | 16-bit SDRAM, with the controller inside the core term |
-| Cyclone 10 LP | MKR Vidor 4000 | 10CL016 | LE | emulated in 8 KiB blocks, because the SDRAM controller of the Memory has a 13-bit row address and the board SDRAM has 12 |
+| Cyclone 10 LP | MKR Vidor 4000 | 10CL016 | LE | emulated in 8 KiB blocks, because `sdram_dbg_master` of Memory covers 32 to 128 MB and the board SDRAM has 8 MB |
 
-The terms `backends.sdram_32`, `backends.nor` and `backends.sram` have no measurement and stay `null`, which makes the estimator emit V18 when a profile asks for them. The term `backends.sdram_16` is zero in the families whose platform has the SDRAM and stays `null` in the others. Each cache has the term $c_0 = -32\,c_1$, because the 32 kbit size is already in the core.
+The terms `backends.sdram_32`, `backends.nor` and `backends.sram` have no measurement and stay `null`, which makes the estimator emit V18 when a profile asks for them. The term `backends.sdram_16` is zero in the families whose platform has the SDRAM, is 1185.3 LEs on Cyclone IV E (the mean difference measured on the 10M50DA between the SDRAM and the emulated platforms, `raw/sdram-cost-max-10`, 598 to 1660 LEs by profile), because the Cyclone IV E measurement platform emulates the RAM, and stays `null` on Cyclone 10 LP. Each cache has the term $c_0 = -32\,c_1$, because the 32 kbit size is already in the core.
 
 Each calibration platform lives in `src/calibration/<board>/` with its generated memory map package, and its `top` field names the `cal_<board>_board` component of `paths.yaml`, whose closure of `requires` is the list of sources of the project that `board generate` writes.
 

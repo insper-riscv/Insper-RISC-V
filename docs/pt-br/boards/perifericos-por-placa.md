@@ -29,14 +29,14 @@ O papel `gpio` da Vidor numera `bMKR_D[14:0]` de 0 a 14, `bMKR_A[6:0]` de 15 a 2
 
 ## 3. Pinos sem papel
 
-Os pinos abaixo constam em `pins.yaml` com selo e fonte e não têm papel no `board.yaml`, porque o registro de papéis do Tools não tem um papel que os descreva.
+Os pinos abaixo constam em `pins.yaml` com selo e fonte e não têm papel no `board.yaml`.
 
-| Placa | Pinos | Papel que falta no Tools |
+| Placa | Pinos | Situação do papel |
 | :--- | :--- | :--- |
 | `de10-lite` | `HEX0[7]` a `HEX5[7]` (ponto decimal, seção 3.4, tabela 3-6) | Display de oito segmentos por dígito; o papel `display` tem sete |
 | `de0-nano` | `GPIO_0_IN[1:0]`, `GPIO_1_IN[1:0]` e `GPIO_2_IN[2:0]` | GPIO só de entrada; o bloco `gpio` usa célula bidirecional |
 | `de2-115` | `OTG_DREQ` e `OTG_DACK`, que o manual não lista | Nenhum, pois a placa não tem esses sinais |
-| `mkr-vidor-4000` | `oHDMI_TX[2:0]` e `oHDMI_CLK` (TMDS direto), `iMIPI_*`, `bMIPI_*` e `bWM_*` | `hdmi` de TMDS direto, câmera MIPI e ponte Wi-Fi |
+| `mkr-vidor-4000` | `oHDMI_TX[2:0]` e `oHDMI_CLK` (TMDS direto), `iMIPI_*`, `bMIPI_*` e `bWM_*` | O Tools tem `hdmi_tmds`, `mipi` e `wifi`, mas o pacote não os declara |
 
 A USB da DE2-115 é a interface HPI do CY7C67200, de modo que o acesso de DMA à memória interna do chip passa pelo barramento de dados da própria tabela 4-25 e a placa não leva pinos de requisição nem de confirmação de DMA.
 
@@ -53,7 +53,7 @@ O padrão de E/S dos pinos da Vidor segue a tensão de 3,3 V do datasheet, e a e
 
 ## 5. Plataformas de exemplo
 
-Cada placa tem em `src/periph-examples/<placa>/` uma plataforma que pede os periféricos externos do seu pacote, com `base` absoluta e sem sobreposição. Todas partem da plataforma de calibração da placa (perfil completo, FLASH e RAM emuladas em blocos) e acrescentam o bloco `gpio` e os periféricos externos.
+Cada placa tem em `src/periph-examples/<placa>/` uma plataforma que pede os periféricos externos do seu pacote, com `base` absoluta e sem sobreposição. Todas partem da plataforma de calibração da placa (perfil completo; FLASH emulada em blocos; RAM em SDRAM na DE0-CV e na DE10-Lite, emulada em blocos nas demais) e acrescentam o bloco `gpio` e os periféricos externos.
 
 | Plataforma | Periféricos externos (nome, `kind`, `base`) |
 | :--- | :--- |
@@ -65,7 +65,7 @@ Cada placa tem em `src/periph-examples/<placa>/` uma plataforma que pede os peri
 | `de0-nano-soc-periph` | `ADC0` (`adc` LTC2308, `0x80010000`) |
 | `mkr-vidor-4000-periph` | `I2C0` (`0x8000C000`), `SPI0` (`spi`, `0x80011000`), `SERIAL` (`uart`, `0x80220000`) |
 
-Todas as plataformas ainda têm o bloco `GPIO` (`gpio` do papel `gpio`, `0x80001000`). Na Vidor ele reúne `D0` a `D6`, `A0` a `A6` e o Mini PCI Express em três grupos. A janela do `hdmi` tem 256 KiB, e a `base` de cada periférico é múltipla do tamanho da janela dele.
+Todas as plataformas, menos a `de0-nano-periph`, têm o bloco `GPIO` (`gpio` do papel `gpio`, `0x80001000`). Na Vidor ele reúne `D0` a `D6`, `A0` a `A6` e o Mini PCI Express em três grupos. A janela do `hdmi` tem 256 KiB, e a `base` de cada periférico é múltipla do tamanho da janela dele.
 
 ## 6. Pinos compartilhados
 
