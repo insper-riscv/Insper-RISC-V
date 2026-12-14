@@ -11,7 +11,7 @@ from typing import Any
 import cocotb
 
 from tests.python.unittests.rtl.modular_common import (
-    RAM_BASE,
+    DATA_BASE,
     SECOND,
     wait_for_internal_result,
     watch_internal_ram,
@@ -29,7 +29,7 @@ async def test_mtip_shows_up_in_mip(dut: Any) -> None:
     cocotb.start_soon(watch_internal_ram(dut, writes))
     await start(dut, reset_cycles=30)
     seen, marker = await wait_for_internal_result(dut, writes)
-    before = writes.get(RAM_BASE + 8)
+    before = writes.get(DATA_BASE + 8)
     check(before == 0, f"mip before the timer is armed: {before}")
     check(seen == MTIP, f"MTIP bit of mip is {seen:#x}, wanted {MTIP:#x}")
     check(marker == SECOND, f"end marker {marker:#x}, wanted {SECOND:#x}")

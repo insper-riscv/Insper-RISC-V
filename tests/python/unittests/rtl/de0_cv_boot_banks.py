@@ -23,7 +23,7 @@ import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles
 
-from tests.python.gen_de0_cv_images import RAM_BASE
+from tests.python.gen_de0_cv_images import DATA_BASE
 from tests.python.unittests.rtl.de0_cv_sim_top import (
     TOHOST_WORD,
     ram_word,
@@ -42,7 +42,7 @@ WAIT_RESTART = 0x100
 # A busca passa três instruções do desvio do laço, que é resolvido em
 # EX e aplicado no ciclo seguinte.
 WAIT_RESTART_END = 0x118
-MARK_WORD = ram_word(RAM_BASE)
+MARK_WORD = ram_word(DATA_BASE)
 A0_WORD, A1_WORD = MARK_WORD + 1, MARK_WORD + 2
 A0_SEEN, A1_SEEN = 0x55, 0x66
 RESET_CYCLES = 5

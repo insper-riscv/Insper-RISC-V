@@ -19,9 +19,9 @@ import cocotb
 
 from tests.python.gen_doom_images import (
     CLK_MEM_NS,
+    DATA_BASE,
     MARK,
     MARK_OFFSET,
-    RAM_BASE,
     TOHOST,
     ram_word,
 )
@@ -40,5 +40,5 @@ async def test_the_boot_memory_runs_the_flash_program_that_marks_the_ram(
     """The program runs, marks the data memory and stops."""
     await start(dut, CLK_MEM_NS)
     await wait_for_tohost(dut, ram_word(TOHOST))
-    mark = await sdram_word(dut, ram_word(RAM_BASE + MARK_OFFSET))
+    mark = await sdram_word(dut, ram_word(DATA_BASE + MARK_OFFSET))
     check(mark == MARK, f"data memory mark {mark:#x}")

@@ -29,7 +29,7 @@ concordar de antemão sobre onde tudo mora.
    em `tohost` antes de chegar lá.
 5. `_reset` zera `tohost`, `fromhost` e o cabeçalho do
    `stdout` (pra não vazar o resultado nem a saída do teste anterior) e
-   salta pra `FLASH_BASE` (`0x00001000`). Na `de0-cv`, que tem duas bancas, a
+   salta pra `INSTR_BASE` (`0x00001000`). Na `de0-cv`, que tem duas bancas, a
    BOOT_MEMORY antes confere o cabeçalho e o CRC-32 de cada banca e salta pro
    início do programa da banca válida de maior versão (seção 5).
 6. No início do programa (`0x1000` nas plataformas sem bancas, `0x1100` na

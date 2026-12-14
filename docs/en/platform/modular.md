@@ -12,14 +12,14 @@ Every combination has the BOOT_MEMORY, the boot memory that leaves the CPU in a 
 
 | Choice | Generic | Values |
 | :--- | :--- | :--- |
-| Instruction memory | `rom_external` | direct (false) or on the bus (true) |
-| Data memory | `ram_external` | direct (false) or on the bus (true) |
+| Instruction memory | `instr_external` | direct (false) or on the bus (true) |
+| Data memory | `data_external` | direct (false) or on the bus (true) |
 | Instruction cache | `mem_l1i` | without or with |
 | Data cache | `mem_l1d` | without or with |
 
-The caches speak the bus protocol, so a cache exists only on the bus side: the instruction cache requires `rom_external` and the data cache requires `ram_external`, the strict rule of the `check_isa` of the `config_pkg`. Of the 16 combinations of `rom_external`, `ram_external`, `mem_l1i` and `mem_l1d`, 9 are valid and 7 are refused.
+The caches speak the bus protocol, so a cache exists only on the bus side: the instruction cache requires `instr_external` and the data cache requires `data_external`, the strict rule of the `check_isa` of the `config_pkg`. Of the 16 combinations of `instr_external`, `data_external`, `mem_l1i` and `mem_l1d`, 9 are valid and 7 are refused.
 
-| `rom_external` | `ram_external` | Valid cache combinations |
+| `instr_external` | `data_external` | Valid cache combinations |
 | :---: | :---: | :--- |
 | false | false | no cache |
 | false | true | no cache or only the data cache |
@@ -49,7 +49,7 @@ The four architectures that the test repositories and ACT4 use are the following
 | C | `rom=ext,ram=int,icache=on,dcache=off` | external | internal | instruction |
 | D | `rom=ext,ram=ext,icache=on,dcache=on` | external | external | both |
 
-When not given, the `mem_l1i` and `mem_l1d` generics are `rom_external` or `MEM_L1I` of the package, and `ram_external` or `MEM_L1D` of the package. The names `integrated`, `external-data`, `external-instruction` and `external` stand for the architectures A, B, C and D, chosen by `rom_external` and `ram_external`.
+When not given, the `mem_l1i` and `mem_l1d` generics are `instr_external` or `MEM_L1I` of the package, and `data_external` or `MEM_L1D` of the package. The names `integrated`, `external-data`, `external-instruction` and `external` stand for the architectures A, B, C and D, chosen by `instr_external` and `data_external`.
 
 ## 3. Data paths
 
@@ -87,15 +87,15 @@ The map comes from generics and holds for the core and for the top. Its source i
 | :--- | :--- |
 | Generated files | `riscv-tools generate-memory-map` writes the `modular_map_pkg.vhd` package, `memory_map.h`, the linker specs file and the linker script of the BOOT_MEMORY (`make generate`; CI verifies with `make generate-check`) |
 | `ISA_*` and `PRIV_*` constants | They come from `core.extensions`; the core and the SoC read them from the `config_pkg`, and the top does not pass them on as generics. `ISA_SSCOFPMF` needs `Zihpm` and `Interrupts` |
-| Fixed sizes | `BOOT_MEMORY_BITS` (12) and `FLASH_STORAGE_BYTES` (1048576) |
-| Memory choice | The `memory` section gives the default (both memories in the core, no cache), which yields `FLASH_ON_BUS`, `RAM_ON_BUS`, `MEM_L1I` and `MEM_L1D`. `--memory` of `riscv-tools` replaces the choice for one run, and each test overrides it through the parameters of `tests.json` |
+| Fixed sizes | `BOOT_MEMORY_BITS` (12) and `INSTR_STORAGE_BYTES` (1048576) |
+| Memory choice | The `memory` section gives the default (both memories in the core, no cache), which yields `INSTR_ON_BUS`, `DATA_ON_BUS`, `MEM_L1I` and `MEM_L1D`. `--memory` of `riscv-tools` replaces the choice for one run, and each test overrides it through the parameters of `tests.json` |
 | Checks | `riscv-tools check-memory-map` covers, through the `checks` section, the handwritten copy of the data memory base in the tests and the platform header of the test repository |
 
 | Region | Start | End | Generics |
 | :--- | :--- | :--- | :--- |
 | BOOT_MEMORY | `0x00000000` | `0x00001000` | `boot_memory_size_bytes` |
 | Instruction memory | right after the BOOT_MEMORY, `0x00001000` | `0x00100000` | `rom_end_kib` |
-| Data memory | `0x00100000` | `0x00200000` | `ram_base_kib`, `ram_end_kib` |
+| Data memory | `0x00100000` | `0x00200000` | `data_base_kib`, `ram_end_kib` |
 | Peripherals | the windows of the table of the map package, from `0x80000000` | | `periph_count`, `periph_bases`, `periph_masks` |
 
 The limits are in KiB. The words that the host and the program share (the standard output, `tohost` and `fromhost`) sit at the top of the data memory, in the last 4 KiB page, which the caches bypass. The BOOT_MEMORY clears those words and jumps to the start of the instruction memory.
@@ -122,7 +122,7 @@ The images enter through the `boot_memory_file`, `rom_file` and `ram_file` gener
 | :--- | :--- |
 | `i_clk`, `i_rst` | Base clock and reset |
 | `i_dbg_word_addr`, `o_dbg_word_data` | Reads a word of the data memory chip by index, without going through the caches. It is how the testbench sees `tohost` when it is in the chip |
-| `o_ram_en`, `o_ram_wren`, `o_ram_addr`, `o_ram_wdata`, `o_ram_byteena` | The bus of the internal data memory of the core, which the testbench watches when the data memory is in the core |
+| `o_dmem_en`, `o_dmem_wren`, `o_dmem_addr`, `o_dmem_wdata`, `o_dmem_byteena` | The bus of the internal data memory of the core, which the testbench watches when the data memory is in the core |
 
 GHDL allocates the memory arrays on the stack, so simulating 1 MB memories needs the stack limit raised (`ulimit -s unlimited` or `--max-stack-alloc=0`).
 

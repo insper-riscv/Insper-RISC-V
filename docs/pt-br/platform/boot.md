@@ -23,7 +23,7 @@ Toda plataforma monta a mesma BOOT, o `boot_core.S` comum (`Platform/src/boot/bo
 | `RV32_TEST_WAIT` | A chave `boot.wait_restart` do `platform.yaml` | Presente, a BOOT é a de teste, e o `_reset` limpa `tohost`, `fromhost` e o cabeçalho do `stdout`, e `rv32_wait_restart` fica fixo em `0x100`. Ausente, a BOOT é a de aplicação, em que nada disso existe e o símbolo não é exportado |
 | `RV32_BANK_A_BASE` | `flash_banks.h` | Presente, a BOOT escolhe entre as bancas A e B da memória de instruções. Ausente, ela salta direto para `RV32_BOOT_ENTRY` |
 
-A plataforma `de2-115` define ainda `RV32_BOOT_RAM_SIGNATURE` no invólucro, e aceita assim um programa deixado na memória de dados pelo hospedeiro.
+A plataforma `de2-115` define ainda `RV32_BOOT_DATA_SIGNATURE` no invólucro, e aceita assim um programa deixado na memória de dados pelo hospedeiro.
 
 ### 1.2. Estado em que a BOOT entrega o núcleo
 

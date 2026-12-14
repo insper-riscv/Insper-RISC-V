@@ -14,7 +14,7 @@ FIRST = 0x5A
 SECOND = 0x5B
 POLL_CYCLES = 200
 TIMEOUT_CYCLES = 200_000
-RAM_BASE = 0x100000
+DATA_BASE = 0x100000
 # A memória de dados externa tem 1 MB, então a base do mapa cai no
 # índice 0 do chip.
 EXTERNAL_DATA_INDEX = 0
@@ -32,8 +32,8 @@ async def watch_internal_ram(dut: Any, writes: dict[int, int]) -> None:
     """
     while True:
         await RisingEdge(dut.pll_clk_idexmem)
-        if int(dut.o_ram_en.value) and int(dut.o_ram_wren.value):
-            writes[int(dut.o_ram_addr.value)] = int(dut.o_ram_wdata.value)
+        if int(dut.o_dmem_en.value) and int(dut.o_dmem_wren.value):
+            writes[int(dut.o_dmem_addr.value)] = int(dut.o_dmem_wdata.value)
 
 
 async def external_word(dut: Any, index: int) -> int:
@@ -112,9 +112,9 @@ async def wait_for_internal_result(
     while cycles < TIMEOUT_CYCLES:
         await ClockCycles(dut.i_clk, POLL_CYCLES)
         cycles += POLL_CYCLES
-        second = writes.get(RAM_BASE + 4)
+        second = writes.get(DATA_BASE + 4)
         if second is not None:
-            return writes.get(RAM_BASE, 0), second
+            return writes.get(DATA_BASE, 0), second
     message = (
         "the program did not write its result to the internal data memory"
     )

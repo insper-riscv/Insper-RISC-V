@@ -23,7 +23,7 @@ from tests.python.unittests.rtl.soc_clock import (
 )
 from tests.python.utils.checks import check
 
-RAM_BASE = 0x100000
+DATA_BASE = 0x100000
 # lui x1,0x90000; lw x2,0x24(x1); lui x3,0x100; sw x2,0(x3); jal x0,0
 PROGRAM = [NOP] * 24 + [
     0x900000B7,
@@ -46,8 +46,10 @@ async def start(dut: Any) -> dict[int, int]:
     async def watch() -> None:
         while True:
             await RisingEdge(dut.i_clk_core)
-            if high(dut.o_ram_en) and high(dut.o_ram_wren):
-                writes[int(dut.o_ram_addr.value)] = int(dut.o_ram_wdata.value)
+            if high(dut.o_dmem_en) and high(dut.o_dmem_wren):
+                writes[int(dut.o_dmem_addr.value)] = int(
+                    dut.o_dmem_wdata.value
+                )
 
     cocotb.start_soon(watch())
     dut.i_rst.value = 1
@@ -65,10 +67,10 @@ async def test_active_low_switches_reach_the_program_inverted(
     writes = await start(dut)
     for _ in range(TIMEOUT_CYCLES):
         await Timer(3 * PHASE_NS, unit="ns")
-        if RAM_BASE in writes:
+        if DATA_BASE in writes:
             break
-    check(RAM_BASE in writes, "the program never stored the switches")
-    got = writes[RAM_BASE]
+    check(DATA_BASE in writes, "the program never stored the switches")
+    got = writes[DATA_BASE]
     check(got == SWITCHES_SEEN, f"stored {got:#x}, wanted {SWITCHES_SEEN:#x}")
 
 
@@ -78,7 +80,7 @@ async def test_chip_faces_stay_idle_without_external_memory(dut: Any) -> None:
     await start(dut)
     for _ in range(100):
         await Timer(3 * PHASE_NS, unit="ns")
-        check(not high(dut.o_flash_rden), "instruction memory request")
-        check(not high(dut.o_ramd_rden), "data memory data read")
-        check(not high(dut.o_ramd_wren), "data memory data write")
-        check(not high(dut.o_rami_rden), "data memory instruction read")
+        check(not high(dut.o_imem_rden), "instruction memory request")
+        check(not high(dut.o_dmemd_rden), "data memory data read")
+        check(not high(dut.o_dmemd_wren), "data memory data write")
+        check(not high(dut.o_dmemi_rden), "data memory instruction read")

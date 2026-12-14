@@ -14,7 +14,7 @@ from riscv_tools.jtag import JtagLink
 
 from benchmarks.embench import run
 
-RAM_BASE = 0x40000000
+DATA_BASE = 0x40000000
 TOHOST = 0x43FFFFE8
 MAGIC = 0x454D4248
 ORACLE_INSTRUCTIONS = 8
@@ -79,7 +79,7 @@ def _wait_verifier(
     """Wait for the original verifier of the program to succeed."""
     deadline = time.monotonic() + 30
     while time.monotonic() < deadline:
-        status = htif.read_tohost(link, ram, RAM_BASE, TOHOST)
+        status = htif.read_tohost(link, ram, DATA_BASE, TOHOST)
         if htif.is_done(status):
             if status != 1:
                 raise ValueError(f"{name}: original verifier failed: {status}")
@@ -98,7 +98,7 @@ def one_program(
         raise ValueError("Firmware image checksum mismatch")
     flash_loader.halt(link)
     ram = ram_target.SdramDebugRam()
-    ram_target.write_word(link, ram, (TOHOST - RAM_BASE) // 4, 0)
+    ram_target.write_word(link, ram, (TOHOST - DATA_BASE) // 4, 0)
     markers = record["markers"]
     packed = f"{markers['stop_trigger']:08x}{markers['start_trigger']:08x}"
     scan(link, "configure", packed, folder / "observer.log")

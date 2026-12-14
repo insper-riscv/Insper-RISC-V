@@ -18,25 +18,25 @@ entity soc_timers_top is
     );
     port (
         -- Relógio das memórias de instrução (estágio IF).
-        i_clk_fetch : in    std_logic;
+        i_clk_fetch  : in    std_logic;
         -- Relógio do núcleo e das memórias de dados.
-        i_clk_core  : in    std_logic;
+        i_clk_core   : in    std_logic;
         -- Reset, ativo em '1'.
-        i_rst       : in    std_logic;
+        i_rst        : in    std_logic;
         -- Endereço de palavra da busca de instrução.
-        o_if_addr   : out   std_logic_vector(ADDR_BITS - 3 downto 0);
+        o_if_addr    : out   std_logic_vector(ADDR_BITS - 3 downto 0);
         -- Habilitação de leitura da busca de instrução.
-        o_if_rden   : out   std_logic;
+        o_if_rden    : out   std_logic;
         -- Palavra de instrução devolvida pelo testbench.
-        i_boot_data : in    word_st;
+        i_boot_data  : in    word_st;
         -- Habilitação geral da memória de dados interna do núcleo.
-        o_ram_en    : out   std_logic;
+        o_dmem_en    : out   std_logic;
         -- Habilitação de escrita da memória de dados interna do núcleo.
-        o_ram_wren  : out   std_logic;
+        o_dmem_wren  : out   std_logic;
         -- Endereço de byte do acesso à memória de dados interna.
-        o_ram_addr  : out   addr_st;
+        o_dmem_addr  : out   addr_st;
         -- Dado de escrita na memória de dados interna.
-        o_ram_wdata : out   word_st
+        o_dmem_wdata : out   word_st
     );
 end entity soc_timers_top;
 
@@ -53,23 +53,23 @@ begin
         generic map (
             boot_memory_size_bytes => 4096,
             rom_end_kib            => 1024,
-            ram_base_kib           => 1024,
+            data_base_kib          => 1024,
             ram_end_kib            => 2048,
             plic_n_sources         => 8,
             timer_indices          => ALL_INDICES(0 to timers - 1),
             timer_irq_ids          => ALL_LINES(0 to timers - 1)
         )
         port map (
-            i_clk_core  => i_clk_core,
-            i_clk_fetch => i_clk_fetch,
-            i_rst       => i_rst,
-            o_if_addr   => o_if_addr,
-            o_if_rden   => o_if_rden,
-            i_boot_data => i_boot_data,
-            o_ram_en    => o_ram_en,
-            o_ram_wren  => o_ram_wren,
-            o_ram_addr  => o_ram_addr,
-            o_ram_wdata => o_ram_wdata
+            i_clk_core   => i_clk_core,
+            i_clk_fetch  => i_clk_fetch,
+            i_rst        => i_rst,
+            o_if_addr    => o_if_addr,
+            o_if_rden    => o_if_rden,
+            i_boot_data  => i_boot_data,
+            o_dmem_en    => o_dmem_en,
+            o_dmem_wren  => o_dmem_wren,
+            o_dmem_addr  => o_dmem_addr,
+            o_dmem_wdata => o_dmem_wdata
         );
 
 end architecture rtl;

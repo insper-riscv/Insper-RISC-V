@@ -23,14 +23,14 @@ DATA = Path(__file__).resolve().parent / "unittests/rtl/data/template"
 ROOT = Path(__file__).resolve().parents[2]
 MAP = symbols(load_platform(ROOT / "src/simulation/template/platform.yaml"))
 ROM_BASE = MAP["FLASH.base"]
-RAM_BASE = MAP["RAM.base"]
+DATA_BASE = MAP["RAM.base"]
 
 
 def main() -> None:
     """Write the BOOT_MEMORY image and the instruction memory image."""
     DATA.mkdir(parents=True, exist_ok=True)
     (DATA / "boot_to_rom.hex").write_text(hex_lines([jal(X0, ROM_BASE)]))
-    program = [0] * (ROM_BASE // 4) + body(RAM_BASE >> 12, 0)
+    program = [0] * (ROM_BASE // 4) + body(DATA_BASE >> 12, 0)
     (DATA / "rom_program.hex").write_text(hex_lines(program))
 
 

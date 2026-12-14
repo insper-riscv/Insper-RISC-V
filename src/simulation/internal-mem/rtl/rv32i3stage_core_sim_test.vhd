@@ -24,9 +24,9 @@ entity rv32i3stage_core_sim_test is
         -- exemplo tests/python/tests.json).
         boot_memory_file       : string                := "default.hex";
         -- Imagem da memória de instruções, uma palavra de 32 bits por linha em hexadecimal.
-        rom_file               : string                := "default.hex";
+        instr_file               : string                := "default.hex";
         -- Conteúdo inicial da memória de dados, no formato do ROM_FILE; vazio significa zero.
-        ram_file               : string                := "";
+        data_file               : string                := "";
         -- Largura do endereço de palavra do vetor interno de memória da BOOT_MEMORY, da
         -- memória de instruções e da memória de dados simuladas (profundidade 2**largura palavras). Os três valem 9
         -- (512 palavras) dentro dos modelos, pouco para um programa ou um endereço de
@@ -36,17 +36,17 @@ entity rv32i3stage_core_sim_test is
         -- (testes por instrução) como estão.
         boot_memory_addr_width : natural               := 9;
         -- Largura, em bits, do endereço de palavra da memória de instruções simulada (profundidade 2**largura).
-        rom_addr_width         : natural               := 9;
+        instr_addr_width         : natural               := 9;
         -- Largura, em bits, do endereço de palavra da memória de dados simulada (profundidade 2**largura).
-        ram_addr_width         : natural               := 9;
+        data_addr_width         : natural               := 9;
         -- Quantidade de contadores de eventos do Zihpm (de 0 a 29), com os indices a partir de 3.
         hpm_counters           : natural range 0 to 29 := 29;
         -- Largura, em bits, de cada contador de eventos do Zihpm.
         hpm_width              : natural range 0 to 64 := 64;
         -- A memória de instruções fica fora do core (o modelo de memória do platform.yaml).
-        rom_external           : boolean               := work.internal_mem_map_pkg.FLASH_ON_BUS;
+        instr_external           : boolean               := work.internal_mem_map_pkg.INSTR_ON_BUS;
         -- A memória de dados fica fora do core (o modelo de memória do platform.yaml).
-        ram_external           : boolean               := work.internal_mem_map_pkg.RAM_ON_BUS;
+        data_external           : boolean               := work.internal_mem_map_pkg.DATA_ON_BUS;
         -- Existe cache de instruções (o modelo de memória do platform.yaml).
         mem_l1i             : boolean               := work.internal_mem_map_pkg.MEM_L1I;
         -- Existe cache de dados (o modelo de memória do platform.yaml).
@@ -225,22 +225,22 @@ begin
             o_if_addr          => if_addr,
             o_if_rden          => if_rden,
             i_boot_memory_data => boot_memory_data,
-            i_flash_data       => flash_data,
+            i_imem_data        => flash_data,
 
-            o_flash_addr2 => flash_addr2,
-            o_flash_rden2 => flash_rden2,
-            i_flash_data2 => flash_data2,
+            o_imem_addr2 => flash_addr2,
+            o_imem_rden2 => flash_rden2,
+            i_imem_data2 => flash_data2,
 
             ----------------------------------------------------------------------
             -- Interface com a memória de dados (leitura e escrita)
             ----------------------------------------------------------------------
-            o_ram_addr    => ram_addr,
-            o_ram_wdata   => ram_wdata,
-            i_ram_rdata   => ram_rdata,
-            o_ram_en      => ram_en,
-            o_ram_wren    => ram_wren,
-            o_ram_rden    => ram_rden,
-            o_ram_byteena => ram_byteena,
+            o_dmem_addr    => ram_addr,
+            o_dmem_wdata   => ram_wdata,
+            i_dmem_rdata   => ram_rdata,
+            o_dmem_en      => ram_en,
+            o_dmem_wren    => ram_wren,
+            o_dmem_rden    => ram_rden,
+            o_dmem_byteena => ram_byteena,
 
             o_ext_addr    => sdram_addr,
             o_ext_wdata   => sdram_wdata,
@@ -343,7 +343,7 @@ begin
 
     inst_flash : entity work.rom_simulation
         generic map (
-            rom_file => rom_file, size_bytes => 4 * 2 ** rom_addr_width
+            rom_file => instr_file, size_bytes => 4 * 2 ** instr_addr_width
         )
         port map (
             i_addr => if_addr(31 downto 2),
@@ -359,7 +359,7 @@ begin
 
     inst_ram : entity work.ram_simulation
         generic map (
-            size_bytes => 4 * 2 ** ram_addr_width, ram_file => ram_file
+            size_bytes => 4 * 2 ** data_addr_width, ram_file => data_file
         )
         port map (
             i_addr     => ram_addr(31 downto 2),

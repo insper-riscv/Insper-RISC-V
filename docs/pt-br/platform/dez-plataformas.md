@@ -12,7 +12,7 @@ Cada combinação de memória e de periféricos é uma plataforma com o seu `pla
 
 ## 2. As combinações de memória
 
-As quatro combinações vêm de `rom_external` e `ram_external` derivados da seção `memory` do `platform.yaml`, e as caches existem só do lado do barramento.
+As quatro combinações vêm de `instr_external` e `data_external` derivados da seção `memory` do `platform.yaml`, e as caches existem só do lado do barramento.
 
 | Combinação | Memória de instruções | Memória de dados | Caches | Arquitetura da `modular` |
 | :--- | :--- | :--- | :--- | :--- |

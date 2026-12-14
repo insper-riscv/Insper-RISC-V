@@ -17,14 +17,14 @@ import cocotb
 
 from tests.python.gen_de0_cv_images import (
     BOOT_MARK,
+    DATA_BASE,
     DISPLAY_VALUE,
-    FLASH_BASE,
-    FLASH_END,
     FLASH_MARK,
+    INSTR_BASE,
+    INSTR_END,
     MARK_WORD,
     PROTECTED_OFFSET,
     PROTECTED_VALUE,
-    RAM_BASE,
     SDRAM_MARK,
     STORE_ACCESS_FAULT,
     TOHOST,
@@ -39,10 +39,10 @@ from tests.python.utils.checks import check
 # Ciclos do núcleo até desistir de esperar o `tohost`.
 TIMEOUT_CYCLES = 600_000
 # A memória de dados começa dentro do chip logo depois da memória de
-# instruções (FLASH_END do mapa).
-RAM_CHIP_OFFSET = FLASH_END
+# instruções (INSTR_END do mapa).
+RAM_CHIP_OFFSET = INSTR_END
 # A palavra da memória de instruções que o programa tenta gravar.
-PROTECTED_ADDRESS = FLASH_BASE + PROTECTED_OFFSET
+PROTECTED_ADDRESS = INSTR_BASE + PROTECTED_OFFSET
 
 
 def ram_word(address: int) -> int:
@@ -58,16 +58,16 @@ def ram_word(address: int) -> int:
     int
         The index of the 32-bit word in the SDRAM chip.
     """
-    return (RAM_CHIP_OFFSET + address - RAM_BASE) // WORD
+    return (RAM_CHIP_OFFSET + address - DATA_BASE) // WORD
 
 
 TOHOST_WORD = ram_word(TOHOST)
-BOOT_WORD = ram_word(RAM_BASE + WORD * MARK_WORD["boot"])
-SDRAM_WORD = ram_word(RAM_BASE + WORD * MARK_WORD["ram"])
-FLASH_WORD = ram_word(RAM_BASE + WORD * MARK_WORD["flash"])
-READBACK_WORD = ram_word(RAM_BASE + WORD * MARK_WORD["readback"])
-CAUSE_WORD = ram_word(RAM_BASE + WORD * MARK_WORD["cause"])
-TVAL_WORD = ram_word(RAM_BASE + WORD * MARK_WORD["tval"])
+BOOT_WORD = ram_word(DATA_BASE + WORD * MARK_WORD["boot"])
+SDRAM_WORD = ram_word(DATA_BASE + WORD * MARK_WORD["ram"])
+FLASH_WORD = ram_word(DATA_BASE + WORD * MARK_WORD["flash"])
+READBACK_WORD = ram_word(DATA_BASE + WORD * MARK_WORD["readback"])
+CAUSE_WORD = ram_word(DATA_BASE + WORD * MARK_WORD["cause"])
+TVAL_WORD = ram_word(DATA_BASE + WORD * MARK_WORD["tval"])
 
 
 async def wait_for_tohost(dut: Any) -> None:

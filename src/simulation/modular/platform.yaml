@@ -6,7 +6,7 @@
 # Every combination of memories and caches shares this map: the choice only changes where each memory sits
 # and which cache stands in front of it. The instruction memory starts right after the BOOT_MEMORY. The `memory` section below
 # is the default (both memories inside the core, no cache); a test replaces it for one run (`--memory`, or
-# the rom_external, ram_external, mem_l1i and mem_l1d generics of the top).
+# the instr_external, data_external, mem_l1i and mem_l1d generics of the top).
 #
 # The programs of the Tests repository run on it with `riscv-tools --profile P --memory M --config
 # src/simulation/modular/config.yaml`, in the four architectures A (rom=int,ram=int), B (rom=int,ram=ext,
@@ -126,7 +126,7 @@ config:
 
 # The copies that the tests of this platform hold by hand.
 checks:
-  - {name: modular_common RAM_BASE, file: tests/python/unittests/rtl/modular_common.py, pattern: '^RAM_BASE = (0x[0-9A-Fa-f]+)', expect: RAM.base}
+  - {name: modular_common DATA_BASE, file: tests/python/unittests/rtl/modular_common.py, pattern: '^DATA_BASE = (0x[0-9A-Fa-f]+)', expect: RAM.base}
   - {name: Tests header RV32_RAM_BASE, file: ../Tests/tools/riscv_build/include-modular/rv32_platform.h, optional: true, pattern: '#define RV32_RAM_BASE\s+(0x[0-9A-Fa-f]+)', expect: RAM.base}
   - {name: Tests header RV32_RAM_END, file: ../Tests/tools/riscv_build/include-modular/rv32_platform.h, optional: true, pattern: '#define RV32_RAM_END\s+(0x[0-9A-Fa-f]+)', expect: RAM.end}
   - {name: Tests header RV32_STDOUT_BASE, file: ../Tests/tools/riscv_build/include-modular/rv32_platform.h, optional: true, pattern: '#define RV32_STDOUT_BASE\s+(0x[0-9A-Fa-f]+)', expect: stdout.base}

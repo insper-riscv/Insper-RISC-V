@@ -171,7 +171,7 @@ riscv-tools --root . check-memory-map --platform src/simulation/exemplo/platform
 | Saída esperada | Erro comum e causa |
 | :--- | :--- |
 | Seis linhas `generated:` (specs, `boot_memory.ld`, `boot_config.h`, `memory_map.h`, pacote VHDL e `config_pkg.vhd`) e `memory map OK` | `reserved stdout ... is not inside a RAM region`, porque os endereços reservados ficaram fora da memória de dados depois de mudar o tamanho |
-| `ISA_M` verdadeiro e `RAM_END_KIB` igual a 96 no pacote gerado | `profile` com nome que não está em `matrix.yaml` |
+| `ISA_M` verdadeiro e `DATA_END_KIB` igual a 96 no pacote gerado | `profile` com nome que não está em `matrix.yaml` |
 
 Quando o mapa mudar, rode o primeiro comando de novo. Com `--check` no fim, o mesmo comando não escreve nada e falha se algum arquivo gerado estiver fora de data.
 
@@ -205,7 +205,7 @@ open(caminho, "a").write("\n")
 EOF
 ```
 
-O teste lê a base da memória de dados em `RAM_BASE`, no começo de `exemplo_sim_top.py`, e esse valor muda junto com a região de memória de dados do `platform.yaml`.
+O teste lê a base da memória de dados em `DATA_BASE`, no começo de `exemplo_sim_top.py`, e esse valor muda junto com a região de memória de dados do `platform.yaml`.
 
 O `paths.yaml` ainda precisa declarar o topo e o pacote do mapa como componentes (`provides`), que são de onde o `make generate-sources` tira a lista de fontes do `config.yaml` e do `tests.json`.
 
@@ -317,13 +317,13 @@ O núcleo tem três saídas de memória: a busca de instrução (BOOT_MEMORY e m
 
 ### 6.2. Genéricos de tamanho
 
-Os tamanhos das memórias são genéricos em potência de dois, cujo valor padrão vem do pacote gerado (`BOOT_MEMORY_SIZE_BYTES`, `FLASH_STORAGE_BYTES`, `RAM_STORAGE_BYTES`). Não se escreve um tamanho no topo.
+Os tamanhos das memórias são genéricos em potência de dois, cujo valor padrão vem do pacote gerado (`BOOT_MEMORY_SIZE_BYTES`, `INSTR_STORAGE_BYTES`, `DATA_STORAGE_BYTES`). Não se escreve um tamanho no topo.
 
 ### 6.3. Perfil e mapa no `core`
 
 O núcleo não tem genérico de extensão nem de mapa. Ele lê a base, as extensões e o mapa do `config_pkg` gerado da plataforma, que o topo compila no lugar do pacote padrão do Common-Components. O `generic map` do `core` leva só o que não vem do pacote (`time_external`, `tick_cycles`, `hpm_counters`, `hpm_width` e `early_addr`). O topo também não declara genérico de extensão.
 
-Os limites das regiões (`rom_end_kib`, `ram_base_kib` e `ram_end_kib`) e a tabela de janelas (`periph_count`, `periph_bases`, `periph_masks` e `strict_periph`) são generics da entidade `soc`, para o topo que a instancia. Se o perfil do passo 4.2 liga o `M`, a constante `ISA_M` já chega verdadeira, e nada mais muda no topo.
+Os limites das regiões (`rom_end_kib`, `data_base_kib` e `ram_end_kib`) e a tabela de janelas (`periph_count`, `periph_bases`, `periph_masks` e `strict_periph`) são generics da entidade `soc`, para o topo que a instancia. Se o perfil do passo 4.2 liga o `M`, a constante `ISA_M` já chega verdadeira, e nada mais muda no topo.
 
 Um parâmetro de simulação que nomeia um genérico que o topo não declara falha na elaboração com `cannot find in top entity generic`; o topo que não instancia o SoC não declara os genéricos de extensão, e a extensão de um teste muda trocando o `config_pkg` da lista de fontes.
 
@@ -902,7 +902,7 @@ riscv-tools --root . check-vhdl-style
 
 ### 12.4. Uso numa plataforma
 
-O topo instancia a memória nova no lugar de uma das existentes, desde que a interface seja a do bloco que ela substitui (regra 3 da seção 5 do CONTRIBUTING). Quando a região deixa de ser interna, o segmento de `memory` do `platform.yaml` ganha `on_bus: true` e `cache: {size_bits: 32768}`, e o pacote gerado traz `FLASH_ON_BUS`, `RAM_ON_BUS` e os tamanhos das caches.
+O topo instancia a memória nova no lugar de uma das existentes, desde que a interface seja a do bloco que ela substitui (regra 3 da seção 5 do CONTRIBUTING). Quando a região deixa de ser interna, o segmento de `memory` do `platform.yaml` ganha `on_bus: true` e `cache: {size_bits: 32768}`, e o pacote gerado traz `INSTR_ON_BUS`, `DATA_ON_BUS` e os tamanhos das caches.
 
 ## 13. CI e pull request
 

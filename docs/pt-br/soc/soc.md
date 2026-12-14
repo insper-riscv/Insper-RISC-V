@@ -25,14 +25,14 @@ Cada região que o núcleo alcança tem uma face de portas. A face de uma regiã
 | Região | Portas do SoC | Backend que o topo liga |
 | :--- | :--- | :--- |
 | BOOT_MEMORY | `o_if_addr`, `o_if_rden`, `i_boot_data` | Bloco de memória do FPGA com imagem inicial |
-| Memória de instruções direta | `o_if_addr`, `o_if_rden`, `i_rom_data`, `o_rom_addr2`, `o_rom_rden2`, `i_rom_data2` | Bloco de memória de duas portas |
+| Memória de instruções direta | `o_if_addr`, `o_if_rden`, `i_imem_data`, `o_imem_addr2`, `o_imem_rden2`, `i_imem_data2` | Bloco de memória de duas portas |
 | Memória de instruções no barramento | `o_flash_*`, `i_flash_*` | Chip de FLASH, emulado ou de dispositivo |
-| Memória de dados direta | `o_ram_*`, `i_ram_rdata` | Bloco de memória do FPGA |
-| Memória de dados no barramento | `o_ramd_*` e `o_rami_*`, com `i_ramd_*` e `i_rami_*` | Chip de memória de dados, emulado ou de dispositivo |
+| Memória de dados direta | `o_dmem_*`, `i_dmem_rdata` | Bloco de memória do FPGA |
+| Memória de dados no barramento | `o_dmemd_*` e `o_dmemi_*`, com `i_dmemd_*` e `i_dmemi_*` | Chip de memória de dados, emulado ou de dispositivo |
 
-Uma cache só existe do lado do barramento: a cache de instruções exige `rom_external` e a cache de dados exige `ram_external`, a regra estrita do `check_isa` do `config_pkg`. As combinações válidas de memória de instruções, memória de dados e caches são as 9 que o `check_isa` do `config_pkg` aceita, e o núcleo alcança cada memória pelo barramento exatamente quando a plataforma a liga a ele.
+Uma cache só existe do lado do barramento: a cache de instruções exige `instr_external` e a cache de dados exige `data_external`, a regra estrita do `check_isa` do `config_pkg`. As combinações válidas de memória de instruções, memória de dados e caches são as 9 que o `check_isa` do `config_pkg` aceita, e o núcleo alcança cada memória pelo barramento exatamente quando a plataforma a liga a ele.
 
-O núcleo alcança a memória de instruções pelo barramento com `rom_external` e a memória de dados com `ram_external`.
+O núcleo alcança a memória de instruções pelo barramento com `instr_external` e a memória de dados com `data_external`.
 
 Todo endereço fora da BOOT_MEMORY, da memória de instruções e da de dados sai pela porta externa e chega ao interconector, que o envia a um periférico da tabela de janelas ou o termina em erro (ver [interconector](../interconnect/ext_interconnect.md)). Sem interconector, todo acesso externo termina em erro.
 
@@ -52,14 +52,14 @@ As chaves e os botões são blocos GPIO, e o display é o registrador `seg_displ
 
 ## 5. Mapa e generics
 
-O mapa de memória chega por generics, sem valor padrão: `boot_memory_size_bytes`, `rom_end_kib`, `ram_base_kib` e `ram_end_kib`. Os valores vêm do `platform.yaml`, pelo pacote que o topo lê. O núcleo lê o mesmo mapa do `config_pkg` que o `platform.yaml` gera para a plataforma (`generate.config_pkg`), e o SoC confere em asserções que esses generics concordam com ele. A base, as extensões do núcleo, as interrupções e a cache de dados (`RVE`, `ISA_*`, `PRIV_*`) não são generics: o núcleo e o SoC as leem do `config_pkg`. As caches de instruções (`mem_l1i` e os tamanhos), os parâmetros do PLIC e do CLINT (`plic_*`, `clint_*`) e os índices dos periféricos na tabela de janelas são generics. A tabela (`periph_count`, `periph_bases`, `periph_masks` e `strict_periph`) vem do pacote de mapa da plataforma e o SoC liga cada periférico pelo índice dele.
+O mapa de memória chega por generics, sem valor padrão: `boot_memory_size_bytes`, `rom_end_kib`, `data_base_kib` e `ram_end_kib`. Os valores vêm do `platform.yaml`, pelo pacote que o topo lê. O núcleo lê o mesmo mapa do `config_pkg` que o `platform.yaml` gera para a plataforma (`generate.config_pkg`), e o SoC confere em asserções que esses generics concordam com ele. A base, as extensões do núcleo, as interrupções e a cache de dados (`RVE`, `ISA_*`, `PRIV_*`) não são generics: o núcleo e o SoC as leem do `config_pkg`. As caches de instruções (`mem_l1i` e os tamanhos), os parâmetros do PLIC e do CLINT (`plic_*`, `clint_*`) e os índices dos periféricos na tabela de janelas são generics. A tabela (`periph_count`, `periph_bases`, `periph_masks` e `strict_periph`) vem do pacote de mapa da plataforma e o SoC liga cada periférico pelo índice dele.
 
 ### 5.1. Generics do mapa e das caches
 
 | Grupo | Generics | Valor padrão |
 | :--- | :--- | :--- |
-| Mapa | `boot_memory_size_bytes`, `rom_end_kib`, `ram_base_kib`, `ram_end_kib` | sem padrão |
-| Regiões no barramento | `rom_external`, `ram_external` | `false` |
+| Mapa | `boot_memory_size_bytes`, `rom_end_kib`, `data_base_kib`, `ram_end_kib` | sem padrão |
+| Regiões no barramento | `instr_external`, `data_external` | `false` |
 | Tabela de janelas | `periph_count`, `periph_bases`, `periph_masks`, `strict_periph` | a tabela padrão de oito janelas de 256 MiB, 64 KiB de registradores e `true` |
 | Cache de instruções | `mem_l1i` | `false` |
 | Tamanho das caches | `icache_size_bits`, `dcache_size_bits` | 4096 bits |
@@ -95,10 +95,10 @@ A elaboração do SoC para com `severity failure` quando uma combinação de gen
 | Regra | Generics |
 | :--- | :--- |
 | A BOOT_MEMORY é potência de dois e múltipla de 1 KiB | `boot_memory_size_bytes` |
-| O mapa é ordenado, sem sobreposição: BOOT_MEMORY, memória de instruções e de dados | `rom_end_kib`, `ram_base_kib`, `ram_end_kib` |
-| As regiões e as caches concordam com o `config_pkg`, e uma cache exige a memória dela no barramento | `rom_external`, `ram_external`, `mem_l1i` |
+| O mapa é ordenado, sem sobreposição: BOOT_MEMORY, memória de instruções e de dados | `rom_end_kib`, `data_base_kib`, `ram_end_kib` |
+| As regiões e as caches concordam com o `config_pkg`, e uma cache exige a memória dela no barramento | `instr_external`, `data_external`, `mem_l1i` |
 | A tabela de janelas é alinhada, de máscara contígua e sem sobreposição | `periph_bases`, `periph_masks`, `periph_count` |
-| A memória de instruções e a de dados no barramento cabem nas janelas das caches | `cache_window_bits`, `rom_end_kib`, `ram_base_kib`, `ram_end_kib` |
+| A memória de instruções e a de dados no barramento cabem nas janelas das caches | `cache_window_bits`, `rom_end_kib`, `data_base_kib`, `ram_end_kib` |
 | Cada cache existente tem tamanho em potência de dois de pelo menos 256 bits | `icache_size_bits`, `dcache_size_bits` |
 | As opções de uma cache só valem com ela | `mem_l1d_bypass` exige `MEM_L1D` do `config_pkg`, `fast_icache_select` exige `mem_l1i`, `early_fetch_addr` com cache de instruções exige `fast_icache_select` |
 | A polaridade dos pinos da UART só vale no papel de pinos | `uart_tx_invert` e `uart_rx_invert` exigem `soc_uart_pins` |

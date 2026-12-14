@@ -41,25 +41,25 @@ entity rv32im_external_data_sim_test is
         -- Arquivo com a imagem da BOOT_MEMORY, uma palavra de 32 bits por linha em hexadecimal.
         boot_memory_file       : string                := "default.hex";
         -- Arquivo com a imagem da memória de instruções, uma palavra de 32 bits por linha em hexadecimal.
-        rom_file               : string                := "default.hex";
+        instr_file             : string                := "default.hex";
         -- Largura do endereço de palavra da BOOT_MEMORY.
         boot_memory_addr_width : natural               := 9;
         -- Largura do endereço de palavra da memória de instruções.
-        rom_addr_width         : natural               := 16;
+        instr_addr_width       : natural               := 16;
         -- Largura do endereço de palavra da memória de dados; a memória de dados é a SDRAM, então a largura não dimensiona nada aqui.
-        ram_addr_width         : natural               := 9;
+        data_addr_width        : natural               := 9;
         -- Quantidade de contadores de eventos do Zihpm (de 0 a 29), com os índices a partir de 3.
         hpm_counters           : natural range 0 to 29 := 29;
         -- Largura, em bits, de cada contador de eventos do Zihpm.
         hpm_width              : natural range 0 to 64 := 64;
         -- A memória de instruções fica fora do núcleo (o modelo de memória do platform.yaml).
-        rom_external           : boolean               := work.external_data_map_pkg.FLASH_ON_BUS;
+        instr_external         : boolean               := work.external_data_map_pkg.INSTR_ON_BUS;
         -- A memória de dados fica fora do núcleo (o modelo de memória do platform.yaml).
-        ram_external           : boolean               := work.external_data_map_pkg.RAM_ON_BUS;
+        data_external          : boolean               := work.external_data_map_pkg.DATA_ON_BUS;
         -- Existe cache de instruções (o modelo de memória do platform.yaml); o topo monta só a de dados.
-        mem_l1i             : boolean               := work.external_data_map_pkg.MEM_L1I;
+        mem_l1i                : boolean               := work.external_data_map_pkg.MEM_L1I;
         -- Existe cache de dados (o modelo de memória do platform.yaml).
-        mem_l1d             : boolean               := work.external_data_map_pkg.MEM_L1D;
+        mem_l1d                : boolean               := work.external_data_map_pkg.MEM_L1D;
         -- Tamanho da cache de instruções, em bits (o modelo de memória do platform.yaml).
         icache_size_bits       : positive              := work.external_data_map_pkg.ICACHE_SIZE_BITS;
         -- Tamanho da cache de dados, em bits (o modelo de memória do platform.yaml).
@@ -124,7 +124,7 @@ end entity rv32im_external_data_sim_test;
 architecture behaviour of rv32im_external_data_sim_test is
 
     -- Bytes da memória de instruções, uma potência de dois.
-    constant ROM_BYTES  : positive := 4 * 2 ** rom_addr_width;
+    constant ROM_BYTES  : positive := 4 * 2 ** instr_addr_width;
     -- Bytes da BOOT_MEMORY, uma potência de dois.
     constant BOOT_BYTES : positive := 4 * 2 ** boot_memory_addr_width;
 
@@ -152,7 +152,7 @@ architecture behaviour of rv32im_external_data_sim_test is
     -- Palavra lida da porta B da memória de instruções, pelo estágio MEM.
     signal flash_data2      : word_st;
     -- Índice de palavra da porta B da memória de instruções.
-    signal flash_address_b  : std_logic_vector(rom_addr_width - 1 downto 0);
+    signal flash_address_b  : std_logic_vector(instr_addr_width - 1 downto 0);
     -- Habilita de leitura da porta B da memória de instruções.
     signal flash_rden_b     : std_logic;
     -- Habilita de escrita da porta B da memória de instruções.
@@ -318,19 +318,19 @@ begin
             o_if_addr          => if_addr,
             o_if_rden          => if_rden,
             i_boot_memory_data => boot_memory_data,
-            i_flash_data       => flash_data,
+            i_imem_data        => flash_data,
 
-            o_flash_addr2 => flash_addr2,
-            o_flash_rden2 => flash_rden2,
-            i_flash_data2 => flash_data2,
+            o_imem_addr2 => flash_addr2,
+            o_imem_rden2 => flash_rden2,
+            i_imem_data2 => flash_data2,
 
-            o_ram_addr    => ram_addr,
-            o_ram_wdata   => ram_wdata,
-            i_ram_rdata   => ram_rdata,
-            o_ram_en      => ram_en,
-            o_ram_wren    => ram_wren,
-            o_ram_rden    => ram_rden,
-            o_ram_byteena => ram_byteena,
+            o_dmem_addr    => ram_addr,
+            o_dmem_wdata   => ram_wdata,
+            i_dmem_rdata   => ram_rdata,
+            o_dmem_en      => ram_en,
+            o_dmem_wren    => ram_wren,
+            o_dmem_rden    => ram_rden,
+            o_dmem_byteena => ram_byteena,
 
             o_ext_addr    => sdram_addr,
             o_ext_wdata   => sdram_wdata,
@@ -365,11 +365,11 @@ begin
     -- A memória de instruções, uma só cópia de duas portas: A para a busca, B para o dado do estágio MEM e para o carregador.
     inst_flash : entity work.flash_simulation
         generic map (
-            size_bytes => ROM_BYTES, rom_file => rom_file
+            size_bytes => ROM_BYTES, rom_file => instr_file
         )
         port map (
             i_clk_a     => pll_clk_if,
-            i_address_a => if_addr(rom_addr_width + 1 downto 2),
+            i_address_a => if_addr(instr_addr_width + 1 downto 2),
             i_rden_a    => if_rden,
             o_q_a       => flash_data,
             i_clk_b     => pll_clk_idexmem,
@@ -384,7 +384,7 @@ begin
     -- escreve a imagem que o hospedeiro manda.
     inst_flash_loader : entity work.flash_loader
         generic map (
-            addr_width => rom_addr_width
+            addr_width => instr_addr_width
         )
         port map (
             i_clk         => pll_clk_idexmem,
@@ -398,7 +398,7 @@ begin
             o_rsp_data    => flash_rsp_data,
             o_rsp_status  => flash_rsp_status,
             o_halt        => flash_halt,
-            i_mem_address => flash_addr2(rom_addr_width + 1 downto 2),
+            i_mem_address => flash_addr2(instr_addr_width + 1 downto 2),
             i_mem_rden    => flash_rden2,
             o_address_b   => flash_address_b,
             o_rden_b      => flash_rden_b,
@@ -434,8 +434,8 @@ begin
 
     inst_dcache : entity work.dcache
         generic map (
-            size_bits   => dcache_size_bits, write_through => true, flash_base_kib => FLASH_BASE_KIB,
-            flash_end_kib => FLASH_END_KIB
+            size_bits   => dcache_size_bits, write_through => true, flash_base_kib => INSTR_BASE_KIB,
+            flash_end_kib => INSTR_END_KIB
         )
         port map (
             i_clk         => pll_clk_idexmem,
@@ -474,12 +474,12 @@ begin
             periph_masks  => addr_array_t(PERIPH_MASKS),
             periph_sizes  => window_sizes(addr_array_t(PERIPH_MASKS)),
             strict_periph => STRICT_PERIPH,
-            flash_on_bus  => FLASH_ON_BUS,
-            flash_base    => addr_from(to_unsigned(FLASH_BASE_KIB, ADDR_BITS) sll 10),
-            flash_last    => addr_from((to_unsigned(FLASH_END_KIB, ADDR_BITS) sll 10) - 1),
-            ram_on_bus    => RAM_ON_BUS,
-            ram_base      => addr_from(to_unsigned(RAM_BASE_KIB, ADDR_BITS) sll 10),
-            ram_last      => addr_from((to_unsigned(RAM_END_KIB, ADDR_BITS) sll 10) - 1)
+            instr_on_bus  => INSTR_ON_BUS,
+            instr_base    => addr_from(to_unsigned(INSTR_BASE_KIB, ADDR_BITS) sll 10),
+            instr_last    => addr_from((to_unsigned(INSTR_END_KIB, ADDR_BITS) sll 10) - 1),
+            data_on_bus   => DATA_ON_BUS,
+            data_base     => addr_from(to_unsigned(DATA_BASE_KIB, ADDR_BITS) sll 10),
+            data_last     => addr_from((to_unsigned(DATA_END_KIB, ADDR_BITS) sll 10) - 1)
         )
         port map (
             i_clk         => pll_clk_idexmem,

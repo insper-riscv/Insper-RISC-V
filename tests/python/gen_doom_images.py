@@ -58,7 +58,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA = Path(__file__).resolve().parent / "unittests/rtl/data/doom"
 PLATFORM = ROOT / "src/cyclone-v/doom/platform.yaml"
 MAP = symbols(load_platform(PLATFORM))
-RAM_BASE = MAP["RAM.base"]
+DATA_BASE = MAP["RAM.base"]
 TOHOST = MAP["tohost.base"]
 WORD = 4
 # Onde a memória de instruções e a de dados ficam dentro do chip no
@@ -112,7 +112,7 @@ def ram_word(address: int) -> int:
     int
         The index of the 32-bit word in the SDRAM chip.
     """
-    return (RAM_CHIP_OFFSET + address - RAM_BASE) // WORD
+    return (RAM_CHIP_OFFSET + address - DATA_BASE) // WORD
 
 
 def sdram_program() -> list[int]:
@@ -121,10 +121,10 @@ def sdram_program() -> list[int]:
     Returns
     -------
     list of int
-        The code: the mark at `RAM_BASE + MARK_OFFSET`, then `tohost`.
+        The code: the mark at `DATA_BASE + MARK_OFFSET`, then `tohost`.
     """
     return [
-        *load_address(T0, RAM_BASE + MARK_OFFSET),
+        *load_address(T0, DATA_BASE + MARK_OFFSET),
         *load_address(T1, MARK),
         sw(T1, T0, 0),
         *load_address(T0, TOHOST),
@@ -182,7 +182,7 @@ def video_program() -> list[int]:
     list of int
         The code.
     """
-    result = RAM_BASE + RESULT_OFFSET
+    result = DATA_BASE + RESULT_OFFSET
     code = [
         *load_address(T0, VIDEO_BASE),
         *load_address(T2, result),
@@ -233,7 +233,7 @@ def kbd_program() -> list[int]:
     list of int
         The code.
     """
-    result = RAM_BASE + RESULT_OFFSET
+    result = DATA_BASE + RESULT_OFFSET
     code = [
         *load_address(T0, KBD_BASE),
         *load_address(T2, result),

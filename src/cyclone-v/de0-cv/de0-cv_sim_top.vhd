@@ -4,7 +4,7 @@
 -- O núcleo, a BOOT_MEMORY (vetor VHDL), as caches de instruções e de dados e a
 -- SDRAM (ponte, árbitro, controlador e modelo de chip do repositório Memory) em
 -- clock próprio de 100 MHz. O chip é um só e tem duas janelas do mesmo
--- controlador. A memória de instruções (as instruções, de FLASH_BASE_KIB a FLASH_END_KIB do
+-- controlador. A memória de instruções (as instruções, de INSTR_BASE_KIB a INSTR_END_KIB do
 -- platform.yaml) ocupa o começo do chip com o endereço do SoC, sem conversão, e
 -- chega ao controlador pela porta de instruções do sdram_system. A memória de dados (os
 -- dados, a partir de 0x40000000) começa em ram_chip_offset_bytes dentro do
@@ -48,9 +48,9 @@ entity rv32im_sdram_flash_sim_test is
         -- Largura do endereço de palavra da BOOT_MEMORY.
         boot_memory_addr_width : natural               := 9;
         -- Largura do endereço de palavra da memória de dados interna; com a SDRAM como memória de dados não dimensiona nada.
-        ram_addr_width         : natural               := 9;
+        data_addr_width        : natural               := 9;
         -- Interrupcoes de maquina: o CLINT e o controlador externo na janela de periféricos, e as tres linhas no core.
-        priv_m_interrupts         : boolean               := true;
+        priv_m_interrupts      : boolean               := true;
         -- Ciclos de clock do core por incremento do mtime do CLINT.
         clint_tick_cycles      : positive              := work.de0_cv_map_pkg.CLINT_TICK_CYCLES;
         -- Quantidade de contadores de eventos do Zihpm (de 0 a 29), com os indices a partir de 3.
@@ -58,13 +58,13 @@ entity rv32im_sdram_flash_sim_test is
         -- Largura, em bits, de cada contador de eventos do Zihpm.
         hpm_width              : natural range 0 to 64 := 64;
         -- A memória de instruções fica fora do core (o modelo de memória do platform.yaml).
-        rom_external           : boolean               := work.de0_cv_map_pkg.FLASH_ON_BUS;
+        instr_external         : boolean               := work.de0_cv_map_pkg.INSTR_ON_BUS;
         -- A memória de dados fica fora do core (o modelo de memória do platform.yaml).
-        ram_external           : boolean               := work.de0_cv_map_pkg.RAM_ON_BUS;
+        data_external          : boolean               := work.de0_cv_map_pkg.DATA_ON_BUS;
         -- Existe cache de instruções (o modelo de memória do platform.yaml).
-        mem_l1i             : boolean               := work.de0_cv_map_pkg.MEM_L1I;
+        mem_l1i                : boolean               := work.de0_cv_map_pkg.MEM_L1I;
         -- Existe cache de dados (o modelo de memória do platform.yaml).
-        mem_l1d             : boolean               := work.de0_cv_map_pkg.MEM_L1D;
+        mem_l1d                : boolean               := work.de0_cv_map_pkg.MEM_L1D;
         -- Tamanho da cache de instruções, em bits (o modelo de memória do platform.yaml).
         icache_size_bits       : positive              := work.de0_cv_map_pkg.ICACHE_SIZE_BITS;
         -- Tamanho da cache de dados, em bits (o modelo de memória do platform.yaml).
@@ -74,7 +74,7 @@ entity rv32im_sdram_flash_sim_test is
         sdram_file             : string                := "";
         -- Deslocamento, em bytes, em que a memória de dados começa dentro do chip de SDRAM: o padrão é o fim da memória de instruções, que ocupa o
         -- começo do chip com o endereço do SoC (a memória de instruções e a de dados empacotadas na ordem do platform.yaml).
-        ram_chip_offset_bytes  : natural               := FLASH_END_KIB * 1024;
+        ram_chip_offset_bytes  : natural               := INSTR_END_KIB * 1024;
         -- Periodo, em picossegundos, do clock CLK_MEM do controlador da SDRAM (o do platform.yaml): base da conversao
         -- dos tempos do chip em ciclos.
         sdram_tck_ps           : natural               := work.de0_cv_map_pkg.SDRAM_TCK_PS
@@ -118,12 +118,12 @@ architecture behaviour of rv32im_sdram_flash_sim_test is
     -- Tamanho do chip de SDRAM do modelo, em bytes (13 bits de linha, 2 de banco, 10 de coluna, 16 bits de dados).
     constant CHIP_BYTES : natural := 4 * 2 ** work.sdram_pkg.dram_word_addr_bits(13, 2, 10, 16);
     -- Tamanho da memória de dados, em bytes, do mapa do platform.yaml.
-    constant RAM_BYTES  : natural := (RAM_END_KIB - RAM_BASE_KIB) * 1024;
+    constant RAM_BYTES  : natural := (DATA_END_KIB - DATA_BASE_KIB) * 1024;
 
     -- Endereço do chip de SDRAM de um endereço da memória de dados do SoC: o deslocamento da memória de dados no chip mais o endereço na memória de dados.
     function ram_chip_addr (a : addr_st) return addr_st is
         -- Base da memória de dados no mapa do SoC.
-        constant BASE : unsigned(ADDR_BITS - 1 downto 0) := shift_left(to_unsigned(RAM_BASE_KIB, ADDR_BITS), 10);
+        constant BASE : unsigned(ADDR_BITS - 1 downto 0) := shift_left(to_unsigned(DATA_BASE_KIB, ADDR_BITS), 10);
     begin
 
         return std_logic_vector(unsigned(a) - BASE + to_unsigned(ram_chip_offset_bytes, ADDR_BITS));
@@ -429,7 +429,7 @@ architecture behaviour of rv32im_sdram_flash_sim_test is
 begin
 
     -- A memória de instruções ocupa o começo do chip com o endereço do SoC, a memória de dados vem depois dela, e as duas cabem no chip.
-    assert ram_chip_offset_bytes >= FLASH_END_KIB * 1024
+    assert ram_chip_offset_bytes >= INSTR_END_KIB * 1024
         report "a memória de dados começa dentro da memória de instruções no chip de SDRAM"
         severity failure;
     assert ram_chip_offset_bytes + RAM_BYTES <= CHIP_BYTES
@@ -461,19 +461,19 @@ begin
             o_if_addr          => if_addr,
             o_if_rden          => if_rden,
             i_boot_memory_data => boot_memory_data,
-            i_flash_data       => flash_data,
+            i_imem_data        => flash_data,
 
-            o_flash_addr2 => flash_addr2,
-            o_flash_rden2 => flash_rden2,
-            i_flash_data2 => flash_data2,
+            o_imem_addr2 => flash_addr2,
+            o_imem_rden2 => flash_rden2,
+            i_imem_data2 => flash_data2,
 
-            o_ram_addr    => ram_addr,
-            o_ram_wdata   => ram_wdata,
-            i_ram_rdata   => ram_rdata,
-            o_ram_en      => ram_en,
-            o_ram_wren    => ram_wren,
-            o_ram_rden    => ram_rden,
-            o_ram_byteena => ram_byteena,
+            o_dmem_addr    => ram_addr,
+            o_dmem_wdata   => ram_wdata,
+            i_dmem_rdata   => ram_rdata,
+            o_dmem_en      => ram_en,
+            o_dmem_wren    => ram_wren,
+            o_dmem_rden    => ram_rden,
+            o_dmem_byteena => ram_byteena,
 
             o_ext_addr    => sdram_addr,
             o_ext_wdata   => sdram_wdata,
@@ -500,8 +500,8 @@ begin
 
     inst_icache : entity work.icache
         generic map (
-            size_bits    => icache_size_bits, flash_base_kib => FLASH_BASE_KIB, flash_end_kib => FLASH_END_KIB,
-            sel_from_kib => FLASH_BASE_KIB, check_addr => false
+            size_bits    => icache_size_bits, flash_base_kib => INSTR_BASE_KIB, flash_end_kib => INSTR_END_KIB,
+            sel_from_kib => INSTR_BASE_KIB, check_addr => false
         )
         port map (
             i_clk          => pll_clk_if,
@@ -527,7 +527,7 @@ begin
 
     inst_router_i : entity work.mem_region_router
         generic map (
-            flash_window_kib => FLASH_END_KIB
+            flash_window_kib => INSTR_END_KIB
         )
         port map (
             i_clk       => pll_clk_idexmem,
@@ -568,8 +568,8 @@ begin
 
     inst_dcache : entity work.dcache
         generic map (
-            size_bits   => dcache_size_bits, write_through => true, flash_base_kib => FLASH_BASE_KIB,
-            flash_end_kib => FLASH_END_KIB
+            size_bits   => dcache_size_bits, write_through => true, flash_base_kib => INSTR_BASE_KIB,
+            flash_end_kib => INSTR_END_KIB
         )
         port map (
             i_clk          => pll_clk_idexmem,
@@ -606,7 +606,7 @@ begin
 
     inst_router_d : entity work.mem_region_router
         generic map (
-            flash_window_kib => FLASH_END_KIB
+            flash_window_kib => INSTR_END_KIB
         )
         port map (
             i_clk       => pll_clk_idexmem,
@@ -716,12 +716,12 @@ begin
             periph_sizes      => window_sizes(addr_array_t(PERIPH_MASKS)),
             strict_periph     => STRICT_PERIPH,
             periph_addr_width => PLIC_ADDR_WIDTH,
-            flash_on_bus      => FLASH_ON_BUS,
-            flash_base        => addr_from(to_unsigned(FLASH_BASE_KIB, ADDR_BITS) sll 10),
-            flash_last        => addr_from((to_unsigned(FLASH_END_KIB, ADDR_BITS) sll 10) - 1),
-            ram_on_bus        => RAM_ON_BUS,
-            ram_base          => addr_from(to_unsigned(RAM_BASE_KIB, ADDR_BITS) sll 10),
-            ram_last          => addr_from((to_unsigned(RAM_END_KIB, ADDR_BITS) sll 10) - 1)
+            instr_on_bus      => INSTR_ON_BUS,
+            instr_base        => addr_from(to_unsigned(INSTR_BASE_KIB, ADDR_BITS) sll 10),
+            instr_last        => addr_from((to_unsigned(INSTR_END_KIB, ADDR_BITS) sll 10) - 1),
+            data_on_bus       => DATA_ON_BUS,
+            data_base         => addr_from(to_unsigned(DATA_BASE_KIB, ADDR_BITS) sll 10),
+            data_last         => addr_from((to_unsigned(DATA_END_KIB, ADDR_BITS) sll 10) - 1)
         )
         port map (
             i_clk         => pll_clk_idexmem,

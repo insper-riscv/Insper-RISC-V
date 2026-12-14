@@ -80,16 +80,16 @@ TOHOST_WORD_OFFSET = word_offset(0, TOHOST_ADDR, relative=False)
 TOHOST_PASS = 1
 FULL_WORD = 0xF
 
-# RAM_BASE/GOLDEN_PATH come from sim_runner.run_test's extra_env, not
+# DATA_BASE/GOLDEN_PATH come from sim_runner.run_test's extra_env, not
 # hardcoded like TOHOST_ADDR above: GOLDEN_PATH is inherently
 # per-test (a "unit"-kind test has none — see run_suite), and
-# RAM_BASE, unlike the tohost address, is exactly the kind of number
+# DATA_BASE, unlike the tohost address, is exactly the kind of number
 # that already caused a real, silent bug once when hand-duplicated
 # instead of threaded through from config.yaml (see the data memory
 # addressing fix in core_fpga_test.vhd /
 # Tests/docs/MEMORY_ARCHITECTURE.md) — not worth risking a second time
 # here.
-RAM_BASE = int(os.environ.get("RAM_BASE", "0"))
+DATA_BASE = int(os.environ.get("DATA_BASE", "0"))
 _golden_path_env = os.environ.get("GOLDEN_PATH", "")
 GOLDEN_PATH = Path(_golden_path_env) if _golden_path_env else None
 
@@ -424,7 +424,7 @@ class RamBus:
         word_base = addr - (addr % 4)
         for i in range(4):
             if byteena & (1 << i):
-                self.ram_bytes[word_base + i - RAM_BASE] = (
+                self.ram_bytes[word_base + i - DATA_BASE] = (
                     wdata >> (8 * i)
                 ) & 0xFF
 

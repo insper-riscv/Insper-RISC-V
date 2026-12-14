@@ -24,15 +24,15 @@ entity template_sim_top is
         -- Imagem da BOOT_MEMORY, uma palavra de 32 bits por linha em hexadecimal
         boot_memory_file       : string   := "default.hex";
         -- Imagem da memória de instruções, a partir do seu início
-        rom_file               : string   := "default.hex";
+        instr_file             : string   := "default.hex";
         -- Imagem inicial da memória de dados; vazio deixa tudo em zero
-        ram_file               : string   := "";
+        data_file              : string   := "";
         -- Tamanho da BOOT_MEMORY em bytes, uma potência de dois
         boot_memory_size_bytes : positive := BOOT_MEMORY_SIZE_BYTES;
         -- Tamanho do armazenamento da memória de instruções em bytes, uma potência de dois
-        rom_size_bytes         : positive := FLASH_STORAGE_BYTES;
+        rom_size_bytes         : positive := INSTR_STORAGE_BYTES;
         -- Tamanho da memória de dados em bytes, uma potência de dois
-        ram_size_bytes         : positive := RAM_STORAGE_BYTES;
+        ram_size_bytes         : positive := DATA_STORAGE_BYTES;
         -- Instancia a UART sobre JTAG na janela de periféricos
         soc_uart               : boolean  := false
     );
@@ -152,17 +152,17 @@ begin
             o_if_addr          => if_addr,
             o_if_rden          => if_rden,
             i_boot_memory_data => boot_memory_data,
-            i_flash_data       => rom_data,
-            o_flash_addr2      => rom_addr2,
-            o_flash_rden2      => rom_rden2,
-            i_flash_data2      => rom_data2,
-            o_ram_addr         => ram_addr,
-            o_ram_wdata        => ram_wdata,
-            i_ram_rdata        => ram_rdata,
-            o_ram_en           => ram_en,
-            o_ram_wren         => ram_wren,
-            o_ram_rden         => ram_rden,
-            o_ram_byteena      => ram_byteena,
+            i_imem_data        => rom_data,
+            o_imem_addr2       => rom_addr2,
+            o_imem_rden2       => rom_rden2,
+            i_imem_data2       => rom_data2,
+            o_dmem_addr        => ram_addr,
+            o_dmem_wdata       => ram_wdata,
+            i_dmem_rdata       => ram_rdata,
+            o_dmem_en          => ram_en,
+            o_dmem_wren        => ram_wren,
+            o_dmem_rden        => ram_rden,
+            o_dmem_byteena     => ram_byteena,
             o_ext_addr         => ext_addr,
             o_ext_wdata        => ext_wdata,
             o_ext_byteena      => ext_byteena,
@@ -186,7 +186,7 @@ begin
     -- A memória de instruções tem duas portas: instruções e dados de somente leitura
     inst_rom : entity work.rom_simulation
         generic map (
-            rom_file => rom_file, size_bytes => rom_size_bytes
+            rom_file => instr_file, size_bytes => rom_size_bytes
         )
         port map (
             i_addr  => if_addr(31 downto 2),
@@ -201,7 +201,7 @@ begin
 
     inst_ram : entity work.ram_simulation
         generic map (
-            size_bytes => ram_size_bytes, ram_file => ram_file
+            size_bytes => ram_size_bytes, ram_file => data_file
         )
         port map (
             i_addr     => ram_addr(31 downto 2),

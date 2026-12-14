@@ -56,8 +56,8 @@ generate:
     package: template_map_pkg
     rom: FLASH
     ram: RAM
-    rom_external: false
-    ram_external: false
+    instr_external: false
+    data_external: false
   # The constants of the platform for the whole design (ISA, address width, memory map in bytes, peripherals):
   # this file takes the place of the default config_pkg of the Common-Components in the source lists.
   config_pkg: {path: src/simulation/template/rtl/config_pkg.vhd}

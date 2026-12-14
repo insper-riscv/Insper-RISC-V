@@ -137,7 +137,7 @@ architecture behaviour of core_fpga_external_data is
     -- Núcleo parado pelo carregador da memória de instruções.
     signal flash_halt       : std_logic;
     -- Índice de palavra da porta B da memória de instruções.
-    signal flash_address_b  : std_logic_vector(log2_exact(FLASH_STORAGE_BYTES) - 3 downto 0);
+    signal flash_address_b  : std_logic_vector(log2_exact(INSTR_STORAGE_BYTES) - 3 downto 0);
     -- Habilita de leitura da porta B da memória de instruções.
     signal flash_rden_b     : std_logic;
     -- Habilita de escrita da porta B da memória de instruções.
@@ -402,19 +402,19 @@ begin
             o_if_addr          => if_addr,
             o_if_rden          => if_rden,
             i_boot_memory_data => boot_memory_data,
-            i_flash_data       => flash_data,
+            i_imem_data        => flash_data,
 
-            o_flash_addr2 => flash_addr2,
-            o_flash_rden2 => flash_rden2,
-            i_flash_data2 => flash_data2,
+            o_imem_addr2 => flash_addr2,
+            o_imem_rden2 => flash_rden2,
+            i_imem_data2 => flash_data2,
 
-            o_ram_addr    => ram_addr,
-            o_ram_wdata   => ram_wdata,
-            i_ram_rdata   => ram_rdata,
-            o_ram_en      => ram_en,
-            o_ram_wren    => ram_wren,
-            o_ram_rden    => ram_rden,
-            o_ram_byteena => ram_byteena,
+            o_dmem_addr    => ram_addr,
+            o_dmem_wdata   => ram_wdata,
+            i_dmem_rdata   => ram_rdata,
+            o_dmem_en      => ram_en,
+            o_dmem_wren    => ram_wren,
+            o_dmem_rden    => ram_rden,
+            o_dmem_byteena => ram_byteena,
 
             o_ext_addr    => sdram_addr,
             o_ext_wdata   => sdram_wdata,
@@ -453,11 +453,11 @@ begin
     -- A memória de instruções, uma só cópia de duas portas: A para a busca, B para o dado do estágio MEM e para o carregador.
     inst_flash : entity work.flash
         generic map (
-            size_bytes => FLASH_STORAGE_BYTES
+            size_bytes => INSTR_STORAGE_BYTES
         )
         port map (
             i_clk_a     => pll_clk_if,
-            i_address_a => if_addr(log2_exact(FLASH_STORAGE_BYTES) - 1 downto 2),
+            i_address_a => if_addr(log2_exact(INSTR_STORAGE_BYTES) - 1 downto 2),
             i_rden_a    => if_rden,
             o_q_a       => flash_data,
             i_clk_b     => pll_clk_idexmem,
@@ -472,7 +472,7 @@ begin
     -- MEM.
     inst_flash_loader : entity work.flash_loader
         generic map (
-            addr_width => log2_exact(FLASH_STORAGE_BYTES) - 2
+            addr_width => log2_exact(INSTR_STORAGE_BYTES) - 2
         )
         port map (
             i_clk         => pll_clk_idexmem,
@@ -486,7 +486,7 @@ begin
             o_rsp_data    => flash_rsp_data,
             o_rsp_status  => flash_rsp_status,
             o_halt        => flash_halt,
-            i_mem_address => flash_addr2(log2_exact(FLASH_STORAGE_BYTES) - 1 downto 2),
+            i_mem_address => flash_addr2(log2_exact(INSTR_STORAGE_BYTES) - 1 downto 2),
             i_mem_rden    => flash_rden2,
             o_address_b   => flash_address_b,
             o_rden_b      => flash_rden_b,
@@ -514,8 +514,8 @@ begin
         generic map (
             size_bits     => DCACHE_SIZE_BITS,
             write_through => true,
-            flash_base_kib  => FLASH_BASE_KIB,
-            flash_end_kib   => FLASH_END_KIB
+            flash_base_kib  => INSTR_BASE_KIB,
+            flash_end_kib   => INSTR_END_KIB
         )
         port map (
             i_clk         => pll_clk_idexmem,
@@ -555,12 +555,12 @@ begin
             periph_masks  => addr_array_t(PERIPH_MASKS),
             periph_sizes  => window_sizes(addr_array_t(PERIPH_MASKS)),
             strict_periph => STRICT_PERIPH,
-            flash_on_bus  => FLASH_ON_BUS,
-            flash_base    => addr_from(to_unsigned(FLASH_BASE_KIB, ADDR_BITS) sll 10),
-            flash_last    => addr_from((to_unsigned(FLASH_END_KIB, ADDR_BITS) sll 10) - 1),
-            ram_on_bus    => RAM_ON_BUS,
-            ram_base      => addr_from(to_unsigned(RAM_BASE_KIB, ADDR_BITS) sll 10),
-            ram_last      => addr_from((to_unsigned(RAM_END_KIB, ADDR_BITS) sll 10) - 1)
+            instr_on_bus  => INSTR_ON_BUS,
+            instr_base    => addr_from(to_unsigned(INSTR_BASE_KIB, ADDR_BITS) sll 10),
+            instr_last    => addr_from((to_unsigned(INSTR_END_KIB, ADDR_BITS) sll 10) - 1),
+            data_on_bus   => DATA_ON_BUS,
+            data_base     => addr_from(to_unsigned(DATA_BASE_KIB, ADDR_BITS) sll 10),
+            data_last     => addr_from((to_unsigned(DATA_END_KIB, ADDR_BITS) sll 10) - 1)
         )
         port map (
             i_clk         => pll_clk_idexmem,

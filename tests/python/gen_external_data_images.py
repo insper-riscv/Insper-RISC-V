@@ -39,8 +39,8 @@ DATA = Path(__file__).resolve().parent / "unittests/rtl/data/external_data"
 ROOT = Path(__file__).resolve().parents[2]
 PLATFORM = ROOT / "src/cyclone-v/external-data/platform.yaml"
 MAP = symbols(load_platform(PLATFORM))
-FLASH_BASE = MAP["FLASH.base"]
-RAM_BASE = MAP["RAM.base"]
+INSTR_BASE = MAP["FLASH.base"]
+DATA_BASE = MAP["RAM.base"]
 TOHOST = MAP["tohost.base"]
 DISPLAY_BASE = MAP["DISPLAY.base"]
 BOOT_MARK = 0xB0
@@ -79,9 +79,9 @@ def loader_program() -> list[int]:
         counter stands still.
     """
     return [
-        *store_value(RAM_BASE + 4 * LOADER_MARK_WORD, LOADER_MARK),
+        *store_value(DATA_BASE + 4 * LOADER_MARK_WORD, LOADER_MARK),
         *store_value(TOHOST, 1),
-        *load_address(T0, RAM_BASE + 4 * LOADER_COUNTER_WORD),
+        *load_address(T0, DATA_BASE + 4 * LOADER_COUNTER_WORD),
         lw(T1, T0, 0),
         addi(T1, T1, 1),
         sw(T1, T0, 0),
@@ -107,26 +107,26 @@ def real_boot_memory() -> list[int]:
 
 def main() -> None:
     """Write the images."""
-    boot = store_value(RAM_BASE, BOOT_MARK)
-    boot.append(jal(X0, FLASH_BASE - 4 * len(boot)))
+    boot = store_value(DATA_BASE, BOOT_MARK)
+    boot.append(jal(X0, INSTR_BASE - 4 * len(boot)))
     flash = [
-        *store_value(RAM_BASE + 12, FLASH_MARK),
-        *load_address(T0, FLASH_BASE + FLASH_DATA_OFFSET),
+        *store_value(DATA_BASE + 12, FLASH_MARK),
+        *load_address(T0, INSTR_BASE + FLASH_DATA_OFFSET),
         lw(T1, T0, 0),
-        *load_address(T0, RAM_BASE + 16),
+        *load_address(T0, DATA_BASE + 16),
         sw(T1, T0, 0),
         *store_value(DISPLAY_BASE, DISPLAY_VALUE),
-        *store_value(RAM_BASE + 8, SDRAM_MARK),
+        *store_value(DATA_BASE + 8, SDRAM_MARK),
         *store_value(TOHOST, 1),
         jal(X0, 0),
     ]
-    image = [0] * (FLASH_BASE // 4) + flash
-    data_word = (FLASH_BASE + FLASH_DATA_OFFSET) // 4
+    image = [0] * (INSTR_BASE // 4) + flash
+    data_word = (INSTR_BASE + FLASH_DATA_OFFSET) // 4
     image += [0] * (data_word - len(image)) + [FLASH_DATA]
     DATA.mkdir(parents=True, exist_ok=True)
     (DATA / "boot_memory.hex").write_text(hex_lines(boot))
     (DATA / "flash.hex").write_text(hex_lines(image))
-    loader = [0] * (FLASH_BASE // 4) + loader_program()
+    loader = [0] * (INSTR_BASE // 4) + loader_program()
     (DATA / "loader_flash.hex").write_text(hex_lines(loader))
     (DATA / "boot_memory_real.hex").write_text(hex_lines(real_boot_memory()))
 
