@@ -18,14 +18,14 @@ To assemble your own CPU or SoC, follow the steps of the [insper-riscv organizat
 
 ## 1. What is in the SoC
 
-A **platform** is a combination of core, memories and peripherals, described in a `platform.yaml` file. The **BOOT_MEMORY** is the startup memory, the **FLASH** holds the program and the **RAM** holds the data.
+A **platform** is a combination of core, memories and peripherals, described in a `platform.yaml` file. The **BOOT_MEMORY** is the startup memory, the **instruction memory** holds the program and the **data memory** holds the data.
 
 | Part | What it offers |
 | :--- | :--- |
 | Base | RV32I (32 registers) or RV32E (16 registers) |
 | Extensions | M or Zmmul, Zicsr, Zicntr, Zihpm, Zifencei, Zicclsm, Zimop, Zicond, Zihintntl, Zihintpause and Sscofpmf |
 | Interrupts | Software and timer interrupts from the CLINT, external ones from the PLIC controller |
-| Memories | BOOT_MEMORY inside the core; FLASH and RAM wired directly to it or behind the bus, with optional caches |
+| Memories | BOOT_MEMORY inside the core; instruction and data memories wired directly to it or behind the bus, with optional caches |
 | Peripherals | GPIO, timer, UART, display and the others of [Peripherals](https://github.com/insper-riscv/Peripherals) |
 
 The `core` section of `platform.yaml` chooses the base and the extensions of each platform.

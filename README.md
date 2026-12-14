@@ -18,14 +18,14 @@ Para montar a sua própria CPU ou SoC, siga o passo a passo da [organização in
 
 ## 1. O que há no SoC
 
-Uma **plataforma** é uma combinação de núcleo, memórias e periféricos, descrita num arquivo `platform.yaml`. A **BOOT_MEMORY** é a memória de inicialização, a **FLASH** guarda o programa e a **RAM** guarda os dados.
+Uma **plataforma** é uma combinação de núcleo, memórias e periféricos, descrita num arquivo `platform.yaml`. A **BOOT_MEMORY** é a memória de inicialização, a **memória de instruções** guarda o programa e a **memória de dados** guarda os dados.
 
 | Parte | O que oferece |
 | :--- | :--- |
 | Base | RV32I (32 registradores) ou RV32E (16 registradores) |
 | Extensões | M ou Zmmul, Zicsr, Zicntr, Zihpm, Zifencei, Zicclsm, Zimop, Zicond, Zihintntl, Zihintpause e Sscofpmf |
 | Interrupções | De software e de timer pelo CLINT, externas pelo controlador PLIC |
-| Memórias | BOOT_MEMORY dentro do núcleo; FLASH e RAM ligadas direto a ele ou pelo barramento, com caches opcionais |
+| Memórias | BOOT_MEMORY dentro do núcleo; memórias de instruções e de dados ligadas direto a ele ou pelo barramento, com caches opcionais |
 | Periféricos | GPIO, timer, UART, display e os demais do [Peripherals](https://github.com/insper-riscv/Peripherals) |
 
 A seção `core` do `platform.yaml` escolhe a base e as extensões de cada plataforma.
