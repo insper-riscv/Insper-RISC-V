@@ -12,8 +12,8 @@ Every platform builds the same BOOT, the common `boot_core.S` (`Platform/src/boo
 | :--- | :--- |
 | `runtime/memory_map.h` | The addresses of `tohost`, `fromhost`, `stdout` and `RV32_BOOT_ENTRY` |
 | `runtime/flash_banks.h` | The two FLASH banks and the image format (only on platforms with banks) |
-| `runtime/boot_config.h` | One `RV32_HAS_<EXTENSION>` per extension of the `core` block, `RV32_IS_E` and `RV32_TEST_WAIT`, through the `generate.boot_config_h` key |
-| `Core/src/<Extension>/boot.inc` | The fragment of each extension, which `boot_core.S` includes and which switches itself off with `#if RV32_HAS_<EXTENSION>` |
+| `runtime/boot_config.h` | One `RV_ISA_<EXTENSION>` per extension of the `core` block, `RV_RVE` and `RV32_TEST_WAIT`, through the `generate.boot_config_h` key |
+| `Core/src/<Extension>/boot.inc` | The fragment of each extension, which `boot_core.S` includes and which switches itself off with `#if RV_ISA_<EXTENSION>` |
 
 ### 1.1. The two switches
 

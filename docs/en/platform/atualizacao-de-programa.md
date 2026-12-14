@@ -88,7 +88,7 @@ An update interrupted before step 5 ends leaves the header of the bank erased, a
 | Complete update | `c-sdram-update/flash-update` of the Tests repository | The program of bank A receives the image of bank B, updates, restarts and the BOOT_MEMORY runs bank B |
 | Interrupted update | `c-sdram-update/flash-update-interrupted` | The header of bank B is not written and the BOOT_MEMORY returns to bank A |
 
-The update programs run on the simulation top of `de0-cv-emulated` with `HAS_FLASH_CONTROLLER`, which adds the controller, the two-port storage and the command chip, with the erase and program waits in the generics `FLASH_ERASE_LATENCY` and `FLASH_PROGRAM_LATENCY`. The Tests repository runs them with a fast chip and with a slow one.
+The update programs run on the simulation top of `de0-cv-emulated` with `SOC_FLASH_CTRL`, which adds the controller, the two-port storage and the command chip, with the erase and program waits in the generics `FLASH_ERASE_LATENCY` and `FLASH_PROGRAM_LATENCY`. The Tests repository runs them with a fast chip and with a slow one.
 
 ## 8. On the board
 

@@ -18,7 +18,7 @@ The platform exists to test the program update in the field. The FLASH controlle
 
 ## 3. Use
 
-The top is `rv32im_sdram_flash_emulated_sim_test`, with `has_flash_controller` on. The parameters `FLASH_ERASE_LATENCY` and `FLASH_PROGRAM_LATENCY` give the wait of the chip in edges. The project that runs the tests uses the headers of this platform, because banks A and B of `de0-cv` fall outside the emulated FLASH.
+The top is `rv32im_sdram_flash_emulated_sim_test`, with `soc_flash_ctrl` on. The parameters `FLASH_ERASE_LATENCY` and `FLASH_PROGRAM_LATENCY` give the wait of the chip in edges. The project that runs the tests uses the headers of this platform, because banks A and B of `de0-cv` fall outside the emulated FLASH.
 
 ---
 

@@ -57,7 +57,7 @@ Seções 3.1.1 a 3.1.5 e 3.1.17. O volume manda que todos sejam legíveis; os de
 | D1 | `misa` é legível em qualquer implementação (zero indicaria que não existe) | Conforme | cocotb `CsrFile` (`test_reset_values`), programas `csr-rw-basic` e `priv-csr-priority` |
 | D2 | O campo `MXL` é somente leitura e vale 1 no RV32 | Conforme | cocotb `CsrFile`, `CsrFileNoM` e `CsrFileRveNoM`, formal `csr_file_props`, programa `priv-csr-priority` |
 | D3 | O campo `Extensions` anuncia a base (`I` ou `E`) e a extensão `M`; `E` lê o complemento de `I` | Conforme | cocotb `CsrFile`, `CsrFileNoM`, `CsrFileRveNoM`, formal `csr_file_props`, programa `priv-csr-priority` |
-| D4 | Se o ambiente aceita `I` e `E`, `I` é escolhido no reset | Escolha do EEI | Cada perfil tem uma só base, escolhida na elaboração (`IS_E` do `config_pkg`); o `misa` do perfil RV32E anuncia só `E`. cocotb `CsrFileRveNoM` |
+| D4 | Se o ambiente aceita `I` e `E`, `I` é escolhido no reset | Escolha do EEI | Cada perfil tem uma só base, escolhida na elaboração (`RVE` do `config_pkg`); o `misa` do perfil RV32E anuncia só `E`. cocotb `CsrFileRveNoM` |
 | D5 | Os bits reservados e os das extensões que o hart não tem (`A`, `C`, `F`, `D`, `S`, `U`, `H`, `V`, `B`) leem zero | Conforme | cocotb `CsrFile` (`test_field_masks`), formal `csr_file_props` |
 | D6 | `misa` é WARL: uma escrita que o hart não aceita não muda o valor | Conforme | O Core não deixa desligar extensão: a escrita é ignorada e não gera exceção. cocotb `CsrFile`, programa `csr-rw-basic` |
 | D7 | `Zmmul` sem `M` não acende o bit `M`; o bit `M` só vale com todas as instruções de `M` | Conforme | cocotb `CsrFileNoM`, ACT4 `rv32i/Zmmul` (4) |
@@ -98,13 +98,13 @@ Seção 3.1.7.
 | V3 | No modo vetorado (`MODE` = 1) a exceção vai a `BASE` e a interrupção a `BASE + 4 x causa` | Conforme | cocotb `CoreIrqVectored`, formal `stage_ex_irq_props`, programas `irq-vectored` e `irq-lcofi-priority` |
 | V4 | `MODE` de 2 ou mais é reservado | Escolha do EEI | O bit 1 lê zero e o bit 0 guarda o modo: uma escrita com o modo reservado resulta no direto ou no vetorado conforme o bit 0. cocotb `CsrFileIrq`, programa `irq-vectored` |
 | V5 | O modo vetorado pode exigir alinhamento maior que 4 bytes | Escolha do EEI | Nesse modo `BASE` tem alinhamento de 64 bytes (bits 5:2 leem zero), para que `BASE + 4 x causa` seja a troca de bits. Formal `csri_safety` (mutante `irq_mtvec_unaligned_vector`), programa `irq-vectored` |
-| V6 | Sem interrupções o modo vetorado não tem efeito | Conforme | Sem `HAS_INTERRUPTS` o bit `MODE` lê zero. cocotb `CsrFileNoIrq`, formal `csrio_safety` |
+| V6 | Sem interrupções o modo vetorado não tem efeito | Conforme | Sem `PRIV_M_INTERRUPTS` o bit `MODE` lê zero. cocotb `CsrFileNoIrq`, formal `csrio_safety` |
 | V7 | O valor de reset de `mtvec` e os vetores de reset e de NMI são da plataforma | Escolha do EEI | `mtvec` zera no reset, e o vetor de reset da plataforma é o endereço 0 da `BOOT_MEMORY`. cocotb `CsrFile` (`test_reset_values`), `docs/pt-br/platform/boot.md` |
 | V8 | Vetor de NMI (Smrnmi) | Não aplicável | O Core não implementa NMI |
 
 ## 6. Interrupções: `mip`, `mie` e a tomada
 
-Seções 3.1.8, 3.1.9 e a Tabela 16. A interrupção 13 (estouro de contador) pertence à Sscofpmf e está ligada pela constante `HAS_SSCOFPMF` do `config_pkg`.
+Seções 3.1.8, 3.1.9 e a Tabela 16. A interrupção 13 (estouro de contador) pertence à Sscofpmf e está ligada pela constante `ISA_SSCOFPMF` do `config_pkg`.
 
 | ID | Requisito | Situação | Evidência |
 | :--- | :--- | :--- | :--- |
@@ -149,13 +149,13 @@ Seção 3.1.15, Tabelas 16 e 17, e 3.6. As exceções que dependem de modos, de 
 | ID | Requisito | Situação | Evidência |
 | :--- | :--- | :--- | :--- |
 | X1 | A causa 0 (endereço de instrução desalinhado) vem de salto ou desvio tomado com alvo não alinhado, com `mepc` no salto e `mtval` no alvo; um desvio não tomado não gera | Conforme | Programa `trap-misaligned-jump`, cocotb `CoreMisalignedJump` e `TrapUnit`, formal `trap_unit_props` |
-| X2 | A causa 1 (falha de acesso de instrução) para um acesso que viola um PMA; o manual recomenda com ênfase que seja precisa | Conforme | Com `HAS_ACCESS_FAULTS` (ligado na `de0-cv` por `AccessFaults` em `core.extensions`) a busca fora de ROM, RAM e janela externa trapa com `mtval` igual ao PC. cocotb `TrapUnitAccessFaults`, formal `trap_af_safety` (mutantes `af_fetch_below_illegal`, `af_fetch_tval_ea`), programa `access-fetch-fault` |
+| X2 | A causa 1 (falha de acesso de instrução) para um acesso que viola um PMA; o manual recomenda com ênfase que seja precisa | Conforme | Com `PRIV_ACCESS_FAULTS` (ligado na `de0-cv` por `AccessFaults` em `core.extensions`) a busca fora de ROM, RAM e janela externa trapa com `mtval` igual ao PC. cocotb `TrapUnitAccessFaults`, formal `trap_af_safety` (mutantes `af_fetch_below_illegal`, `af_fetch_tval_ea`), programa `access-fetch-fault` |
 | X3 | A causa 2 (instrução ilegal) cobre codificação reservada ou inexistente, `SYSTEM` não suportada, CSR inexistente e escrita em CSR somente leitura | Conforme | cocotb `CoreIllegalInstruction`, `CoreTrapPriority`, `ControlUnit`, `CsrDecode`, programas `trap-illegal`, `conformance-decode` e `priv-csr-priority`, formal `trap_unit_props` |
 | X4 | Os CSRs do bloco de depuração (`0x7B0` a `0x7BF`) e de gatilhos (`0x7A0` a `0x7A3`) não existem fora do modo de depuração e geram instrução ilegal | Conforme | cocotb `CoreTrapPriority` (`dcsr`, `dpc`, `dscratch0`, `dscratch1`, `0x7B4`, `0x7BF`, `tselect`, `tdata1`), programa `priv-csr-priority` (bloco de depuração) |
 | X5 | Os CSRs de modos e extensões que o hart não tem (`sstatus`, `satp`, `medeleg`, `mideleg`, `mcounteren`, `menvcfg`, `mseccfg`, `mtinst`, `mtval2`, PMP, `scountovf`) geram instrução ilegal | Conforme | cocotb `CoreTrapPriority`, `CsrFile` (`test_unknown_csr_is_illegal`), `CsrFileZihpm`, formal `csr_file_props` e `csr_hpm_props`, programa `trap-illegal` |
 | X6 | A causa 3 (breakpoint) vem do `EBREAK`, com `mepc` na instrução e sem outra operação | Conforme | Programa `trap-ecall-ebreak`, cocotb `TrapUnit` e `CoreTrapSignal`, formal `trap_unit_props` |
 | X7 | As causas 4 e 6 (endereço de load e de store desalinhado) são opcionais, e o hart pode executar o acesso ou trapar | Escolha do EEI | Com Zicclsm o Core executa o desalinhado na memória principal e trapa fora dela (`mtval` é o endereço efetivo); sem Zicclsm todo desalinhado trapa. cocotb `TrapUnit`, `TrapUnitNoZicclsm`, `CoreMisaligned`, programas `trap-misaligned-ldst` e `misaligned-crossing`, ACT4 `rv32i/Zicclsm` (13) |
-| X8 | As causas 5 e 7 (falha de acesso de load e de store) para um acesso que viola um PMA, como a escrita em memória só de leitura | Conforme | Com `HAS_ACCESS_FAULTS` o load fora do mapa trapa com a causa 5 e o store fora do mapa ou na ROM com a 7, com `mtval` igual ao endereço, antes do desalinhamento, e sem acessar a memória. cocotb `TrapUnitAccessFaults`, `RegExMemFaults`, formal `trap_af_safety` (mutantes `af_fault_before_misaligned`, `af_store_fault_cause_load`), programas `access-load-fault` e `access-store-fault` |
+| X8 | As causas 5 e 7 (falha de acesso de load e de store) para um acesso que viola um PMA, como a escrita em memória só de leitura | Conforme | Com `PRIV_ACCESS_FAULTS` o load fora do mapa trapa com a causa 5 e o store fora do mapa ou na ROM com a 7, com `mtval` igual ao endereço, antes do desalinhamento, e sem acessar a memória. cocotb `TrapUnitAccessFaults`, `RegExMemFaults`, formal `trap_af_safety` (mutantes `af_fault_before_misaligned`, `af_store_fault_cause_load`), programas `access-load-fault` e `access-store-fault` |
 | X9 | As causas 8 e 9 (`ECALL` de U e S), 10, 12, 13 e 15 (falhas de página), 14 e 17 | Não aplicável | O Core não tem os modos U e S nem memória virtual |
 | X10 | As causas 16 (double trap, Smdbltrp), 18 (software check, Zicfilp e Zicfiss) e 19 (hardware error) | Não aplicável | O Core não tem essas extensões nem detecção de erro de hardware |
 | X11 | A causa 11 (chamada de ambiente do modo M) vem do `ECALL`, com `mepc` na instrução e sem outra operação | Conforme | Programa `trap-ecall-ebreak`, cocotb `TrapUnit` e `CoreTrapSignal`, formal `trap_unit_props`, ACT4 `rv32i/I` (39) |
@@ -201,7 +201,7 @@ Seções 3.1.10 a 3.1.12. A conformidade do Zihpm, linha a linha, também está 
 | C3 | Uma escrita em CSR vale depois que a instrução termina, e a escrita explícita vence o incremento do ciclo | Conforme | Formal `counter64_props` e `csr_cntr_props`, programas `cntr-write` e `cntr-instret-exact` |
 | C4 | Os 29 contadores `mhpmcounter3` a `mhpmcounter31` (e as metades `h`) existem como WARL, e um contador fixo em zero é legal | Conforme | Os 29 endereços existem, com `hpm_counters` contadores reais e os outros em zero. cocotb `CsrFileZihpm*`, `HpmCounterBank*`, formal `csr_hpm_props`, programas `hpm-full` e `hpm-sweep`, ACT4 `rv32i/Zihpm` (2) |
 | C5 | `mhpmevent3` a `mhpmevent31` são seletores WARL de 64 bits, o evento 0 é nenhum e o significado dos eventos é da plataforma | Escolha do EEI | Código de 4 bits, com a tabela de nove eventos documentada em `Core/docs/pt-br/ISA/Zihpm/description.md`. cocotb `HpmCounterBankAll64`, programas `hpm-inhibit-select` e `hpm-branch-count` |
-| C6 | `mhpmeventnh` só existe com a Sscofpmf | Conforme | Sem `HAS_SSCOFPMF` os endereços `0x723` a `0x73F` são inexistentes. cocotb `CsrFileSscofpmfOff`, formal `csrh_safety` |
+| C6 | `mhpmeventnh` só existe com a Sscofpmf | Conforme | Sem `ISA_SSCOFPMF` os endereços `0x723` a `0x73F` são inexistentes. cocotb `CsrFileSscofpmfOff`, formal `csrh_safety` |
 | C7 | `mcountinhibit` é WARL de 32 bits: `CY` (bit 0), `IR` (bit 2) e `HPMn` inibem o incremento, o bit 1 vale zero, e a acessibilidade não muda | Conforme | cocotb `CsrFileZicntr`, `CsrFileZihpm*`, formal `csr_cntr_props` e `csr_hpm_props`, programas `hpm-inhibit-select` e `hpm-sweep` |
 | C8 | Sem `mcountinhibit` o hart se comporta como se ele valesse zero | Escolha do EEI | O registrador existe com Zicntr ou Zihpm, e sem as duas o endereço é inexistente. cocotb `CsrFileNoZicntr` |
 | C9 | `mcounteren` existe só com o modo U | Conforme | Sem o modo U o acesso é ilegal. cocotb `CoreTrapPriority` |
@@ -210,7 +210,7 @@ Seções 3.1.10 a 3.1.12. A conformidade do Zihpm, linha a linha, também está 
 
 ### 11.2. Sscofpmf
 
-Capítulo 14. A extensão é opcional e o projeto a implementa para o Zihpm, atrás da constante `HAS_SSCOFPMF` do `config_pkg` (desligado por padrão; a `de0-cv` a liga com `Sscofpmf` em `core.extensions`). A matriz completa, com 13 linhas, está em [Core/docs/pt-br/ISA/Sscofpmf/conformance.md](../../../Core/docs/pt-br/ISA/Sscofpmf/conformance.md).
+Capítulo 14. A extensão é opcional e o projeto a implementa para o Zihpm, atrás da constante `ISA_SSCOFPMF` do `config_pkg` (desligado por padrão; a `de0-cv` a liga com `Sscofpmf` em `core.extensions`). A matriz completa, com 13 linhas, está em [Core/docs/pt-br/ISA/Sscofpmf/conformance.md](../../../Core/docs/pt-br/ISA/Sscofpmf/conformance.md).
 
 | ID | Requisito | Situação | Evidência |
 | :--- | :--- | :--- | :--- |
@@ -255,7 +255,7 @@ Seções 3.6 e 3.7.
 | ID | Requisito | Situação | Evidência |
 | :--- | :--- | :--- | :--- |
 | A1 | Os atributos de memória física (PMA) de cada região são fixos em projeto e conhecidos do software | Conforme | O mapa de memória do `platform.yaml` é a fonte, e o `generate-memory-map` o escreve no VHDL, no ligador e no cabeçalho do runtime |
-| A2 | Uma violação de PMA (execução em região sem busca, escrita em memória só de leitura, acesso a região sem memória) gera falha de acesso precisa, sempre que possível | Conforme | Com `HAS_ACCESS_FAULTS`: ver X2 e X8. O mapa válido (BOOT_MEMORY, FLASH e RAM no núcleo, e o que o interconector atende) vem do `platform.yaml`. Nas plataformas sem o extra `AccessFaults` o Core não gera as causas 1, 5 e 7 (escolha da plataforma) |
+| A2 | Uma violação de PMA (execução em região sem busca, escrita em memória só de leitura, acesso a região sem memória) gera falha de acesso precisa, sempre que possível | Conforme | Com `PRIV_ACCESS_FAULTS`: ver X2 e X8. O mapa válido (BOOT_MEMORY, FLASH e RAM no núcleo, e o que o interconector atende) vem do `platform.yaml`. Nas plataformas sem o extra `AccessFaults` o Core não gera as causas 1, 5 e 7 (escolha da plataforma) |
 | A3 | O acesso desalinhado a memória principal é executado ou trapa, e a execução não precisa ser atômica | Conforme | Zicclsm. Programa `misaligned-crossing`, ACT4 `rv32i/Zicclsm` (13) |
 | A4 | Os PMAs de atomicidade (AMO, reservabilidade), coerência e cache por região | Não aplicável | O Core não tem a extensão A nem coerência entre harts |
 | A5 | PMP (`pmpcfg`, `pmpaddr`) e Smepmp (`mseccfg`) | Não aplicável | O Core não implementa PMP; os endereços `0x3A0` a `0x3EF` e `0x747` são ilegais. cocotb `CoreTrapPriority` |
@@ -263,7 +263,7 @@ Seções 3.6 e 3.7.
 
 ### 14.1. Falhas de acesso
 
-O manual recomenda com ênfase que as violações de PMA sejam exceções precisas, "sempre que possível". O Core as gera com a constante `HAS_ACCESS_FAULTS` do `config_pkg` (desligado por padrão; a `de0-cv` o liga com `AccessFaults` em `core.extensions`). O mapa válido vem do `platform.yaml`: o Core conhece a BOOT_MEMORY, a FLASH e a RAM pelo `config_pkg`, e todo endereço fora delas sai pela porta externa. O interconector responde com `error` quando nenhuma memória do barramento nem janela de periférico atende o endereço (a tabela `PERIPH_BASES`, `PERIPH_MASKS` e `PERIPH_SIZES` do pacote de mapa), e o Core gera a falha de acesso de load ou de store pela porta `i_ext_error`.
+O manual recomenda com ênfase que as violações de PMA sejam exceções precisas, "sempre que possível". O Core as gera com a constante `PRIV_ACCESS_FAULTS` do `config_pkg` (desligado por padrão; a `de0-cv` o liga com `AccessFaults` em `core.extensions`). O mapa válido vem do `platform.yaml`: o Core conhece a BOOT_MEMORY, a FLASH e a RAM pelo `config_pkg`, e todo endereço fora delas sai pela porta externa. O interconector responde com `error` quando nenhuma memória do barramento nem janela de periférico atende o endereço (a tabela `PERIPH_BASES`, `PERIPH_MASKS` e `PERIPH_SIZES` do pacote de mapa), e o Core gera a falha de acesso de load ou de store pela porta `i_ext_error`.
 
 | Violação | Causa | `mtval` | Onde é decidida |
 | :--- | :---: | :--- | :--- |

@@ -44,15 +44,15 @@ The I/O roles have their width set by a generic, and a role of width zero is omi
 
 | Role | Presence | Width | Polarity | Port |
 | :--- | :--- | :--- | :--- | :--- |
-| Switches | `has_switches` | `switches_width` | `switches_active_low` | `io_switches` |
-| Keys | `has_keys` | `keys_width` | `keys_active_low` | `io_keys` |
-| Display | `has_display` | `display_digits` | `display_active_low` | `o_display_hex`, `o_display_value` |
+| Switches | `soc_switches` | `switches_width` | `switches_active_low` | `io_switches` |
+| Keys | `soc_keys` | `keys_width` | `keys_active_low` | `io_keys` |
+| Display | `soc_display` | `display_digits` | `display_active_low` | `o_display_hex`, `o_display_value` |
 
 The switches and keys are GPIO blocks, and the display is the `seg_display` register. Each GPIO role is a single group with the pins in natural order and the role polarity replicated on every pin (`pin_active_low`), and the SoC wires the whole read word to the peripheral window, with the bits above the width at zero. The GPIO and the display accept width zero (the role is omitted) and have a polarity generic, described in the documents of the Peripherals repository. The console in pins mode takes the polarity of its two lines from `uart_tx_invert` and `uart_rx_invert`. The JTAG console and the pins console have the ports `i_uart_*`, `o_uart_tdo`, `i_uart_rx` and `o_uart_tx`, and the timer, the CLINT and the PLIC have no board port.
 
 ## 5. Map and generics
 
-The memory map arrives by generics with no default: `boot_memory_size_bytes`, `rom_end_kib`, `ram_base_kib` and `ram_end_kib`. The values come from `platform.yaml`, through the package that the top reads. The core reads the same map from the `config_pkg` that `platform.yaml` generates for the platform (`generate.config_pkg`), and the SoC checks in assertions that these generics agree with it. The base, the core extensions, the interrupts and the data cache (`IS_E`, `HAS_*`) are not generics: the core and the SoC read them from the `config_pkg`. The instruction cache (`has_icache` and the sizes), the PLIC and CLINT parameters (`plic_*`, `clint_*`) and the table indices of the peripherals are generics. The window table (`periph_count`, `periph_bases`, `periph_masks` and `strict_periph`) comes from the map package of the platform, and the SoC connects each peripheral by its index.
+The memory map arrives by generics with no default: `boot_memory_size_bytes`, `rom_end_kib`, `ram_base_kib` and `ram_end_kib`. The values come from `platform.yaml`, through the package that the top reads. The core reads the same map from the `config_pkg` that `platform.yaml` generates for the platform (`generate.config_pkg`), and the SoC checks in assertions that these generics agree with it. The base, the core extensions, the interrupts and the data cache (`RVE`, `ISA_*`, `PRIV_*`) are not generics: the core and the SoC read them from the `config_pkg`. The instruction cache (`mem_l1i` and the sizes), the PLIC and CLINT parameters (`plic_*`, `clint_*`) and the table indices of the peripherals are generics. The window table (`periph_count`, `periph_bases`, `periph_masks` and `strict_periph`) comes from the map package of the platform, and the SoC connects each peripheral by its index.
 
 ### 5.1. Map and cache generics
 
@@ -61,14 +61,14 @@ The memory map arrives by generics with no default: `boot_memory_size_bytes`, `r
 | Map | `boot_memory_size_bytes`, `rom_end_kib`, `ram_base_kib`, `ram_end_kib` | none |
 | Regions on the bus | `rom_external`, `ram_external` | `false` |
 | Window table | `periph_count`, `periph_bases`, `periph_masks`, `strict_periph` | the default table of eight 256 MiB windows, 64 KiB of registers and `true` |
-| Instruction cache | `has_icache` | `false` |
+| Instruction cache | `mem_l1i` | `false` |
 | Cache sizes | `icache_size_bits`, `dcache_size_bits` | 4096 bits |
 | Cache window | `cache_window_bits`, from 26 to 29 (26 is 64 MiB, 27 is 128 MiB, the address window the tag covers) | 26 |
 | Zihpm counters | `hpm_counters`, from 0 to 29, and `hpm_width`, from 0 to 64 bits | 29 and 64 |
 | Interrupts | `clint_tick_cycles`, `clint_index`, `plic_index`, `plic_n_sources`, `plic_priority_bits`, `plic_addr_width` | 1 cycle, CLINT at index 6 and PLIC at 7, 6 sources, 3 bits, 20 bits |
 | Timers | `timer_indices` (the index of each one in the window table) and `timer_irq_ids` (the PLIC source of each one, 0 for no line); one timer per element, no ceiling | `NO_INTEGERS`, an empty-table marker, and no timer |
 | Peripheral indices | `switches_index`, `keys_index`, `uart_pins_index`, `uart_jtag_index`, `display_index`, `flash_ctrl_index` | 1, 2, 3, 4, 5 and 3 |
-| Peripheral presence | `has_switches`, `has_keys`, `has_display`, `has_uart_jtag`, `has_uart_pins` | `false` |
+| Peripheral presence | `soc_switches`, `soc_keys`, `soc_display`, `soc_uart_jtag`, `soc_uart_pins` | `false` |
 | Role widths | `switches_width`, `keys_width`, `display_digits` | 10, 4 and 6 |
 | Pin polarity | `switches_active_low`, `keys_active_low`, `display_active_low`, `uart_tx_invert`, `uart_rx_invert` | `false`, except the display (`true`) |
 | External peripherals | `ext_indices`, `ext_irq_ids`, `ext_addr_width` (the SoC takes their window to the `o_ext_*`, `i_ext_rdata` and `i_ext_irq` ports) | none, none and 16 |
@@ -83,8 +83,8 @@ The generics below turn on what boards with a high clock need, all off by defaul
 | `fast_icache_select` | The instruction cache picks the region from the registered address and does not check the address on every lookup; it needs the fetch clock to be staggered from the core clock |
 | `dcache_write_buffer`, `dcache_scratch_kib`, `dcache_scratch_base_kib` | Write queue and internal memory of the data cache (0 means none) |
 | `early_fetch_addr` | The instruction memories read the address of the next-cycle PC; with an instruction cache it requires `fast_icache_select` |
-| `has_dcache_bypass` and `bypass_page` | The 4 KiB page given (the one at the top of the RAM) is never kept in the data cache, because the words the host shares with the program live there |
-| `has_flash_ctrl` and `flash_ctrl_index` | The program update FLASH controller sits in the window of the given index, with the interrupt on line 6 and the chip commands on `o_flash_cmd_*` and `i_flash_cmd_*` |
+| `mem_l1d_bypass` and `bypass_page` | The 4 KiB page given (the one at the top of the RAM) is never kept in the data cache, because the words the host shares with the program live there |
+| `soc_flash_ctrl` and `flash_ctrl_index` | The program update FLASH controller sits in the window of the given index, with the interrupt on line 6 and the chip commands on `o_flash_cmd_*` and `i_flash_cmd_*` |
 | `i_inval_valid`, `i_inval_first` and `i_inval_last` (ports) | The rewritten FLASH region, which drops the lines of both caches |
 | `i_display_*`, `o_display_tdo` and `o_display_fail` (ports) | The Virtual JTAG through which the host reads and writes the display register and the failure flag; the board top wires the node of index 2 |
 
@@ -96,12 +96,12 @@ Elaboration of the SoC stops with `severity failure` when a combination of gener
 | :--- | :--- |
 | The BOOT_MEMORY is a power of two and a multiple of 1 KiB | `boot_memory_size_bytes` |
 | The map is ordered with no overlap: BOOT_MEMORY, FLASH and RAM | `rom_end_kib`, `ram_base_kib`, `ram_end_kib` |
-| The regions and the caches agree with the `config_pkg`, and a cache requires its memory on the bus | `rom_external`, `ram_external`, `has_icache` |
+| The regions and the caches agree with the `config_pkg`, and a cache requires its memory on the bus | `rom_external`, `ram_external`, `mem_l1i` |
 | The window table is aligned, has contiguous masks and no overlap | `periph_bases`, `periph_masks`, `periph_count` |
 | The FLASH and the RAM on the bus fit the cache windows | `cache_window_bits`, `rom_end_kib`, `ram_base_kib`, `ram_end_kib` |
 | Each existing cache has a power-of-two size of at least 256 bits | `icache_size_bits`, `dcache_size_bits` |
-| The options of a cache only apply with it | `has_dcache_bypass` requires `HAS_DCACHE` of the `config_pkg`, `fast_icache_select` requires `has_icache`, `early_fetch_addr` with an instruction cache requires `fast_icache_select` |
-| The polarity of the UART pins only applies to the pins role | `uart_tx_invert` and `uart_rx_invert` require `has_uart_pins` |
+| The options of a cache only apply with it | `mem_l1d_bypass` requires `MEM_L1D` of the `config_pkg`, `fast_icache_select` requires `mem_l1i`, `early_fetch_addr` with an instruction cache requires `fast_icache_select` |
+| The polarity of the UART pins only applies to the pins role | `uart_tx_invert` and `uart_rx_invert` require `soc_uart_pins` |
 | A present peripheral has an index inside the table, and two do not share one | `clint_index`, `plic_index`, `switches_index`, `keys_index`, `display_index`, `uart_jtag_index`, `uart_pins_index`, `flash_ctrl_index` |
 
 The coherence among the extensions (the counters require Zicsr, the interrupts and Sscofpmf require Zicsr) is checked by the `config_pkg`, which `riscv-tools generate-config-pkg` generates from `platform.yaml`.
@@ -123,7 +123,7 @@ The number of sources (`plic_n_sources`) covers the highest timer line. `make ch
 
 ### 6.1. N timers
 
-The `soc` generates, with a `for generate` over `timer_indices`, one timer instance per element, with `p_we`, `p_re` and the `p_rdata` slice of its index. The interrupt output goes to the matching `timer_irq_ids` line, and zero leaves the timer without a line. The tables come from the map package (`TIMER_INDICES` and `TIMER_IRQ_IDS`), and the `modular_sim_top` top connects them with `has_timer`.
+The `soc` generates, with a `for generate` over `timer_indices`, one timer instance per element, with `p_we`, `p_re` and the `p_rdata` slice of its index. The interrupt output goes to the matching `timer_irq_ids` line, and zero leaves the timer without a line. The tables come from the map package (`TIMER_INDICES` and `TIMER_IRQ_IDS`), and the `modular_sim_top` top connects them with `soc_timer`.
 
 | Elaboration refuses | Condition |
 | :--- | :--- |

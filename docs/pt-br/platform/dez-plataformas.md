@@ -69,16 +69,16 @@ Nas plataformas de teste a janela de periféricos não tem dispositivo: uma leit
 
 1. O `riscv-tools generate-memory-map` escreve, de cada `platform.yaml`, o pacote `modular_map_pkg.vhd` da pasta da plataforma, o cabeçalho `runtime/memory_map.h`, o arquivo de specs do ligador e o script de ligação da BOOT_MEMORY (`make generate`, e `make generate-check` confere).
 2. O pacote de cada plataforma se chama `modular_map_pkg`, o nome que o topo usa, e a lista de fontes da plataforma traz o pacote da própria pasta. O componente `<nome>_sim_top` do `provides` (com o nome da plataforma em snake_case) lista as fontes na ordem certa.
-3. A combinação de memórias e os `HAS_*` do perfil chegam ao topo pelo pacote. Os periféricos entram pelos genéricos da tabela abaixo, que o `sim.parameters` do `config.yaml` de cada plataforma liga. As duas UART entram pela mesma entidade `console` do Peripherals (ver `Peripherals/docs/pt-br/UART/console.md`), e cada uma continua ligada à sua fonte do PLIC (`UART` no id 1 e `UART_JTAG` no id 2).
+3. A combinação de memórias e as constantes `ISA_*` e `PRIV_*` do perfil chegam ao topo pelo pacote. Os periféricos entram pelos genéricos da tabela abaixo, que o `sim.parameters` do `config.yaml` de cada plataforma liga. As duas UART entram pela mesma entidade `console` do Peripherals (ver `Peripherals/docs/pt-br/UART/console.md`), e cada uma continua ligada à sua fonte do PLIC (`UART` no id 1 e `UART_JTAG` no id 2).
 4. Os papéis de E/S têm a largura e a polaridade por generic (`switches_width`, `keys_width`, `display_digits`, `*_active_low`), com os valores da DE0-CV por padrão. Largura zero omite o papel (documento do [SoC](../soc/soc.md)).
 
 | Periférico | Genérico de presença | Genérico de índice | Portas do topo |
 | :--- | :--- | :--- | :--- |
-| Chaves | `has_switches` | `switches_index` | `io_sw` |
-| Botões | `has_keys` | `keys_index` | `io_key` |
-| Display | `has_display` | `display_index` | `o_display_hex`, `o_display_value` |
-| UART via JTAG | `has_uart_jtag` | `uart_jtag_index` | `i_uart_*`, `o_uart_tdo` |
-| UART via pinos | `has_uart_pins` | `uart_pins_index` | `i_uart_rx`, `o_uart_tx` |
+| Chaves | `soc_switches` | `switches_index` | `io_sw` |
+| Botões | `soc_keys` | `keys_index` | `io_key` |
+| Display | `soc_display` | `display_index` | `o_display_hex`, `o_display_value` |
+| UART via JTAG | `soc_uart_jtag` | `uart_jtag_index` | `i_uart_*`, `o_uart_tdo` |
+| UART via pinos | `soc_uart_pins` | `uart_pins_index` | `i_uart_rx`, `o_uart_tx` |
 
 ## 7. Como usar
 
@@ -102,7 +102,7 @@ O `--memory` do `riscv-tools` troca a combinação de memórias para uma execuç
 | `PlatformFpgaUartPinsUart` | O programa envia `0x55` pelo TX, o teste fecha a linha no RX e o programa recebe o byte com `RX_VALID` |
 | `PlatformFpgaUartJtagUart` | O hospedeiro lê o `H` que o programa envia pelo Virtual JTAG, entrega um byte e lê o eco somado de 1 |
 
-`make check-tops` elabora o topo de cada uma, `make check-generics` confere que o topo declara os `HAS_*` do pacote que não são de ISA (as caches) e `make sources-check` confere as listas de fontes geradas.
+`make check-tops` elabora o topo de cada uma, `make check-generics` confere que o topo declara os generics de chave do pacote que não são da ISA nem do privilégio (as caches) e `make sources-check` confere as listas de fontes geradas.
 
 ---
 

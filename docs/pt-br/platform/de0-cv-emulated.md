@@ -18,7 +18,7 @@ A plataforma existe para testar a atualização de programa em campo. O controla
 
 ## 3. Uso
 
-O topo é `rv32im_sdram_flash_emulated_sim_test`, com `has_flash_controller` ligado. Os parâmetros `FLASH_ERASE_LATENCY` e `FLASH_PROGRAM_LATENCY` dão a espera do chip em bordas. O projeto que roda os testes usa os cabeçalhos desta plataforma, porque os bancos A e B da `de0-cv` ficam fora da FLASH emulada.
+O topo é `rv32im_sdram_flash_emulated_sim_test`, com `soc_flash_ctrl` ligado. Os parâmetros `FLASH_ERASE_LATENCY` e `FLASH_PROGRAM_LATENCY` dão a espera do chip em bordas. O projeto que roda os testes usa os cabeçalhos desta plataforma, porque os bancos A e B da `de0-cv` ficam fora da FLASH emulada.
 
 ---
 
