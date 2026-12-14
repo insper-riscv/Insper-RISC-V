@@ -3,7 +3,7 @@
 The testbench plays the core (one access on the port, held until ready,
 then mem_advance), the memory behind the port and the eight peripheral
 windows of the default table (0x80000000 | i << 28, 64 KiB of registers
-each). Memory addresses (the RAM, 0x40000000 to 0x43FFFFFF) pass
+each). Memory addresses (the data memory, 0x40000000 to 0x43FFFFFF) pass
 through,
 an address that hits a window is decoded into a one-clock pulse for the
 peripheral of that index, and any other address ends in an error.

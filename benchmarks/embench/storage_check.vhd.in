@@ -50,8 +50,8 @@ begin
     begin
         wait on clk, second_clk;
         wait for 1 ns;
-        assert ram_old = ram_new report "RAM timing/data mismatch" severity failure;
-        assert rom_old = rom_new report "ROM port 1 mismatch" severity failure;
-        assert rom_old2 = rom_new2 report "ROM port 2 mismatch" severity failure;
+        assert ram_old = ram_new report "Data memory timing/data mismatch" severity failure;
+        assert rom_old = rom_new report "Instruction memory port 1 mismatch" severity failure;
+        assert rom_old2 = rom_new2 report "Instruction memory port 2 mismatch" severity failure;
     end process;
 end architecture;

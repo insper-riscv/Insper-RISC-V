@@ -38,7 +38,7 @@ incluídos, e o marcador de parada é excluído. Esse overhead fixo do gatilho
 não é subtraído. O verificador original do Embench deve passar após a medição;
 um registro de tempo sem saída bem-sucedida do programa nunca é um resultado válido.
 
-O simulador usa ROM/RAM internas e nenhuma cache, de forma idêntica
+O simulador usa memórias de instruções e de dados internas e nenhuma cache, de forma idêntica
 para todos os perfis e lados da comparação. As pontuações de simulação descrevem esta
 configuração de memória, não a Fmax em FPGA nem medições de tempo real em hardware.
 
@@ -194,7 +194,7 @@ os contratos de medição e as configurações de carga devem coincidir.
 O observador de memória e os modelos de armazenamento eficientes são cópias
 somente de simulação. O `check_storage` compara os modelos original e eficiente com
 2.048 estímulos determinísticos, máscaras de byte, leitura/escrita simultâneas,
-aliases de endereço, enables e dois clocks de ROM independentes. O `check_counter` executa um
+aliases de endereço, enables e dois clocks de memória de instruções independentes. O `check_counter` executa um
 kernel em assembly contado de forma independente: oito eventos de retirada (três
 branches, duas de memória, três de compute), uma instrução descartada que não deve
 ser contada e uma saída de programa com falha que deve ser rejeitada. Essas verificações

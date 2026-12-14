@@ -11,13 +11,14 @@ A boot memory é a `boot_memory.S` de verdade, montada pelo mesmo caminho
 do `riscv-tools`. Cada banca recebe uma imagem montada por
 `riscv_tools.flash_image.pack` (cabeçalho de 256 bytes e carga), e os
 casos estragados mexem nos bytes depois de montada. O programa de cada
-banca guarda uma marca na base da RAM, `a0 + 0x55` e `a1 + 0x66` nas
-duas palavras seguintes e escreve `tohost`; a marca diz qual banca
-rodou.
+banca guarda uma marca na base da memória de dados, `a0 + 0x55` e `a1 +
+0x66` nas duas palavras seguintes e escreve `tohost`; a marca diz qual
+banca rodou.
 
 O arquivo `unittests/rtl/data/de0_cv_boot/images.json` guarda a boot
 memory e, por caso, as palavras de cada banca a partir do índice de
-palavra dela na FLASH. O teste escreve a FLASH de cada caso com elas.
+palavra dela na memória de instruções. O teste escreve a memória de
+instruções de cada caso com elas.
 Com `--check` o script confere se o arquivo está em dia com a
 `boot_memory.S` e o `pack`, confere o `boot_memory_init.mif` de cada
 plataforma de placa (`gen_boot_memory_mifs.py`) e roda
@@ -98,7 +99,7 @@ def program(mark: int) -> bytes:
     Parameters
     ----------
     mark : int
-        What the program stores at the base of the RAM.
+        What the program stores at the base of the data memory.
 
     Returns
     -------
@@ -322,7 +323,8 @@ def build() -> dict[str, Any]:
     -------
     dict of {str: Any}
         The boot memory words and, for each case, the words of each bank
-        by word index of the FLASH and the expected outcome.
+        by word index of the instruction memory and the expected
+        outcome.
     """
     with tempfile.TemporaryDirectory() as directory:
         hex_path = boot_memory.build_boot_memory(

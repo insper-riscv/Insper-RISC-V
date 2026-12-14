@@ -15,7 +15,7 @@ POLL_CYCLES = 200
 
 @cocotb.test()
 async def test_the_program_runs(dut: Any) -> None:
-    """Run the program and check the two words at the RAM base."""
+    """Run the program and check two words at the data memory base."""
     results = Results(dut)
     await start(dut)
     cycles = 0

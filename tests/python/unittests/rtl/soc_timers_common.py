@@ -54,8 +54,8 @@ def program() -> list[int]:
     -------
     list of int
         The instructions: the top registers of the three windows at
-        RAM words 0 to 2, the pending word of the PLIC at word 3 and
-        the end mark at word 4.
+        data memory words 0 to 2, the pending word of the PLIC at word 3
+        and the end mark at word 4.
     """
     words = [NOP] * 24 + [lui(T4, RAM_BASE >> 12)]
     for i, window in enumerate(WINDOWS):
@@ -75,7 +75,7 @@ def program() -> list[int]:
 
 
 async def run(dut: Any) -> dict[int, int]:
-    """Run the program until the end mark and return the RAM writes.
+    """Run up to the end mark and return the data memory writes.
 
     Parameters
     ----------
@@ -85,7 +85,7 @@ async def run(dut: Any) -> dict[int, int]:
     Returns
     -------
     dict of int to int
-        The last word written to each byte address of the RAM.
+        The last word written to each byte address of the data memory.
     """
     writes: dict[int, int] = {}
     cocotb.start_soon(three_phase_clock(dut))
@@ -115,7 +115,7 @@ def check_timers(writes: dict[int, int], count: int) -> None:
     Parameters
     ----------
     writes : dict of int to int
-        The RAM writes of the program.
+        The data memory writes of the program.
     count : int
         How many timers the SoC has.
     """

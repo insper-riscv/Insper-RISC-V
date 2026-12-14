@@ -1,9 +1,10 @@
-"""Auxiliares dos testes de topo com a SDRAM no começo do mapa da RAM.
+"""Auxiliares dos testes de topo com os dados no começo da SDRAM.
 
-As plataformas external-data e doom têm a RAM no início do chip de SDRAM
-(a FLASH fica fora dele), então o índice de palavra do chip é o da RAM
-desde a sua base. A DE0-CV divide o chip entre a FLASH e a RAM e tem os
-seus auxiliares em `de0_cv_sim_top.py`.
+As plataformas external-data e doom têm a memória de dados no início do
+chip de SDRAM (a memória de instruções fica fora dele), então o índice
+de palavra do chip é o da memória de dados desde a sua base. A DE0-CV
+divide o chip entre a memória de instruções e a de dados e tem os seus
+auxiliares em `de0_cv_sim_top.py`.
 """
 
 from typing import Any
@@ -51,7 +52,7 @@ async def sdram_word(dut: Any, index: int) -> int:
     dut : Any
         The device under test.
     index : int
-        Word index from the base of the RAM.
+        Word index from the base of the data memory.
 
     Returns
     -------

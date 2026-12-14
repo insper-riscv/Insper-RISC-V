@@ -6,19 +6,21 @@ Uso, da raiz do repositório:
         tests/python/gen_de0_cv_images.py
 
 O mapa é o de `src/cyclone-v/de0-cv/platform.yaml`: a SDRAM é um
-chip só, com a FLASH no começo (o endereço dela no chip é o do SoC) e a
-RAM depois dela. A imagem do chip (`sdram.hex`, da palavra 0) tem só a
-FLASH, e o programa roda assim:
+chip só, com a memória de instruções no começo (o endereço dela no chip
+é o do SoC) e a memória de dados depois dela. A imagem do chip
+(`sdram.hex`, da palavra 0) tem só a memória de instruções, e o programa
+roda assim:
 
-- a BOOT_MEMORY guarda `BOOT_MARK` na palavra 0 da RAM e salta para a
-  FLASH;
-- a FLASH guarda `FLASH_MARK` na palavra 3, o valor `DISPLAY_VALUE` no
-  registrador do display, instala um tratador de exceção, tenta gravar
-  na própria FLASH (o núcleo tem `AccessFaults`, então é uma falha de
-  acesso de causa 7 com o endereço em `mtval`, e o dado não muda), copia
-  o código da RAM para a RAM e salta para ele;
-- o código da RAM guarda `SDRAM_MARK` na palavra 2 e `1` em `tohost`, e
-  fica em laço.
+- a BOOT_MEMORY guarda `BOOT_MARK` na palavra 0 da memória de dados e
+  salta para a memória de instruções;
+- a memória de instruções guarda `FLASH_MARK` na palavra 3, o valor
+  `DISPLAY_VALUE` no registrador do display, instala um tratador de
+  exceção, tenta gravar na própria memória de instruções (o núcleo tem
+  `AccessFaults`, então é uma falha de acesso de causa 7 com o endereço
+  em `mtval`, e o dado não muda), copia o código da memória de dados
+  para a memória de dados e salta para ele;
+- o código da memória de dados guarda `SDRAM_MARK` na palavra 2 e `1` em
+  `tohost`, e fica em laço.
 
 As imagens ficam em tests/python/unittests/rtl/data/de0_cv/.
 """
@@ -66,12 +68,14 @@ FLASH_END = MAP["FLASH.end"]
 RAM_BASE = MAP["RAM.base"]
 TOHOST = MAP["tohost.base"]
 DISPLAY_BASE = MAP["DISPLAY.base"]
-# Onde o código da RAM começa, 4 KiB depois da base da RAM.
+# Onde o código da memória de dados começa, 4 KiB depois da base da
+# memória de dados.
 RAM_CODE_OFFSET = 0x1000
-# Onde o tratador de exceção fica na FLASH, depois do programa.
+# Onde o tratador de exceção fica na memória de instruções, depois do
+# programa.
 HANDLER_OFFSET = 0x800
-# A palavra protegida da FLASH que o programa tenta gravar, e o
-# que a imagem guarda nela.
+# A palavra protegida da memória de instruções que o programa tenta
+# gravar, e o que a imagem guarda nela.
 PROTECTED_OFFSET = 0x1000
 PROTECTED_VALUE = 0xC0FFEE11
 STORE_VALUE = 0x7B
@@ -79,7 +83,8 @@ BOOT_MARK = 0xB0
 FLASH_MARK = 0xF1
 SDRAM_MARK = 0x5D
 DISPLAY_VALUE = 0x123
-# Palavras da RAM (índice a partir da base) que o programa preenche.
+# Palavras da memória de dados (índice a partir da base) que o programa
+# preenche.
 MARK_WORD = {
     "boot": 0,
     "ram": 2,
@@ -164,12 +169,12 @@ def store_word(address: int, value: int) -> list[int]:
 
 
 def ram_code() -> list[int]:
-    """Return the program that runs from the RAM.
+    """Return the program that runs from the data memory.
 
     Returns
     -------
     list of int
-        The mark in the RAM, `tohost` and the loop.
+        The mark in the data memory, `tohost` and the loop.
     """
     return [
         *store_value(RAM_BASE + WORD * MARK_WORD["ram"], SDRAM_MARK),
@@ -184,8 +189,8 @@ def handler() -> list[int]:
     Returns
     -------
     list of int
-        It stores `mcause` and `mtval` in the RAM, steps `mepc` over the
-        instruction that faulted and returns.
+        It stores `mcause` and `mtval` in the data memory, steps `mepc`
+        over the instruction that faulted and returns.
     """
     return [
         *load_address(T4, RAM_BASE),
@@ -201,13 +206,13 @@ def handler() -> list[int]:
 
 
 def flash_program() -> list[int]:
-    """Return the main program of the FLASH.
+    """Return the main program of the instruction memory.
 
     Returns
     -------
     list of int
-        The marks, the protected store, the copy of the RAM code and the
-        jump to it.
+        The marks, the protected store, the copy of the data memory code
+        and the jump to it.
     """
     protected = FLASH_BASE + PROTECTED_OFFSET
     words = [
@@ -232,12 +237,13 @@ def flash_program() -> list[int]:
 
 
 def chip_image() -> list[int]:
-    """Return the image of the chip: the FLASH from the word 0.
+    """Return the chip image, with the instruction memory at word 0.
 
     Returns
     -------
     list of int
-        The words of the chip, the FLASH at its own address.
+        The words of the chip, the instruction memory at its own
+        address.
 
     Raises
     ------
@@ -246,7 +252,7 @@ def chip_image() -> list[int]:
     """
     program = flash_program()
     if WORD * len(program) > HANDLER_OFFSET:
-        message = "the main program of the FLASH is too long"
+        message = "the main program of the instruction memory is too long"
         raise ValueError(message)
     words = [0] * (FLASH_BASE // WORD)
     words += program

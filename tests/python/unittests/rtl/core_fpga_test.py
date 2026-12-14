@@ -3,8 +3,9 @@
 O core_fpga_test é o topo que o Quartus sintetiza. Aqui ele elabora no
 GHDL com o PLL de simulação e com modelos em VHDL puro no lugar dos IPs
 da Intel (tests/vhdl/fpga_ip_models.vhd), sem alterar o topo. A
-BOOT_MEMORY salta para a FLASH e o programa mínimo guarda 0x5A na base
-da RAM, lê de volta, soma 1 e guarda o resultado na palavra seguinte.
+BOOT_MEMORY salta para a memória de instruções e o programa mínimo
+guarda 0x5A na base da memória de dados, lê de volta, soma 1 e guarda o
+resultado na palavra seguinte.
 """
 
 from typing import Any
@@ -59,7 +60,7 @@ def led(dut: Any, index: int) -> int:
 
 @cocotb.test()
 async def test_the_board_program_runs(dut: Any) -> None:
-    """Run the program and check the words it stores in the RAM."""
+    """Run the program and check the words stored in the data memory."""
     writes: dict[int, int] = {}
     await start(dut)
     cocotb.start_soon(watch_ram(dut, writes))

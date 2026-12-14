@@ -33,7 +33,7 @@ async def three_phase_clock(dut: Any) -> None:
 
 
 async def boot_memory(dut: Any, words: list[int]) -> None:
-    """Answer the instruction fetch like a synchronous ROM."""
+    """Answer the fetch like a synchronous instruction memory."""
     while True:
         await RisingEdge(dut.i_clk_fetch)
         if high(dut.o_if_rden):

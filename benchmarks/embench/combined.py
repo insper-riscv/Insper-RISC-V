@@ -274,9 +274,11 @@ def aggregate(args: argparse.Namespace) -> None:
     lines = [
         "# Embench — simulation + FPGA",
         "",
-        "Simulation uses internal ROM/RAM without caches. FPGA uses "
+        "Simulation uses internal instruction and data memories without "
+        "caches. FPGA uses "
         "the DE0-CV "
-        "with SDRAM, emulated FLASH and 4 KiB I/D caches. Results are "
+        "with SDRAM, emulated instruction memory and 4 KiB I/D caches. "
+        "Results are "
         "separate "
         "platform measurements; no hardware/simulation speedup is claimed.",
         "",

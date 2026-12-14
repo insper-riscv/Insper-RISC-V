@@ -18,7 +18,7 @@ begin
             std.textio.readline(image, row);
             if row'length >= 8 then
                 hread(row, word, ok);
-                assert ok report "Invalid benchmark ROM image" severity failure;
+                assert ok report "Invalid benchmark instruction memory image" severity failure;
                 if index <= words'high then words(index) := word; end if;
                 index := index + 1;
             end if;

@@ -1,9 +1,10 @@
 """Teste do topo de simulação da plataforma internal-mem.
 
-O topo monta o núcleo com a BOOT_MEMORY, a FLASH, a RAM e a UART
-simuladas, alimentados pelo gerador de clock de três fases. A
-BOOT_MEMORY salta para a FLASH e o programa mínimo guarda 0x5A na base
-da RAM, lê de volta, soma 1 e guarda o resultado na palavra seguinte.
+O topo monta o núcleo com a BOOT_MEMORY, a memória de instruções, a
+memória de dados e a UART simuladas, alimentados pelo gerador de clock
+de três fases. A BOOT_MEMORY salta para a memória de instruções e o
+programa mínimo guarda 0x5A na base da memória de dados, lê de volta,
+soma 1 e guarda o resultado na palavra seguinte.
 """
 
 from typing import Any
@@ -35,7 +36,7 @@ async def start(dut: Any) -> None:
 
 @cocotb.test()
 async def test_the_program_runs(dut: Any) -> None:
-    """Run the program and check the words it stores in the RAM."""
+    """Run the program and check the words stored in the data memory."""
     writes: dict[int, int] = {}
     await start(dut)
     cocotb.start_soon(watch_ram(dut, writes))

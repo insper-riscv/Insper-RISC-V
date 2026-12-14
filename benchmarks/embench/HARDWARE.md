@@ -6,7 +6,7 @@ This is a separate physical experiment, not the automatic simulation workflow. O
 
 CPU/platform sources: `d0a1e096cb06f092b98d11af10efd744f07f6222`; tracked RTL and platform files were unchanged. The additional firmware ports are `hardware_board.c` and `frequency_probe.c`; their hashes are recorded in the context.
 
-Board: DE0-CV, Cyclone V `5CEBA4F23C7`, JTAG ID `02B050DD`, selected cable `USB-Blaster [1-6]`. Profile: `rv32im_zicclsm_zicntr_zihpm_zifencei`, HPM 29x64, with the extras in `src/cyclone-v/de0-cv/platform.yaml`. The platform has 4 KiB instruction/data caches, emulated FLASH in M10K blocks and real 64 MiB SDRAM. This differs from the CI internal-memory/no-cache configuration.
+Board: DE0-CV, Cyclone V `5CEBA4F23C7`, JTAG ID `02B050DD`, selected cable `USB-Blaster [1-6]`. Profile: `rv32im_zicclsm_zicntr_zihpm_zifencei`, HPM 29x64, with the extras in `src/cyclone-v/de0-cv/platform.yaml`. The platform has 4 KiB instruction/data caches, emulated instruction memory in M10K blocks and real 64 MiB SDRAM. This differs from the CI internal-memory/no-cache configuration.
 
 Bitstream SHA-256: `30bebd2b1cd7a5a1abb3aada9ed578be104240d20c03098c3de16322507431e7`. Quartus 25.1std, seed 5. The exact pinned CI compiler image was reused (GCC 16.1, picolibc). The kernel target ISA was `rv32im_zicsr_zifencei`; enabled hardware extensions are a superset, not a claim that every extension was exercised.
 
@@ -60,11 +60,11 @@ No comparison with a previous Insper CPU, PR-base speed delta, power measurement
 
 
 
-Additional monitoring controls passed: nsichneu, sglib-combined and XGBoost each ran three more times with no RAM polling for three seconds after image loading. All nine first completion reads already reported success; retirement counts matched the original series. The largest absolute change between monitored and quiet medians was **0.0030%**. These selected controls quantify a small effect in this experiment; they do not establish zero monitoring overhead for every possible workload. The raw quiet-control.json preserves all nine measurements.
+Additional monitoring controls passed: nsichneu, sglib-combined and XGBoost each ran three more times with no data memory polling for three seconds after image loading. All nine first completion reads already reported success; retirement counts matched the original series. The largest absolute change between monitored and quiet medians was **0.0030%**. These selected controls quantify a small effect in this experiment; they do not establish zero monitoring overhead for every possible workload. The raw quiet-control.json preserves all nine measurements.
 
 ## 5. Reproducibility
 
-Small raw records, firmware hashes and the numeric table are retained in [evidence/de0-cv-20261111](evidence/de0-cv-20261111/). The laboratory evidence bundle additionally contains the tested standalone build/load/probe scripts, ELFs/disassembly, generated Quartus project, bitstream and full reports. It records a manual experiment; it does not install or register a GitHub self-hosted runner. Reusing it requires the same pinned sources/image and explicit board/cable verification. The FLASH loader uses the raw word address `memory.rom_base / 4`, including the boot gap.
+Small raw records, firmware hashes and the numeric table are retained in [evidence/de0-cv-20261111](evidence/de0-cv-20261111/). The laboratory evidence bundle additionally contains the tested standalone build/load/probe scripts, ELFs/disassembly, generated Quartus project, bitstream and full reports. It records a manual experiment; it does not install or register a GitHub self-hosted runner. Reusing it requires the same pinned sources/image and explicit board/cable verification. The instruction memory loader uses the raw word address `memory.rom_base / 4`, including the boot gap.
 
 ---
 

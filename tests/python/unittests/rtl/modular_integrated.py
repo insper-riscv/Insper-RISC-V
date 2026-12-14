@@ -1,4 +1,4 @@
-"""Modelo integrated do topo modular: resultado na RAM interna."""
+"""Modelo integrated do topo modular, resultado nos dados internos."""
 
 from typing import Any
 
@@ -16,7 +16,7 @@ from tests.python.utils.checks import check
 
 @cocotb.test()
 async def test_the_program_runs(dut: Any) -> None:
-    """Run the program and check the words in the internal RAM."""
+    """Run the program and check the internal data memory words."""
     writes: dict[int, int] = {}
     cocotb.start_soon(watch_internal_ram(dut, writes))
     await start(dut)
