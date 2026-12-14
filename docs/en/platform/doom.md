@@ -2,7 +2,7 @@
 
 ## 1. What it is
 
-The `doom` platform is the `de0-cv` tuned to run DOOM (the `doomgeneric` port, about 540 KiB with the code, the constants and the initial data). The core keeps only the BOOT_MEMORY. The SDRAM chip of the board (64 MB, one controller) is split in two windows, the FLASH (the instructions and the constants, 4 MiB at the top of the chip, read only for the core) and the RAM (the data, 60 MiB from the start of the chip), both behind the instruction cache and the data cache. There is no FLASH emulated in M10K blocks, no FLASH controller and no loader: the host writes the image into the FLASH window with the `load_flash.py` script of [doom-instalacao.md](doom-instalacao.md) and releases the core, and the BOOT_MEMORY jumps to `0x1000`.
+The `doom` platform is the `de0-cv` tuned to run DOOM (the `doomgeneric` port, about 540 KiB with the code, the constants and the initial data). The core keeps only the BOOT_MEMORY. The SDRAM chip of the board (64 MB, one controller) is split in two windows, the instruction memory (the instructions and the constants, 4 MiB at the top of the chip, read only for the core) and the data memory (the data, 60 MiB from the start of the chip), both behind the instruction cache and the data cache. There is no instruction memory emulated in M10K blocks, no FLASH controller and no loader: the host writes the image into the instruction memory window with the `load_flash.py` script of [doom-instalacao.md](doom-instalacao.md) and releases the core, and the BOOT_MEMORY jumps to `0x1000`.
 
 The organization of the two windows is that of the [de0-cv](de0-cv.md) platform. This page describes what the `doom` changes: the map, the clocks, the video, the SD card and the tests.
 
@@ -11,12 +11,12 @@ The organization of the two windows is that of the [de0-cv](de0-cv.md) platform.
 | Region | Base | Size | Access |
 | :--- | :--- | :--- | :--- |
 | BOOT_MEMORY | `0x00000000` | 4 KiB | Fetch and read, direct, no cache |
-| FLASH (`type: sdram`) | `0x00001000` | `0x3FF000` (4 MiB minus 4 KiB) | Fetch and read through the caches, read only for the core |
-| RAM (`type: sdram`) | `0x40000000` | 60 MiB | Read and write through the caches |
-| Internal memory of the data cache | `0x43BE8000` | 32 KiB | Read and write in two cycles, inside the RAM, without going through the SDRAM |
+| Instruction memory (`type: sdram`) | `0x00001000` | `0x3FF000` (4 MiB minus 4 KiB) | Fetch and read through the caches, read only for the core |
+| Data memory (`type: sdram`) | `0x40000000` | 60 MiB | Read and write through the caches |
+| Internal memory of the data cache | `0x43BE8000` | 32 KiB | Read and write in two cycles, inside the data memory, without going through the SDRAM |
 | Peripherals | `0x80000000` | one window per peripheral, sized by `platform.yaml` | Read and write, no cache |
 
-Inside the 64 MiB chip, the RAM starts at byte 0 (`offset: 0`), where the chip addresses of the WAD and of the measurement block are, and the FLASH starts at byte `0x3C01000` (`offset`), that is, 60 MiB plus the base `0x1000`. The 4 KiB at the top of the RAM (`0x43BFF000` to `0x43BFFFFF`), which the data cache ignores, hold the words shared with the host.
+Inside the 64 MiB chip, the data memory starts at byte 0 (`offset: 0`), where the chip addresses of the WAD and of the measurement block are, and the instruction memory starts at byte `0x3C01000` (`offset`), that is, 60 MiB plus the base `0x1000`. The 4 KiB at the top of the data memory (`0x43BFF000` to `0x43BFFFFF`), which the data cache ignores, hold the words shared with the host.
 
 | Word | Address | Use |
 | :--- | :--- | :--- |
@@ -28,15 +28,15 @@ The BOOT_MEMORY clears `stdout`, `tohost` and `fromhost` on every reset.
 
 ## 3. How the code runs
 
-The BOOT_MEMORY is the common one (`Platform/src/boot/boot_core.S`) and, since the platform has no FLASH banks, it jumps straight to `boot.entry`, `0x1000`, where the `_start` of DOOM is. The binary is linked with two regions: the ROM at `0x1000` (`.init`, `.text`, `.rodata` and the initial values of `.data`) and the RAM at `0x40000000` (`.data`, `.bss`, the stack and the heap), and the `crt0` of picolibc copies the initial values from one to the other.
+The BOOT_MEMORY is the common one (`Platform/src/boot/boot_core.S`) and, since the platform has no instruction memory banks, it jumps straight to `boot.entry`, `0x1000`, where the `_start` of DOOM is. The binary is linked with two regions: the instruction memory at `0x1000` (`.init`, `.text`, `.rodata` and the initial values of `.data`) and the data memory at `0x40000000` (`.data`, `.bss`, the stack and the heap), and the `crt0` of picolibc copies the initial values from one to the other.
 
 | Step | Operation |
 | :--- | :--- |
 | 1 | Build the flat image, starting at `0x1000` (`doom.bin`) |
 | 2 | Write the image as in [doom-instalacao.md](doom-instalacao.md), section 6 |
-| 3 | The script writes the FLASH window and checks it by reading back; programming the `.sof` again restarts the core |
+| 3 | The script writes the instruction memory window and checks it by reading back; programming the `.sof` again restarts the core |
 
-A reconfiguration of the FPGA keeps the image while the board stays powered, and powering the board off erases it; the reset button of the board restarts only the core and keeps the FLASH. The WADs of the game are not in the SDRAM at start: the port reads them from the microSD card (section 7.7).
+A reconfiguration of the FPGA keeps the image while the board stays powered, and powering the board off erases it; the reset button of the board restarts only the core and keeps the instruction memory. The WADs of the game are not in the SDRAM at start: the port reads them from the microSD card (section 7.7).
 
 ## 4. Clocks and timing closure
 
@@ -96,14 +96,14 @@ The Spike of `spike-run` runs without a CLINT, and in it `time` stays at zero; t
 
 ## 6. Simulation top test
 
-The catalog `tests/python/tests.json` has the entries `DoomSimTop` and `DoomSimTopStaggered`, which run the `doom_sim_test` top with the real BOOT_MEMORY (`boot_memory.S`), the same one the board uses. The top has the FLASH and RAM windows in the same SDRAM chip model, at the offsets given by the generics `flash_chip_offset_bytes` and `ram_chip_offset_bytes` (those of the `platform.yaml` by default). The `DoomSimTop` entry turns `early_fetch` on, which is what the generated top of the board does, and `DoomSimTopStaggered` runs the fetch clock ahead.
+The catalog `tests/python/tests.json` has the entries `DoomSimTop` and `DoomSimTopStaggered`, which run the `doom_sim_test` top with the real BOOT_MEMORY (`boot_memory.S`), the same one the board uses. The top has the instruction memory and data memory windows in the same SDRAM chip model, at the offsets given by the generics `flash_chip_offset_bytes` and `ram_chip_offset_bytes` (those of the `platform.yaml` by default). The `DoomSimTop` entry turns `early_fetch` on, which is what the generated top of the board does, and `DoomSimTopStaggered` runs the fetch clock ahead.
 
 | Entry | Chip image at time zero | Result checked |
 | :--- | :--- | :--- |
-| `DoomSimTop` | Test program at the base of the FLASH | The BOOT_MEMORY jumps to it, it stores the mark `0xD00D` in the RAM and writes `tohost` |
+| `DoomSimTop` | Test program at the base of the instruction memory | The BOOT_MEMORY jumps to it, it stores the mark `0xD00D` in the data memory and writes `tohost` |
 | `DoomSimTopStaggered` | The same, with the fetch clock ahead | The same result |
 
-To keep the image small, the test puts the FLASH at byte `0x1000` of the chip and the RAM at byte `0x10000`, and uses only the start of the two windows; the SDRAM clock of the test has the period of `clocks.mem` (7.5 ns), which the top uses in the refresh times of the chip. The images come from `tests/python/gen_doom_images.py`, and `--check` verifies they are up to date. The `DoomSimVideo` and `DoomSimKeyboard` entries run the same top with the programs of sections 7.4 and 7.5.
+To keep the image small, the test puts the instruction memory at byte `0x1000` of the chip and the data memory at byte `0x10000`, and uses only the start of the two windows; the SDRAM clock of the test has the period of `clocks.mem` (7.5 ns), which the top uses in the refresh times of the chip. The images come from `tests/python/gen_doom_images.py`, and `--check` verifies they are up to date. The `DoomSimVideo` and `DoomSimKeyboard` entries run the same top with the programs of sections 7.4 and 7.5.
 
 ## 7. Video and keyboard
 
@@ -164,15 +164,15 @@ The video alone, with these generics, takes 137 ALMs, 65 M10K blocks (21 %) and 
 
 ### 7.4. Video test in simulation
 
-The program of `sdram_video.hex`, in the FLASH, reads the geometry and the format, writes the palette and a 16x8 pixel frame of a four-color diagonal, turns the display on and writes `tohost`. The testbench (`doom_video.py`) uses a small 40x20 mode with the structure of 640x480, captures a whole frame of the `VGA_*` output from the edge of the vertical synchronism and compares every pixel and both synchronisms with the model of `tests/python/utils/doom_frame.py`. It also checks what the core read from the registers.
+The program of `sdram_video.hex`, in the instruction memory, reads the geometry and the format, writes the palette and a 16x8 pixel frame of a four-color diagonal, turns the display on and writes `tohost`. The testbench (`doom_video.py`) uses a small 40x20 mode with the structure of 640x480, captures a whole frame of the `VGA_*` output from the edge of the vertical synchronism and compares every pixel and both synchronisms with the model of `tests/python/utils/doom_frame.py`. It also checks what the core read from the registers.
 
 ### 7.5. Keyboard test in simulation
 
-The program of `sdram_kbd.hex`, in the FLASH, enables PLIC line 5 and the receive interrupt of the keyboard, says it is ready, waits for each byte in the queue, reads the PLIC claim with the first one and stores the 20 bytes. The testbench (`doom_keyboard.py`) is the keyboard: through the open drain lines of the connector it injects the make and the break of the four arrows in set 2 scancodes (`E0 75`, `E0 F0 75`, `E0 6B`, `E0 74` and `E0 72` with the `E0 F0`), and checks the bytes the core stored and the claim.
+The program of `sdram_kbd.hex`, in the instruction memory, enables PLIC line 5 and the receive interrupt of the keyboard, says it is ready, waits for each byte in the queue, reads the PLIC claim with the first one and stores the 20 bytes. The testbench (`doom_keyboard.py`) is the keyboard: through the open drain lines of the connector it injects the make and the break of the four arrows in set 2 scancodes (`E0 75`, `E0 F0 75`, `E0 6B`, `E0 74` and `E0 72` with the `E0 F0`), and checks the bytes the core stored and the claim.
 
 ### 7.6. C tests for the first run on the board
 
-The programs `tests/c/doom_video/src.c` and `tests/c/doom_keyboard/src.c` are linked at the base of the FLASH and compiled with the other C tests of the platform (section 5).
+The programs `tests/c/doom_video/src.c` and `tests/c/doom_keyboard/src.c` are linked at the base of the instruction memory and compiled with the other C tests of the platform (section 5).
 
 | Program | What it does | Return code |
 | :--- | :--- | :--- |
@@ -196,15 +196,15 @@ The `platform.yaml` sizes the parts that cut the memory time of the game, and no
 | Write queue | `memory.data[].cache.write_buffer` | 4 words | A store completes without waiting for the SDRAM; a read leaves only with the queue empty, so program order holds |
 | Internal memory | `memory.data[].cache.scratch_kib` and `scratch_base` | 32 KiB at `0x43BE8000` | The data cache serves the window in two cycles, without the SDRAM |
 
-The internal memory sits inside the RAM and holds only what the program writes after the reset. DOOM puts the stack and the bss of the drawing loop in it (`SCRATCH=1` in the build of the DOOM repository), and the RAM of the linker ends where it starts (`0x43BE8000`).
+The internal memory sits inside the data memory and holds only what the program writes after the reset. DOOM puts the stack and the bss of the drawing loop in it (`SCRATCH=1` in the build of the DOOM repository), and the data memory of the linker ends where it starts (`0x43BE8000`).
 
 ## 9. What the platform does not have
 
 | Item | State |
 | :--- | :--- |
 | Mouse | Outside the `platform.yaml`, because it depends on the Y cable |
-| Emulated FLASH, FLASH controller and banks | They do not exist; the in-field program update is that of [`de0-cv-emulated`](de0-cv-emulated.md) |
-| DOOM linker script and `crt0` | They belong to the game port, which links the binary at `0x1000` (ROM) and `0x40000000` (RAM) |
+| Emulated instruction memory, FLASH controller and banks | They do not exist; the in-field program update is that of [`de0-cv-emulated`](de0-cv-emulated.md) |
+| DOOM linker script and `crt0` | They belong to the game port, which links the binary at `0x1000` (instruction memory) and `0x40000000` (data memory) |
 
 ---
 

@@ -1,12 +1,12 @@
 /* stdin, stdout e stderr da stdio da picolibc.
  *
- * printf/puts/putchar enviam cada byte pela UART serial física e também mantêm a cópia existente na RAM
+ * printf/puts/putchar enviam cada byte pela UART serial física e também mantêm a cópia existente na memória de dados
  * para as conferências da JTAG e da simulação. scanf/getchar bloqueiam até a UART serial receber um byte. A
  * UART tem 115200 baud, 8N1, com FIFOs de TX e de RX separadas de 16 bytes, em RV32_UART_BASE (memory_map.h,
  * gerado do platform.yaml).
  *
- * A cópia na RAM é uma região fixa no topo da RAM, logo abaixo das palavras que a BOOT_MEMORY zera (tohost,
- * fromhost). O rv32im-fpga.specs a deixa fora do tamanho da RAM, então a pilha nunca a alcança. A
+ * A cópia na memória de dados é uma região fixa no topo da memória de dados, logo abaixo das palavras que a BOOT_MEMORY zera (tohost,
+ * fromhost). O rv32im-fpga.specs a deixa fora do tamanho da memória de dados, então a pilha nunca a alcança. A
  * BOOT_MEMORY zera o cabeçalho a cada partida.
  *
  *   +0   length     bytes escritos, no máximo STDOUT_SIZE
@@ -15,8 +15,8 @@
  *
  * a partir de RV32_STDOUT_BASE (memory_map.h, gerado do platform.yaml).
  *
- * O buffer é linear: cheio, os bytes seguintes são descartados da cópia na RAM e `truncated` vale 1, mas
- * ainda chegam à UART. O Spike não tem dispositivo de UART, então a sua construção mantém só a cópia na RAM
+ * O buffer é linear: cheio, os bytes seguintes são descartados da cópia na memória de dados e `truncated` vale 1, mas
+ * ainda chegam à UART. O Spike não tem dispositivo de UART, então a sua construção mantém só a cópia na memória de dados
  * e informa EOF na entrada.
  */
 #include <stdint.h>
@@ -56,7 +56,7 @@ struct stdout_buffer {
     volatile char data[STDOUT_SIZE];
 };
 
-/* Os programas usam o caminho serial por padrão. Um teste que só se interessa pelo espelho na RAM pode
+/* Os programas usam o caminho serial por padrão. Um teste que só se interessa pelo espelho na memória de dados pode
  * fornecer uma definição forte com valor zero. [[gnu::weak]] não tem equivalente na norma. */
 [[gnu::weak]] volatile uint32_t rv32_stdio_uart_enabled = 1u;
 

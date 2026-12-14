@@ -1,4 +1,4 @@
-# The memory map of the fpga-external-data platform: DE0-CV platform, FLASH inside the FPGA and the SDRAM behind the data cache; switches, buttons and displays.
+# The memory map of the fpga-external-data platform: DE0-CV platform, instruction memory inside the FPGA and the SDRAM behind the data cache; switches, buttons and displays.
 #
 #   riscv-tools --root . generate-memory-map --platform src/cyclone-v/fpga-external-data/platform.yaml
 #

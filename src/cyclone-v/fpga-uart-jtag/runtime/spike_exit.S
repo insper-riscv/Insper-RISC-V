@@ -6,7 +6,7 @@
  * link), fornece a rotina. O programa já escreveu tohost, onde o Spike para, então a rotina só
  * espera.
  *
- * tohost e fromhost, que o Spike procura por nome, são as palavras do topo da RAM que a
+ * tohost e fromhost, que o Spike procura por nome, são as palavras do topo da memória de dados que a
  * BOOT_MEMORY reserva (ver boot_memory.S), como símbolos absolutos: este arquivo não ocupa espaço no
  * ELF, então todo endereço nele é o da imagem que o hardware carrega.
  */

@@ -70,7 +70,7 @@ Os três pares correspondem a três laços diferentes.
 
 | Par | Caminho do pior caso | Leitura |
 | :--- | :--- | :--- |
-| núcleo para núcleo | `EX/MEM r_alu_out` e `EX/MEM r_we_ok` (resultado da ULA e decisão de confirmar a instrução) até o PC, o `IF/ID`, o `mtval`, a escrita da RAM e os registradores `counter64` dos contadores de eventos | Cerca de 12 ns de dados a 100 MHz e 15 ns a 50 MHz. A decisão de exceção e de descarte, tomada em EX com a ULA, chega a todos esses destinos; os contadores são destinos do mesmo sinal, não a origem do atraso |
+| núcleo para núcleo | `EX/MEM r_alu_out` e `EX/MEM r_we_ok` (resultado da ULA e decisão de confirmar a instrução) até o PC, o `IF/ID`, o `mtval`, a escrita da memória de dados e os registradores `counter64` dos contadores de eventos | Cerca de 12 ns de dados a 100 MHz e 15 ns a 50 MHz. A decisão de exceção e de descarte, tomada em EX com a ULA, chega a todos esses destinos; os contadores são destinos do mesmo sinal, não a origem do atraso |
 | busca para núcleo | RAM de tags da cache de instruções (`tag_ram`, no relógio de busca) até o registrador do PC (`u_pc_fetch`, no relógio do núcleo) | 4,4 a 6,0 ns de dados numa janela de 3,125 ns a 100 MHz (6,625 ns a 50 MHz). É o pior caminho do bitstream em todas as sementes |
 | núcleo para busca | PC (`u_pc_reg`) até o endereço e o `valid_rd` da cache de instruções | 6,6 a 6,8 ns de dados a 100 MHz numa janela de 6,875 ns |
 
@@ -101,7 +101,7 @@ Os 29 contadores custam perto de 3 000 ALMs a mais que 4, e 4 contadores custam 
 
 ### 4.1. Método
 
-Os programas `cpi-core`, `cpi-data` e `cpi-fetch` (fontes em `dados/programas/`, com o cabeçalho `rv32_cpi.h`) rodam, copiados para `c-sdram/` e `tools/riscv_build/include-sdram/` do repositório Tests, na simulação da `de0-cv` (topo `rv32im_sdram_flash_sim_test`, FLASH de 24 bordas até a primeira palavra e 4 entre as seguintes, caches de 4 KiB com linhas de 16 bytes). Cada kernel roda duas vezes entre leituras de `cycle`, `instret` e de oito contadores de eventos do Zihpm; a primeira passada parte das caches frias e a segunda das caches que a primeira deixou. O custo de uma janela vazia é descontado. As contagens são determinísticas e iguais na placa e na simulação. Os valores brutos estão em `dados/cpi-simulacao.txt`.
+Os programas `cpi-core`, `cpi-data` e `cpi-fetch` (fontes em `dados/programas/`, com o cabeçalho `rv32_cpi.h`) rodam, copiados para `c-sdram/` e `tools/riscv_build/include-sdram/` do repositório Tests, na simulação da `de0-cv` (topo `rv32im_sdram_flash_sim_test`, memória de instruções de 24 bordas até a primeira palavra e 4 entre as seguintes, caches de 4 KiB com linhas de 16 bytes). Cada kernel roda duas vezes entre leituras de `cycle`, `instret` e de oito contadores de eventos do Zihpm; a primeira passada parte das caches frias e a segunda das caches que a primeira deixou. O custo de uma janela vazia é descontado. As contagens são determinísticas e iguais na placa e na simulação. Os valores brutos estão em `dados/cpi-simulacao.txt`.
 
 Os eventos contados são
 
@@ -112,13 +112,13 @@ Os eventos contados são
 | e3 | 3 | Desvios ou saltos tomados |
 | e5 | 5 | Falhas da cache de instruções |
 | e6 | 6 | Falhas da cache de dados |
-| e7 | 7 | Ciclos de espera da FLASH |
+| e7 | 7 | Ciclos de espera da memória de instruções |
 | e8 | 8 | Ciclos de parada por dependência de load |
 | e9 | 9 | Operações de multiplicação ou divisão fundidas |
 
 ### 4.2. Resultado
 
-A tabela traz a passada quente, com os eventos dela; as colunas de falhas e de espera da FLASH da passada fria estão em 4.3.
+A tabela traz a passada quente, com os eventos dela; as colunas de falhas e de espera da memória de instruções da passada fria estão em 4.3.
 
 | Kernel | Instruções | Ciclos | CPI | e1 | e2 | e3 | e5 | e6 | e7 | e8 | e9 |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -132,8 +132,8 @@ A tabela traz a passada quente, com os eventos dela; as colunas de falhas e de e
 | `sdram-load-use` (256 loads de 1 KiB da SDRAM, com uso imediato) | 1029 | 2315 | 2,25 | 0 | 520 | 255 | 0 | 0 | 0 | 256 | 0 |
 | `sdram-stream` (2048 loads varrendo 8 KiB da SDRAM) | 8197 | 26705 | 3,26 | 0 | 12366 | 2047 | 0 | 512 | 0 | 2048 | 0 |
 | `sdram-store` (256 stores de palavra) | 1283 | 4303 | 3,35 | 0 | 2510 | 255 | 0 | 0 | 0 | 0 | 0 |
-| `flash-small` (256 loads de constantes de 1 KiB da FLASH) | 1030 | 2321 | 2,25 | 0 | 525 | 255 | 0 | 0 | 0 | 256 | 0 |
-| `flash-stream` (2048 loads varrendo 8 KiB da FLASH) | 8199 | 41997 | 5,12 | 0 | 27656 | 2047 | 0 | 512 | 18432 | 2048 | 0 |
+| `flash-small` (256 loads de constantes de 1 KiB da memória de instruções) | 1030 | 2321 | 2,25 | 0 | 525 | 255 | 0 | 0 | 0 | 256 | 0 |
+| `flash-stream` (2048 loads varrendo 8 KiB da memória de instruções) | 8199 | 41997 | 5,12 | 0 | 27656 | 2047 | 0 | 512 | 18432 | 2048 | 0 |
 | `fetch-straight` (2048 instruções em linha reta, 8 KiB) | 2048 | 25364 | 12,38 | 0 | -1 | 0 | 519 | 0 | 18682 | 0 | 0 |
 | `fetch-loop` (1024 voltas de 4 instruções) | 4097 | 6143 | 1,50 | 0 | 0 | 1023 | 0 | 0 | -2 | 0 | 0 |
 
@@ -168,8 +168,8 @@ Os valores -1 e -2 vêm do desconto da janela vazia e valem zero.
 | Custo de um par DIV e REM fundido | 48 ciclos | `div-rem-fused`: 1550 / 32; sem fusão são 83 ciclos (`div-div-plain`) |
 | Load da SDRAM que acerta a cache de dados | 9 ciclos por volta de 4 instruções | `sdram-load-use`: 2315 / 256, com 2 de espera externa, 1 de load-use e 2 de desvio |
 | Load da SDRAM que falha a cache de dados | 13 ciclos por load | `sdram-stream`: 26705 / 2048, sendo uma falha a cada quatro loads |
-| Load da FLASH que falha a cache de dados | 20,5 ciclos por load | `flash-stream`: 41997 / 2048 |
-| Falha de busca na FLASH | cerca de 49 ciclos por linha de quatro instruções | `fetch-straight`: 25364 / 512 linhas, contra 4 ideais |
+| Load da memória de instruções que falha a cache de dados | 20,5 ciclos por load | `flash-stream`: 41997 / 2048 |
+| Falha de busca na memória de instruções | cerca de 49 ciclos por linha de quatro instruções | `fetch-straight`: 25364 / 512 linhas, contra 4 ideais |
 | Store de palavra na SDRAM | 17 ciclos por volta | `sdram-store`: 4303 / 256, com 10 de espera externa por store (cache write-through) |
 
 A multiplicação e a divisão dominam o CPI dos kernels com elas: o MUL custa 35 ciclos de parada por operação e a fusão reduz o par a cerca de 58 por cento do custo sem fusão (economia de 42 por cento). O critério de aceitação de cada passo estrutural da frente (frequência dividida pelo CPI) usa esta tabela como referência.

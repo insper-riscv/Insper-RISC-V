@@ -1,15 +1,15 @@
 -- =============================================================================
 -- Modelos comportamentais dos IPs da Intel do topo de hardware internal-mem
 --
--- O core_fpga_test instancia a BOOT_MEMORY, a FLASH, a RAM e o invólucro do
--- Virtual JTAG da FLASH, que são IPs da Intel (altsyncram e sld_virtual_jtag)
+-- O core_fpga_test instancia a BOOT_MEMORY, a memória de instruções, a memória de dados e o invólucro do
+-- Virtual JTAG da memória de instruções, que são IPs da Intel (altsyncram e sld_virtual_jtag)
 -- e só analisam com a biblioteca altera_mf do Quartus, que a imagem de
 -- ferramentas não tem. Estas quatro entidades têm os mesmos nomes, genéricos e
 -- portas dos invólucros de Memory/src/*/Cyclone-V, em VHDL puro, para o
 -- GHDL elaborar e simular o topo de hardware real, sem alterá-lo.
 --
--- A BOOT_MEMORY guarda o salto para a entrada da FLASH (0x1000) e a FLASH guarda
--- o programa mínimo nessa entrada: guarda 0x5A na base da RAM (0x8000), lê de
+-- A BOOT_MEMORY guarda o salto para a entrada da memória de instruções (0x1000) e a memória de instruções guarda
+-- o programa mínimo nessa entrada: guarda 0x5A na base da memória de dados (0x8000), lê de
 -- volta, soma 1 e guarda o resultado na palavra seguinte. O invólucro do
 -- Virtual JTAG fica sem hospedeiro: nenhum comando chega ao carregador.
 -- =============================================================================
@@ -22,7 +22,7 @@ use work.config_pkg.word_st;
 
 package fpga_ip_models_pkg is
 
-    -- Índice da palavra de entrada do programa na FLASH (0x1000 / 4).
+    -- Índice da palavra de entrada do programa na memória de instruções (0x1000 / 4).
     constant ENTRY_WORD : natural := 1024;
 
     -- Número de palavras do programa mínimo.
@@ -31,7 +31,7 @@ package fpga_ip_models_pkg is
     -- Vetor de palavras do programa mínimo (lui, addi, sw, lw, addi, sw, jal).
     type program_t is array(0 to PROGRAM_WORDS - 1) of word_st;
 
-    -- Programa mínimo da FLASH, a partir da entrada.
+    -- Programa mínimo da memória de instruções, a partir da entrada.
     constant PROGRAM : program_t :=
     (
         x"000082B7",
@@ -85,7 +85,7 @@ architecture sim of boot_memory is
     -- Vetor de palavras da BOOT_MEMORY.
     type words_t is array(0 to size_bytes / 4 - 1) of word_st;
 
-    -- Conteúdo da BOOT_MEMORY: o salto para a FLASH na palavra 0.
+    -- Conteúdo da BOOT_MEMORY: o salto para a memória de instruções na palavra 0.
     constant CONTENT : words_t := (0 => BOOT_JUMP, others => (others => '0'));
 
     -- Registrador de saída.
@@ -109,7 +109,7 @@ begin
 end architecture sim;
 
 -- -----------------------------------------------------------------------------
--- FLASH de duas portas, a B com escrita
+-- memória de instruções de duas portas, a B com escrita
 -- -----------------------------------------------------------------------------
 
 library ieee;
@@ -150,7 +150,7 @@ end entity flash;
 
 architecture sim of flash is
 
-    -- Vetor de palavras da FLASH.
+    -- Vetor de palavras da memória de instruções.
     type words_t is array(0 to size_bytes / 4 - 1) of word_st;
 
     -- Monta o conteúdo inicial: o programa mínimo a partir da entrada.
@@ -172,7 +172,7 @@ architecture sim of flash is
 
     end function initial;
 
-    -- Conteúdo da FLASH.
+    -- Conteúdo da memória de instruções.
     signal mem : words_t := initial;
 
     -- Registrador de saída da porta A.
@@ -216,7 +216,7 @@ begin
 end architecture sim;
 
 -- -----------------------------------------------------------------------------
--- RAM de uma porta com habilita de bytes
+-- memória de dados de uma porta com habilita de bytes
 -- -----------------------------------------------------------------------------
 
 library ieee;
@@ -252,7 +252,7 @@ end entity ram;
 
 architecture sim of ram is
 
-    -- Vetor de palavras da RAM.
+    -- Vetor de palavras da memória de dados.
     type words_t is array(0 to size_bytes / 4 - 1) of word_st;
 
     -- Registrador de saída.
@@ -264,7 +264,7 @@ begin
 
     proc_ram : process (i_clk) is
 
-        -- Conteúdo da RAM.
+        -- Conteúdo da memória de dados.
         variable mem   : words_t := (others => (others => '0'));
         -- Índice da palavra acessada.
         variable index : natural;
@@ -294,7 +294,7 @@ begin
 end architecture sim;
 
 -- -----------------------------------------------------------------------------
--- Invólucro do Virtual JTAG da FLASH, sem hospedeiro
+-- Invólucro do Virtual JTAG da memória de instruções, sem hospedeiro
 -- -----------------------------------------------------------------------------
 
 library ieee;

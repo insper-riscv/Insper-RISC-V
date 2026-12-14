@@ -2,9 +2,9 @@
 
 As dez plataformas rodam o mesmo topo, ``modular_sim_top``, e cada uma
 tem o seu mapa. O teste descobre onde o resultado do programa fica pelos
-genéricos do topo (a base da RAM e se a RAM é do núcleo ou externa), que
-vêm do pacote
-gerado do ``platform.yaml`` da plataforma.
+genéricos do topo (a base da memória de dados e se a memória de dados é
+do núcleo ou externa), que vêm do pacote gerado do ``platform.yaml`` da
+plataforma.
 """
 
 from typing import Any
@@ -38,7 +38,7 @@ async def start(dut: Any, reset_cycles: int = 5) -> None:
 
 
 def ram_is_internal(dut: Any) -> bool:
-    """Say whether the RAM is the vector inside the core.
+    """Say whether the data memory is the vector inside the core.
 
     Parameters
     ----------
@@ -48,13 +48,14 @@ def ram_is_internal(dut: Any) -> bool:
     Returns
     -------
     bool
-        True when the RAM is not reached through the port of the core.
+        True when the data memory is not reached through the port of the
+        core.
     """
     return not (int(dut.ram_external.value) or int(dut.has_dcache.value))
 
 
 def ram_base(dut: Any) -> int:
-    """Read the byte address of the RAM from the generic of the top.
+    """Read the data memory byte address from the top's generic.
 
     Parameters
     ----------
@@ -64,16 +65,16 @@ def ram_base(dut: Any) -> int:
     Returns
     -------
     int
-        The base of the RAM.
+        The base of the data memory.
     """
     return int(dut.ram_base_kib.value) * 1024
 
 
 class Results:
-    """Read the words the program wrote to the RAM."""
+    """Read the words the program wrote to the data memory."""
 
     def __init__(self, dut: Any) -> None:
-        """Start watching the RAM of the core when it is internal.
+        """Start watching the core's data memory when it is internal.
 
         Parameters
         ----------
@@ -88,7 +89,7 @@ class Results:
             cocotb.start_soon(self._watch())
 
     async def _watch(self) -> None:
-        """Record every write to the internal RAM of the core."""
+        """Record every write to the core's internal data memory."""
         while True:
             await RisingEdge(self.dut.pll_clk_idexmem)
             if int(self.dut.o_ram_en.value) and int(self.dut.o_ram_wren.value):
@@ -97,12 +98,12 @@ class Results:
                 )
 
     async def word(self, index: int) -> int:
-        """Read the word ``index`` from the RAM base.
+        """Read the word ``index`` from the data memory base.
 
         Parameters
         ----------
         index : int
-            Word index from the RAM base.
+            Word index from the data memory base.
 
         Returns
         -------

@@ -1,10 +1,10 @@
 # Platform doom, created by `riscv-tools new-project` from de0-cv.
 # Edit this file and run `riscv-tools generate-memory-map` again.
 # The memory map of the DOOM platform in the style of the de0-cv: the BOOT_MEMORY inside the core and the 64 MB SDRAM
-# of the board split in two windows of the same controller, the FLASH (the instructions and constants of the DOOM,
-# 4 MiB at the top of the chip, read only for the core) and the RAM (the data, 60 MiB from the start of the chip), both
-# behind the instruction and the data caches. There is no emulated FLASH, no FLASH controller and no loader: the host
-# writes the image into the FLASH window through the debug port of the SDRAM (`riscv-tools load-flash`) and releases the core.
+# of the board split in two windows of the same controller, the instruction memory (the instructions and constants of the DOOM,
+# 4 MiB at the top of the chip, read only for the core) and the data memory (the data, 60 MiB from the start of the chip), both
+# behind the instruction and the data caches. There is no emulated instruction memory, no FLASH controller and no loader: the host
+# writes the image into the instruction memory window through the debug port of the SDRAM (`riscv-tools load-flash`) and releases the core.
 #
 #   uv run riscv-tools --root . check-memory-map --platform src/cyclone-v/doom/platform.yaml
 #
@@ -39,11 +39,11 @@ core:
     - AccessFaults
 profiles: ../../../Core/profiles/matrix.yaml
 
-# The memory model: the BOOT_MEMORY inside the core, the FLASH (the instructions) and the RAM (the data), the last two in the
+# The memory model: the BOOT_MEMORY inside the core, the instruction memory (the instructions) and the data memory (the data), the last two in the
 # one SDRAM chip of the board behind the instruction cache (262144 bits, 32 KiB) and the data cache (262144 bits, 32 KiB, with a
-# write buffer of four words and an internal memory of 32 KiB, `scratch_kib` at `scratch_base`, inside the RAM, that the data cache
-# serves in the time of a hit and that never reaches the SDRAM). The RAM keeps the chip addresses it always had (the WAD at
-# 0x40100000 is chip byte 1 MiB); the FLASH is the 4 MiB at the top of the chip, from the chip byte 60 MiB (`offset`).
+# write buffer of four words and an internal memory of 32 KiB, `scratch_kib` at `scratch_base`, inside the data memory, that the data cache
+# serves in the time of a hit and that never reaches the SDRAM). The data memory keeps the chip addresses it always had (the WAD at
+# 0x40100000 is chip byte 1 MiB); the instruction memory is the 4 MiB at the top of the chip, from the chip byte 60 MiB (`offset`).
 # The DOOM image (about 600 KiB of code, constants and initial data) is linked from 0x1000 and the core only reads it.
 memory:
   boot:
@@ -69,7 +69,7 @@ memory:
         scratch_kib: 32
         scratch_base: 0x43BE8000
 
-# Words at the top of RAM: the contract between the boot memory, the program and the host.
+# Words at the top of data memory: the contract between the boot memory, the program and the host.
 reserved:
   stdout:   {base: 0x43BFFBE0, size: 1K+8}
   tohost:   {base: 0x43BFFFE8, size: 8}
@@ -178,7 +178,7 @@ generate:
   # this file takes the place of the default config_pkg of the Common-Components in the source lists.
   config_pkg: {path: src/cyclone-v/doom/config_pkg.vhd}
 
-# What the config.yaml of the platform reads from this map (`memory_map: platform.yaml`). The RAM is the SDRAM, so
+# What the config.yaml of the platform reads from this map (`memory_map: platform.yaml`). The data memory is the SDRAM, so
 # only the BOOT_MEMORY is a simulation array with an address width.
 config:
   rom: FLASH
@@ -194,7 +194,7 @@ checks:
 
   # --- VHDL of the core ----------------------------------------------------
 
-  # --- the SDRAM is the RAM: the core decodes it as its external data region -------------
+  # --- the SDRAM is the data memory: the core decodes it as its external data region -------------
 
   # --- the testbench and the test programs' header (only in RV32IM's tree) -----------------
   - {name: Tests header RV32_RAM_BASE, file: ../Tests/tools/riscv_build/include-sdram/rv32_platform.h, optional: true, pattern: '#define RV32_RAM_BASE\s+(0x[0-9A-Fa-f]+)', expect: RAM.base}

@@ -1,4 +1,4 @@
-# The memory map of the test-external-data platform: Test platform, ROM inside the core and the RAM outside, behind the data cache; no peripheral.
+# The memory map of the test-external-data platform: Test platform, instruction memory inside the core and the data memory outside, behind the data cache; no peripheral.
 #
 #   riscv-tools --root . generate-memory-map --platform src/simulation/test-external-data/platform.yaml
 #

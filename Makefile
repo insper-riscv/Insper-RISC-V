@@ -61,7 +61,7 @@ paths:
 # the Core) is checked in the CI of each one.
 check: sources-check variants-check check-tops check-generics check-unique check-irq-sources check-sdram-split
 
-# GHDL analyzes and elaborates the simulation top of each platform. The ROM models open their image when
+# GHDL analyzes and elaborates the simulation top of each platform. The instruction memory models open their image when
 # they are elaborated (default.hex, from their generic), so a one-word one is put in the work directory.
 check-tops:
 	@rm -rf $(WDIR) && mkdir -p $(WDIR)
@@ -103,7 +103,7 @@ check-generics:
 check-irq-sources:
 	uv run --no-project --with pyyaml python scripts/check_irq_sources.py
 
-# The split of the SDRAM of the de0-cv in FLASH and RAM comes from its platform.yaml: other sizes that fit the chip are
+# The split of the SDRAM of the de0-cv in instruction memory and data memory comes from its platform.yaml: other sizes that fit the chip are
 # accepted, and the ones that do not fit are refused.
 check-sdram-split:
 	uv run --no-project --with pyyaml python tests/python/check_sdram_split.py

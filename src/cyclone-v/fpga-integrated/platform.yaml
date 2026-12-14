@@ -1,4 +1,4 @@
-# The memory map of the fpga-integrated platform: DE0-CV platform, BOOT_MEMORY, FLASH and RAM inside the FPGA; switches, buttons and displays.
+# The memory map of the fpga-integrated platform: DE0-CV platform, BOOT_MEMORY, instruction memory and data memory inside the FPGA; switches, buttons and displays.
 #
 #   riscv-tools --root . generate-memory-map --platform src/cyclone-v/fpga-integrated/platform.yaml
 #

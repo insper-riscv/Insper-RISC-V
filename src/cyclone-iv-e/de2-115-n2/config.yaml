@@ -1,4 +1,4 @@
-# The de2-115-n2 platform: the DE2-115 board (Cyclone IV E) at level N2, with the BOOT_MEMORY, the FLASH and the RAM
+# The de2-115-n2 platform: the DE2-115 board (Cyclone IV E) at level N2, with the BOOT_MEMORY, the instruction memory and the data memory
 # emulated in M9K blocks and the console on the JTAG UART. Only what differs from internal-mem is written here.
 extends: ../../simulation/internal-mem/config.yaml
 
@@ -31,8 +31,8 @@ quartus:
   sof_file: output_files/de2_115_n2_de2_115.sof
   rom_mif_target: init.mif
   boot_memory_mif_target: boot_memory_init.mif
-  # The RAM is a block of the FPGA with an In-System Memory Content Editor node (the only one of the project), so it is
-  # instance 0; the FLASH is rewritten through the FLASH loader (Virtual JTAG instance 0 halts the core while it writes
+  # The data memory is a block of the FPGA with an In-System Memory Content Editor node (the only one of the project), so it is
+  # instance 0; the instruction memory is rewritten through the instruction memory loader (Virtual JTAG instance 0 halts the core while it writes
   # port B), and the JTAG UART is Virtual JTAG instance 1.
   ram_backend: ismce
   ram_mem_instance: 0

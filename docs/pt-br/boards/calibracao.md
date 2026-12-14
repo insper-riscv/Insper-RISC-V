@@ -24,22 +24,22 @@ Cada família é medida na sua placa de referência com a mesma plataforma de ca
 | Bloco fixo da plataforma | Detalhe |
 | :--- | :--- |
 | BOOT_MEMORY | 4 KiB |
-| FLASH emulada | 28 KiB, ou 12 KiB na Vidor, com carregador e JTAG |
+| Memória de instruções emulada | 28 KiB, ou 12 KiB na Vidor, com carregador e JTAG |
 | Console | JTAG UART |
 | Outros | Display e controlador de FLASH |
 
 Os blocos fixos ficam dentro do termo do núcleo, então o termo de cada periférico vale zero (`absorbed` na tabela). Alguns coeficientes de extensões pequenas saem negativos (por exemplo `extensions.Zimop` na Cyclone IV E e `extras.Sscofpmf` na Cyclone 10 LP), porque a síntese reorganiza a lógica quando a extensão liga e o perfil com ela sai menor que a base. O coeficiente guarda a diferença medida, e o estimador a soma com o sinal que ela tem.
 
-A RAM é o que muda de uma placa para outra. Na Vidor as memórias ficam dentro dos 504 kbit do 10CL016, porque acima disso a síntese converte a RAM em lógica e o custo das caches de 64 e 128 kbit deixa de ser o da cache.
+A memória de dados é o que muda de uma placa para outra. Na Vidor as memórias ficam dentro dos 504 kbit do 10CL016, porque acima disso a síntese converte a memória de dados em lógica e o custo das caches de 64 e 128 kbit deixa de ser o da cache.
 
-| Família | Placa de medida | Dispositivo | Unidade | RAM da plataforma |
+| Família | Placa de medida | Dispositivo | Unidade | Memória de dados da plataforma |
 | :--- | :--- | :--- | :--- | :--- |
 | Cyclone V | DE0-CV | 5CEBA4 | ALM | SDRAM de 16 bits, com o controlador dentro do termo do núcleo |
 | Cyclone IV E | DE2-115 | EP4CE115 | LE | emulada em blocos de 64 KiB, para o topo ser o mesmo da DE0-Nano e da Vidor |
 | MAX 10 | DE10-Lite | 10M50DA | LE | SDRAM de 16 bits, com o controlador dentro do termo do núcleo |
 | Cyclone 10 LP | MKR Vidor 4000 | 10CL016 | LE | emulada em blocos de 8 KiB, porque o `sdram_dbg_master` do Memory atende de 32 a 128 MB e a SDRAM da placa tem 8 MB |
 
-Os termos `backends.sdram_32`, `backends.nor` e `backends.sram` não têm medida e ficam `null`, o que faz o estimador emitir V18 quando um perfil os pede. O termo `backends.sdram_16` vale zero nas famílias cuja plataforma tem a SDRAM e vale 1185,3 LEs na Cyclone IV E, a média da diferença medida na 10M50DA entre a plataforma com a SDRAM e a emulada (`raw/sdram-cost-max-10`, de 598 a 1660 LEs conforme o perfil), porque a plataforma de medida da Cyclone IV E tem a RAM emulada, e fica `null` na Cyclone 10 LP. Cada cache tem o termo $c_0 = -32\,c_1$, porque o tamanho de 32 kbit já está no núcleo.
+Os termos `backends.sdram_32`, `backends.nor` e `backends.sram` não têm medida e ficam `null`, o que faz o estimador emitir V18 quando um perfil os pede. O termo `backends.sdram_16` vale zero nas famílias cuja plataforma tem a SDRAM e vale 1185,3 LEs na Cyclone IV E, a média da diferença medida na 10M50DA entre a plataforma com a SDRAM e a emulada (`raw/sdram-cost-max-10`, de 598 a 1660 LEs conforme o perfil), porque a plataforma de medida da Cyclone IV E tem a memória de dados emulada, e fica `null` na Cyclone 10 LP. Cada cache tem o termo $c_0 = -32\,c_1$, porque o tamanho de 32 kbit já está no núcleo.
 
 Cada plataforma de calibração fica em `src/calibration/<placa>/` com o pacote do mapa de memória gerado, e o campo `top` dela cita o componente `cal_<placa>_board` do `paths.yaml`, cujo fecho de `requires` é a lista de fontes do projeto que o `board generate` escreve.
 
@@ -248,14 +248,14 @@ Na Vidor os perfis do ajuste vão até o `p4_hpm_4x40`, porque os perfis maiores
 
 ## 8. Verificação cruzada
 
-A verificação mede 14 perfis (12 na DE0-Nano, sem as caches de 64 kbit, que não cabem nos blocos dela) em outro dispositivo da mesma família e compara com a tabela, com `riscv-tools calibrate verify`. O topo de cada placa difere do topo da placa de medida (a DE10-Nano tem a RAM emulada e a DE0-Nano tem memórias menores), e por isso a comparação vem em duas colunas. A primeira usa a tabela como está. A segunda desloca o termo do núcleo pela diferença medida no perfil `p1_rv32i`, de modo que a parte do topo que muda sai da conta e sobram os incrementos das extensões e das caches, que são o que a tabela precisa acertar em outro dispositivo.
+A verificação mede 14 perfis (12 na DE0-Nano, sem as caches de 64 kbit, que não cabem nos blocos dela) em outro dispositivo da mesma família e compara com a tabela, com `riscv-tools calibrate verify`. O topo de cada placa difere do topo da placa de medida (a DE10-Nano tem a memória de dados emulada e a DE0-Nano tem memórias menores), e por isso a comparação vem em duas colunas. A primeira usa a tabela como está. A segunda desloca o termo do núcleo pela diferença medida no perfil `p1_rv32i`, de modo que a parte do topo que muda sai da conta e sobram os incrementos das extensões e das caches, que são o que a tabela precisa acertar em outro dispositivo.
 
 | Placa | Família | Dispositivo | Deslocamento do núcleo | Maior erro | Maior erro deslocado | Erro médio quadrático deslocado |
 | :--- | :--- | :--- | ---: | ---: | ---: | ---: |
 | DE10-Nano | Cyclone V | 5CSEBA6 | -633 | 18,64 % | 4,63 % | 3,20 % |
 | DE0-Nano | Cyclone IV E | EP4CE22 | -436 | 4,50 % | 2,02 % | 1,11 % |
 
-O deslocamento da DE10-Nano (-633 ALMs) é o que o topo da DE0-CV carrega a mais, com o controlador de SDRAM de 16 bits, e o da DE0-Nano (-436 LEs) vem das memórias menores da plataforma dela (FLASH de 12 KiB e RAM de 8 KiB, que cabem nos 66 blocos da EP4CE22). As duas tabelas valem em outro dispositivo da família com erro abaixo de 10 % depois do deslocamento do núcleo.
+O deslocamento da DE10-Nano (-633 ALMs) é o que o topo da DE0-CV carrega a mais, com o controlador de SDRAM de 16 bits, e o da DE0-Nano (-436 LEs) vem das memórias menores da plataforma dela (memória de instruções de 12 KiB e memória de dados de 8 KiB, que cabem nos 66 blocos da EP4CE22). As duas tabelas valem em outro dispositivo da família com erro abaixo de 10 % depois do deslocamento do núcleo.
 
 ### 8.1. DE10-Nano
 

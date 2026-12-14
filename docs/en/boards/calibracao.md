@@ -24,7 +24,7 @@ Each family is measured on its reference board with the same calibration platfor
 | Fixed block of the platform | Detail |
 | :--- | :--- |
 | BOOT_MEMORY | 4 KiB |
-| Emulated FLASH | 28 KiB, or 12 KiB on the Vidor, with loader and JTAG |
+| Emulated instruction memory | 28 KiB, or 12 KiB on the Vidor, with loader and JTAG |
 | Console | JTAG UART |
 | Others | Display and FLASH controller |
 
@@ -32,14 +32,14 @@ The fixed blocks stay inside the core term, so the term of each peripheral is ze
 
 The RAM is what changes from one board to the other. On the Vidor the memories stay inside the 504 kbit of the 10CL016, because above that the synthesis converts the RAM into logic and the cost of the 64 and 128 kbit caches stops being the cost of the cache.
 
-| Family | Measuring board | Device | Unit | Platform RAM |
+| Family | Measuring board | Device | Unit | Platform data memory |
 | :--- | :--- | :--- | :--- | :--- |
 | Cyclone V | DE0-CV | 5CEBA4 | ALM | 16-bit SDRAM, with the controller inside the core term |
 | Cyclone IV E | DE2-115 | EP4CE115 | LE | emulated in 64 KiB blocks, so the top is the same as the DE0-Nano and the Vidor |
 | MAX 10 | DE10-Lite | 10M50DA | LE | 16-bit SDRAM, with the controller inside the core term |
 | Cyclone 10 LP | MKR Vidor 4000 | 10CL016 | LE | emulated in 8 KiB blocks, because `sdram_dbg_master` of Memory covers 32 to 128 MB and the board SDRAM has 8 MB |
 
-The terms `backends.sdram_32`, `backends.nor` and `backends.sram` have no measurement and stay `null`, which makes the estimator emit V18 when a profile asks for them. The term `backends.sdram_16` is zero in the families whose platform has the SDRAM, is 1185.3 LEs on Cyclone IV E (the mean difference measured on the 10M50DA between the SDRAM and the emulated platforms, `raw/sdram-cost-max-10`, 598 to 1660 LEs by profile), because the Cyclone IV E measurement platform emulates the RAM, and stays `null` on Cyclone 10 LP. Each cache has the term $c_0 = -32\,c_1$, because the 32 kbit size is already in the core.
+The terms `backends.sdram_32`, `backends.nor` and `backends.sram` have no measurement and stay `null`, which makes the estimator emit V18 when a profile asks for them. The term `backends.sdram_16` is zero in the families whose platform has the SDRAM, is 1185.3 LEs on Cyclone IV E (the mean difference measured on the 10M50DA between the SDRAM and the emulated platforms, `raw/sdram-cost-max-10`, 598 to 1660 LEs by profile), because the Cyclone IV E measurement platform emulates the data memory, and stays `null` on Cyclone 10 LP. Each cache has the term $c_0 = -32\,c_1$, because the 32 kbit size is already in the core.
 
 Each calibration platform lives in `src/calibration/<board>/` with its generated memory map package, and its `top` field names the `cal_<board>_board` component of `paths.yaml`, whose closure of `requires` is the list of sources of the project that `board generate` writes.
 
@@ -248,14 +248,14 @@ On the Vidor the fitted profiles go up to `p4_hpm_4x40`, because the larger prof
 
 ## 8. Cross verification
 
-The verification measures 14 profiles (12 on the DE0-Nano, without the 64 kbit caches, which do not fit its blocks) on another device of the same family and compares them with the table, using `riscv-tools calibrate verify`. The top of each board differs from the top of the measuring board (the DE10-Nano has emulated RAM and the DE0-Nano has smaller memories), so the comparison has two columns. The first uses the table as it is. The second moves the core term by the difference measured on profile `p1_rv32i`, so the part of the top that changes leaves the account and the increments of the extensions and the caches remain, which is what the table must get right on another device.
+The verification measures 14 profiles (12 on the DE0-Nano, without the 64 kbit caches, which do not fit its blocks) on another device of the same family and compares them with the table, using `riscv-tools calibrate verify`. The top of each board differs from the top of the measuring board (the DE10-Nano has emulated data memory and the DE0-Nano has smaller memories), so the comparison has two columns. The first uses the table as it is. The second moves the core term by the difference measured on profile `p1_rv32i`, so the part of the top that changes leaves the account and the increments of the extensions and the caches remain, which is what the table must get right on another device.
 
 | Board | Family | Device | Core shift | Largest error | Largest shifted error | Shifted root mean square error |
 | :--- | :--- | :--- | ---: | ---: | ---: | ---: |
 | DE10-Nano | Cyclone V | 5CSEBA6 | -633 | 18.64 % | 4.63 % | 3.20 % |
 | DE0-Nano | Cyclone IV E | EP4CE22 | -436 | 4.50 % | 2.02 % | 1.11 % |
 
-The DE10-Nano shift (-633 ALMs) is what the DE0-CV top carries in addition, with the 16-bit SDRAM controller, and the DE0-Nano shift (-436 LEs) comes from the smaller memories of its platform (12 KiB FLASH and 8 KiB RAM, which fit the 66 blocks of the EP4CE22). Both tables hold on another device of the family with an error below 10 % after the core term shift.
+The DE10-Nano shift (-633 ALMs) is what the DE0-CV top carries in addition, with the 16-bit SDRAM controller, and the DE0-Nano shift (-436 LEs) comes from the smaller memories of its platform (12 KiB instruction memory and 8 KiB data memory, which fit the 66 blocks of the EP4CE22). Both tables hold on another device of the family with an error below 10 % after the core term shift.
 
 ### 8.1. DE10-Nano
 

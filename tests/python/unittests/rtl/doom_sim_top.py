@@ -1,11 +1,12 @@
-"""O topo de simulação da plataforma doom: a BOOT_MEMORY e a FLASH.
+"""O topo de simulação da plataforma doom, a partir da BOOT_MEMORY.
 
 A BOOT_MEMORY de verdade (`boot_memory.S`, montada por
-`gen_doom_images.py`) limpa as palavras reservadas do topo da RAM e
-salta para `boot.entry`, a base da FLASH. A FLASH está no mesmo chip de
-SDRAM que a RAM, e a imagem do chip (`sdram_go.hex`) traz ali o programa
-de teste, que guarda uma marca na RAM e escreve `tohost`. O teste lê o
-chip pela porta de depuração do modelo e confere a marca e a parada.
+`gen_doom_images.py`) limpa as palavras reservadas do topo da memória de
+dados e salta para `boot.entry`, a base da memória de instruções. A
+memória de instruções está no mesmo chip de SDRAM que a memória de
+dados, e a imagem do chip (`sdram_go.hex`) traz ali o programa de teste,
+que guarda uma marca na memória de dados e escreve `tohost`. O teste lê
+o chip pela porta de depuração do modelo e confere a marca e a parada.
 
 O topo tem as mesmas portas do da `de0-cv`, então o relógio, o reset e a
 leitura da SDRAM pela porta de depuração do chip são os de
@@ -36,8 +37,8 @@ from tests.python.utils.checks import check
 async def test_the_boot_memory_runs_the_flash_program_that_marks_the_ram(
     dut: Any,
 ) -> None:
-    """The program in the FLASH runs, marks the RAM and stops."""
+    """The program runs, marks the data memory and stops."""
     await start(dut, CLK_MEM_NS)
     await wait_for_tohost(dut, ram_word(TOHOST))
     mark = await sdram_word(dut, ram_word(RAM_BASE + MARK_OFFSET))
-    check(mark == MARK, f"RAM mark {mark:#x}")
+    check(mark == MARK, f"data memory mark {mark:#x}")

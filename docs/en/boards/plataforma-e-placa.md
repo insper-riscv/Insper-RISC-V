@@ -75,7 +75,7 @@ io:
   display: {count: 8,  need: optional}
 ```
 
-The FLASH starts at `0x00001000`, offset 0 of the chip. With the 64 KiB sector, each bank starts at a multiple of 64 KiB from the start of the chip, which is why bank B is at `0x00081000`, offset `0x80000`.
+The instruction memory starts at `0x00001000`, offset 0 of the chip. With the 64 KiB sector, each bank starts at a multiple of 64 KiB from the start of the chip, which is why bank B is at `0x00081000`, offset `0x80000`.
 
 ## 2. Derivation of requires and provides
 
@@ -132,7 +132,7 @@ The rules run in `check-memory-map`, in `board generate` and before compiling. E
 | V6 | W | `optional` role missing or with fewer units; the peripheral is omitted |
 | V7 | E | Clock above the PLL range of the family or the chip ceiling |
 | V8 | W | Core clock above the measured Fmax of the family and grade |
-| V9 | E | FLASH bank not a multiple of the sector, counted from the start of the region |
+| V9 | E | Instruction memory bank not a multiple of the sector, counted from the start of the region |
 | V10 | E | Region larger than the capacity of the device |
 | V11 | E or W | RAM blocks above the capacity (E) or above 85 % of it (W) |
 | V12 | E | Estimated logic above the capacity, in a family with maximum validation error up to 10 % |

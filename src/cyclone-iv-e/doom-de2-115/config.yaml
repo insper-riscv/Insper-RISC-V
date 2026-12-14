@@ -1,4 +1,4 @@
-# The doom-de2-115 platform: the DOOM platform on the Terasic DE2-115 (Cyclone IV E), with the FLASH and the RAM in the
+# The doom-de2-115 platform: the DOOM platform on the Terasic DE2-115 (Cyclone IV E), with the instruction memory and the data memory in the
 # 128 MB SDRAM behind the caches, the VGA video, the PS/2 keyboard, the microSD socket and the console on the JTAG UART.
 # Only what differs from internal-mem is written here; the platform has no simulation top of its own (the one of the same
 # SoC and peripherals is the one of the doom platform).
@@ -32,9 +32,9 @@ quartus:
   boot_memory_mif_target: boot_memory_init.mif
   # The device of the chain of the board, which the cable check compares with the IDCODE it reads.
   jtag_device: '@1: 10CL120(Y|Z)/EP3C120/.. (0x020F70DD)'
-  # the host reaches the RAM (the SDRAM) through the debug port, not the memory editor
+  # the host reaches the data memory (the SDRAM) through the debug port, not the memory editor
   ram_backend: sdram_debug
-  # The FLASH is a window of the SDRAM with no memory editor instance: the host writes it through the debug port; the
+  # The instruction memory is a window of the SDRAM with no memory editor instance: the host writes it through the debug port; the
   # BOOT_MEMORY is written once by the full compile and the SDRAM is reached through the debug port (Virtual JTAG
   # instance 3: the JTAG UART is 1, the display 2).
   rom_mem_instances: []

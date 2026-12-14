@@ -1,8 +1,8 @@
-# The `external-data` platform: the two-port FLASH inside the FPGA and the SDRAM behind the data cache
+# The `external-data` platform: the two-port instruction memory inside the FPGA and the SDRAM behind the data cache
 
 ## 1. What it is
 
-The core holds the BOOT_MEMORY and the FLASH, and only the RAM sits outside it. The FLASH is a single copy of a true dual-port memory inside the FPGA, the same one as in [internal-mem](internal-mem.md), and the RAM is the board's SDRAM, reached through a write-through data cache. There is no instruction cache and no FLASH chip, because the instruction fetch reads the FLASH directly.
+The core holds the BOOT_MEMORY and the instruction memory, and only the data memory sits outside it. The instruction memory is a single copy of a true dual-port memory inside the FPGA, the same one as in [internal-mem](internal-mem.md), and the data memory is the board's SDRAM, reached through a write-through data cache. There is no instruction cache and no FLASH chip, because the instruction fetch reads the instruction memory directly.
 
 ```text
                      core
@@ -10,10 +10,10 @@ The core holds the BOOT_MEMORY and the FLASH, and only the RAM sits outside it. 
             |                   |        |
          port A              port B     data cache
             |                   |        (write-through)
-            |         FLASH loader           |
+            |   instruction memory loader    |
             |     (port B is free only       |
             |      while the core is stopped)|
-            +--------- FLASH ---------+      |
+            +-- instruction memory ---+      |
                   (a single copy)        SDRAM (bridge, arbiter, controller)
 ```
 
@@ -22,7 +22,7 @@ The core holds the BOOT_MEMORY and the FLASH, and only the RAM sits outside it. 
 | Region | Base | Size | Access |
 | :--- | :--- | :--- | :--- |
 | BOOT_MEMORY | `0x00000000` | 4 KiB | Fetch and read, direct |
-| FLASH | `0x00001000` | 252 KiB window, up to `0x00040000` | Fetch through port A and data read through port B, read only for the core |
+| Instruction memory | `0x00001000` | 252 KiB window, up to `0x00040000` | Fetch through port A and data read through port B, read only for the core |
 | SDRAM | `0x40000000` | 64 MB | Data read and write through the data cache; there is no instruction fetch |
 | Peripherals | `0x80000000` | one window per peripheral, sized by `platform.yaml` | Read and write, uncached |
 
@@ -30,20 +30,20 @@ Because the instruction fetch does not reach the SDRAM, no code runs from it. Th
 
 ## 3. Behaviour
 
-1. **FLASH.** Port A is read by the fetch stage and port B by the MEM stage, when a load falls in the FLASH region. Both reads hit the same block, with no second copy.
-2. **Rewrite.** The host writes the FLASH through the loader of the Memory repository, which talks to the Virtual JTAG (instance 0). The loader stops the core, writes the image through port B, checks the count and the checksum, and releases the core, which restarts from the BOOT_MEMORY. While the core runs, port B belongs to the MEM stage and the write is refused in hardware.
+1. **Instruction memory.** Port A is read by the fetch stage and port B by the MEM stage, when a load falls in the instruction memory region. Both reads hit the same block, with no second copy.
+2. **Rewrite.** The host writes the instruction memory through the loader of the Memory repository, which talks to the Virtual JTAG (instance 0). The loader stops the core, writes the image through port B, checks the count and the checksum, and releases the core, which restarts from the BOOT_MEMORY. While the core runs, port B belongs to the MEM stage and the write is refused in hardware.
 3. **SDRAM.** The host reads and writes the SDRAM through the debug port, a second master of the controller (Virtual JTAG instance 3). The JTAG UART and the display use instances 1 and 2.
-4. **Restart.** The BOOT_MEMORY executes `fence.i` before jumping to the FLASH, and the instruction flushes the data cache.
-5. **Misaligned access.** A load that crosses two words of the FLASH (Zicclsm) does not complete on this platform; the same access in the SDRAM and an aligned word of the FLASH work.
+4. **Restart.** The BOOT_MEMORY executes `fence.i` before jumping to the instruction memory, and the instruction flushes the data cache.
+5. **Misaligned access.** A load that crosses two words of the instruction memory (Zicclsm) does not complete on this platform; the same access in the SDRAM and an aligned word of the instruction memory work.
 6. **Trap and loader.** `LEDR1` lights when the core pulses `o_trap`, and `LEDR2` lights while the loader holds the core stopped.
 
 ## 4. Sizes
 
 | Item | Value |
 | :--- | :--- |
-| FLASH storage | 256 KB, which the fetch decoder requires (it does not subtract the FLASH base) |
+| Instruction memory storage | 256 KB, which the fetch decoder requires (it does not subtract the instruction memory base) |
 | Data cache | 4 KiB, 16-byte lines, direct mapped |
-| Initial image | `init.mif` (FLASH) and `boot_memory_init.mif` (BOOT_MEMORY) |
+| Initial image | `init.mif` (instruction memory) and `boot_memory_init.mif` (BOOT_MEMORY) |
 
 ## 5. How to run
 
@@ -58,7 +58,7 @@ The `platform.yaml` is the single source of the map, and `make generate` writes 
 
 ## 6. Simulation top test
 
-The `ExternalDataSimTop` entry of `tests/python/tests.json` runs the `rv32im_external_data_sim_test` top with a minimal program. The BOOT_MEMORY stores a mark in the SDRAM and jumps to the FLASH. The FLASH stores another mark, reads as data a word that it holds itself, copies that word to the SDRAM, writes to the display, stores the third mark and writes `tohost`. The test reads the SDRAM through the chip's debug port and checks the marks, the word read from the FLASH, `tohost` and the display value. The images come from `tests/python/gen_external_data_images.py`.
+The `ExternalDataSimTop` entry of `tests/python/tests.json` runs the `rv32im_external_data_sim_test` top with a minimal program. The BOOT_MEMORY stores a mark in the SDRAM and jumps to the instruction memory. The instruction memory stores another mark, reads as data a word that it holds itself, copies that word to the SDRAM, writes to the display, stores the third mark and writes `tohost`. The test reads the SDRAM through the chip's debug port and checks the marks, the word read from the instruction memory, `tohost` and the display value. The images come from `tests/python/gen_external_data_images.py`.
 
 ## 7. Compilation measurements
 

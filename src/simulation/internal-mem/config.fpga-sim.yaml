@@ -26,7 +26,7 @@ sim:
   # The hardware top has no VHDL generics: the memory IP reads its
   # initial content from the files named below.
   parameters: null
-  # altsyncram's init_file is "./init.mif" (FLASH) and
+  # altsyncram's init_file is "./init.mif" (instruction memory) and
   # "./boot_memory_init.mif" (BOOT_MEMORY), read from the simulator's working
   # directory at time zero; the same names the Quartus flow uses.
   run_files:
@@ -40,7 +40,7 @@ sim:
     SIM_CLOCK_PERIOD_NS: "20"
     SIM_RESET: i_fpga_reset_n
     SIM_RESET_ACTIVE: "0"
-    # The RAM and the core run on the PLL's second output, so the write
+    # The data memory and the core run on the PLL's second output, so the write
     # bus is sampled on that clock, once per core cycle.
     SIM_SAMPLE_CLOCK: pll_clk_idexmem
     # config.yaml counts ticks of the simulation top's base clock, three per

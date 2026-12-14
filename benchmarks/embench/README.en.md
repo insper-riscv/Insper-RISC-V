@@ -37,7 +37,7 @@ included, and the stop marker is excluded. This fixed trigger overhead is
 not subtracted. The original Embench verifier must pass after measurement;
 a timing record without a successful program exit is never a valid result.
 
-The simulator uses internal ROM/RAM and no caches, identically
+The simulator uses internal instruction and data memories and no caches, identically
 for every profile and comparison side. Simulation scores describe this
 memory configuration, not FPGA Fmax or hardware wall-clock measurements.
 
@@ -193,7 +193,7 @@ measurement contracts and workload settings must match.
 The memory observer and efficient storage models are simulation-only
 copies. `check_storage` compares the original and efficient models with
 2,048 deterministic stimuli, byte masks, simultaneous read/write, address
-aliases, enables and two independent ROM clocks. `check_counter` runs an
+aliases, enables and two independent instruction memory clocks. `check_counter` runs an
 independently counted assembly kernel: eight retirement events (three
 branches, two memory, three compute), a squashed instruction that must not
 be counted, and a failing program exit that must be rejected. These checks

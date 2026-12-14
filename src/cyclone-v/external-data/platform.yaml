@@ -1,7 +1,7 @@
-# The memory map of the external-data platform on the DE0-CV: the BOOT_MEMORY and the FLASH inside the FPGA (the FLASH is
+# The memory map of the external-data platform on the DE0-CV: the BOOT_MEMORY and the instruction memory inside the FPGA (the instruction memory is
 # one copy of a two-port memory, rewritten by the host over JTAG while the core is stopped, as in internal-mem) and the
-# board's 64 MB SDRAM (the RAM) reached through the data cache. There is no instruction cache and no FLASH chip: the
-# instruction fetch and the data port of the core read the FLASH directly, each through one port of the memory.
+# board's 64 MB SDRAM (the data memory) reached through the data cache. There is no instruction cache and no FLASH chip: the
+# instruction fetch and the data port of the core read the instruction memory directly, each through one port of the memory.
 # This file is the source of truth `riscv-tools check-memory-map` checks every hand-written copy against.
 #
 #   uv run riscv-tools --root . check-memory-map --platform src/cyclone-v/external-data/platform.yaml
@@ -27,7 +27,7 @@ core:
     - Zicond
 profiles: ../../../Core/profiles/matrix.yaml
 
-# The memory model (external-data): the ROM inside the core, the SDRAM outside it behind the data cache (32768 bits,
+# The memory model (external-data): the instruction memory inside the core, the SDRAM outside it behind the data cache (32768 bits,
 # 4 KiB, the size of the cache entity), and no instruction cache. The package takes FLASH_ON_BUS, RAM_ON_BUS and the
 # caches from here.
 memory:
@@ -47,7 +47,7 @@ memory:
       cache:
         size_bits: 32768
 
-# Words at the top of RAM: the contract between the boot memory, the program and
+# Words at the top of data memory: the contract between the boot memory, the program and
 # the host (platform/boot_memory.S clears them at every reset).
 reserved:
   stdout:   {base: 0x43FFFBE0, size: 1K+8}
@@ -98,8 +98,8 @@ generate:
   # this file takes the place of the default config_pkg of the Common-Components in the source lists.
   config_pkg: {path: src/cyclone-v/external-data/config_pkg.vhd}
 
-# What the config.yaml of the platform reads from this map (`memory_map: platform.yaml`). The RAM is the SDRAM, so
-# only the BOOT_MEMORY and the FLASH are simulation arrays with an address width.
+# What the config.yaml of the platform reads from this map (`memory_map: platform.yaml`). The data memory is the SDRAM, so
+# only the BOOT_MEMORY and the instruction memory are simulation arrays with an address width.
 config:
   rom: FLASH
   ram: RAM

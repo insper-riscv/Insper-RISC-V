@@ -1,6 +1,6 @@
 # The memory map of the DE10-Lite platform: the full profile of the DE0-CV on the Terasic DE10-Lite (MAX 10, 10M50DA, 49,760 LEs
-# and 182 M9K blocks). The BOOT_MEMORY is inside the core, the FLASH is emulated in the M9K blocks (124 KiB, right after the
-# BOOT_MEMORY, so that the store is 128 KiB) and the RAM is the 64 MB SDRAM of the board, both behind the instruction and the data
+# and 182 M9K blocks). The BOOT_MEMORY is inside the core, the instruction memory is emulated in the M9K blocks (124 KiB, right after the
+# BOOT_MEMORY, so that the store is 128 KiB) and the data memory is the 64 MB SDRAM of the board, both behind the instruction and the data
 # caches.
 #
 #   uv run riscv-tools --root . check-memory-map --platform src/max-10/de10-lite/platform.yaml
@@ -29,7 +29,7 @@ core:
     - AccessFaults
 profiles: ../../../Core/profiles/matrix.yaml
 
-# The FLASH is emulated in the M9K blocks with the latency of a serial chip and the SDRAM is the device of the board.
+# The instruction memory is emulated in the M9K blocks with the latency of a serial chip and the SDRAM is the device of the board.
 memory:
   boot:
     base: 0x00000000
@@ -51,7 +51,7 @@ memory:
       cache:
         size_bits: 32768
 
-# Words at the top of RAM: the contract between the boot memory, the program and the host.
+# Words at the top of data memory: the contract between the boot memory, the program and the host.
 reserved:
   stdout:   {base: 0x43FFFBE0, size: 1K+8}
   tohost:   {base: 0x43FFFFE8, size: 8}
@@ -61,7 +61,7 @@ boot:
   entry: 0x00001000
   wait_restart: 0x00000100
 
-# The two banks of the FLASH for the program update, each starting with the 256-byte header page of the image and aligned to the 4 KiB sector.
+# The two banks of the instruction memory for the program update, each starting with the 256-byte header page of the image and aligned to the 4 KiB sector.
 flash:
   region: FLASH
   banks:

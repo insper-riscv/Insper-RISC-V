@@ -29,7 +29,7 @@ class PlatformTests(unittest.TestCase):
         self.assertEqual(memory_bases(exp), (0x1000, 0x100000))
 
     def test_legacy_region_names(self) -> None:
-        """Keep the old ROM origin rather than padding it as FLASH."""
+        """Keep the old instruction memory origin, with no padding."""
         self.assertEqual(
             self.resolve(
                 {
@@ -44,7 +44,7 @@ class PlatformTests(unittest.TestCase):
         )
 
     def test_config_selects_regions_and_evaluates_addresses(self) -> None:
-        """Follow configured names instead of a hard-coded ROM alias."""
+        """Follow configured names, not a hard-coded alias."""
         platform = {
             "regions": [
                 {"name": "ROM", "base": 0, "size": "4K"},

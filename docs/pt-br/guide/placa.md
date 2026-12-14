@@ -49,7 +49,7 @@ O cabo da DE0-CV aparece como `USB-Blaster [barramento-porta]`, com o dispositiv
 
 ## 3. Rodar programas na placa
 
-Com o bitstream já programado, o `riscv-tools` do projeto de testes ([Tests](https://github.com/insper-riscv/Tests)) escreve cada programa na BOOT_MEMORY, na FLASH e na RAM por JTAG e confere o resultado, sem recompilar a FPGA. A DE0-CV usa as configurações `sdram-flash`; as demais têm etapas próprias no `tools/board/board_run.py` (por exemplo `de2-115`, `de0-nano-regression` e `de10-lite-sdram`).
+Com o bitstream já programado, o `riscv-tools` do projeto de testes ([Tests](https://github.com/insper-riscv/Tests)) escreve cada programa na BOOT_MEMORY, na memória de instruções e na de dados por JTAG e confere o resultado, sem recompilar a FPGA. A DE0-CV usa as configurações `sdram-flash`; as demais têm etapas próprias no `tools/board/board_run.py` (por exemplo `de2-115`, `de0-nano-regression` e `de10-lite-sdram`).
 
 ```bash
 cd Tests

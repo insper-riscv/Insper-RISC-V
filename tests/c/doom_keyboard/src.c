@@ -45,7 +45,7 @@ static constexpr uint32_t WAIT_TICKS = 30000000u;
 #define PLIC_PENDING_WORD ((volatile uint32_t *)RV32_PLIC_PENDING)
 
 /* Imprime um byte em dois dígitos hexadecimais e um espaço, só com putchar: o printf da libc não cabe na banca da
- * FLASH de 4 KiB em que o teste é ligado. */
+ * memória de instruções de 4 KiB em que o teste é ligado. */
 static void print_byte(uint32_t value)
 {
     static constexpr char DIGITS[] = "0123456789ABCDEF";

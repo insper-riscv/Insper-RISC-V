@@ -11,7 +11,7 @@ tohost PASS also compares the golden's bytes with the content the SDRAM
 chip model holds. The golden is read out of the model itself (its word
 debug port), not rebuilt from the writes seen on the bus, so a word that
 never reached the chip, or reached the wrong address, is caught. The
-SDRAM is the RAM of this platform, so the golden's addresses are
+SDRAM is the data memory of this platform, so the golden's addresses are
 relative to memory.ram_base, the base of the SDRAM.
 
 A write is complete when the memory stage is released (sdram_ready and
@@ -61,7 +61,8 @@ FULL_WORD = 0xF
 
 SDRAM_BASE = 0x40000000
 RAM_BASE = int(os.environ.get("RAM_BASE", str(SDRAM_BASE)))
-# Byte of the chip where the RAM starts, after the FLASH.
+# Byte of the chip where the data memory starts, after the instruction
+# memory.
 RAM_CHIP_OFFSET = int(os.environ.get("RAM_CHIP_OFFSET", "0"), 0)
 _golden_path_env = os.environ.get("GOLDEN_PATH", "")
 GOLDEN_PATH = Path(_golden_path_env) if _golden_path_env else None
@@ -112,7 +113,7 @@ async def model_bytes(dut: Any, golden: dict[int, int]) -> dict[int, int]:
     Returns
     -------
     dict[int, int]
-        Byte value by RAM-relative byte address.
+        Byte value by byte address relative to the data memory.
     """
     actual: dict[int, int] = {}
     first_word = (RAM_BASE - SDRAM_BASE + RAM_CHIP_OFFSET) // 4
@@ -210,7 +211,8 @@ async def wait_for_program(dut: Any, stop: list[bool]) -> None:
             if (int(dut.p_we.value) | int(dut.p_re.value)) >> UART_INDEX & 1:
                 return
             # a program that writes first would lose that byte to the
-            # console still starting: start when the boot ROM jumps in
+            # console still starting: start when the boot memory jumps
+            # in
             if int(dut.if_addr.value) >= PROGRAM_ENTRY:
                 return
         except ValueError:

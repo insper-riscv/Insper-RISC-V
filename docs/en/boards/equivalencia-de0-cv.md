@@ -52,7 +52,7 @@ The generated one closes setup and hold in every domain on the five seeds. The m
 
 | Hand-written | Generated |
 | :--- | :--- |
-| Board top | Thin top that wires the SoC, the FLASH and SDRAM backends, the PLL and the pin ring |
+| Board top | Thin top that wires the SoC, the instruction memory and SDRAM backends, the PLL and the pin ring |
 | Verilog PLL | PLL with the same parameters, written from `clocks` |
 | `.qsf`, `.qpf` and `.sdc` | The same files, with the sources taken from the `requires` closure of the `top` component |
 | `.qip` files of the memories | Parameterized memory block entity |

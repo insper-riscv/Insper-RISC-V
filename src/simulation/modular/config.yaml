@@ -168,7 +168,7 @@ sim:
     SIM_SAMPLE_CLOCK: pll_clk_idexmem
     SIM_TIMEOUT_CYCLES: "2000000"
   ghdl_std: "08"
-  # As imagens: a BOOT_MEMORY é construída uma vez e a ROM vem do programa de cada teste. Os tamanhos das
+  # As imagens: a BOOT_MEMORY é construída uma vez e a memória de instruções vem do programa de cada teste. Os tamanhos das
   # memórias são os genéricos do topo, cujo padrão vem de modular_map_pkg.
   parameters:
     BOOT_MEMORY_FILE: "{boot_memory_hex_path}"

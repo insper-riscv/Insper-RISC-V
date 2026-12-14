@@ -1,10 +1,11 @@
-"""A FLASH da DE0-CV é lida inteira, e não só no primeiro 1 MiB.
+"""A memória de instruções da DE0-CV é lida inteira, além de 1 MiB.
 
 O roteador de região devolvia zero para a leitura a partir de 1 MiB da
-base da FLASH enquanto o SoC não lhe passava a janela da FLASH. O
-programa do teste lê palavras da FLASH a 2 MiB e a 8 MiB do começo do
-chip e as guarda na RAM. As imagens são escritas por `cases`, porque
-têm milhões de palavras, e o topo é o mesmo de `De0CvSimTop`.
+base da memória de instruções enquanto o SoC não lhe passava a janela da
+memória de instruções. O programa do teste lê palavras da memória de
+instruções a 2 MiB e a 8 MiB do começo do chip e as guarda na memória de
+dados. As imagens são escritas por `cases`, porque têm milhões de
+palavras, e o topo é o mesmo de `De0CvSimTop`.
 """
 
 from pathlib import Path
@@ -40,20 +41,21 @@ from tests.python.utils.rv32_asm import (
 
 BOOT_HEX = Path(__file__).parent / "data/de0_cv/boot_memory.hex"
 MIB = 1 << 20
-# Onde o programa lê as palavras, no chip (a FLASH vem primeiro).
+# Onde o programa lê as palavras, no chip (a memória de instruções vem
+# primeiro).
 OFFSETS = {"2MiB": 2 * MIB, "8MiB": 8 * MIB}
 MARKS = {"2MiB": 0xA1B2C3D4, "8MiB": 0x0DDBA11F}
 WORD_OF = {"2MiB": 8, "8MiB": 9}
 
 
 def program() -> list[int]:
-    """Return the program that copies the far words to the RAM.
+    """Return the program that copies the far words to the data memory.
 
     Returns
     -------
     list of int
-        For each far word a load from the FLASH and a store in the RAM,
-        then `tohost`.
+        For each far word a load from the instruction memory and a store
+        in the data memory, then `tohost`.
     """
     words: list[int] = []
     for name, offset in OFFSETS.items():
@@ -104,7 +106,7 @@ def cases(build_dir: Path) -> list[dict[str, Any]]:
 
 @cocotb.test()
 async def test_the_flash_is_read_above_one_mebibyte(dut: Any) -> None:
-    """The words at 2 MiB and 8 MiB reach the RAM, not zero."""
+    """The words at 2 MiB and 8 MiB reach the data memory, not zero."""
     await start(dut)
     await wait_for_tohost(dut)
     for name, mark in MARKS.items():

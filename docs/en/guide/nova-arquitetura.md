@@ -1,6 +1,6 @@
 # How to create a new architecture in Insper-RISC-V
 
-This guide takes a clean clone of `Insper-RISC-V` to a new platform running in simulation, with its program running in the test project and its profile certified, and, if there is a board, to the FPGA. A platform is a folder `src/<family>/<platform>/` with its memory map, its selection of memories and peripherals and its Core profile. The running example is called `exemplo`, in the `simulation` family, with a 64 KiB RAM and the `rv32im` profile in place of the `rv32i` of the model platform. Chapters 11 and 12 add a peripheral and a memory type, chapter 13 takes the set to a pull request, and chapter 14 gathers the reference.
+This guide takes a clean clone of `Insper-RISC-V` to a new platform running in simulation, with its program running in the test project and its profile certified, and, if there is a board, to the FPGA. A platform is a folder `src/<family>/<platform>/` with its memory map, its selection of memories and peripherals and its Core profile. The running example is called `exemplo`, in the `simulation` family, with a 64 KiB data memory and the `rv32im` profile in place of the `rv32i` of the model platform. Chapters 11 and 12 add a peripheral and a memory type, chapter 13 takes the set to a pull request, and chapter 14 gathers the reference.
 
 ## 1. What a platform is
 
@@ -9,7 +9,7 @@ This guide takes a clean clone of `Insper-RISC-V` to a new platform running in s
 | Block | Repository | What it provides |
 | :--- | :--- | :--- |
 | Core | `Core` | The processor, chosen by a profile (base `rv32i` or `rv32e` plus the extensions) |
-| Memory | `Memory` | BOOT_MEMORY, ROM and FLASH (including the two-port FLASH), RAM and SDRAM, caches, FLASH chip and region router |
+| Memory | `Memory` | BOOT_MEMORY, instruction memory (including the two-port one), data memory and SDRAM, caches, FLASH chip and region router |
 | Peripherals | `Peripherals` | UART, GPIO, timer, CLINT, external interrupt controller, FLASH controller and display, each with a `soc` side (family independent) and, when needed, a per-family side |
 | Common-Components | `Common-Components` | Multiplexers, registers and utility packages, present as a submodule in the other three |
 | Platform | `Platform` | SoC, external interconnect, boot code, board packages and modular simulation top |
@@ -32,17 +32,17 @@ No number of the map is written in two places. What the `config.yaml` and `Tests
 
 | Platform | Path | When to copy |
 | :--- | :--- | :--- |
-| `template` | `src/simulation/template/` | Starting point of a simulation-only platform, with BOOT_MEMORY, ROM and RAM inside the chip |
-| `external-data` | `src/cyclone-v/external-data/` | Starting point of a DE0-CV board, with the two-port FLASH inside the FPGA and the SDRAM behind the data cache |
-| `de0-cv` | `src/cyclone-v/de0-cv/` | Complete DE0-CV board, with the FLASH as a chip behind the instruction and data caches |
+| `template` | `src/simulation/template/` | Starting point of a simulation-only platform, with BOOT_MEMORY, instruction memory and data memory inside the chip |
+| `external-data` | `src/cyclone-v/external-data/` | Starting point of a DE0-CV board, with the two-port instruction memory inside the FPGA and the SDRAM behind the data cache |
+| `de0-cv` | `src/cyclone-v/de0-cv/` | Complete DE0-CV board, with the instruction memory as a chip behind the instruction and data caches |
 
 The model platform has this shape.
 
 ```text
-  BOOT_MEMORY 4 KiB  --+
-  ROM 28 KiB      --+--  núcleo (perfil do platform.yaml)  --  RAM 32 KiB
-  (duas portas)                     |
-                                    +-- janela de periféricos (bit 31 = 1) -- UART over JTAG (index 0, `0xC0000000`)
+  BOOT_MEMORY 4 KiB           --+
+  instruction memory 28 KiB   --+--  núcleo (perfil do platform.yaml)  --  data memory 32 KiB
+  (duas portas)                                 |
+                                                +-- janela de periféricos (bit 31 = 1) -- UART over JTAG (index 0, `0xC0000000`)
 ```
 
 ## 2. Prepare the environment
@@ -117,9 +117,9 @@ The `platform.yaml` is the only source of the map. Nothing of the map is written
 | `platform` | Platform name |
 | `core` | Bloco do núcleo: `type`, `base` (I ou E) e `extensions` |
 | `profiles` | Path of `Core/profiles/matrix.yaml`, the profile specification |
-| `memory` | The `boot` block (`base` and `size`) and the segments of `instructions` (the FLASH) and `data` (the RAM), each with `type`, `base`, `size` (integer with suffix `K`, `M` or a sum, such as `1M-4K`) and `on_bus`, and `cache` with `size_bits` when there is a cache |
-| `reserved` | The three words at the top of the RAM, `stdout`, `tohost` and `fromhost`, which must fit inside the RAM region |
-| `boot` | `entry`, the address of the ROM `_start`, and `wait_restart`, the fixed address of the wait routine |
+| `memory` | The `boot` block (`base` and `size`) and the segments of `instructions` (the instruction memory) and `data` (the data memory), each with `type`, `base`, `size` (integer with suffix `K`, `M` or a sum, such as `1M-4K`) and `on_bus`, and `cache` with `size_bits` when there is a cache |
+| `reserved` | The three words at the top of the data memory, `stdout`, `tohost` and `fromhost`, which must fit inside the data memory region |
+| `boot` | `entry`, the address of the instruction memory `_start`, and `wait_restart`, the fixed address of the wait routine |
 | `peripherals` | Map NAME to `base` (address of the window, aligned to its size) and `size` (bytes of registers); the window is the smallest power of two of at least 16 bytes that holds them, and the index of the peripheral in the table is its position in the list |
 | `generate` | The files to write and the parameters of the VHDL package |
 | `config` | What the `config.yaml` reads from the map |
@@ -129,7 +129,7 @@ The complete table, with the fields of the board platforms, is in chapter 14.
 
 ### 4.2. Edit
 
-For the example, the RAM goes to 64 KiB and the ISA to RV32IM (`core` with the `M` extension). The RAM starts at `0x8000`, so it ends at `0x18000`, and the reserved words move down with it.
+For the example, the data memory goes to 64 KiB and the ISA to RV32IM (`core` with the `M` extension). The data memory starts at `0x8000`, so it ends at `0x18000`, and the reserved words move down with it.
 
 ```yaml
 platform: exemplo
@@ -170,7 +170,7 @@ riscv-tools --root . check-memory-map --platform src/simulation/exemplo/platform
 
 | Expected output | Common error and cause |
 | :--- | :--- |
-| Six `generated:` lines (specs, `boot_memory.ld`, `boot_config.h`, `memory_map.h`, VHDL package and `config_pkg.vhd`) and `memory map OK` | `reserved stdout ... is not inside a RAM region`, because the reserved addresses ended up outside the RAM after changing the size |
+| Six `generated:` lines (specs, `boot_memory.ld`, `boot_config.h`, `memory_map.h`, VHDL package and `config_pkg.vhd`) and `memory map OK` | `reserved stdout ... is not inside a RAM region`, because the reserved addresses ended up outside the data memory after changing the size |
 | `HAS_M` true and `RAM_END_KIB` equal to 96 in the generated package | `profile` with a name that is not in `matrix.yaml` |
 
 When the map changes, run the first command again. With `--check` at the end, the same command writes nothing and fails if any generated file is out of date.
@@ -205,7 +205,7 @@ open(caminho, "a").write("\n")
 EOF
 ```
 
-The test reads the RAM base in `RAM_BASE`, at the start of `exemplo_sim_top.py`, and this value changes together with the RAM region of the `platform.yaml`.
+The test reads the data memory base in `RAM_BASE`, at the start of `exemplo_sim_top.py`, and this value changes together with the data memory region of the `platform.yaml`.
 
 `paths.yaml` still has to declare the top and the map package as components (`provides`), which is where `make generate-sources` takes the source list of `config.yaml` and `tests.json` from.
 
@@ -313,7 +313,7 @@ The simulation top of the model platform has six blocks, which the example keeps
 | `inst_ram` | `ram_simulation` | `Memory/src/RAM/SoC/` |
 | `inst_uart` (optional) | `jtag_uart` | `Peripherals/src/UART/jtag/` |
 
-The core has three memory outputs: the instruction fetch (BOOT_MEMORY and ROM), the data port of the ROM and the RAM, and the external bus, through which the peripherals pass.
+The core has three memory outputs: the instruction fetch (BOOT_MEMORY and instruction memory), the data port of the instruction memory and the data memory, and the external bus, through which the peripherals pass.
 
 ### 6.2. Size generics
 
@@ -380,9 +380,9 @@ The runtime is what the program finds on start and on exit. The four hand-writte
 | `runtime/boot_memory.S` | `_reset` clears `stdout`, `tohost` and `fromhost` and jumps to `RV32_BOOT_ENTRY`; `rv32_wait_restart` waits for `fromhost` | Nothing, it reads the addresses from `memory_map.h` |
 | `runtime/boot_memory.ld` | BOOT_MEMORY linker script, with `rv32_wait_restart` at `0x100` | Generated |
 | `runtime/rv32im-fpga.specs` | Linker parameters (`__flash`, `__flash_size`, `__ram`, `__ram_size`) and the crt0 of picolibc | Generated |
-| `runtime/memory_map.h` | Addresses of RAM, `tohost`, `fromhost`, `stdout`, boot entry and the base of each peripheral | Generated |
+| `runtime/memory_map.h` | Addresses of data memory, `tohost`, `fromhost`, `stdout`, boot entry and the base of each peripheral | Generated |
 | `runtime/_exit.c` | Writes the result to `tohost` and enters `rv32_wait_restart` | Nothing |
-| `runtime/stdio.c` | Takes `printf` and `putchar` to the `stdout` buffer in the RAM | Nothing |
+| `runtime/stdio.c` | Takes `printf` and `putchar` to the `stdout` buffer in the data memory | Nothing |
 | `runtime/spike_exit.S` | The same program end for the Spike ELF | Nothing |
 
 ### 7.2. How `tohost` ends a program
@@ -393,7 +393,7 @@ The runtime is what the program finds on start and on exit. The four hand-writte
 | `(code << 1) \| 1` | Program failed with the given code |
 | `0` | Not finished yet |
 
-The testbench watches the writes on the RAM bus, and the first non-zero write at the `tohost` address ends the simulation with the result.
+The testbench watches the writes on the data memory bus, and the first non-zero write at the `tohost` address ends the simulation with the result.
 
 ### 7.3. Check
 
@@ -432,7 +432,7 @@ riscv-tools --root . sources Core/core
 
 ### 8.2. The testbench
 
-The `testbench/test_c_program.py` of `internal-mem` runs the clock, releases the reset, watches the writes on the RAM bus (`ram_addr`, `ram_wren`, `ram_en`, `ram_wdata`, `ram_byteena`) and stops at `tohost`. The `tohost` address reaches it through the environment, coming from the `platform.yaml`. Any top that exposes these signals with these names reuses it, and the one of the example exposes them.
+The `testbench/test_c_program.py` of `internal-mem` runs the clock, releases the reset, watches the writes on the data memory bus (`ram_addr`, `ram_wren`, `ram_en`, `ram_wdata`, `ram_byteena`) and stops at `tohost`. The `tohost` address reaches it through the environment, coming from the `platform.yaml`. Any top that exposes these signals with these names reuses it, and the one of the example exposes them.
 
 ### 8.3. The first program
 
@@ -511,7 +511,7 @@ riscv-tools --config tools/riscv_build/config.exemplo.yaml sim
 | `arithmetic-add: PASS`, `multiply: PASS` and `stdout-printf: PASS`, with the label `(rv32im)` on the last two | `timed out after ... cycles without a result`, when `rv32_platform.h` kept the addresses of another platform and the program writes `tohost` where the testbench does not look |
 | `compile` generates `manifest.json` with the programs | `cannot find in top entity generic`, when the `config.yaml` passes a generic the top does not declare |
 | | `rv32_test.h: No such file or directory`, from skipping `generate-header` |
-| | `region ... overflowed` at link time, when the program does not fit in the 28 KiB ROM |
+| | `region ... overflowed` at link time, when the program does not fit in the 28 KiB instruction memory |
 
 Inside `Insper-RISC-V`, `make test TEST=ExemploSimTop` runs the integration test of the top registered in step 4.4, without the test project.
 
@@ -519,7 +519,7 @@ Inside `Insper-RISC-V`, `make test TEST=ExemploSimTop` runs the integration test
 
 ### 9.1. What is certified
 
-The ACT4 suite certifies a core profile, not a memory map. The `Certification` repository runs the 120 combinations of `I` or `E`, `M`, `Zmmul`, `Zicsr`, `Zicntr`, `Zihpm`, `Zifencei` and `Zicclsm` on the modular simulation platform (`src/simulation/modular`), with 1 MB of ROM and RAM. A profile without `Zifencei` runs with the memories inside the chip, and a profile with `Zifencei` runs with the ROM and the RAM behind the 4 kbit caches. The target of each profile (UDB, Sail configuration, `test_config.yaml`) and the `config.profile-<profile>.yaml` or `config.flash-<profile>.yaml` are already in the repository, generated by `tools/riscv_build/gen_profiles.py` and `gen_flash_profiles.py` from the profile matrix of the submodule.
+The ACT4 suite certifies a core profile, not a memory map. The `Certification` repository runs the 120 combinations of `I` or `E`, `M`, `Zmmul`, `Zicsr`, `Zicntr`, `Zihpm`, `Zifencei` and `Zicclsm` on the modular simulation platform (`src/simulation/modular`), with 1 MB of instruction memory and data memory. A profile without `Zifencei` runs with the memories inside the chip, and a profile with `Zifencei` runs with the instruction memory and the data memory behind the 4 kbit caches. The target of each profile (UDB, Sail configuration, `test_config.yaml`) and the `config.profile-<profile>.yaml` or `config.flash-<profile>.yaml` are already in the repository, generated by `tools/riscv_build/gen_profiles.py` and `gen_flash_profiles.py` from the profile matrix of the submodule.
 
 For the new platform, the certification holds for the profile it chooses in step 4.2. Its memory map is proved by the program of step 8.3.
 
@@ -541,7 +541,7 @@ For a profile with `Zifencei`, use `config.flash-<profile>.yaml` in place of `co
 | :--- | :--- |
 | One `PASS` line per test of the profile (51 in `rv32im`) and `=== Summary ===` with no `FAIL` line; the log is in `logs/certification/latest.log` | `Permission denied @ dir_s_mkdir - /.local`, because the container runs as another user and the home directory is not writable. Pass `-e HOME=<writable folder>` |
 | | `profile ... not found`, because the profile of the platform is not in `matrix.yaml` |
-| | Failure of `Zifencei-fence.i`, when the test that rewrites its own code runs from the ROM, which ignores stores. The `flash-ram-*` target uses the variant with the test body in the RAM |
+| | Failure of `Zifencei-fence.i`, when the test that rewrites its own code runs from the instruction memory, which ignores stores. The `flash-ram-*` target uses the variant with the test body in the data memory |
 
 ### 9.3. Profile without a target
 
@@ -780,7 +780,7 @@ After `generate-memory-map`, the package gains `LED_BASE`, `LED_INDEX` and an en
 
 ## 12. Add a new memory type
 
-The path is that of chapter 11, in the `Memory` repository. The example is a scratch RAM, `scratchpad_ram`, a single-port memory with synchronous write and read.
+The path is that of chapter 11, in the `Memory` repository. The example is a scratch data memory, `scratchpad_ram`, a single-port memory with synchronous write and read.
 
 ### 12.1. Folder and entity
 
@@ -794,7 +794,7 @@ The `Memory/src/scratchpad/SoC/scratchpad_ram.vhd` follows the same style guide.
 
 ```vhdl
 -- ============================================================================
--- RAM de rascunho
+-- Memória de dados de rascunho
 -- ============================================================================
 -- Memória de uma porta com escrita e leitura síncronas, de palavra inteira.
 -- A leitura devolve, no ciclo seguinte ao pedido, o conteúdo do endereço
@@ -974,10 +974,10 @@ In a pull request from someone outside the project, the CI only starts after a m
 | `platform` | Yes | Platform name |
 | `core`, `profiles` | Yes | The core block (`type`, `base` I or E and `extensions`, the list of all extensions) and the path of the profile matrix, relative to the `platform.yaml` |
 | `memory` | Yes | `boot` (`base`, `size`), `instructions` and `data` (lists of segments with `type` `flash`, `sdram`, `sram`, `onchip` or `emulated`, `base`, `size`, `on_bus`, `latency` and `sector_bytes` only on `emulated`, and `cache` with `size_bits`); every segment ends at `0x80000000` or before |
-| `reserved` | Yes | `stdout`, `tohost` and `fromhost`, inside the RAM region |
+| `reserved` | Yes | `stdout`, `tohost` and `fromhost`, inside the data memory region |
 | `boot` | Yes | `entry` in an executable region and `wait_restart` in the first region |
 | `peripherals` | Yes | Map NAME to `base` and `size` |
-| `flash` | No | FLASH region and the banks (`name`, `base`, `size`) that the board writes and executes |
+| `flash` | No | Instruction memory region and the banks (`name`, `base`, `size`) that the board writes and executes |
 | `generate` | Yes | `specs`, `bank_specs`, `boot_ld`, `runtime`, `banks_h`, `boot_config_h`, `config_pkg` and `vhdl`, each with the `path` to write |
 | `config` | Yes | `rom`, `ram` and `addr_widths`, what the `config.yaml` reads from the map |
 | `checks` | No | Hand-written copies to check, each with `name`, `file`, `pattern` or `yaml`, and `expect` |
@@ -986,10 +986,10 @@ In a pull request from someone outside the project, the CI only starts after a m
 
 | Message | Cause |
 | :--- | :--- |
-| `reserved stdout ... is not inside a RAM region` | The reserved words ended up outside the RAM after changing the size or the base |
+| `reserved stdout ... is not inside a RAM region` | The reserved words ended up outside the data memory after changing the size or the base |
 | `generated files are out of date` | The `platform.yaml` changed without running `generate-memory-map` |
 | `cannot find in top entity generic` | The `config.yaml` passes a generic the simulated top does not declare |
-| `timed out after ... cycles without a result` | The `rv32_platform.h` header of the test project has the `tohost` of another platform, or the BOOT_MEMORY does not jump to the start of the ROM |
+| `timed out after ... cycles without a result` | The `rv32_platform.h` header of the test project has the `tohost` of another platform, or the BOOT_MEMORY does not jump to the start of the instruction memory |
 | `rv32_test.h: No such file or directory` | `generate-header` did not run for the platform configuration |
 | `unit "..." not found` | A source is missing in the `ghdl` list, or the list is out of order |
 | `missing docs/...` in `make paths` | The platform, peripheral or memory document is missing in one of the languages |

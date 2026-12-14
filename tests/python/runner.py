@@ -181,11 +181,11 @@ def _runs(config: dict[str, Any], build_dir: Path) -> list[dict[str, Any]]:
     An entry with ``cases`` names a function ``module:function`` that
     receives the build directory and returns one dict per simulation,
     with a ``name``, extra ``parameters`` (generics set when the
-    simulation starts, such as the image of a ROM), ``env``
-    (environment variables of the test module) and, optionally,
-    ``wave`` set to false to skip the waveform file. The files the
-    cases need are written by that function. An entry without ``cases``
-    runs once.
+    simulation starts, such as the image of an instruction memory),
+    ``env`` (environment variables of the test module) and, optionally,
+    ``wave`` set to false to skip the waveform file. The files the cases
+    need are written by that function. An entry without ``cases`` runs
+    once.
 
     Parameters
     ----------

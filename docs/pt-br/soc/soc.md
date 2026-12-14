@@ -13,7 +13,7 @@ O topo de simulação `modular_sim_top` a instancia e acrescenta o gerador de re
 | Porta | Papel |
 | :--- | :--- |
 | `i_clk_core` | Núcleo, memórias de dados, interconexão, caches de dados e periféricos |
-| `i_clk_fetch` | Memórias de instrução (BOOT_MEMORY e FLASH direta), em fase com o relógio do núcleo |
+| `i_clk_fetch` | Memórias de instrução (BOOT_MEMORY e memória de instruções direta), em fase com o relógio do núcleo |
 | `i_rst` | Reset, ativo em `'1'` |
 
 O SoC não gera relógio. O topo escolhe a fase de cada um e a latência do reset.
@@ -25,18 +25,18 @@ Cada região que o núcleo alcança tem uma face de portas. A face de uma regiã
 | Região | Portas do SoC | Backend que o topo liga |
 | :--- | :--- | :--- |
 | BOOT_MEMORY | `o_if_addr`, `o_if_rden`, `i_boot_data` | Bloco de memória do FPGA com imagem inicial |
-| FLASH direta | `o_if_addr`, `o_if_rden`, `i_rom_data`, `o_rom_addr2`, `o_rom_rden2`, `i_rom_data2` | Bloco de memória de duas portas |
-| FLASH no barramento | `o_flash_*`, `i_flash_*` | Chip de FLASH, emulado ou de dispositivo |
-| RAM direta | `o_ram_*`, `i_ram_rdata` | Bloco de memória do FPGA |
-| RAM no barramento | `o_ramd_*` e `o_rami_*`, com `i_ramd_*` e `i_rami_*` | Chip de RAM, emulado ou de dispositivo |
+| Memória de instruções direta | `o_if_addr`, `o_if_rden`, `i_rom_data`, `o_rom_addr2`, `o_rom_rden2`, `i_rom_data2` | Bloco de memória de duas portas |
+| Memória de instruções no barramento | `o_flash_*`, `i_flash_*` | Chip de FLASH, emulado ou de dispositivo |
+| Memória de dados direta | `o_ram_*`, `i_ram_rdata` | Bloco de memória do FPGA |
+| Memória de dados no barramento | `o_ramd_*` e `o_rami_*`, com `i_ramd_*` e `i_rami_*` | Chip de memória de dados, emulado ou de dispositivo |
 
-Uma cache só existe do lado do barramento: a cache de instruções exige `rom_external` e a cache de dados exige `ram_external`, a regra estrita do `check_isa` do `config_pkg`. As combinações válidas de FLASH, RAM e caches são as 9 que o `check_isa` do `config_pkg` aceita, e o núcleo alcança cada memória pelo barramento exatamente quando a plataforma a liga a ele.
+Uma cache só existe do lado do barramento: a cache de instruções exige `rom_external` e a cache de dados exige `ram_external`, a regra estrita do `check_isa` do `config_pkg`. As combinações válidas de memória de instruções, memória de dados e caches são as 9 que o `check_isa` do `config_pkg` aceita, e o núcleo alcança cada memória pelo barramento exatamente quando a plataforma a liga a ele.
 
-O núcleo alcança a FLASH pelo barramento com `rom_external` e a RAM com `ram_external`.
+O núcleo alcança a memória de instruções pelo barramento com `rom_external` e a memória de dados com `ram_external`.
 
-Todo endereço fora da BOOT_MEMORY, da FLASH e da RAM sai pela porta externa e chega ao interconector, que o envia a um periférico da tabela de janelas ou o termina em erro (ver [interconector](../interconnect/ext_interconnect.md)). Sem interconector, todo acesso externo termina em erro.
+Todo endereço fora da BOOT_MEMORY, da memória de instruções e da de dados sai pela porta externa e chega ao interconector, que o envia a um periférico da tabela de janelas ou o termina em erro (ver [interconector](../interconnect/ext_interconnect.md)). Sem interconector, todo acesso externo termina em erro.
 
-A face do chip de FLASH leva o endereço de byte, a leitura, o pedido de linha, o avanço e a linha de 96 bits, e devolve a resposta pronta, a palavra, a linha e o sinal de ocupado que alimenta o Zihpm. A face do chip de RAM tem uma porta de dados e uma de instruções, com os mesmos sinais do contrato de memória. Os caminhos de dados entre o núcleo e essas faces estão em [modular](../platform/modular.md).
+A face do chip de FLASH leva o endereço de byte, a leitura, o pedido de linha, o avanço e a linha de 96 bits, e devolve a resposta pronta, a palavra, a linha e o sinal de ocupado que alimenta o Zihpm. A face do chip de memória de dados tem uma porta de dados e uma de instruções, com os mesmos sinais do contrato de memória. Os caminhos de dados entre o núcleo e essas faces estão em [modular](../platform/modular.md).
 
 ## 4. Papéis de E/S
 
@@ -83,9 +83,9 @@ Os generics abaixo ligam o que as placas de relógio alto precisam, todos deslig
 | `fast_icache_select` | A cache de instruções escolhe a região pelo endereço registrado e não confere o endereço a cada consulta; exige o relógio de busca defasado do relógio do núcleo |
 | `dcache_write_buffer`, `dcache_scratch_kib`, `dcache_scratch_base_kib` | Fila de escrita e memória interna da cache de dados (0 não tem) |
 | `early_fetch_addr` | As memórias de instrução leem o endereço do PC do ciclo seguinte; com cache de instruções exige `fast_icache_select` |
-| `has_dcache_bypass` e `bypass_page` | A página de 4 KiB indicada (a do topo da RAM) nunca fica na cache de dados, porque ali estão as palavras que o hospedeiro compartilha com o programa |
+| `has_dcache_bypass` e `bypass_page` | A página de 4 KiB indicada (a do topo da memória de dados) nunca fica na cache de dados, porque ali estão as palavras que o hospedeiro compartilha com o programa |
 | `has_flash_ctrl` e `flash_ctrl_index` | O controlador de FLASH da atualização de programa fica na janela do índice indicado, com a interrupção na linha 6 e os comandos do chip em `o_flash_cmd_*` e `i_flash_cmd_*` |
-| `i_inval_valid`, `i_inval_first` e `i_inval_last` (portas) | A região regravada da FLASH, que derruba as linhas das duas caches |
+| `i_inval_valid`, `i_inval_first` e `i_inval_last` (portas) | A região regravada da memória de instruções, que derruba as linhas das duas caches |
 | `i_display_*`, `o_display_tdo` e `o_display_fail` (portas) | O Virtual JTAG pelo qual o hospedeiro lê e grava o registrador do display e a bandeira de falha; o topo da placa liga o nó de índice 2 |
 
 ### 5.3. Validação dos generics
@@ -95,10 +95,10 @@ A elaboração do SoC para com `severity failure` quando uma combinação de gen
 | Regra | Generics |
 | :--- | :--- |
 | A BOOT_MEMORY é potência de dois e múltipla de 1 KiB | `boot_memory_size_bytes` |
-| O mapa é ordenado, sem sobreposição: BOOT_MEMORY, FLASH e RAM | `rom_end_kib`, `ram_base_kib`, `ram_end_kib` |
+| O mapa é ordenado, sem sobreposição: BOOT_MEMORY, memória de instruções e de dados | `rom_end_kib`, `ram_base_kib`, `ram_end_kib` |
 | As regiões e as caches concordam com o `config_pkg`, e uma cache exige a memória dela no barramento | `rom_external`, `ram_external`, `has_icache` |
 | A tabela de janelas é alinhada, de máscara contígua e sem sobreposição | `periph_bases`, `periph_masks`, `periph_count` |
-| A FLASH e a RAM no barramento cabem nas janelas das caches | `cache_window_bits`, `rom_end_kib`, `ram_base_kib`, `ram_end_kib` |
+| A memória de instruções e a de dados no barramento cabem nas janelas das caches | `cache_window_bits`, `rom_end_kib`, `ram_base_kib`, `ram_end_kib` |
 | Cada cache existente tem tamanho em potência de dois de pelo menos 256 bits | `icache_size_bits`, `dcache_size_bits` |
 | As opções de uma cache só valem com ela | `has_dcache_bypass` exige `HAS_DCACHE` do `config_pkg`, `fast_icache_select` exige `has_icache`, `early_fetch_addr` com cache de instruções exige `fast_icache_select` |
 | A polaridade dos pinos da UART só vale no papel de pinos | `uart_tx_invert` e `uart_rx_invert` exigem `has_uart_pins` |
@@ -132,7 +132,7 @@ O `soc` gera, por `for generate` sobre `timer_indices`, uma instância do tempor
 
 ## 7. Verificação
 
-A entrada `SocRoles` do `tests.json` instancia só o `soc`, sem modelo de chip. O teste faz o papel da BOOT_MEMORY e do relógio de três fases, roda um programa que lê quatro chaves ativas em nível baixo e guarda a palavra lida na RAM, e confere que o programa a vê com a polaridade invertida e que as faces dos chips ficam paradas com as memórias internas. As entradas `SocTimers0`, `SocTimers1` e `SocTimers3` instanciam o `soc` pelo `soc_timers_top` com zero, um e três temporizadores: o programa grava um valor de topo diferente em cada uma das três janelas e o lê de volta (cada temporizador responde só na sua janela), liga os temporizadores 0 e 2 com a interrupção habilitada e lê o registrador de pendências do PLIC (só sobem as linhas 5 e 8 dos temporizadores que existem). As plataformas do `modular_sim_top` provam o SoC com todas as combinações de memória e cache, e o `make check-tops` o elabora nas dez plataformas.
+A entrada `SocRoles` do `tests.json` instancia só o `soc`, sem modelo de chip. O teste faz o papel da BOOT_MEMORY e do relógio de três fases, roda um programa que lê quatro chaves ativas em nível baixo e guarda a palavra lida na memória de dados, e confere que o programa a vê com a polaridade invertida e que as faces dos chips ficam paradas com as memórias internas. As entradas `SocTimers0`, `SocTimers1` e `SocTimers3` instanciam o `soc` pelo `soc_timers_top` com zero, um e três temporizadores: o programa grava um valor de topo diferente em cada uma das três janelas e o lê de volta (cada temporizador responde só na sua janela), liga os temporizadores 0 e 2 com a interrupção habilitada e lê o registrador de pendências do PLIC (só sobem as linhas 5 e 8 dos temporizadores que existem). As plataformas do `modular_sim_top` provam o SoC com todas as combinações de memória e cache, e o `make check-tops` o elabora nas dez plataformas.
 
 ---
 
