@@ -8,12 +8,13 @@ Uso, da raiz do repositório, com o ``riscv-tools`` da imagem
 
 Cada plataforma tem a sua pasta em
 ``tests/python/unittests/rtl/data/platforms/``. A BOOT_MEMORY salta para
-o início da ROM (``boot_to_rom.hex``) e a ROM tem o programa a partir
-dali. Todas rodam o programa mínimo (``rom_program.hex``), que guarda
-0x5A na base da RAM, lê de volta, soma 1 e guarda o resultado na palavra
-seguinte. As da FPGA com chaves, botões e display rodam também o
-``board_program.hex``, e as duas de UART o ``uart_program.hex``. O mapa
-é o do ``platform.yaml`` de cada uma.
+o início da memória de instruções (``boot_to_rom.hex``) e a memória de
+instruções tem o programa a partir dali. Todas rodam o programa mínimo
+(``rom_program.hex``), que guarda 0x5A na base da memória de dados, lê
+de volta, soma 1 e guarda o resultado na palavra seguinte. As da FPGA
+com chaves, botões e display rodam também o ``board_program.hex``, e as
+duas de UART o ``uart_program.hex``. O mapa é o do ``platform.yaml`` de
+cada uma.
 """
 
 from pathlib import Path
@@ -88,7 +89,7 @@ def body(ram_hi20: int) -> list[int]:
     Parameters
     ----------
     ram_hi20 : int
-        Upper 20 bits of the RAM base.
+        Upper 20 bits of the data memory base.
 
     Returns
     -------
@@ -113,12 +114,13 @@ def board_body(
 
     It writes the display, reads the switches and the buttons through
     the synchronized pins of their GPIO, reads the display back and
-    stores the three words at RAM+0, +4 and +8, and DONE at RAM+12.
+    stores the three words at data memory+0, +4 and +8, and DONE at data
+    memory+12.
 
     Parameters
     ----------
     ram_hi20 : int
-        Upper 20 bits of the RAM base.
+        Upper 20 bits of the data memory base.
     switches, keys, display : int
         Bases of the three peripherals.
 
@@ -151,13 +153,13 @@ def uart_pins_body(ram_hi20: int, uart: int) -> list[int]:
     """Return the program of the UART on the pins, looped back.
 
     It sends 0x55, waits for RX_VALID (bit 0 of STATUS), stores the
-    STATUS that showed it at RAM+4 (reading the byte clears the bit),
-    then the byte received at RAM+0, and DONE at +12.
+    STATUS that showed it at data memory+4 (reading the byte clears the
+    bit), then the byte received at data memory+0, and DONE at +12.
 
     Parameters
     ----------
     ram_hi20 : int
-        Upper 20 bits of the RAM base.
+        Upper 20 bits of the data memory base.
     uart : int
         Base of the UART.
 
@@ -190,7 +192,7 @@ def uart_jtag_body(ram_hi20: int, uart: int) -> list[int]:
     Parameters
     ----------
     ram_hi20 : int
-        Upper 20 bits of the RAM base.
+        Upper 20 bits of the data memory base.
     uart : int
         Base of the UART.
 

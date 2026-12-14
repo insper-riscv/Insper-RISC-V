@@ -2,18 +2,18 @@
 
 ## 1. What it is
 
-A single simulation top, `modular_sim_top` (`src/simulation/modular/`), instantiates the [SoC](../soc/soc.md) and adds the three-phase clock and the chip models to it. The SoC builds the core with four independent choices: the FLASH and the RAM direct or on the bus, and the instruction cache and the data cache present or not. A memory on the bus sits in a simulated chip model of configurable size. It serves any variation of the core (the `config_pkg` picks the extensions), runs the programs of the test repositories (section 7) and is the base of the ACT4 simulation of the Core profiles.
+A single simulation top, `modular_sim_top` (`src/simulation/modular/`), instantiates the [SoC](../soc/soc.md) and adds the three-phase clock and the chip models to it. The SoC builds the core with four independent choices: the instruction memory and the data memory direct or on the bus, and the instruction cache and the data cache present or not. A memory on the bus sits in a simulated chip model of configurable size. It serves any variation of the core (the `config_pkg` picks the extensions), runs the programs of the test repositories (section 7) and is the base of the ACT4 simulation of the Core profiles.
 
 The top also wires, through generics, optional board peripherals (switches, buttons, displays and the two UARTs) that the [ten platforms](dez-plataformas.md) use; the window table always carries the peripherals of `platform.yaml`, and without the generic the peripheral is not instantiated.
 
-Every combination has the BOOT_MEMORY, the boot memory that leaves the CPU in a known state, and the ROM always starts right after it.
+Every combination has the BOOT_MEMORY, the boot memory that leaves the CPU in a known state, and the instruction memory always starts right after it.
 
 ## 2. The choices and the architectures
 
 | Choice | Generic | Values |
 | :--- | :--- | :--- |
-| FLASH | `rom_external` | direct (false) or on the bus (true) |
-| RAM | `ram_external` | direct (false) or on the bus (true) |
+| Instruction memory | `rom_external` | direct (false) or on the bus (true) |
+| Data memory | `ram_external` | direct (false) or on the bus (true) |
 | Instruction cache | `mem_l1i` | without or with |
 | Data cache | `mem_l1d` | without or with |
 
@@ -28,21 +28,21 @@ The caches speak the bus protocol, so a cache exists only on the bus side: the i
 
 Each memory is in the core or on the bus, and the simulated chip plays it when it is on the bus. The 9 valid combinations give distinct structures, one per pair of sides.
 
-| FLASH side | Instruction fetch | FLASH data |
+| Instruction memory side | Instruction fetch | Instruction memory data |
 | :--- | :--- | :--- |
-| Direct | Two-port internal FLASH | Second port of the internal FLASH |
+| Direct | Two-port internal instruction memory | Second port of the internal instruction memory |
 | On the bus, no cache | Fetch bridge, which keeps only the current line | Data router, arbiter and FLASH chip |
 | On the bus, with cache | Instruction cache | Data router, arbiter and FLASH chip |
 
-| RAM side | Data access |
+| Data memory side | Data access |
 | :--- | :--- |
-| Direct | Internal RAM of the core |
-| On the bus, no cache | Interconnect, word by word, straight to the RAM chip |
-| On the bus, with cache | Interconnect, data cache and RAM chip |
+| Direct | Internal data memory of the core |
+| On the bus, no cache | Interconnect, word by word, straight to the data memory chip |
+| On the bus, with cache | Interconnect, data cache and data memory chip |
 
 The four architectures that the test repositories and ACT4 use are the following.
 
-| Architecture | `--memory` | ROM | RAM | Caches |
+| Architecture | `--memory` | Instruction memory | Data memory | Caches |
 | :--- | :--- | :--- | :--- | :--- |
 | A | `rom=int,ram=int,icache=off,dcache=off` | internal | internal | none |
 | B | `rom=int,ram=ext,icache=off,dcache=on` | internal | external | data |
@@ -55,15 +55,15 @@ When not given, the `mem_l1i` and `mem_l1d` generics are `rom_external` or `MEM_
 
 ### 3.1. Data via port
 
-When the FLASH or the RAM is on the bus, the core has the external data port. The interconnect splits off the peripherals of the window table, ends in an error what has no slave and hands the request to the data cache or, without one, straight to the memory side, with the addresses of the map and one word at a time.
+When the instruction memory or the data memory is on the bus, the core has the external data port. The interconnect splits off the peripherals of the window table, ends in an error what has no slave and hands the request to the data cache or, without one, straight to the memory side, with the addresses of the map and one word at a time.
 
-| FLASH on the bus | RAM on the bus | Destination of the data requests |
+| Instruction memory on the bus | Data memory on the bus | Destination of the data requests |
 | :--- | :--- | :--- |
-| no | yes | RAM chip |
-| yes | no | Data router: the ROM goes to the FLASH chip and what falls outside it answers zero |
-| yes | yes | Data router: the ROM goes to the FLASH chip and the rest to the RAM chip |
+| no | yes | Data memory chip |
+| yes | no | Data router: the instruction memory goes to the FLASH chip and what falls outside it answers zero |
+| yes | yes | Data router: the instruction memory goes to the FLASH chip and the rest to the data memory chip |
 
-With the ROM via port, the data router and the FLASH arbiter sit between the core and the chip, and the instruction fetch is the other input of the arbiter. With both via port, a second router sends the fetch to the FLASH or to the RAM chip.
+With the instruction memory via port, the data router and the instruction memory arbiter sit between the core and the chip, and the instruction fetch is the other input of the arbiter. With both via port, a second router sends the fetch to the instruction memory or to the data memory chip.
 
 ### 3.2. Data read without a data cache
 
@@ -74,10 +74,10 @@ The write-back stage (WB) reads the data of a load after the request ends, and b
 | Combination | How the simulation builds it |
 | :--- | :--- |
 | Memory on the bus with a cache | The cache sits over the chip model, with the latency of the chip generics; the cache only adds latency on a miss |
-| FLASH on the bus without an instruction cache | The fetch bridge reads the FLASH chip, which serves word and line requests |
-| RAM on the bus without a data cache | The interconnect talks to the RAM chip with word requests |
+| Instruction memory on the bus without an instruction cache | The fetch bridge reads the FLASH chip, which serves word and line requests |
+| Data memory on the bus without a data cache | The interconnect talks to the data memory chip with word requests |
 
-Both simulated chips serve word requests without a cache. The FLASH and the SDRAM of the DE0-CV board stay behind the caches in the board top, which does not change with the choice.
+Both simulated chips serve word requests without a cache. The instruction memory and the SDRAM of the DE0-CV board stay behind the caches in the board top, which does not change with the choice.
 
 ## 4. Memory map
 
@@ -89,16 +89,16 @@ The map comes from generics and holds for the core and for the top. Its source i
 | `ISA_*` and `PRIV_*` constants | They come from `core.extensions`; the core and the SoC read them from the `config_pkg`, and the top does not pass them on as generics. `ISA_SSCOFPMF` needs `Zihpm` and `Interrupts` |
 | Fixed sizes | `BOOT_MEMORY_BITS` (12) and `FLASH_STORAGE_BYTES` (1048576) |
 | Memory choice | The `memory` section gives the default (both memories in the core, no cache), which yields `FLASH_ON_BUS`, `RAM_ON_BUS`, `MEM_L1I` and `MEM_L1D`. `--memory` of `riscv-tools` replaces the choice for one run, and each test overrides it through the parameters of `tests.json` |
-| Checks | `riscv-tools check-memory-map` covers, through the `checks` section, the handwritten copy of the RAM base in the tests and the platform header of the test repository |
+| Checks | `riscv-tools check-memory-map` covers, through the `checks` section, the handwritten copy of the data memory base in the tests and the platform header of the test repository |
 
 | Region | Start | End | Generics |
 | :--- | :--- | :--- | :--- |
 | BOOT_MEMORY | `0x00000000` | `0x00001000` | `boot_memory_size_bytes` |
-| FLASH | right after the BOOT_MEMORY, `0x00001000` | `0x00100000` | `rom_end_kib` |
-| RAM | `0x00100000` | `0x00200000` | `ram_base_kib`, `ram_end_kib` |
+| Instruction memory | right after the BOOT_MEMORY, `0x00001000` | `0x00100000` | `rom_end_kib` |
+| Data memory | `0x00100000` | `0x00200000` | `ram_base_kib`, `ram_end_kib` |
 | Peripherals | the windows of the table of the map package, from `0x80000000` | | `periph_count`, `periph_bases`, `periph_masks` |
 
-The limits are in KiB. The words that the host and the program share (the standard output, `tohost` and `fromhost`) sit at the top of the RAM, in the last 4 KiB page, which the caches bypass. The BOOT_MEMORY clears those words and jumps to the start of the ROM.
+The limits are in KiB. The words that the host and the program share (the standard output, `tohost` and `fromhost`) sit at the top of the data memory, in the last 4 KiB page, which the caches bypass. The BOOT_MEMORY clears those words and jumps to the start of the instruction memory.
 
 ## 5. Sizes
 
@@ -121,8 +121,8 @@ The images enter through the `boot_memory_file`, `rom_file` and `ram_file` gener
 | Port | Use |
 | :--- | :--- |
 | `i_clk`, `i_rst` | Base clock and reset |
-| `i_dbg_word_addr`, `o_dbg_word_data` | Reads a word of the RAM chip by index, without going through the caches. It is how the testbench sees `tohost` when it is in the chip |
-| `o_ram_en`, `o_ram_wren`, `o_ram_addr`, `o_ram_wdata`, `o_ram_byteena` | The bus of the internal RAM of the core, which the testbench watches when the RAM is in the core |
+| `i_dbg_word_addr`, `o_dbg_word_data` | Reads a word of the data memory chip by index, without going through the caches. It is how the testbench sees `tohost` when it is in the chip |
+| `o_ram_en`, `o_ram_wren`, `o_ram_addr`, `o_ram_wdata`, `o_ram_byteena` | The bus of the internal data memory of the core, which the testbench watches when the data memory is in the core |
 
 GHDL allocates the memory arrays on the stack, so simulating 1 MB memories needs the stack limit raised (`ulimit -s unlimited` or `--max-stack-alloc=0`).
 
@@ -143,17 +143,17 @@ The command writes, in the test repository, `config.generated.yaml` with the `RO
 
 | Item | Behavior on the modular platform |
 | :--- | :--- |
-| BOOT_MEMORY | Clears the standard-output header, `tohost` and `fromhost` and jumps to the ROM; it runs `fence.i` only when the profile has Zifencei |
-| Standard output | Linear 1 KiB buffer at the top of the RAM |
+| BOOT_MEMORY | Clears the standard-output header, `tohost` and `fromhost` and jumps to the instruction memory; it runs `fence.i` only when the profile has Zifencei |
+| Standard output | Linear 1 KiB buffer at the top of the data memory |
 | Display | Not wired; the timer, the switches, the keys and both UARTs are on |
-| Testbench | Watches the bus of the RAM of the core and the external bus at the same time, detects the `tohost` write and, in tests with a `golden.json`, checks the RAM rebuilt from the writes |
+| Testbench | Watches the bus of the data memory of the core and the external bus at the same time, detects the `tohost` write and, in tests with a `golden.json`, checks the data memory rebuilt from the writes |
 | Time limit | 2000000 core cycles |
 
 ## 8. Verification
 
-`tests/python/runner.py` runs a minimal program on the structures of section 2. The program stores `0x5A` at the RAM base, reads it back, adds 1 and stores the result in the next word, and the test checks the two words in the RAM of the core or in the external chip. Every entry uses the same two images, `boot_to_rom.hex` and `rom_program.hex`, generated by `tests/python/gen_modular_images.py`.
+`tests/python/runner.py` runs a minimal program on the structures of section 2. The program stores `0x5A` at the data memory base, reads it back, adds 1 and stores the result in the next word, and the test checks the two words in the data memory of the core or in the external chip. Every entry uses the same two images, `boot_to_rom.hex` and `rom_program.hex`, generated by `tests/python/gen_modular_images.py`.
 
-| `tests.json` entry | ROM | RAM |
+| `tests.json` entry | Instruction memory | Data memory |
 | :--- | :--- | :--- |
 | `ModularIntegrated` (A) | in the core | in the core |
 | `ModularExternalData` (B) | in the core | via port, data cache |

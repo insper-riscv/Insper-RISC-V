@@ -8,16 +8,18 @@ RISC-V e do `riscv-tools`):
     python tests/python/gen_doom_images.py --check
 
 A BOOT_MEMORY é a `boot_memory.S` de verdade, montada pelo mesmo caminho
-do `riscv-tools`: ela salta para a FLASH, em `boot.entry`. A FLASH e a
-RAM estão no mesmo chip de SDRAM, e a imagem de cada teste é a do chip
-inteiro, uma palavra por linha desde a palavra 0: o programa de teste
-começa na base da FLASH (`FLASH_CHIP_OFFSET` dentro do chip) e a RAM
-começa em `RAM_CHIP_OFFSET`. Na placa a FLASH fica no fim do chip e a
-RAM no começo; o teste aproxima as duas (generics do topo
-`flash_chip_offset_bytes` e `ram_chip_offset_bytes`) para a imagem ser
-pequena.
+do `riscv-tools`: ela salta para a memória de instruções, em
+`boot.entry`. A memória de instruções e a memória de dados estão no
+mesmo chip de SDRAM, e a imagem de cada teste é a do chip inteiro, uma
+palavra por linha desde a palavra 0: o programa de teste começa na base
+da memória de instruções (`FLASH_CHIP_OFFSET` dentro do chip) e a
+memória de dados começa em `RAM_CHIP_OFFSET`. Na placa a memória de
+instruções fica no fim do chip e a memória de dados no começo; o teste
+aproxima as duas (generics do topo `flash_chip_offset_bytes` e
+`ram_chip_offset_bytes`) para a imagem ser pequena.
 
-O programa de `sdram_go.hex` guarda uma marca na RAM e escreve `tohost`;
+O programa de `sdram_go.hex` guarda uma marca na memória de dados e
+escreve `tohost`;
 os de `sdram_video.hex` e `sdram_kbd.hex` desenham um quadro e leem o
 teclado.
 
@@ -59,15 +61,16 @@ MAP = symbols(load_platform(PLATFORM))
 RAM_BASE = MAP["RAM.base"]
 TOHOST = MAP["tohost.base"]
 WORD = 4
-# Onde a FLASH e a RAM ficam dentro do chip no teste (os generics do
-# topo): a FLASH na identidade do endereço do SoC e a RAM logo acima do
-# espaço do programa, para a imagem do chip ficar pequena.
+# Onde a memória de instruções e a de dados ficam dentro do chip no
+# teste (os generics do topo): a memória de instruções na identidade do
+# endereço do SoC e a memória de dados logo acima do espaço do programa,
+# para a imagem do chip ficar pequena.
 FLASH_CHIP_OFFSET = 0x1000
 RAM_CHIP_OFFSET = 0x10000
 # Período do clock da SDRAM do teste, em nanossegundos: o `clocks.mem`
 # do platform.yaml (133,33 MHz), que o topo usa nos tempos de refresh.
 CLK_MEM_NS = 7.5
-# A marca que o programa de teste guarda e onde, na RAM.
+# A marca que o programa de teste guarda e onde, na memória de dados.
 MARK = 0xD00D
 MARK_OFFSET = 0x100
 TOOLCHAIN = {
@@ -97,12 +100,12 @@ WAIT_BACK = -2 * WORD
 
 
 def ram_word(address: int) -> int:
-    """Return the index of the chip word that holds a RAM address.
+    """Return the chip word index of a data memory address.
 
     Parameters
     ----------
     address : int
-        A byte address of the RAM in the map of the SoC.
+        A byte address of the data memory in the map of the SoC.
 
     Returns
     -------
@@ -113,7 +116,7 @@ def ram_word(address: int) -> int:
 
 
 def sdram_program() -> list[int]:
-    """Build the program that marks the RAM and stops on `tohost`.
+    """Build a program that marks the data memory and stops on `tohost`.
 
     Returns
     -------
@@ -255,12 +258,12 @@ def kbd_program() -> list[int]:
 
 
 def chip_image(program: list[int]) -> list[int]:
-    """Lay out the chip image of a test: the program at the FLASH.
+    """Lay out the chip image of a test, program first.
 
     Parameters
     ----------
     program : list of int
-        The code, which starts at the base of the FLASH.
+        The code, which starts at the base of the instruction memory.
 
     Returns
     -------
@@ -271,11 +274,13 @@ def chip_image(program: list[int]) -> list[int]:
     Raises
     ------
     ValueError
-        If the program runs into the RAM in the chip.
+        If the program runs into the data memory in the chip.
     """
     words = [0] * (FLASH_CHIP_OFFSET // WORD) + program
     if len(words) * WORD > RAM_CHIP_OFFSET:
-        message = f"the program of {len(program)} words reaches the RAM"
+        message = (
+            f"the program of {len(program)} words reaches the data memory"
+        )
         raise ValueError(message)
     return words
 

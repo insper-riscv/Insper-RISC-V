@@ -23,7 +23,7 @@ IPC (`sum(instructions)/sum(cycles)`) require a complete verified suite.
 
 The native monitor observes retirement between the benchmark markers;
 squashed instructions are excluded. The memory platform uses internal
-ROM/RAM without caches. Host simulator speed is not CPU performance.
+Instruction and data memories without caches. Host simulator speed is not CPU performance.
 Physical clock, Fmax, elapsed hardware time and MIPS are not measured.
 With an independently established operating clock, MIPS would equal
 IPC times clock MHz; this workflow does not infer that clock.

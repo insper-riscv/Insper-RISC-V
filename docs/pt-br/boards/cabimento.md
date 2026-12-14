@@ -16,7 +16,7 @@ As capacidades da placa estão em `resources` do `board.yaml`.
 | Recurso | Campo | Unidade |
 | :--- | :--- | :--- |
 | Lógica | `resources.logic.total` | ALM (Cyclone V) ou LE de LUT4 (demais famílias); nenhuma unidade converte na outra por fator fixo |
-| RAM interna | `resources.block_ram` | Blocos e bits por bloco |
+| Memória de dados interna | `resources.block_ram` | Blocos e bits por bloco |
 | Multiplicadores | `resources.multipliers` | Elementos do dispositivo, na unidade do Quartus |
 | PLLs | `resources.plls` | Contagem |
 | Pinos | `resources.user_pins` | Pinos de usuário do pacote |

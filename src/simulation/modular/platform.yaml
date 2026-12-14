@@ -4,7 +4,7 @@
 #   riscv-tools --root . generate-memory-map --platform src/simulation/modular/platform.yaml
 #
 # Every combination of memories and caches shares this map: the choice only changes where each memory sits
-# and which cache stands in front of it. The ROM starts right after the BOOT_MEMORY. The `memory` section below
+# and which cache stands in front of it. The instruction memory starts right after the BOOT_MEMORY. The `memory` section below
 # is the default (both memories inside the core, no cache); a test replaces it for one run (`--memory`, or
 # the rom_external, ram_external, mem_l1i and mem_l1d generics of the top).
 #
@@ -42,7 +42,7 @@ memory:
       size: 1M
       on_bus: false
 
-# Words at the top of RAM, as in the other platforms: where the host and the program meet (the boot memory clears
+# Words at the top of data memory, as in the other platforms: where the host and the program meet (the boot memory clears
 # them at every reset, the program writes tohost at its end).
 reserved:
   stdout:   {base: 0x001FFBE0, size: 1K+8}

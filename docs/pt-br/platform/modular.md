@@ -2,18 +2,18 @@
 
 ## 1. O que ela é
 
-Um único topo de simulação, `modular_sim_top` (`src/simulation/modular/`), instancia o [SoC](../soc/soc.md) e lhe acrescenta o relógio de três fases e os modelos de chip. O SoC monta o núcleo com quatro escolhas independentes: a FLASH e a RAM direta ou no barramento, e a cache de instruções e a de dados presentes ou não. Uma memória no barramento fica num modelo de chip simulado, de tamanho configurável. Serve a qualquer variação do núcleo (o `config_pkg` escolhe as extensões), roda os programas dos repositórios de teste (seção 7) e é a base da simulação do ACT4 dos perfis do Core.
+Um único topo de simulação, `modular_sim_top` (`src/simulation/modular/`), instancia o [SoC](../soc/soc.md) e lhe acrescenta o relógio de três fases e os modelos de chip. O SoC monta o núcleo com quatro escolhas independentes: a memória de instruções e a de dados direta ou no barramento, e a cache de instruções e a de dados presentes ou não. Uma memória no barramento fica num modelo de chip simulado, de tamanho configurável. Serve a qualquer variação do núcleo (o `config_pkg` escolhe as extensões), roda os programas dos repositórios de teste (seção 7) e é a base da simulação do ACT4 dos perfis do Core.
 
 O topo liga também, por genéricos, periféricos opcionais da placa (chaves, botões, displays e as duas UART) que as [dez plataformas](dez-plataformas.md) usam; a tabela de janelas traz sempre os periféricos do `platform.yaml`, e sem o genérico o periférico não é instanciado.
 
-Todas as combinações têm a BOOT_MEMORY, a memória de inicialização que deixa a CPU num estado conhecido, e a ROM sempre começa logo depois dela.
+Todas as combinações têm a BOOT_MEMORY, a memória de inicialização que deixa a CPU num estado conhecido, e a memória de instruções sempre começa logo depois dela.
 
 ## 2. As escolhas e as arquiteturas
 
 | Escolha | Genérico | Valores |
 | :--- | :--- | :--- |
-| FLASH | `rom_external` | direta (falso) ou no barramento (verdadeiro) |
-| RAM | `ram_external` | direta (falso) ou no barramento (verdadeiro) |
+| Memória de instruções | `rom_external` | direta (falso) ou no barramento (verdadeiro) |
+| Memória de dados | `ram_external` | direta (falso) ou no barramento (verdadeiro) |
 | Cache de instruções | `mem_l1i` | sem ou com |
 | Cache de dados | `mem_l1d` | sem ou com |
 
@@ -28,21 +28,21 @@ O núcleo só conhece o protocolo do barramento nas caches, então uma cache só
 
 Cada memória está no núcleo ou no barramento, e o chip simulado faz o papel dela quando está no barramento. As 9 combinações válidas resultam em estruturas distintas, uma por par de lados.
 
-| Lado da FLASH | Busca de instrução | Dado da FLASH |
+| Lado da memória de instruções | Busca de instrução | Dado da memória de instruções |
 | :--- | :--- | :--- |
-| Direta | FLASH interna de duas portas | Segunda porta da FLASH interna |
+| Direta | Memória de instruções interna de duas portas | Segunda porta da memória de instruções interna |
 | No barramento, sem cache | Ponte de busca, que guarda só a linha corrente | Roteador dos dados, árbitro e chip de FLASH |
 | No barramento, com cache | Cache de instruções | Roteador dos dados, árbitro e chip de FLASH |
 
-| Lado da RAM | Acesso a dados |
+| Lado da memória de dados | Acesso a dados |
 | :--- | :--- |
-| Direta | RAM interna do núcleo |
-| No barramento, sem cache | Interconexão, palavra a palavra, direto ao chip de RAM |
-| No barramento, com cache | Interconexão, cache de dados e chip de RAM |
+| Direta | Memória de dados interna do núcleo |
+| No barramento, sem cache | Interconexão, palavra a palavra, direto ao chip de memória de dados |
+| No barramento, com cache | Interconexão, cache de dados e chip de memória de dados |
 
 As quatro arquiteturas que os repositórios de teste e o ACT4 usam são as seguintes.
 
-| Arquitetura | `--memory` | ROM | RAM | Caches |
+| Arquitetura | `--memory` | Memória de instruções | Memória de dados | Caches |
 | :--- | :--- | :--- | :--- | :--- |
 | A | `rom=int,ram=int,icache=off,dcache=off` | interna | interna | nenhuma |
 | B | `rom=int,ram=ext,icache=off,dcache=on` | interna | externa | de dados |
@@ -55,15 +55,15 @@ Os genéricos `mem_l1i` e `mem_l1d` valem, quando não informados, `rom_external
 
 ### 3.1. Dados via porta
 
-Quando a FLASH ou a RAM está no barramento, o núcleo tem a porta externa de dados. A interconexão separa os periféricos da tabela de janelas, termina em erro o que não tem escravo e entrega o pedido à cache de dados ou, sem ela, direto ao lado da memória, com os endereços do mapa e uma palavra por vez.
+Quando a memória de instruções ou a memória de dados está no barramento, o núcleo tem a porta externa de dados. A interconexão separa os periféricos da tabela de janelas, termina em erro o que não tem escravo e entrega o pedido à cache de dados ou, sem ela, direto ao lado da memória, com os endereços do mapa e uma palavra por vez.
 
-| FLASH no barramento | RAM no barramento | Destino dos pedidos de dados |
+| Memória de instruções no barramento | Memória de dados no barramento | Destino dos pedidos de dados |
 | :--- | :--- | :--- |
-| não | sim | Chip de RAM |
-| sim | não | Roteador dos dados: a ROM vai ao chip de FLASH e o que cai fora dela responde zero |
-| sim | sim | Roteador dos dados: a ROM vai ao chip de FLASH e o resto ao chip de RAM |
+| não | sim | Chip de memória de dados |
+| sim | não | Roteador dos dados: a memória de instruções vai ao chip de FLASH e o que cai fora dela responde zero |
+| sim | sim | Roteador dos dados: a memória de instruções vai ao chip de FLASH e o resto ao chip de memória de dados |
 
-Com a FLASH no barramento, o roteador dos dados e o árbitro da FLASH ficam entre o núcleo e o chip, e a busca de instruções é a outra entrada do árbitro. Com as duas no barramento, um segundo roteador leva a busca à FLASH ou ao chip de RAM.
+Com a memória de instruções no barramento, o roteador dos dados e o árbitro da memória de instruções ficam entre o núcleo e o chip, e a busca de instruções é a outra entrada do árbitro. Com as duas no barramento, um segundo roteador leva a busca à memória de instruções ou ao chip de memória de dados.
 
 ### 3.2. Dado lido sem cache de dados
 
@@ -74,10 +74,10 @@ O estágio de escrita (WB) lê o dado de um load depois que o pedido termina, e 
 | Combinação | Como a simulação a monta |
 | :--- | :--- |
 | Memória no barramento com cache | A cache fica sobre o modelo de chip, com a latência dos genéricos do chip; a cache só soma latência numa falha |
-| FLASH no barramento sem cache de instruções | A ponte de busca lê o chip de FLASH, que atende pedido de palavra e de linha |
-| RAM no barramento sem cache de dados | A interconexão fala com o chip de RAM em pedidos de palavra |
+| Memória de instruções no barramento sem cache de instruções | A ponte de busca lê o chip de FLASH, que atende pedido de palavra e de linha |
+| Memória de dados no barramento sem cache de dados | A interconexão fala com o chip de memória de dados em pedidos de palavra |
 
-Os dois chips simulados atendem pedidos de palavra sem cache. A FLASH e a SDRAM da placa DE0-CV ficam atrás das caches no topo da placa, que não muda com a escolha.
+Os dois chips simulados atendem pedidos de palavra sem cache. A memória de instruções e a SDRAM da placa DE0-CV ficam atrás das caches no topo da placa, que não muda com a escolha.
 
 ## 4. Mapa de memória
 
@@ -89,16 +89,16 @@ O mapa vem de genéricos e vale para o núcleo e para o topo. A fonte dele é `s
 | Constantes `ISA_*` e `PRIV_*` | Vêm de `core.extensions`; o núcleo e o SoC as leem do `config_pkg`, e o topo não as repassa como genéricos. `ISA_SSCOFPMF` exige `Zihpm` e `Interrupts` |
 | Tamanhos fixos | `BOOT_MEMORY_BITS` (12) e `FLASH_STORAGE_BYTES` (1048576) |
 | Escolha de memória | A seção `memory` dá o padrão (as duas memórias no núcleo, sem cache), de onde saem `FLASH_ON_BUS`, `RAM_ON_BUS`, `MEM_L1I` e `MEM_L1D`. O `--memory` do `riscv-tools` troca a escolha numa execução, e cada teste a sobrescreve pelos parâmetros do `tests.json` |
-| Conferências | O `riscv-tools check-memory-map` cobre, pela seção `checks`, a cópia manuscrita da base da RAM nos testes e o cabeçalho de plataforma do repositório de teste |
+| Conferências | O `riscv-tools check-memory-map` cobre, pela seção `checks`, a cópia manuscrita da base da memória de dados nos testes e o cabeçalho de plataforma do repositório de teste |
 
 | Região | Início | Fim | Genéricos |
 | :--- | :--- | :--- | :--- |
 | BOOT_MEMORY | `0x00000000` | `0x00001000` | `boot_memory_size_bytes` |
-| FLASH | logo depois da BOOT_MEMORY, `0x00001000` | `0x00100000` | `rom_end_kib` |
-| RAM | `0x00100000` | `0x00200000` | `ram_base_kib`, `ram_end_kib` |
+| Memória de instruções | logo depois da BOOT_MEMORY, `0x00001000` | `0x00100000` | `rom_end_kib` |
+| Memória de dados | `0x00100000` | `0x00200000` | `ram_base_kib`, `ram_end_kib` |
 | Periféricos | as janelas da tabela do pacote de mapa, a partir de `0x80000000` | | `periph_count`, `periph_bases`, `periph_masks` |
 
-Os limites estão em KiB. As palavras que o hospedeiro e o programa compartilham (a saída padrão, `tohost` e `fromhost`) ficam no topo da RAM, na última página de 4 KiB, que as caches contornam. A BOOT_MEMORY zera essas palavras e salta para o início da ROM.
+Os limites estão em KiB. As palavras que o hospedeiro e o programa compartilham (a saída padrão, `tohost` e `fromhost`) ficam no topo da memória de dados, na última página de 4 KiB, que as caches contornam. A BOOT_MEMORY zera essas palavras e salta para o início da memória de instruções.
 
 ## 5. Tamanhos
 
@@ -121,8 +121,8 @@ As imagens entram pelos genéricos `boot_memory_file`, `rom_file` e `ram_file`, 
 | Porta | Uso |
 | :--- | :--- |
 | `i_clk`, `i_rst` | Clock base e reset |
-| `i_dbg_word_addr`, `o_dbg_word_data` | Lê uma palavra do chip de RAM pelo índice, sem passar pelas caches. É como o testbench vê o `tohost` quando ele está no chip |
-| `o_ram_en`, `o_ram_wren`, `o_ram_addr`, `o_ram_wdata`, `o_ram_byteena` | O barramento da RAM interna do núcleo, que o testbench observa quando a RAM é do núcleo |
+| `i_dbg_word_addr`, `o_dbg_word_data` | Lê uma palavra do chip de memória de dados pelo índice, sem passar pelas caches. É como o testbench vê o `tohost` quando ele está no chip |
+| `o_ram_en`, `o_ram_wren`, `o_ram_addr`, `o_ram_wdata`, `o_ram_byteena` | O barramento da memória de dados interna do núcleo, que o testbench observa quando a memória de dados é do núcleo |
 
 O GHDL aloca os arrays das memórias na pilha, então a simulação de memórias de 1 MB pede o limite de pilha elevado (`ulimit -s unlimited` ou `--max-stack-alloc=0`).
 
@@ -143,17 +143,17 @@ O comando escreve, no repositório de teste, o `config.generated.yaml` com os ge
 
 | Item | Comportamento na plataforma modular |
 | :--- | :--- |
-| BOOT_MEMORY | Zera o cabeçalho da saída padrão, `tohost` e `fromhost` e salta para a ROM; executa o `fence.i` só quando o perfil tem Zifencei |
-| Saída padrão | Buffer linear de 1 KiB no topo da RAM |
+| BOOT_MEMORY | Zera o cabeçalho da saída padrão, `tohost` e `fromhost` e salta para a memória de instruções; executa o `fence.i` só quando o perfil tem Zifencei |
+| Saída padrão | Buffer linear de 1 KiB no topo da memória de dados |
 | Display | Sem periférico ligado; o temporizador, as chaves, os botões e as duas UART estão ligados |
-| Testbench | Vigia o barramento da RAM do núcleo e o barramento externo ao mesmo tempo, detecta a escrita de `tohost` e, nos testes com `golden.json`, confere a RAM reconstruída das escritas |
+| Testbench | Vigia o barramento da memória de dados do núcleo e o barramento externo ao mesmo tempo, detecta a escrita de `tohost` e, nos testes com `golden.json`, confere a memória de dados reconstruída das escritas |
 | Tempo limite | 2000000 ciclos do núcleo |
 
 ## 8. Verificação
 
-`tests/python/runner.py` roda um programa mínimo nas estruturas da seção 2. O programa guarda `0x5A` na base da RAM, lê de volta, soma 1 e guarda o resultado na palavra seguinte, e o teste confere as duas palavras na RAM do núcleo ou no chip externo. Todas as entradas usam as mesmas duas imagens, `boot_to_rom.hex` e `rom_program.hex`, geradas por `tests/python/gen_modular_images.py`.
+`tests/python/runner.py` roda um programa mínimo nas estruturas da seção 2. O programa guarda `0x5A` na base da memória de dados, lê de volta, soma 1 e guarda o resultado na palavra seguinte, e o teste confere as duas palavras na memória de dados do núcleo ou no chip externo. Todas as entradas usam as mesmas duas imagens, `boot_to_rom.hex` e `rom_program.hex`, geradas por `tests/python/gen_modular_images.py`.
 
-| Entrada de `tests.json` | ROM | RAM |
+| Entrada de `tests.json` | Memória de instruções | Memória de dados |
 | :--- | :--- | :--- |
 | `ModularIntegrated` (A) | do núcleo | do núcleo |
 | `ModularExternalData` (B) | do núcleo | via porta, cache de dados |

@@ -11,7 +11,7 @@ O pacote da placa está em `Platform/boards/mkr-vidor-4000/`. As fontes de hardw
 | Memória externa | SDRAM AS4C4M16SA-7BCN de 8 MB e FLASH QSPI W25Q16DV de 2 MB |
 | Relógio e reset | `iCLK` (48 MHz, pino E2) e `iRESETn` (pino E1) |
 
-A SDRAM tem 12 bits de endereço (`A0` a `A11`), 4 bancos (`BS0` e `BS1`) e 16 bits de dado, e a FLASH guarda o bitstream da placa, dos quais 1 MB é do usuário.
+A SDRAM tem 12 bits de endereço (`A0` a `A11`), 4 bancos (`BS0` e `BS1`) e 16 bits de dado, e a memória de instruções guarda o bitstream da placa, dos quais 1 MB é do usuário.
 
 ## 2. Pinos do `.qsf` oficial resolvidos pelo esquemático
 

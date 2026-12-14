@@ -15,12 +15,13 @@ SECOND = 0x5B
 POLL_CYCLES = 200
 TIMEOUT_CYCLES = 200_000
 RAM_BASE = 0x100000
-# A RAM externa tem 1 MB, então a base do mapa cai no índice 0 do chip.
+# A memória de dados externa tem 1 MB, então a base do mapa cai no
+# índice 0 do chip.
 EXTERNAL_DATA_INDEX = 0
 
 
 async def watch_internal_ram(dut: Any, writes: dict[int, int]) -> None:
-    """Record every write to the internal RAM of the core.
+    """Record every write to the internal data memory of the core.
 
     Parameters
     ----------
@@ -36,7 +37,7 @@ async def watch_internal_ram(dut: Any, writes: dict[int, int]) -> None:
 
 
 async def external_word(dut: Any, index: int) -> int:
-    """Read a word of the external RAM chip through the debug port.
+    """Read a word of the external data memory through the debug port.
 
     Parameters
     ----------
@@ -88,7 +89,7 @@ async def wait_for_external_result(dut: Any) -> tuple[int, int]:
 async def wait_for_internal_result(
     dut: Any, writes: dict[int, int]
 ) -> tuple[int, int]:
-    """Wait until both words are written to the internal RAM.
+    """Wait until both words are written to the internal data memory.
 
     Parameters
     ----------
@@ -114,5 +115,7 @@ async def wait_for_internal_result(
         second = writes.get(RAM_BASE + 4)
         if second is not None:
             return writes.get(RAM_BASE, 0), second
-    message = "the program did not write its result to the internal RAM"
+    message = (
+        "the program did not write its result to the internal data memory"
+    )
     raise AssertionError(message)

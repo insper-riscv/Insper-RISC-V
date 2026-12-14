@@ -51,7 +51,7 @@ batch artifacts contain simulator logs. Retention is 14 days.
   excluded, and a failing program exit was rejected.
 - Original and efficient simulation storage models passed 2,048
   deterministic stimuli, including byte writes, read/write collisions,
-  enables, aliases and independent ROM clocks.
+  enables, aliases and independent instruction memory clocks.
 - The independent XGBoost oracle reproduced 126 correct classifications
   out of 128, and rejected zero and off-by-one results. Every target run
   retained the upstream verifier and the additional exact-result guard.

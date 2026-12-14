@@ -1,5 +1,5 @@
-# The memory map of the SDRAM platform with the SDRAM split in two: the BOOT_MEMORY inside the core, the FLASH (the
-# instructions, from 0x1000) and the RAM (the data) both in the one 64 MB chip of the board, reached through the instruction
+# The memory map of the SDRAM platform with the SDRAM split in two: the BOOT_MEMORY inside the core, the instruction memory (the
+# instructions, from 0x1000) and the data memory (the data) both in the one 64 MB chip of the board, reached through the instruction
 # and the data caches: the source of truth `riscv-tools check-memory-map` checks every hand-written copy against.
 #
 #   uv run riscv-tools --root . check-memory-map --platform src/cyclone-v/de0-cv/platform.yaml
@@ -35,11 +35,11 @@ core:
     - AccessFaults
 profiles: ../../../Core/profiles/matrix.yaml
 
-# The memory model: the one SDRAM chip of the board is split in two windows of the same controller, the FLASH (the
-# instructions, in the first bytes of the chip: its address in the chip is the address of the SoC) and the RAM (the
-# data, right after the FLASH in the chip). The sizes are the ones of this file (here 32 MiB each, the chip has 64 MiB),
+# The memory model: the one SDRAM chip of the board is split in two windows of the same controller, the instruction memory (the
+# instructions, in the first bytes of the chip: its address in the chip is the address of the SoC) and the data memory (the
+# data, right after the instruction memory in the chip). The sizes are the ones of this file (here 32 MiB each, the chip has 64 MiB),
 # any other division that fits the chip is valid. Both are outside the core behind the instruction and the data
-# caches (`size_bits` 32768, 4 KiB each). The core only reads the FLASH; the host writes it through the JTAG debug port
+# caches (`size_bits` 32768, 4 KiB each). The core only reads the instruction memory; the host writes it through the JTAG debug port
 # of the SDRAM. The package takes FLASH_ON_BUS, RAM_ON_BUS and the caches from here.
 memory:
   boot:
@@ -59,12 +59,12 @@ memory:
       size: 32M
       offset: 32M
       on_bus: true
-      # Code also runs from the RAM, so the instruction fetch reaches it.
+      # Code also runs from the data memory, so the instruction fetch reaches it.
       fetch: true
       cache:
         size_bits: 32768
 
-# Words at the top of RAM: the contract between the boot memory, the program and
+# Words at the top of data memory: the contract between the boot memory, the program and
 # the host (platform/boot_memory.S clears them at every reset).
 reserved:
   stdout:   {base: 0x41FFFBE0, size: 1K+8}
@@ -75,9 +75,9 @@ boot:
   entry: 0x00001000
   wait_restart: 0x00000100
 
-# The two banks of the FLASH for the program update (the host writes them through the JTAG, the core never does): each starts
+# The two banks of the instruction memory for the program update (the host writes them through the JTAG, the core never does): each starts
 # with the 256-byte header page of the image (riscv-tools flash-image), so its program is linked from the bank base + 0x100.
-# Bank A [0x1000, 0x1000000) and bank B [0x1000000, 0x2000000) split the FLASH in two.
+# Bank A [0x1000, 0x1000000) and bank B [0x1000000, 0x2000000) split the instruction memory in two.
 flash:
   region: FLASH
   banks:
@@ -91,7 +91,7 @@ strict_periph: true
 # The peripheral windows of the external interconnect (base and size of the registers of each): the
 # JTAG UART and the seven-segment display of the board top, the CLINT (a 64 KiB window: msip, mtimecmp and mtime) and the
 # PLIC (a 4 MiB window), the controller of the external interrupt lines, whose output is the MEIP of the core. There is no
-# FLASH controller: the FLASH is the SDRAM and only the JTAG writes it.
+# FLASH controller: the instruction memory is the SDRAM and only the JTAG writes it.
 peripherals:
   UART:
     base: 0xC0000000
@@ -159,7 +159,7 @@ generate:
   # this file takes the place of the default config_pkg of the Common-Components in the source lists.
   config_pkg: {path: src/cyclone-v/de0-cv/config_pkg.vhd}
 
-# What the config.yaml of the platform reads from this map (`memory_map: platform.yaml`). The FLASH and the RAM are the
+# What the config.yaml of the platform reads from this map (`memory_map: platform.yaml`). The instruction memory and the data memory are the
 # SDRAM, so only the BOOT_MEMORY is a simulation array with an address width.
 config:
   rom: FLASH
@@ -175,7 +175,7 @@ checks:
 
   # --- VHDL of the core ----------------------------------------------------
 
-  # --- the SDRAM is the RAM: the core decodes it as its external data region -------------
+  # --- the SDRAM is the data memory: the core decodes it as its external data region -------------
 
   # --- the testbench and the test programs' header (only in RV32IM's tree) -----------------
   - {name: Tests header RV32_RAM_BASE, file: ../Tests/tools/riscv_build/include-sdram/rv32_platform.h, optional: true, pattern: '#define RV32_RAM_BASE\s+(0x[0-9A-Fa-f]+)', expect: RAM.base}

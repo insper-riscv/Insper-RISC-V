@@ -47,7 +47,7 @@ The table lists every event the software may want as an interrupt, its status re
 | FLASH controller | Command finished (erase or program) | `IRQ_STATUS.DONE` | `IRQ_ENABLE` bit 0 | Write 1 to the bit |
 | FLASH controller | Command refused | `IRQ_STATUS.REFUSED` | `IRQ_ENABLE` bit 1 | Write 1 to the bit |
 | CLINT | `mtime >= mtimecmp` and `msip` | `mip.MTIP` and `mip.MSIP` | `mie.MTIE`, `mie.MSIE` | Rewrite `mtimecmp`, clear `msip` |
-| Display, SDRAM, caches, bridges, ROM and RAM | None: they raise no event the software wants to receive | | | |
+| Display, SDRAM, caches, bridges, instruction memory and data memory | None: they raise no event the software wants to receive | | | |
 
 ## 4. PLIC map
 

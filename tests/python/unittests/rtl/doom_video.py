@@ -1,13 +1,14 @@
 """O vídeo da plataforma doom: o núcleo desenha um quadro de teste.
 
-O programa da FLASH (`gen_doom_images.py`, `sdram_video.hex`) lê a
-geometria e o formato do vídeo, escreve a paleta e o framebuffer pelo
-barramento de periféricos, liga a exibição e escreve `tohost`. O teste
-espera o `tohost`, confere o que o núcleo leu dos registradores e
-captura um quadro inteiro da saída VGA, que compara com o modelo de
-`doom_frame.py` pixel a pixel, junto com os dois sincronismos. O modo é
-pequeno (40x20) para o quadro durar pouco, mas tem a estrutura do
-640x480: área visível, pórticos e sincronismos negativos.
+O programa da memória de instruções (`gen_doom_images.py`,
+`sdram_video.hex`) lê a geometria e o formato do vídeo, escreve a paleta
+e o framebuffer pelo barramento de periféricos, liga a exibição e
+escreve `tohost`. O teste espera o `tohost`, confere o que o núcleo leu
+dos registradores e captura um quadro inteiro da saída VGA, que compara
+com o modelo de `doom_frame.py` pixel a pixel, junto com os dois
+sincronismos. O modo é pequeno (40x20) para o quadro durar pouco, mas
+tem a estrutura do 640x480: área visível, pórticos e sincronismos
+negativos.
 """
 
 from typing import Any

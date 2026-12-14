@@ -1,12 +1,13 @@
 """O teclado PS/2 da plataforma doom: o núcleo lê as setas.
 
-O programa da FLASH (`gen_doom_images.py`, `sdram_kbd.hex`) liga a linha
-do teclado no PLIC e a interrupção de recepção, avisa que está pronto,
-espera cada byte na fila, lê o claim do PLIC com o primeiro e guarda os
-scancodes na SDRAM. O testbench é o teclado: depois do aviso ele injeta,
-pelas linhas open-drain do conector, o make e o break das quatro setas
-em scancodes do conjunto 2 (`E0 75`, `E0 F0 75` e as demais), e confere
-o que o núcleo guardou e o claim.
+O programa da memória de instruções (`gen_doom_images.py`,
+`sdram_kbd.hex`) liga a linha do teclado no PLIC e a interrupção de
+recepção, avisa que está pronto, espera cada byte na fila, lê o claim do
+PLIC com o primeiro e guarda os scancodes na SDRAM. O testbench é o
+teclado: depois do aviso ele injeta, pelas linhas open-drain do
+conector, o make e o break das quatro setas em scancodes do conjunto 2
+(`E0 75`, `E0 F0 75` e as demais), e confere o que o núcleo guardou e o
+claim.
 """
 
 from typing import Any

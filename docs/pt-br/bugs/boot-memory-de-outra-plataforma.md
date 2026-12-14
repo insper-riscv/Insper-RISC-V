@@ -5,12 +5,12 @@
 A plataforma `sdram` guardava como imagem da memória de boot uma cópia da imagem da `internal-mem`.
 O fluxo de execução do `riscv-tools` não recompila a memória de boot a cada rodada: ele grava no
 bitstream o que está no arquivo do projeto. A placa passou a rodar uma memória de boot que limpa os
-endereços da RAM interna, que a plataforma nova não tem mais.
+endereços da memória de dados interna, que a plataforma nova não tem mais.
 
 | | |
 | :--- | :--- |
 | Sintoma | todos os programas terminavam como PASS em cerca de dois segundos, e os programas com golden falhavam na comparação |
-| Causa | a imagem da memória de boot do projeto era a da outra plataforma, com os endereços do mailbox e do `go flag` da RAM interna |
+| Causa | a imagem da memória de boot do projeto era a da outra plataforma, com os endereços do mailbox e do `go flag` da memória de dados interna |
 | Correção | a imagem do projeto é a da memória de boot da plataforma, gerada pelo comando `program` |
 | Defesa adicionada | a BOOT limpa o `tohost` antes de cada teste e o host lê o resultado por ele, então uma memória de boot errada não produz PASS falso |
 
@@ -22,7 +22,7 @@ A memória de boot de cada plataforma fazia duas coisas: limpava as palavras que
 compartilham (mailbox, `go flag`, `tohost`, `fromhost`, cabeçalho do `stdout`) e ficava parada
 até o host acionar o `go flag`. Os endereços dessas palavras estão dentro do código.
 
-| Plataforma | Fim da RAM | Mailbox |
+| Plataforma | Fim da memória de dados | Mailbox |
 | :--- | :--- | :--- |
 | `internal-mem` | `0x00030000` | `0x0002FFFC` |
 | `sdram` | `0x44000000` | `0x43FFFFFC` |

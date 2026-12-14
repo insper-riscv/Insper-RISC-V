@@ -13,7 +13,7 @@ The simulation top `modular_sim_top` instantiates it and adds the three-phase cl
 | Port | Role |
 | :--- | :--- |
 | `i_clk_core` | Core, data memories, interconnect, data caches and peripherals |
-| `i_clk_fetch` | Instruction memories (BOOT_MEMORY and direct FLASH), in phase with the core clock |
+| `i_clk_fetch` | Instruction memories (BOOT_MEMORY and direct instruction memory), in phase with the core clock |
 | `i_rst` | Reset, active at `'1'` |
 
 The SoC generates no clock. The top picks the phase of each one and the reset latency.
@@ -25,18 +25,18 @@ Each region the core reaches has a face of ports. The face of a region that is n
 | Region | SoC ports | Backend the top connects |
 | :--- | :--- | :--- |
 | BOOT_MEMORY | `o_if_addr`, `o_if_rden`, `i_boot_data` | FPGA memory block with an initial image |
-| Direct FLASH | `o_if_addr`, `o_if_rden`, `i_rom_data`, `o_rom_addr2`, `o_rom_rden2`, `i_rom_data2` | Dual-port memory block |
-| FLASH on the bus | `o_flash_*`, `i_flash_*` | FLASH chip, emulated or device |
-| Direct RAM | `o_ram_*`, `i_ram_rdata` | FPGA memory block |
-| RAM on the bus | `o_ramd_*` and `o_rami_*`, with `i_ramd_*` and `i_rami_*` | RAM chip, emulated or device |
+| Direct instruction memory | `o_if_addr`, `o_if_rden`, `i_rom_data`, `o_rom_addr2`, `o_rom_rden2`, `i_rom_data2` | Dual-port memory block |
+| Instruction memory on the bus | `o_flash_*`, `i_flash_*` | FLASH chip, emulated or device |
+| Direct data memory | `o_ram_*`, `i_ram_rdata` | FPGA memory block |
+| Data memory on the bus | `o_ramd_*` and `o_rami_*`, with `i_ramd_*` and `i_rami_*` | Data memory chip, emulated or device |
 
-A cache exists only on the bus side: the instruction cache requires `rom_external` and the data cache requires `ram_external`, the strict rule of the `check_isa` of the `config_pkg`. The valid combinations of FLASH, RAM and caches are the 9 that the `check_isa` of the `config_pkg` accepts, and the core reaches each memory over the bus exactly when the platform puts it there.
+A cache exists only on the bus side: the instruction cache requires `rom_external` and the data cache requires `ram_external`, the strict rule of the `check_isa` of the `config_pkg`. The valid combinations of instruction memory, data memory and caches are the 9 that the `check_isa` of the `config_pkg` accepts, and the core reaches each memory over the bus exactly when the platform puts it there.
 
-The core reaches the FLASH through the bus with `rom_external` and the RAM with `ram_external`.
+The core reaches the instruction memory through the bus with `rom_external` and the data memory with `ram_external`.
 
-Every address outside the BOOT_MEMORY, the FLASH and the RAM leaves through the external port and reaches the interconnect, which sends it to a peripheral of the window table or ends it in an error (see the [interconnect](../interconnect/ext_interconnect.md)). With no interconnect, every external access ends in an error.
+Every address outside the BOOT_MEMORY, the instruction memory and the data memory leaves through the external port and reaches the interconnect, which sends it to a peripheral of the window table or ends it in an error (see the [interconnect](../interconnect/ext_interconnect.md)). With no interconnect, every external access ends in an error.
 
-The FLASH chip face carries the byte address, the read, the line request, the advance and the 96-bit line, and returns the ready response, the word, the line and the busy signal that feeds the Zihpm. The RAM chip face has a data port and an instruction port, with the same signals as the memory contract. The data paths between the core and these faces are in [modular](../platform/modular.md).
+The FLASH chip face carries the byte address, the read, the line request, the advance and the 96-bit line, and returns the ready response, the word, the line and the busy signal that feeds the Zihpm. The data memory chip face has a data port and an instruction port, with the same signals as the memory contract. The data paths between the core and these faces are in [modular](../platform/modular.md).
 
 ## 4. I/O roles
 
@@ -83,9 +83,9 @@ The generics below turn on what boards with a high clock need, all off by defaul
 | `fast_icache_select` | The instruction cache picks the region from the registered address and does not check the address on every lookup; it needs the fetch clock to be staggered from the core clock |
 | `dcache_write_buffer`, `dcache_scratch_kib`, `dcache_scratch_base_kib` | Write queue and internal memory of the data cache (0 means none) |
 | `early_fetch_addr` | The instruction memories read the address of the next-cycle PC; with an instruction cache it requires `fast_icache_select` |
-| `mem_l1d_bypass` and `bypass_page` | The 4 KiB page given (the one at the top of the RAM) is never kept in the data cache, because the words the host shares with the program live there |
+| `mem_l1d_bypass` and `bypass_page` | The 4 KiB page given (the one at the top of the data memory) is never kept in the data cache, because the words the host shares with the program live there |
 | `soc_flash_ctrl` and `flash_ctrl_index` | The program update FLASH controller sits in the window of the given index, with the interrupt on line 6 and the chip commands on `o_flash_cmd_*` and `i_flash_cmd_*` |
-| `i_inval_valid`, `i_inval_first` and `i_inval_last` (ports) | The rewritten FLASH region, which drops the lines of both caches |
+| `i_inval_valid`, `i_inval_first` and `i_inval_last` (ports) | The rewritten instruction memory region, which drops the lines of both caches |
 | `i_display_*`, `o_display_tdo` and `o_display_fail` (ports) | The Virtual JTAG through which the host reads and writes the display register and the failure flag; the board top wires the node of index 2 |
 
 ### 5.3. Generic validation
@@ -95,10 +95,10 @@ Elaboration of the SoC stops with `severity failure` when a combination of gener
 | Rule | Generics |
 | :--- | :--- |
 | The BOOT_MEMORY is a power of two and a multiple of 1 KiB | `boot_memory_size_bytes` |
-| The map is ordered with no overlap: BOOT_MEMORY, FLASH and RAM | `rom_end_kib`, `ram_base_kib`, `ram_end_kib` |
+| The map is ordered with no overlap: BOOT_MEMORY, instruction memory and data memory | `rom_end_kib`, `ram_base_kib`, `ram_end_kib` |
 | The regions and the caches agree with the `config_pkg`, and a cache requires its memory on the bus | `rom_external`, `ram_external`, `mem_l1i` |
 | The window table is aligned, has contiguous masks and no overlap | `periph_bases`, `periph_masks`, `periph_count` |
-| The FLASH and the RAM on the bus fit the cache windows | `cache_window_bits`, `rom_end_kib`, `ram_base_kib`, `ram_end_kib` |
+| The instruction memory and the data memory on the bus fit the cache windows | `cache_window_bits`, `rom_end_kib`, `ram_base_kib`, `ram_end_kib` |
 | Each existing cache has a power-of-two size of at least 256 bits | `icache_size_bits`, `dcache_size_bits` |
 | The options of a cache only apply with it | `mem_l1d_bypass` requires `MEM_L1D` of the `config_pkg`, `fast_icache_select` requires `mem_l1i`, `early_fetch_addr` with an instruction cache requires `fast_icache_select` |
 | The polarity of the UART pins only applies to the pins role | `uart_tx_invert` and `uart_rx_invert` require `soc_uart_pins` |
@@ -132,7 +132,7 @@ The `soc` generates, with a `for generate` over `timer_indices`, one timer insta
 
 ## 7. Verification
 
-The `SocRoles` entry of `tests.json` instantiates only the `soc`, with no chip model. The test plays the BOOT_MEMORY and the three-phase clock, runs a program that reads four active-low switches and stores the word read in the RAM, and checks that the program sees it with the polarity inverted and that the chip faces stay idle with internal memories. The `SocTimers0`, `SocTimers1` and `SocTimers3` entries instantiate the `soc` through `soc_timers_top` with zero, one and three timers: the program writes a different top value to each of the three windows and reads it back (each timer answers only on its window), starts timers 0 and 2 with the interrupt enabled and reads the pending register of the PLIC (only the lines 5 and 8 of the timers that exist are raised). The `modular_sim_top` platforms prove the SoC with every memory and cache combination, and `make check-tops` elaborates it on the ten platforms.
+The `SocRoles` entry of `tests.json` instantiates only the `soc`, with no chip model. The test plays the BOOT_MEMORY and the three-phase clock, runs a program that reads four active-low switches and stores the word read in the data memory, and checks that the program sees it with the polarity inverted and that the chip faces stay idle with internal memories. The `SocTimers0`, `SocTimers1` and `SocTimers3` entries instantiate the `soc` through `soc_timers_top` with zero, one and three timers: the program writes a different top value to each of the three windows and reads it back (each timer answers only on its window), starts timers 0 and 2 with the interrupt enabled and reads the pending register of the PLIC (only the lines 5 and 8 of the timers that exist are raised). The `modular_sim_top` platforms prove the SoC with every memory and cache combination, and `make check-tops` elaborates it on the ten platforms.
 
 ---
 

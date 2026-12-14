@@ -12,7 +12,7 @@ The device has 22,320 LEs and 608 kbit of M9K. The full profile of the DE0-CV do
 | `FLASH` | `0x00001000` | 28 KiB | Emulated in M9K, behind the caches, with 24 cycles for the first word of a burst and 4 for the following ones |
 | `RAM` | `0x40000000` | 32 MiB | SDRAM of the board, behind the caches |
 
-The FLASH is 28 KiB because the block store takes the power of two that the address asks for (32 KiB with the `BOOT_MEMORY` in front), and the next one, 64 KiB, would take more than 85 % of the blocks. The banks of the program updater are A (`0x1000`, 12 KiB) and B (`0x4000`, 16 KiB). The instruction and data caches have 8 kbit each. The core clock is 50 MHz and the SDRAM controller clock is 100 MHz.
+The instruction memory is 28 KiB because the block store takes the power of two that the address asks for (32 KiB with the `BOOT_MEMORY` in front), and the next one, 64 KiB, would take more than 85 % of the blocks. The banks of the program updater are A (`0x1000`, 12 KiB) and B (`0x4000`, 16 KiB). The instruction and data caches have 8 kbit each. The core clock is 50 MHz and the SDRAM controller clock is 100 MHz.
 
 ## 2. What the board offers and what the platform leaves out
 
@@ -60,7 +60,7 @@ The bitstream comes out of `program` with the boot memory embedded, and `board_r
 | `de0-nano-regression` | 71 | 71 pass |
 | `de0-nano-sdram` | 7 | 7 pass |
 
-Left out are `code-sweep` (17 KiB, more than the 12 KiB bank A), `flash-const` (it asks for the access fault, an extra that the platform does not turn on), `monitor` and `hex-id` (they need a person), and the three UART-on-pins programs (the board has no UART). The address bus test of `sdram-memtest` stops before the end of the 32 MiB RAM, and the SDRAM test window is 8 MiB, from 8 MiB above the base.
+Left out are `code-sweep` (17 KiB, more than the 12 KiB bank A), `flash-const` (it asks for the access fault, an extra that the platform does not turn on), `monitor` and `hex-id` (they need a person), and the three UART-on-pins programs (the board has no UART). The address bus test of `sdram-memtest` stops before the end of the 32 MiB data memory, and the SDRAM test window is 8 MiB, from 8 MiB above the base.
 
 ## 7. Expansion pins
 

@@ -12,7 +12,7 @@ O dispositivo tem 22.320 LEs e 608 kbit de M9K. O perfil completo da DE0-CV não
 | `FLASH` | `0x00001000` | 28 KiB | M9K emulada, atrás das caches, com 24 ciclos na primeira palavra da rajada e 4 nas seguintes |
 | `RAM` | `0x40000000` | 32 MiB | SDRAM da placa, atrás das caches |
 
-A FLASH tem 28 KiB porque a loja de blocos ocupa a potência de dois que o endereço pede (32 KiB com a `BOOT_MEMORY` na frente), e a próxima, de 64 KiB, passaria de 85 % dos blocos. As duas bancas do atualizador de programa são a A (`0x1000`, 12 KiB) e a B (`0x4000`, 16 KiB). As caches de instruções e de dados têm 8 kbit cada. O relógio do núcleo é 50 MHz e o do controlador de SDRAM, 100 MHz.
+A memória de instruções tem 28 KiB porque a loja de blocos ocupa a potência de dois que o endereço pede (32 KiB com a `BOOT_MEMORY` na frente), e a próxima, de 64 KiB, passaria de 85 % dos blocos. As duas bancas do atualizador de programa são a A (`0x1000`, 12 KiB) e a B (`0x4000`, 16 KiB). As caches de instruções e de dados têm 8 kbit cada. O relógio do núcleo é 50 MHz e o do controlador de SDRAM, 100 MHz.
 
 ## 2. O que a placa oferece e o que a plataforma deixa de fora
 
@@ -60,7 +60,7 @@ O bitstream sai do `program` com a boot memory embutida, e o `board_run.py --sta
 | `de0-nano-regression` | 71 | 71 passam |
 | `de0-nano-sdram` | 7 | 7 passam |
 
-Ficam fora a `code-sweep` (17 KiB, mais que o banco A de 12 KiB), a `flash-const` (pede a falha de acesso, que é um extra que a plataforma não liga), a `monitor` e a `hex-id` (pedem uma pessoa), e as três de UART em pinos (a placa não tem UART). O teste de barramento de endereços da `sdram-memtest` para antes do fim da RAM de 32 MiB, e a janela de teste da SDRAM tem 8 MiB, a partir de 8 MiB acima da base.
+Ficam fora a `code-sweep` (17 KiB, mais que o banco A de 12 KiB), a `flash-const` (pede a falha de acesso, que é um extra que a plataforma não liga), a `monitor` e a `hex-id` (pedem uma pessoa), e as três de UART em pinos (a placa não tem UART). O teste de barramento de endereços da `sdram-memtest` para antes do fim da memória de dados de 32 MiB, e a janela de teste da SDRAM tem 8 MiB, a partir de 8 MiB acima da base.
 
 ## 7. Pinos de expansão
 

@@ -8,10 +8,11 @@ Uso, da raiz do repositório:
 O `riscv-tools` vem da imagem `ci-vhdl`, não das dependências do
 projeto, e o mapa é o de `src/simulation/modular/platform.yaml`.
 
-O programa guarda 0x5A na base da RAM, lê de volta, soma 1 e guarda o
-resultado na palavra seguinte. A BOOT_MEMORY salta para a ROM, que
-começa logo depois dela, e os quatro modelos usam as mesmas duas
-imagens, em tests/python/unittests/rtl/data/modular/.
+O programa guarda 0x5A na base da memória de dados, lê de volta, soma 1
+e guarda o resultado na palavra seguinte. A BOOT_MEMORY salta para a
+memória de instruções, que começa logo depois dela, e os quatro modelos
+usam as mesmas duas imagens, em
+tests/python/unittests/rtl/data/modular/.
 """
 
 from pathlib import Path
@@ -39,7 +40,7 @@ from tests.python.utils.rv32_asm import (
 DATA = Path(__file__).resolve().parent / "unittests/rtl/data/modular"
 ROOT = Path(__file__).resolve().parents[2]
 MAP = symbols(load_platform(ROOT / "src/simulation/modular/platform.yaml"))
-ROM_BASE = MAP["FLASH.base"]  # a ROM começa logo depois da BOOT_MEMORY
+ROM_BASE = MAP["FLASH.base"]  # logo depois da BOOT_MEMORY
 RAM_BASE = MAP["RAM.base"]
 ROM_BASE_WORDS = ROM_BASE // 4
 RAM_HI20 = RAM_BASE >> 12
@@ -86,10 +87,10 @@ def irq_body(base_hi20: int) -> list[int]:
 
     The mtimecmp of the CLINT is not cleared by the reset of this top
     (its clear is synchronous and the clocks stop in reset), so the
-    program first writes the largest value to it and reads mip at RAM+8
-    (MTIP low). Then it arms mtimecmp to IRQ_DELAY ticks after the
-    current mtime, polls mip until MTIP shows up and stores the masked
-    bit at RAM+0 and 0x5B at RAM+4.
+    program first writes the largest value to it and reads mip at data
+    memory+8 (MTIP low). Then it arms mtimecmp to IRQ_DELAY ticks after
+    the current mtime, polls mip until MTIP shows up and stores the
+    masked bit at data memory+0 and 0x5B at data memory+4.
 
     Parameters
     ----------
@@ -146,8 +147,9 @@ def write(name: str, words: list[int]) -> None:
 def main() -> None:
     """Write every image.
 
-    The four models run the same two images, because the ROM always
-    starts right after the BOOT_MEMORY and the RAM has the same address.
+    The four models run the same two images, because the instruction
+    memory always starts right after the BOOT_MEMORY and the data memory
+    has the same address.
     """
     write("boot_to_rom.hex", [jal(X0, ROM_BASE_WORDS * 4)])
     write("rom_program.hex", [0] * ROM_BASE_WORDS + body(RAM_HI20, 0))

@@ -2,16 +2,16 @@
 
 🌐 [Português](doom-instalacao.md) · [English](../../en/platform/doom-instalacao.md)
 
-Este guia leva a DE0-CV, com o cartão microSD preparado, a rodar o DOOM a partir de um computador Linux com Docker. Ele cobre o lado da plataforma `doom` com a FLASH como janela da SDRAM: compilar o `.sof`, programar o FPGA e gravar o jogo. A montagem do `doom.bin` e o preparo do cartão estão no guia `docs/pt-br/INSTALAR.md` do repositório [DOOM](https://github.com/insper-riscv/DOOM), e a seção 2 resume o que dele é preciso aqui.
+Este guia leva a DE0-CV, com o cartão microSD preparado, a rodar o DOOM a partir de um computador Linux com Docker. Ele cobre o lado da plataforma `doom` com a memória de instruções como janela da SDRAM: compilar o `.sof`, programar o FPGA e gravar o jogo. A montagem do `doom.bin` e o preparo do cartão estão no guia `docs/pt-br/INSTALAR.md` do repositório [DOOM](https://github.com/insper-riscv/DOOM), e a seção 2 resume o que dele é preciso aqui.
 
 ## 1. Como o jogo chega à placa
 
-A plataforma `doom` executa o código da SDRAM. A FLASH é a janela das instruções, de 4 MiB no topo do chip de SDRAM, com base `0x1000` no mapa do núcleo e deslocamento `0x3C01000` dentro do chip. A BOOT_MEMORY salta direto para `0x1000`, então não há carregador.
+A plataforma `doom` executa o código da SDRAM. A memória de instruções é a janela das instruções, de 4 MiB no topo do chip de SDRAM, com base `0x1000` no mapa do núcleo e deslocamento `0x3C01000` dentro do chip. A BOOT_MEMORY salta direto para `0x1000`, então não há carregador.
 
 | Etapa | O que acontece |
 | :--- | :--- |
 | 1 | O `.sof` configura o FPGA; o núcleo sobe, a SDRAM inicializa e o `0x1000` está vazio |
-| 2 | Um programa no computador grava o `doom.bin` na janela FLASH, pela porta de depuração da SDRAM (instância 3 do Virtual JTAG), e relê tudo para conferir |
+| 2 | Um programa no computador grava o `doom.bin` na janela da memória de instruções, pela porta de depuração da SDRAM (instância 3 do Virtual JTAG), e relê tudo para conferir |
 | 3 | O `.sof` é programado de novo; o núcleo reinicia, a BOOT salta para `0x1000` e o jogo sobe |
 
 A configuração do FPGA e a SDRAM se perdem a cada desligamento da placa, então as três etapas se repetem toda vez que a placa é ligada.

@@ -2,16 +2,16 @@
 
 🌐 [Português](../../pt-br/platform/doom-instalacao.md) · [English](doom-instalacao.md)
 
-This guide takes the DE0-CV, with the microSD card prepared, to running DOOM from a Linux computer with Docker. It covers the side of the `doom` platform whose FLASH is a window of the SDRAM: compiling the `.sof`, programming the FPGA and writing the game. Building `doom.bin` and preparing the card are in the `docs/en/INSTALL.md` guide of the [DOOM](https://github.com/insper-riscv/DOOM) repository, and section 2 sums up what is needed from it here.
+This guide takes the DE0-CV, with the microSD card prepared, to running DOOM from a Linux computer with Docker. It covers the side of the `doom` platform whose instruction memory is a window of the SDRAM: compiling the `.sof`, programming the FPGA and writing the game. Building `doom.bin` and preparing the card are in the `docs/en/INSTALL.md` guide of the [DOOM](https://github.com/insper-riscv/DOOM) repository, and section 2 sums up what is needed from it here.
 
 ## 1. How the game reaches the board
 
-The `doom` platform executes code from the SDRAM. The FLASH is the instruction window, 4 MiB at the top of the SDRAM chip, with base `0x1000` in the core map and offset `0x3C01000` inside the chip. The BOOT_MEMORY jumps straight to `0x1000`, so there is no loader.
+The `doom` platform executes code from the SDRAM. The instruction memory is the instruction window, 4 MiB at the top of the SDRAM chip, with base `0x1000` in the core map and offset `0x3C01000` inside the chip. The BOOT_MEMORY jumps straight to `0x1000`, so there is no loader.
 
 | Step | What happens |
 | :--- | :--- |
 | 1 | The `.sof` configures the FPGA; the core comes up, the SDRAM initializes and `0x1000` is empty |
-| 2 | A program on the computer writes `doom.bin` to the FLASH window, through the SDRAM debug port (Virtual JTAG instance 3), and reads everything back to check it |
+| 2 | A program on the computer writes `doom.bin` to the instruction memory window, through the SDRAM debug port (Virtual JTAG instance 3), and reads everything back to check it |
 | 3 | The `.sof` is programmed again; the core restarts, the BOOT jumps to `0x1000` and the game comes up |
 
 The FPGA configuration and the SDRAM are lost at every power-off, so the three steps repeat every time the board is turned on.

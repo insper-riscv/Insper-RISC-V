@@ -49,7 +49,7 @@ The cable of the DE0-CV shows up as `USB-Blaster [bus-port]`, with the device `5
 
 ## 3. Run programs on the board
 
-With the bitstream already programmed, the `riscv-tools` of the test project ([Tests](https://github.com/insper-riscv/Tests)) writes each program into the BOOT_MEMORY, the FLASH and the RAM over JTAG and checks the result, without recompiling the FPGA. The DE0-CV uses the `sdram-flash` configurations; the others have their own stages in `tools/board/board_run.py` (for example `de2-115`, `de0-nano-regression` and `de10-lite-sdram`).
+With the bitstream already programmed, the `riscv-tools` of the test project ([Tests](https://github.com/insper-riscv/Tests)) writes each program into the BOOT_MEMORY, the instruction memory and the data memory over JTAG and checks the result, without recompiling the FPGA. The DE0-CV uses the `sdram-flash` configurations; the others have their own stages in `tools/board/board_run.py` (for example `de2-115`, `de0-nano-regression` and `de10-lite-sdram`).
 
 ```bash
 cd Tests

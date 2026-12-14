@@ -8,12 +8,12 @@
 #include "rv32_sdram.h"
 #include "rv32_test.h"
 
-// Ciclos por instrução dos dados na de0-cv (Frente F, tarefa F.2): loads e stores da SDRAM e constantes da FLASH, que cabem ou não na cache de dados de 4 KiB.
+// Ciclos por instrução dos dados na de0-cv (Frente F, tarefa F.2): loads e stores da SDRAM e constantes da memória de instruções, que cabem ou não na cache de dados de 4 KiB.
 // O formato da linha e os eventos contados estão em rv32_cpi.h.
 
 // Escoadouro dos kernels: o resultado de cada um é gravado aqui para o compilador não o descartar.
 static volatile uint32_t sink;
-// Tabela na FLASH: 8 KiB, o dobro da cache de dados, então toda leitura sequencial falha a cada linha.
+// Tabela na memória de instruções: 8 KiB, o dobro da cache de dados, então toda leitura sequencial falha a cada linha.
 static const uint32_t flash_table[2048] = {
     1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u, 9u, 10u, 11u, 12u, 13u, 14u, 15u, 16u,
 };
@@ -40,7 +40,7 @@ static void k_sdram_store(void) {
     for (uint32_t i = 0; i < 256; i++) m[i] = i;
 }
 
-// loads de constantes da FLASH que cabem na cache de dados (1 KiB).
+// loads de constantes da memória de instruções que cabem na cache de dados (1 KiB).
 static void k_flash_small(void) {
     uint32_t acc = 0;
     const volatile uint32_t *t = flash_table;
@@ -48,7 +48,7 @@ static void k_flash_small(void) {
     sink = acc;
 }
 
-// loads de constantes da FLASH varrendo 8 KiB (o dobro da cache de dados).
+// loads de constantes da memória de instruções varrendo 8 KiB (o dobro da cache de dados).
 static void k_flash_stream(void) {
     uint32_t acc = 0;
     const volatile uint32_t *t = flash_table;

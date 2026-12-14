@@ -45,7 +45,7 @@ The console of the SoC is the JTAG UART (`console.default: jtag`) through the Vi
 
 ### 6.1. The decision
 
-Neither board has memory wired to the fabric. The package declares only emulated memory in M10K: about 696 KB on the DE10-Nano and 307 KB on the DE0-Nano-SoC, minus caches and register file. The ACT4 profile with 1 MB of RAM does not fit those blocks.
+Neither board has memory wired to the fabric. The package declares only emulated memory in M10K: about 696 KB on the DE10-Nano and 307 KB on the DE0-Nano-SoC, minus caches and register file. The ACT4 profile with 1 MB of data memory does not fit those blocks.
 
 ### 6.2. Paths to the DDR3 of the HPS
 
@@ -76,7 +76,7 @@ A backend is justified only if the DE10-Nano must run the 1 MB profile. The reco
 
 | Level | Criterion | What holds for both boards |
 | :--- | :--- | :--- |
-| N0 | `board generate` and `quartus_map` without error | The `rv32i` profile with emulated RAM synthesizes on both (3279 registers and 295,424 memory bits) |
+| N0 | `board generate` and `quartus_map` without error | The `rv32i` profile with emulated data memory synthesizes on both (3279 registers and 295,424 memory bits) |
 | N1 | Fit and timing analysis | `quartus_fit` and `quartus_sta` over the same project |
 | N2 | Live board | Needs the USB-Blaster II cable to enumerate |
 

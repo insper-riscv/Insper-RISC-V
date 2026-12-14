@@ -9,7 +9,7 @@ This report records what the two DE2-115 platforms did on the board, with Quartu
 | `de2-115-n2` | 18.961 of 114.480 | 3.254.528 of 3.981.312 | positive in every domain, minimum 0.084 ns |
 | `de2-115` | 20.111 of 114.480 | 108.800 of 3.981.312 | positive in every domain, minimum 0.780 ns (`DRAM_CLK`) |
 
-The RAM of the map has 128 MiB (`cache_window_bits` 27), and the setup slack was measured with three Quartus seeds.
+The data memory of the map has 128 MiB (`cache_window_bits` 27), and the setup slack was measured with three Quartus seeds.
 
 | Seed | `clk[3]` | `DRAM_CLK` (pin) |
 | :--- | ---: | ---: |
@@ -25,7 +25,7 @@ The core runs at 50 MHz with a phase of 8250 ps against the fetch clock. With th
 | :--- | :--- |
 | `hello`, `display`, `code-sweep`, `conformance-fencei` | pass |
 | `clint-mtip` | fails with code 2: the write to `msip` does not light the MSIP bit of `mip` |
-| programs of the 16 MB SDRAM window | out of the level, the emulated RAM has 128 KiB |
+| programs of the 16 MB SDRAM window | out of the level, the emulated data memory has 128 KiB |
 
 ## 3. 32-bit SDRAM and `DRAM_CLK` phase
 
@@ -43,7 +43,7 @@ The value in `board.yaml` is 6000 ps, in the middle of the window that passes. T
 
 ## 4. NOR FLASH and level N4 (`de2-115`)
 
-Each program is written to bank A of the NOR by a program the host leaves in the SDRAM, and the BOOT_MEMORY starts it through the RAM entry (magic `RAMB` and entry in the last 8 bytes of the RAM). The chip has eight 8 KiB boot sectors in the first 64 KiB, and the controller erases with that granularity.
+Each program is written to bank A of the NOR by a program the host leaves in the SDRAM, and the BOOT_MEMORY starts it through the data memory entry (magic `RAMB` and entry in the last 8 bytes of the data memory). The chip has eight 8 KiB boot sectors in the first 64 KiB, and the controller erases with that granularity.
 
 | Program | Result |
 | :--- | :--- |
@@ -51,7 +51,7 @@ Each program is written to bank A of the NOR by a program the host leaves in the
 | `misaligned-cache-lines`, `misaligned-crossing`, `sdram-bytes`, `sdram-copy`, `sdram-exec-copy` | pass |
 | `sdram-loop`, `sdram-memtest`, `sdram-muldiv`, `sdram-refresh`, `selfmod-repeat` | pass |
 | `clint-mtip` | fails with code 2, as in N2 |
-| `flash-const` | fails with code 6: reading the FLASH word after a store to it does not return the earlier value |
+| `flash-const` | fails with code 6: reading the instruction memory word after a store to it does not return the earlier value |
 
 That is 16 of the 18 programs built for the board. `monitor` and `hex-id` need a person and are not included.
 
@@ -59,7 +59,7 @@ That is 16 of the 18 programs built for the board. `monitor` and `hex-id` need a
 
 | Item | Limitation |
 | :--- | :--- |
-| FLASH of the map | 1024 KiB of the chip, the window of the region router |
+| Instruction memory of the map | 1024 KiB of the chip, the window of the region router |
 | Cache invalidation | the invalidation pulse of the controller covers an 8 KiB sector, even when the chip erases a 64 KiB sector |
 | Program update | banks A and B by the firmware (`c-sdram-update`) did not run on this board, because the `uart_input.txt` of the tests is the DE0-CV bank B image |
 | ACT4 | the ELFs of the full profile did not run on this board |

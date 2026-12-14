@@ -60,8 +60,8 @@ O topo só liga. Nenhuma lógica nasce nele além do reset.
 
 | Backend | Instância gerada | Generics preenchidos |
 | :--- | :--- | :--- |
-| `emulado` da FLASH | Chip de FLASH, armazenamento de duas portas, carregador e casca de Virtual JTAG | Tamanho, latência de `memory.instructions[].latency`, família |
-| `emulado` da RAM | Porta de RAM sobre o bloco de memória | Tamanho, latência |
+| `emulado` da memória de instruções | Chip de FLASH, armazenamento de duas portas, carregador e casca de Virtual JTAG | Tamanho, latência de `memory.instructions[].latency`, família |
+| `emulado` da memória de dados | Porta de memória de dados sobre o bloco de memória | Tamanho, latência |
 | `dispositivo/sdram` | Pontes de dados e de instruções, árbitro, mestre de depuração, casca de Virtual JTAG e controlador | Largura (16 ou 32 bits), bits de linha, coluna e banco, tempos do chip, período de `mem` |
 | `dispositivo/nor` | Controlador de FLASH NOR de 8 bits com leitura em página e comandos | Ciclos de acesso aleatório e de página, tamanho do setor |
 | `dispositivo/sram` | Controlador `sram_ctrl`, árbitro e acesso do hospedeiro | Largura e tempos do chip |

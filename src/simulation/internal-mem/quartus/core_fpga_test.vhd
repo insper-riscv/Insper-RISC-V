@@ -1,10 +1,10 @@
 -- =============================================================================
 -- Topo de hardware da plataforma internal-mem para a DE0-CV
 --
--- Monta o núcleo com a BOOT_MEMORY, a FLASH e a RAM dentro da FPGA, o GPIO do motor
--- mapeado em 0x90000000, a UART em 0xC0000000, o carregador da FLASH por JTAG e o PLL de
+-- Monta o núcleo com a BOOT_MEMORY, a memória de instruções e a de dados dentro da FPGA, o GPIO do motor
+-- mapeado em 0x90000000, a UART em 0xC0000000, o carregador da memória de instruções por JTAG e o PLL de
 -- três fases. Os LEDs mostram o estado do PLL, do reset e do carregador. O reset do núcleo
--- é a soma do PLL sem lock, do botão físico (ativo em nível baixo) e do carregador da FLASH.
+-- é a soma do PLL sem lock, do botão físico (ativo em nível baixo) e do carregador da memória de instruções.
 -- =============================================================================
 
 library ieee;
@@ -34,93 +34,93 @@ entity core_fpga_test is
         o_uart_tx      : out   std_logic                    := '1';
         -- Quatro sinais do GPIO que comandam IN1 a IN4 do driver do motor.
         io_motor       : inout std_logic_vector(3 downto 0);
-        -- LEDs vermelhos da placa: bit 0 pisca, bits 1 a 4 mostram o estado do PLL, do reset e do carregador da FLASH.
+        -- LEDs vermelhos da placa: bit 0 pisca, bits 1 a 4 mostram o estado do PLL, do reset e do carregador da memória de instruções.
         o_ledr         : out   std_logic_vector(9 downto 0) := (others => '0')
     );
 end entity core_fpga_test;
 
 architecture behaviour of core_fpga_test is
 
-    -- IF stage: barramento unico compartilhado por BOOT_MEMORY e FLASH
+    -- IF stage: barramento unico compartilhado por BOOT_MEMORY e memória de instruções
     -- (ver rv32im_pipeline_core.vhd is_boot_memory_if/is_boot_memory_d)
     signal if_addr          : addr_st;
     -- Habilitação de leitura da busca de instrução ('1' = lê).
     signal if_rden          : std_logic;
     -- Palavra de instrução lida da BOOT_MEMORY.
     signal boot_memory_data : word_st;
-    -- Palavra de instrução lida da FLASH.
+    -- Palavra de instrução lida da memória de instruções.
     signal flash_data       : word_st;
 
-    -- Estagio MEM: leitura da FLASH como dado, para o copy-loop de .data
+    -- Estagio MEM: leitura da memória de instruções como dado, para o copy-loop de .data
     -- em boot_memory.S (ver rv32im_pipeline_core.vhd flash_addr2). E' a porta B
-    -- da unica copia da FLASH, que o carregador JTAG assume com o core parado.
+    -- da unica copia da memória de instruções, que o carregador JTAG assume com o core parado.
     signal flash_addr2 : addr_st;
-    -- Habilitação de leitura da segunda porta da FLASH ('1' = lê).
+    -- Habilitação de leitura da segunda porta da memória de instruções ('1' = lê).
     signal flash_rden2 : std_logic;
-    -- Palavra de dado lida da segunda porta da FLASH (estágio MEM).
+    -- Palavra de dado lida da segunda porta da memória de instruções (estágio MEM).
     signal flash_data2 : word_st;
 
-    -- Carregador da FLASH: sinais entre a porta JTAG e o carregador.
+    -- Carregador da memória de instruções: sinais entre a porta JTAG e o carregador.
     signal flash_cmd_tog    : std_logic;
-    -- Código da operação pedida ao carregador da FLASH.
+    -- Código da operação pedida ao carregador da memória de instruções.
     signal flash_op         : std_logic_vector(3 downto 0);
-    -- Endereço do comando enviado ao carregador da FLASH pelo JTAG.
+    -- Endereço do comando enviado ao carregador da memória de instruções pelo JTAG.
     signal flash_cmd_addr   : std_logic_vector(23 downto 0);
-    -- Dado do comando enviado ao carregador da FLASH pelo JTAG.
+    -- Dado do comando enviado ao carregador da memória de instruções pelo JTAG.
     signal flash_cmd_data   : word_st;
     -- Toggle de conclusão do comando, do carregador para o JTAG.
     signal flash_done_tog   : std_logic;
-    -- Endereço da resposta do carregador da FLASH.
+    -- Endereço da resposta do carregador da memória de instruções.
     signal flash_rsp_addr   : std_logic_vector(23 downto 0);
-    -- Dado da resposta do carregador da FLASH.
+    -- Dado da resposta do carregador da memória de instruções.
     signal flash_rsp_data   : word_st;
-    -- Status da resposta do carregador da FLASH.
+    -- Status da resposta do carregador da memória de instruções.
     signal flash_rsp_status : std_logic_vector(7 downto 0);
     -- Core parado pelo carregador: entra no reset do core.
     signal flash_halt       : std_logic;
-    -- Porta B da FLASH, ja' comutada entre o estagio MEM e o carregador.
+    -- Porta B da memória de instruções, ja' comutada entre o estagio MEM e o carregador.
     signal flash_address_b  : std_logic_vector(log2_exact(FLASH_STORAGE_BYTES) - 3 downto 0);
-    -- Habilitação de leitura da porta B da FLASH ('1' = lê).
+    -- Habilitação de leitura da porta B da memória de instruções ('1' = lê).
     signal flash_rden_b     : std_logic;
-    -- Habilitação de escrita da porta B da FLASH ('1' = escreve).
+    -- Habilitação de escrita da porta B da memória de instruções ('1' = escreve).
     signal flash_wren_b     : std_logic;
-    -- Dado de escrita da porta B da FLASH, vindo do carregador.
+    -- Dado de escrita da porta B da memória de instruções, vindo do carregador.
     signal flash_data_b     : word_st;
 
-    -- O In-System Memory Content Editor (JTAG) da RAM a endereça como um vetor
+    -- O In-System Memory Content Editor (JTAG) da memória de dados a endereça como um vetor
     -- iniciado em zero e relativo a memory.ram_base (ver a docstring de
     -- riscv_tools.htif.word_offset: "relative=True ... o que as primitivas JTAG
     -- do mem_edit esperam"), e não pelo endereço absoluto cru da CPU. Nas rodadas
     -- anteriores do mapa de memória isso funcionava por acaso (ram_base era uma
-    -- potência de dois igual à largura de endereço da própria RAM, então truncar o
+    -- potência de dois igual à largura de endereço da própria memória de dados, então truncar o
     -- endereço cru àquela largura equivalia a subtrair ram_base) e quebrou em
     -- silêncio quando deixou de valer (ram_base = 0x11000, desalinhado da largura
-    -- de 16 bits da RAM). Confirmado no hardware: um LED de depuração ligado
+    -- de 16 bits da memória de dados). Confirmado no hardware: um LED de depuração ligado
     -- direto à escrita de tohost (ram_addr = tohost_addr) acendeu certo, o que
     -- prova que o núcleo escreve o endereço de byte correto, mas as leituras JTAG
-    -- (relativas à RAM, pela convenção do mem_edit) voltavam sempre 0, porque a
-    -- porta de endereço da RAM indexava pelo endereço cru sem tradução. A
+    -- (relativas à memória de dados, pela convenção do mem_edit) voltavam sempre 0, porque a
+    -- porta de endereço da memória de dados indexava pelo endereço cru sem tradução. A
     -- simulação no GHDL nunca viu isso: o testbench (test_c_program.py) espia o
-    -- barramento ram_addr cru em vez de reler o vetor interno da RAM por índice
+    -- barramento ram_addr cru em vez de reler o vetor interno da memória de dados por índice
     -- relativo, então essa classe de erro é invisível a ele.
-    -- Base da RAM em palavras, subtraída do endereço cru para obter o endereço relativo que o JTAG usa.
+    -- Base da memória de dados em palavras, subtraída do endereço cru para obter o endereço relativo que o JTAG usa.
     constant RAM_BASE_WORD : unsigned(19 downto 0) := to_unsigned(RAM_BASE_KIB * 256, 20);
-    -- Endereço de palavra da RAM relativo à base da RAM, como o JTAG o enxerga.
+    -- Endereço de palavra da memória de dados relativo à base da memória de dados, como o JTAG o enxerga.
     signal   ram_word_addr : unsigned(log2_exact(RAM_STORAGE_BYTES) - 3 downto 0);
 
-    -- Endereço de byte do acesso à RAM do núcleo.
+    -- Endereço de byte do acesso à memória de dados do núcleo.
     signal ram_addr    : addr_st;
-    -- Dado de escrita na RAM do núcleo.
+    -- Dado de escrita na memória de dados do núcleo.
     signal ram_wdata   : word_st;
-    -- Dado lido da RAM entregue ao núcleo.
+    -- Dado lido da memória de dados entregue ao núcleo.
     signal ram_rdata   : word_st;
-    -- Habilitação geral da RAM do núcleo (estágio MEM).
+    -- Habilitação geral da memória de dados do núcleo (estágio MEM).
     signal ram_en      : std_logic;
-    -- Habilitação de escrita da RAM do núcleo ('1' = escreve).
+    -- Habilitação de escrita da memória de dados do núcleo ('1' = escreve).
     signal ram_wren    : std_logic;
-    -- Habilitação de leitura da RAM do núcleo ('1' = lê).
+    -- Habilitação de leitura da memória de dados do núcleo ('1' = lê).
     signal ram_rden    : std_logic;
-    -- Habilitação de bytes da escrita na RAM do núcleo.
+    -- Habilitação de bytes da escrita na memória de dados do núcleo.
     signal ram_byteena : std_logic_vector(3 downto 0);
 
     -- Clock do estágio de busca (IF), primeira fase do gerador de clock.
@@ -133,7 +133,7 @@ architecture behaviour of core_fpga_test is
     -- Mantém core em reset até o PLL estar travado, ou enquanto o
     -- botão físico de reset (i_fpga_reset_n, ativo em nível baixo) for
     -- pressionado o que permite reiniciar o core sem reconfigurar a FPGA
-    -- (ex: depois de carregar um novo conteúdo de ROM via JTAG).
+    -- (ex: depois de carregar um novo conteúdo de memória de instruções via JTAG).
     signal core_reset : std_logic;
 
     -- Pulso de um ciclo de o_trap_take do core (exceção tomada, com ou sem Zicsr).
@@ -205,7 +205,7 @@ begin
             locked   => pll_locked
         );
 
-    -- O carregador da FLASH segura o core em reset enquanto grava a imagem do
+    -- O carregador da memória de instruções segura o core em reset enquanto grava a imagem do
     -- proximo teste; liberado, o core reinicia pela BOOT_MEMORY.
     core_reset <= (not pll_locked) or (not i_fpga_reset_n) or flash_halt;
 
@@ -233,7 +233,7 @@ begin
     o_ledr(1) <= pll_locked;     -- '1' travado (deveria ficar sempre aceso)
     o_ledr(2) <= i_fpga_reset_n; -- '1' botao de reset fisico solto
     o_ledr(3) <= not core_reset; -- '1' core fora de reset, rodando
-    o_ledr(4) <= flash_halt;     -- '1' core parado pelo carregador da FLASH
+    o_ledr(4) <= flash_halt;     -- '1' core parado pelo carregador da memória de instruções
     o_ledr(5) <= trap_seen;      -- '1' core tomou uma exceção desde o último reset
 
     -- o_trap_take dura um ciclo de clock do core, invisível a olho nu: a bandeira o segura até o reset. O reset é
@@ -352,7 +352,7 @@ begin
 
     end process proc_uart_read_pipeline;
 
-    -- Cada periférico responde no ciclo seguinte da porta externa; a RAM interna
+    -- Cada periférico responde no ciclo seguinte da porta externa; a memória de dados interna
     -- permanece dedicada à sua própria porta do core.
     sdram_rdata <= uart_rdata_d when uart_read_d = '1' else
                    motor_rdata_d when motor_read_d = '1' else
@@ -361,7 +361,7 @@ begin
     -- BOOT_MEMORY: fixa, gravada uma unica vez (nunca reescrita via JTAG
     -- por teste -- ver config.yaml quartus.boot_memory_mif_target). So'
     -- precisa de porta unica agora -- nada mais le dado direto dela
-    -- (ver rv32im_pipeline_core.vhd, estagio MEM so' fala com RAM).
+    -- (ver rv32im_pipeline_core.vhd, estagio MEM so' fala com memória de dados).
     inst_boot_memory : entity work.boot_memory
         generic map (
             size_bytes => BOOT_MEMORY_SIZE_BYTES
@@ -375,10 +375,10 @@ begin
             o_q       => boot_memory_data
         );
 
-    -- FLASH: "firmware" desse teste, uma so' copia de duas portas, reescrita
+    -- Memória de instruções: "firmware" desse teste, uma so' copia de duas portas, reescrita
     -- por teste pelo carregador JTAG (ver config.yaml quartus.rom_write_method)
     -- com o core parado. Porta A: busca de instrucao. Porta B: dado do
-    -- estagio MEM (mesmo clock que a RAM) ou escrita do carregador.
+    -- estagio MEM (mesmo clock que a memória de dados) ou escrita do carregador.
     -- BOOT_MEMORY continua so' de porta unica.
     inst_flash : entity work.flash
         generic map (
@@ -436,7 +436,7 @@ begin
             i_rsp_status => flash_rsp_status
         );
 
-    -- RAM-relative word address (see RAM_BASE_WORD's own comment above)
+    -- Word address relative to the data memory (see RAM_BASE_WORD's own comment above)
     ram_word_addr <= resize(unsigned(ram_addr(21 downto 2)) - RAM_BASE_WORD, ram_word_addr'length);
 
     inst_ram : entity work.ram

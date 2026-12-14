@@ -2,7 +2,7 @@
 
 ## 1. O que ela é
 
-A menor plataforma de simulação do repositório (`src/simulation/template/`): o núcleo no perfil `rv32i`, a BOOT_MEMORY, a ROM e a RAM de simulação dentro do chip e, opcionalmente, uma UART sobre JTAG. É o ponto de partida do guia de nova arquitetura, que a copia para `src/<família>/<plataforma>/`, e o CI a mantém compilando e executando um programa mínimo.
+A menor plataforma de simulação do repositório (`src/simulation/template/`): o núcleo no perfil `rv32i`, a BOOT_MEMORY, a memória de instruções e a de dados de simulação dentro do chip e, opcionalmente, uma UART sobre JTAG. É o ponto de partida do guia de nova arquitetura, que a copia para `src/<família>/<plataforma>/`, e o CI a mantém compilando e executando um programa mínimo.
 
 ## 2. Mapa de memória
 
@@ -11,11 +11,11 @@ O mapa está em `src/simulation/template/platform.yaml`, a fonte de todo valor, 
 | Região | Início | Tamanho | Tipo |
 | :--- | :--- | :--- | :--- |
 | BOOT_MEMORY | `0x00000000` | 4 KiB | ROM executável |
-| ROM | `0x00001000` | 28 KiB | ROM executável |
-| RAM | `0x00008000` | 32 KiB | RAM |
+| Memória de instruções | `0x00001000` | 28 KiB | ROM executável |
+| Memória de dados | `0x00008000` | 32 KiB | RAM |
 | UART sobre JTAG (opcional) | `0xC0000000` | janela de 1 KiB | periférico |
 
-Os 1032 bytes do `stdout`, o `tohost` e o `fromhost` ocupam o topo da RAM, de `0x0000FBE0` a `0x00010000`.
+Os 1032 bytes do `stdout`, o `tohost` e o `fromhost` ocupam o topo da memória de dados, de `0x0000FBE0` a `0x00010000`.
 
 ## 3. Arquivos
 
@@ -27,7 +27,7 @@ Os 1032 bytes do `stdout`, o `tohost` e o `fromhost` ocupam o topo da RAM, de `0
 | `rtl/template_sim_top.vhd` | Topo de simulação, que só liga o gerador de clock, o núcleo, as memórias e a UART |
 | `runtime/boot_memory.S` | Invólucro da BOOT_MEMORY: inclui os cabeçalhos gerados e o `Platform/src/boot/boot_core.S` comum, que traz o `rv32_wait_restart` |
 | `runtime/_exit.c` | Fim do programa, que informa o resultado em `tohost` |
-| `runtime/stdio.c` | Saída padrão num buffer da RAM |
+| `runtime/stdio.c` | Saída padrão num buffer da memória de dados |
 | `runtime/spike_exit.S` | Substituto de `rv32_wait_restart` para o ELF do Spike |
 | `runtime/rv32im-fpga.specs`, `runtime/boot_memory.ld`, `runtime/memory_map.h`, `runtime/boot_config.h`, `rtl/config_pkg.vhd` | Gerados do `platform.yaml` |
 
@@ -40,11 +40,11 @@ Os 1032 bytes do `stdout`, o `tohost` e o `fromhost` ocupam o topo da RAM, de `0
 | `i_clk`, `i_rst` | Clock base e reset ativo em `'1'` |
 | `i_uart_tck`, `i_uart_tdi`, `o_uart_tdo`, `i_uart_ir`, `i_uart_cdr`, `i_uart_sdr`, `i_uart_udr`, `i_uart_uir` | Lado do hospedeiro da UART sobre JTAG, ignorado quando `soc_uart` é falso |
 
-O testbench observa o barramento da RAM do núcleo (`ram_en`, `ram_wren`, `ram_addr`, `ram_wdata`, `ram_byteena`) e o `tohost`, como nas outras plataformas.
+O testbench observa o barramento da memória de dados do núcleo (`ram_en`, `ram_wren`, `ram_addr`, `ram_wdata`, `ram_byteena`) e o `tohost`, como nas outras plataformas.
 
 ## 5. Verificação
 
-`tests/python/runner.py TemplateSimTop` executa o programa mínimo: guarda `0x5A` na base da RAM, lê de volta, soma 1 e guarda o resultado na palavra seguinte. As imagens `boot_to_rom.hex` e `rom_program.hex` são geradas por `tests/python/gen_template_images.py`. O `make check-tops` elabora o topo com os submódulos fixados, e `make memory-map` confere os arquivos gerados contra o `platform.yaml`.
+`tests/python/runner.py TemplateSimTop` executa o programa mínimo: guarda `0x5A` na base da memória de dados, lê de volta, soma 1 e guarda o resultado na palavra seguinte. As imagens `boot_to_rom.hex` e `rom_program.hex` são geradas por `tests/python/gen_template_images.py`. O `make check-tops` elabora o topo com os submódulos fixados, e `make memory-map` confere os arquivos gerados contra o `platform.yaml`.
 
 ---
 

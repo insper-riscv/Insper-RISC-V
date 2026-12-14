@@ -39,12 +39,12 @@ O campo `on_bus` de um segmento de `memory` diz se ele fica atrás da porta exte
 
 | Backend | Região | Contrato | Recurso de placa (`needs`) |
 | :--- | :--- | :--- | :--- |
-| `emulado/bloco` | BOOT, FLASH, RAM | K3 sob K2 | `block_ram` |
-| `dispositivo/sdram` | FLASH, RAM | K2 sobre pinos | `sdram` |
-| `dispositivo/sram` | FLASH, RAM | K2 sobre pinos | `sram` |
-| `dispositivo/nor` | FLASH | K2 e K4 | `nor` |
-| `dispositivo/flash-interna` | FLASH | K2 e K4 | `onchip_flash` |
-| `dispositivo/serial` | FLASH | K2 e K4 | `serial_flash` |
+| `emulado/bloco` | BOOT, memória de instruções, memória de dados | K3 sob K2 | `block_ram` |
+| `dispositivo/sdram` | Memória de instruções, memória de dados | K2 sobre pinos | `sdram` |
+| `dispositivo/sram` | Memória de instruções, memória de dados | K2 sobre pinos | `sram` |
+| `dispositivo/nor` | Memória de instruções | K2 e K4 | `nor` |
+| `dispositivo/flash-interna` | Memória de instruções | K2 e K4 | `onchip_flash` |
+| `dispositivo/serial` | Memória de instruções | K2 e K4 | `serial_flash` |
 
 A latência de um backend de dispositivo, em ciclos de um relógio de período $T$, é
 
@@ -83,9 +83,9 @@ A porta de depuração do contrato K5 existe em todo backend de memória.
 
 | Realização | Porta de depuração |
 | :--- | :--- |
-| RAM emulada | Carregador de memória pela JTAG |
+| Memória de dados emulada | Carregador de memória pela JTAG |
 | SDRAM | Mestre de depuração, o segundo mestre do controlador |
-| FLASH emulada | Porta B do armazenamento, dona do carregador com o núcleo parado |
+| Memória de instruções emulada | Porta B do armazenamento, dona do carregador com o núcleo parado |
 | FLASH NOR | O controlador de FLASH usando os comandos K4 |
 
 ## 4. Invólucros de fornecedor
@@ -106,15 +106,15 @@ Legenda: `sim` é um recurso que a placa oferece ao backend, `lim` é oferecido 
 | Região e backend | DE0-CV | DE2-115 | DE0-Nano | DE10-Lite | DE10-Nano | MKR Vidor |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | BOOT, `emulado/bloco` | sim | sim | sim | sim | sim | sim |
-| FLASH, `emulado/bloco` | sim | sim | lim | lim | sim | lim |
-| FLASH, `dispositivo/nor` | não | sim (8 MB, 8 bits) | não | não | não | não |
-| FLASH, `dispositivo/flash-interna` | não | não | não | sim (até 736 KB) | não | não |
-| FLASH, `dispositivo/serial` | não | não | EPCS64 | não | não | QSPI de 2 MB |
-| FLASH, `dispositivo/sdram` | sim (16 bits, 64 MB) | sim (32 bits, 128 MB) | sim (16 bits, 32 MB) | sim (16 bits, 64 MB) | não | sim (16 bits, 8 MB) |
-| FLASH, `dispositivo/sram` | não | sim (16 bits, 2 MB) | não | não | não | não |
-| RAM, `emulado/bloco` | lim | lim | lim | lim | lim | lim |
-| RAM, `dispositivo/sdram` | sim (16 bits, 64 MB) | sim (32 bits, 128 MB) | sim (16 bits, 32 MB) | sim (16 bits, 64 MB) | não | sim (16 bits, 8 MB) |
-| RAM, `dispositivo/sram` | não | sim (16 bits, 2 MB) | não | não | não | não |
+| Memória de instruções, `emulado/bloco` | sim | sim | lim | lim | sim | lim |
+| Memória de instruções, `dispositivo/nor` | não | sim (8 MB, 8 bits) | não | não | não | não |
+| Memória de instruções, `dispositivo/flash-interna` | não | não | não | sim (até 736 KB) | não | não |
+| Memória de instruções, `dispositivo/serial` | não | não | EPCS64 | não | não | QSPI de 2 MB |
+| Memória de instruções, `dispositivo/sdram` | sim (16 bits, 64 MB) | sim (32 bits, 128 MB) | sim (16 bits, 32 MB) | sim (16 bits, 64 MB) | não | sim (16 bits, 8 MB) |
+| Memória de instruções, `dispositivo/sram` | não | sim (16 bits, 2 MB) | não | não | não | não |
+| Memória de dados, `emulado/bloco` | lim | lim | lim | lim | lim | lim |
+| Memória de dados, `dispositivo/sdram` | sim (16 bits, 64 MB) | sim (32 bits, 128 MB) | sim (16 bits, 32 MB) | sim (16 bits, 64 MB) | não | sim (16 bits, 8 MB) |
+| Memória de dados, `dispositivo/sram` | não | sim (16 bits, 2 MB) | não | não | não | não |
 | Console `jtag` | sim | sim | sim | sim | sim | sim, pelo cabo emulado |
 | Console `pinos` | não | sim (RS-232) | não | não | não | não |
 | Chaves, botões, LEDs | 10, 4, 10 | 18, 4, 27 | 4, 2, 8 | 10, 2, 10 | 4, 2, 8 | nenhum |
@@ -140,7 +140,7 @@ com $s_m$ o tamanho em bytes de cada memória emulada, $b_{bloco}$ os bits por b
 | DE0-Nano-SoC | 246 | 10.240 |
 | MKR Vidor | 56 | 9.216 |
 
-Um perfil de certificação com FLASH e RAM de 1 MB só cabe pelo backend de dispositivo, porque nenhuma placa comporta essa memória emulada.
+Um perfil de certificação com memória de instruções e de dados de 1 MB só cabe pelo backend de dispositivo, porque nenhuma placa comporta essa memória emulada.
 
 ---
 

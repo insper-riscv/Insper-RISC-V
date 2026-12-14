@@ -70,7 +70,7 @@ The three pairs correspond to three different loops.
 
 | Pair | Worst-case path | Reading |
 | :--- | :--- | :--- |
-| core to core | `EX/MEM r_alu_out` and `EX/MEM r_we_ok` (ALU result and the decision to commit the instruction) to the PC, `IF/ID`, `mtval`, the RAM write and the `counter64` registers of the event counters | About 12 ns of data at 100 MHz and 15 ns at 50 MHz. The exception and discard decision, taken in EX with the ALU, reaches all these destinations; the counters are destinations of the same signal, not the origin of the delay |
+| core to core | `EX/MEM r_alu_out` and `EX/MEM r_we_ok` (ALU result and the decision to commit the instruction) to the PC, `IF/ID`, `mtval`, the data memory write and the `counter64` registers of the event counters | About 12 ns of data at 100 MHz and 15 ns at 50 MHz. The exception and discard decision, taken in EX with the ALU, reaches all these destinations; the counters are destinations of the same signal, not the origin of the delay |
 | fetch to core | The instruction cache tag RAM (`tag_ram`, in the fetch clock) to the PC register (`u_pc_fetch`, in the core clock) | 4.4 to 6.0 ns of data in a 3.125 ns window at 100 MHz (6.625 ns at 50 MHz). It is the worst path of the bitstream in every seed |
 | core to fetch | The PC (`u_pc_reg`) to the address and `valid_rd` of the instruction cache | 6.6 to 6.8 ns of data at 100 MHz in a 6.875 ns window |
 
@@ -101,7 +101,7 @@ The 29 counters cost about 3 000 ALMs more than 4, and 4 counters cost about 400
 
 ### 4.1. Method
 
-The programs `cpi-core`, `cpi-data` and `cpi-fetch` (sources in `dados/programas/`, with the header `rv32_cpi.h`, under `docs/pt-br/platform/timing/`) run, copied into `c-sdram/` and `tools/riscv_build/include-sdram/` of the Tests repository, in the `de0-cv` simulation (top `rv32im_sdram_flash_sim_test`, FLASH with 24 edges to the first word and 4 between the following ones, 4 KiB caches with 16-byte lines). Each kernel runs twice between reads of `cycle`, `instret` and eight Zihpm event counters; the first pass starts with cold caches and the second with the caches the first one left. The cost of an empty window is subtracted. The counts are deterministic and equal on the board and in simulation. The raw values are in `dados/cpi-simulacao.txt`.
+The programs `cpi-core`, `cpi-data` and `cpi-fetch` (sources in `dados/programas/`, with the header `rv32_cpi.h`, under `docs/pt-br/platform/timing/`) run, copied into `c-sdram/` and `tools/riscv_build/include-sdram/` of the Tests repository, in the `de0-cv` simulation (top `rv32im_sdram_flash_sim_test`, instruction memory with 24 edges to the first word and 4 between the following ones, 4 KiB caches with 16-byte lines). Each kernel runs twice between reads of `cycle`, `instret` and eight Zihpm event counters; the first pass starts with cold caches and the second with the caches the first one left. The cost of an empty window is subtracted. The counts are deterministic and equal on the board and in simulation. The raw values are in `dados/cpi-simulacao.txt`.
 
 The counted events are
 
@@ -112,13 +112,13 @@ The counted events are
 | e3 | 3 | Taken branches or jumps |
 | e5 | 5 | Instruction cache misses |
 | e6 | 6 | Data cache misses |
-| e7 | 7 | FLASH wait cycles |
+| e7 | 7 | Instruction memory wait cycles |
 | e8 | 8 | Load-use stall cycles |
 | e9 | 9 | Fused multiply or divide operations |
 
 ### 4.2. Result
 
-The table shows the warm pass with its events; the miss and FLASH wait columns of the cold pass are in 4.3.
+The table shows the warm pass with its events; the miss and instruction memory wait columns of the cold pass are in 4.3.
 
 | Kernel | Instructions | Cycles | CPI | e1 | e2 | e3 | e5 | e6 | e7 | e8 | e9 |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -132,8 +132,8 @@ The table shows the warm pass with its events; the miss and FLASH wait columns o
 | `sdram-load-use` (256 loads of 1 KiB of SDRAM, used at once) | 1029 | 2315 | 2.25 | 0 | 520 | 255 | 0 | 0 | 0 | 256 | 0 |
 | `sdram-stream` (2048 loads sweeping 8 KiB of SDRAM) | 8197 | 26705 | 3.26 | 0 | 12366 | 2047 | 0 | 512 | 0 | 2048 | 0 |
 | `sdram-store` (256 word stores) | 1283 | 4303 | 3.35 | 0 | 2510 | 255 | 0 | 0 | 0 | 0 | 0 |
-| `flash-small` (256 loads of 1 KiB of FLASH constants) | 1030 | 2321 | 2.25 | 0 | 525 | 255 | 0 | 0 | 0 | 256 | 0 |
-| `flash-stream` (2048 loads sweeping 8 KiB of FLASH) | 8199 | 41997 | 5.12 | 0 | 27656 | 2047 | 0 | 512 | 18432 | 2048 | 0 |
+| `flash-small` (256 loads of 1 KiB of instruction memory constants) | 1030 | 2321 | 2.25 | 0 | 525 | 255 | 0 | 0 | 0 | 256 | 0 |
+| `flash-stream` (2048 loads sweeping 8 KiB of instruction memory) | 8199 | 41997 | 5.12 | 0 | 27656 | 2047 | 0 | 512 | 18432 | 2048 | 0 |
 | `fetch-straight` (2048 straight-line instructions, 8 KiB) | 2048 | 25364 | 12.38 | 0 | -1 | 0 | 519 | 0 | 18682 | 0 | 0 |
 | `fetch-loop` (1024 rounds of 4 instructions) | 4097 | 6143 | 1.50 | 0 | 0 | 1023 | 0 | 0 | -2 | 0 | 0 |
 
@@ -168,8 +168,8 @@ The values -1 and -2 come from the subtraction of the empty window and mean zero
 | Cost of a fused DIV and REM pair | 48 cycles | `div-rem-fused`: 1550 / 32; without fusion it is 83 cycles (`div-div-plain`) |
 | SDRAM load that hits the data cache | 9 cycles per round of 4 instructions | `sdram-load-use`: 2315 / 256, with 2 of external wait, 1 of load-use and 2 of branch |
 | SDRAM load that misses the data cache | 13 cycles per load | `sdram-stream`: 26705 / 2048, one miss in every four loads |
-| FLASH load that misses the data cache | 20.5 cycles per load | `flash-stream`: 41997 / 2048 |
-| FLASH instruction fetch miss | about 49 cycles per line of four instructions | `fetch-straight`: 25364 / 512 lines, against 4 ideal |
+| Instruction memory load that misses the data cache | 20.5 cycles per load | `flash-stream`: 41997 / 2048 |
+| Instruction fetch miss in the instruction memory | about 49 cycles per line of four instructions | `fetch-straight`: 25364 / 512 lines, against 4 ideal |
 | SDRAM word store | 17 cycles per round | `sdram-store`: 4303 / 256, with 10 of external wait per store (write-through cache) |
 
 Multiplication and division dominate the CPI of the kernels that use them: the MUL costs 35 stall cycles per operation and fusion cuts the pair to about 58 percent of the unfused cost (a 42 percent saving). The acceptance criterion of each structural step of the front (frequency divided by CPI) uses this table as its reference.

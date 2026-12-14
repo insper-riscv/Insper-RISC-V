@@ -8,7 +8,7 @@
 
 // O programador de NOR: o programa que o hospedeiro deixa na SDRAM (pela porta de depuração) para gravar uma
 // banca do chip NOR quando o chip não guarda nada que possa rodar. A memória de boot o inicia pela sua entrada
-// na RAM (número mágico e entrada nos últimos 8 bytes da RAM); ele lê o trabalho que o hospedeiro deixou
+// na memória de dados (número mágico e entrada nos últimos 8 bytes da memória de dados); ele lê o trabalho que o hospedeiro deixou
 // (número mágico, banca de destino, tamanho em bytes, sinalizadores) e a imagem depois dele, apaga e grava a
 // banca pelos comandos do controlador da FLASH, lê de volta e para em rv32_wait_restart com o tohost
 // preenchido. NOR_JOB_ADDR e NOR_IMAGE_ADDR vêm da construção do riscv-tools (nor_program), os mesmos números

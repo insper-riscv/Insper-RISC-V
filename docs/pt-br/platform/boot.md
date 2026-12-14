@@ -1,6 +1,6 @@
 # O estado de boot de referência deste RISC-V bare-metal
 
-O boot neste core passa por dois lados: a BOOT_MEMORY (`Platform/src/boot/boot_core.S`, incluído pelo `boot_memory.S` de cada plataforma), fixa e compartilhada, programada uma única vez e nunca reescrita por teste, e o `crt0` da picolibc, que vai dentro da imagem de cada teste na FLASH. Este projeto não tem `crt0` nem linker script próprios: ver [runtime.md](runtime.md) pra de onde vêm e como usar. Ver [atualizacao-de-programa.md](atualizacao-de-programa.md) pro como o controle passa de um lado pro outro a cada troca de teste.
+O boot neste core passa por dois lados: a BOOT_MEMORY (`Platform/src/boot/boot_core.S`, incluído pelo `boot_memory.S` de cada plataforma), fixa e compartilhada, programada uma única vez e nunca reescrita por teste, e o `crt0` da picolibc, que vai dentro da imagem de cada teste na memória de instruções. Este projeto não tem `crt0` nem linker script próprios: ver [runtime.md](runtime.md) pra de onde vêm e como usar. Ver [atualizacao-de-programa.md](atualizacao-de-programa.md) pro como o controle passa de um lado pro outro a cada troca de teste.
 
 Este documento descreve, registrador por registrador e seção por seção, exatamente que estado existe no instante em que `main()` é chamado, e, tão importante quanto, o que **não** é feito. O estado segue a ABI oficial do RISC-V
 ([riscv-elf-psabi-doc](https://github.com/riscv-non-isa/riscv-elf-psabi-doc)).
@@ -12,7 +12,7 @@ Toda plataforma monta a mesma BOOT, o `boot_core.S` comum (`Platform/src/boot/bo
 | Peça | Papel |
 | :--- | :--- |
 | `runtime/memory_map.h` | Os endereços de `tohost`, `fromhost`, `stdout` e `RV32_BOOT_ENTRY` |
-| `runtime/flash_banks.h` | As duas bancas da FLASH e o formato da imagem (só nas plataformas com bancas) |
+| `runtime/flash_banks.h` | As duas bancas da memória de instruções e o formato da imagem (só nas plataformas com bancas) |
 | `runtime/boot_config.h` | Um `RV_ISA_<EXTENSÃO>` por extensão do bloco `core`, `RV_RVE` e `RV32_TEST_WAIT`, pela chave `generate.boot_config_h` |
 | `Core/src/<Extensão>/boot.inc` | O fragmento de cada extensão, que o `boot_core.S` inclui e que se desliga sozinho com `#if RV_ISA_<EXTENSÃO>` |
 
@@ -21,9 +21,9 @@ Toda plataforma monta a mesma BOOT, o `boot_core.S` comum (`Platform/src/boot/bo
 | Chave | Origem | Efeito |
 | :--- | :--- | :--- |
 | `RV32_TEST_WAIT` | A chave `boot.wait_restart` do `platform.yaml` | Presente, a BOOT é a de teste, e o `_reset` limpa `tohost`, `fromhost` e o cabeçalho do `stdout`, e `rv32_wait_restart` fica fixo em `0x100`. Ausente, a BOOT é a de aplicação, em que nada disso existe e o símbolo não é exportado |
-| `RV32_BANK_A_BASE` | `flash_banks.h` | Presente, a BOOT escolhe entre as bancas A e B da FLASH. Ausente, ela salta direto para `RV32_BOOT_ENTRY` |
+| `RV32_BANK_A_BASE` | `flash_banks.h` | Presente, a BOOT escolhe entre as bancas A e B da memória de instruções. Ausente, ela salta direto para `RV32_BOOT_ENTRY` |
 
-A plataforma `de2-115` define ainda `RV32_BOOT_RAM_SIGNATURE` no invólucro, e aceita assim um programa deixado na RAM pelo hospedeiro.
+A plataforma `de2-115` define ainda `RV32_BOOT_RAM_SIGNATURE` no invólucro, e aceita assim um programa deixado na memória de dados pelo hospedeiro.
 
 ### 1.2. Estado em que a BOOT entrega o núcleo
 
@@ -52,7 +52,7 @@ A BOOT não prepara `sp`, `gp`, `tp`, `.data` nem `.bss`, que são do `crt0` do 
 
 1. O reset entra em `_reset` (`0x0`, na BOOT_MEMORY) e a BOOT faz o que a seção 1.2 descreve. Ela salta para `0x1000` (`RV32_BOOT_ENTRY`), ou, nas plataformas com bancas, para o início do programa da banca válida de maior versão (`0x1100` ou `0x01000100` na `de0-cv`), e entrega `a0` e `a1` em `0`. Não inicializa `sp` nem `gp` e não copia nada.
 2. Em `0x1000` está o `_start` do `crt0-hosted` da picolibc: ajusta `sp` (de `__stack`) e `gp` (de `__global_pointer$`) e chama o `_cstart`.
-3. O `_cstart` copia `.data` e `.tdata` da FLASH para a RAM (com `memcpy`), zera `.bss` (com `memset`), prepara o TLS (`_set_tls`) e roda os construtores (`__libc_init_array`).
+3. O `_cstart` copia `.data` e `.tdata` da memória de instruções para a memória de dados (com `memcpy`), zera `.bss` (com `memset`), prepara o TLS (`_set_tls`) e roda os construtores (`__libc_init_array`).
 4. Chama `main(0, 0)` com `jal`, e o que `main` retornar vai para `exit`, que chama o `_exit` do projeto (`src/simulation/internal-mem/runtime/_exit.c`). Um teste que termina por `RV32_PASS()` ou `RV32_FAIL()` escreve o `tohost` e salta direto para o `rv32_wait_restart`, sem passar por `_exit`.
 
 ## 3. Registradores de propósito geral no momento em que `main()` roda
@@ -65,7 +65,7 @@ Os endereços desta seção são os da `internal-mem`.
 | `x1` | `ra` | Endereço de retorno para o `_cstart` | `main` é chamado com `jal`; o retorno cai no `exit` |
 | `x2` | `sp` | `__stack` (`0x0002FBE0`) | Ajustado pelo `_start` a partir do linker script |
 | `x3` | `gp` | `__global_pointer$` (depende do tamanho do `.data` normal, `0x8800` quando ele é vazio) | Ajustado pelo `_start` (`auipc` e `addi`, relativos ao PC). Necessário pra qualquer acesso `gp`-relativo a `.sdata`/`.sbss` |
-| `x4` | `tp` | Bloco de TLS na RAM | Ajustado pelo `_set_tls` |
+| `x4` | `tp` | Bloco de TLS na memória de dados | Ajustado pelo `_set_tls` |
 | `x10`, `x11` | `a0`, `a1` | `0`, `0` | `argc` e `argv` de `main`; sem linha de comando |
 | demais `x5`–`x9`, `x12`–`x17`, `x18`–`x31` | `t`, `s`, `a` | **Não garantido** | Sobras do próprio startup; um programa correto nunca depende do valor inicial de um deles |
 
@@ -75,18 +75,18 @@ O `crt0-hosted` e a `libc.a` não tocam em nenhum CSR, o que foi conferido no c�
 
 ## 5. Seções de memória
 
-Os endereços vêm do `picolibc.ld` e de `rv32im-fpga.specs`, que o `riscv-tools generate-memory-map` escreve do `platform.yaml` (FLASH de `0x1000`, 28 KB; RAM de `0x8000`, menos as regiões reservadas do topo). Não há orçamento fixo por seção: cada uma ocupa o que o programa precisa, e o linker recusa o que não cabe.
+Os endereços vêm do `picolibc.ld` e de `rv32im-fpga.specs`, que o `riscv-tools generate-memory-map` escreve do `platform.yaml` (memória de instruções de `0x1000`, 28 KB; memória de dados de `0x8000`, menos as regiões reservadas do topo). Não há orçamento fixo por seção: cada uma ocupa o que o programa precisa, e o linker recusa o que não cabe.
 
 | Seção | Região | Estado antes de `main()` |
 |---|---|---|
-| `.init` | FLASH, `0x1000` | O `_start` e o que a picolibc põe no começo |
-| `.text`, `.rodata` (inclui o `.srodata`) | FLASH | Já estão lá, carregados via JTAG; `.rodata` nunca é copiado pra RAM: um `lw` o alcança pela porta B da FLASH (ver [memoria.md](memoria.md)) |
-| `.data` (inclui o `.sdata`), `.tdata` | RAM, a partir de `0x8000`; LMA na FLASH | Copiados da FLASH pelo `_cstart` |
-| `.bss` (inclui o `.sbss`), `.tbss` | RAM, depois do `.data` | Zerados pelo `_cstart` |
-| heap | RAM, de `_end` até `__heap_end` | Gerenciado pelo `malloc` da picolibc, via `sbrk` |
-| Pilha | RAM, topo em `0x0002FBE0` | Só o ponteiro (`sp`) é definido; 4 KB reservados |
-| `stdout` | RAM, `0x0002FBE0` a `0x0002FFE7` | Cabeçalho zerado pela BOOT_MEMORY (ver [runtime.md](runtime.md)) |
-| `tohost` (`0x0002FFE8`) e `fromhost` (`0x0002FFF0`) | RAM | Zerados a cada entrada em `_reset`, cold boot ou restart, pra nunca vazar o resultado do teste anterior. Convenção HTIF; o hospedeiro lê `tohost` e escreve `fromhost`, e o Spike para no `tohost` |
+| `.init` | Memória de instruções, `0x1000` | O `_start` e o que a picolibc põe no começo |
+| `.text`, `.rodata` (inclui o `.srodata`) | Memória de instruções | Já estão lá, carregados via JTAG; `.rodata` nunca é copiado pra memória de dados: um `lw` o alcança pela porta B da memória de instruções (ver [memoria.md](memoria.md)) |
+| `.data` (inclui o `.sdata`), `.tdata` | Memória de dados, a partir de `0x8000`; LMA na memória de instruções | Copiados da memória de instruções pelo `_cstart` |
+| `.bss` (inclui o `.sbss`), `.tbss` | Memória de dados, depois do `.data` | Zerados pelo `_cstart` |
+| heap | Memória de dados, de `_end` até `__heap_end` | Gerenciado pelo `malloc` da picolibc, via `sbrk` |
+| Pilha | Memória de dados, topo em `0x0002FBE0` | Só o ponteiro (`sp`) é definido; 4 KB reservados |
+| `stdout` | Memória de dados, `0x0002FBE0` a `0x0002FFE7` | Cabeçalho zerado pela BOOT_MEMORY (ver [runtime.md](runtime.md)) |
+| `tohost` (`0x0002FFE8`) e `fromhost` (`0x0002FFF0`) | Memória de dados | Zerados a cada entrada em `_reset`, cold boot ou restart, pra nunca vazar o resultado do teste anterior. Convenção HTIF; o hospedeiro lê `tohost` e escreve `fromhost`, e o Spike para no `tohost` |
 
 ## 6. O que essa sequência de boot deliberadamente NÃO faz
 

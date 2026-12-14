@@ -52,7 +52,7 @@ O padrão de E/S dos pinos da Vidor segue a tensão de 3,3 V do datasheet, e a e
 
 ## 5. Plataformas de exemplo
 
-Cada placa tem em `src/periph-examples/<placa>/` uma plataforma que pede os periféricos externos do seu pacote, com `base` absoluta e sem sobreposição. Todas partem da plataforma de calibração da placa (perfil completo; FLASH emulada em blocos; RAM em SDRAM na DE0-CV e na DE10-Lite, emulada em blocos nas demais) e acrescentam o bloco `gpio` e os periféricos externos.
+Cada placa tem em `src/periph-examples/<placa>/` uma plataforma que pede os periféricos externos do seu pacote, com `base` absoluta e sem sobreposição. Todas partem da plataforma de calibração da placa (perfil completo; memória de instruções emulada em blocos; memória de dados em SDRAM na DE0-CV e na DE10-Lite, emulada em blocos nas demais) e acrescentam o bloco `gpio` e os periféricos externos.
 
 | Plataforma | Periféricos externos (nome, `kind`, `base`) |
 | :--- | :--- |

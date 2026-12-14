@@ -16,7 +16,7 @@ TIMEOUT_CYCLES = 200_000
 
 
 async def watch_ram(dut: Any, writes: dict[int, int]) -> None:
-    """Record every write on the RAM bus of the core.
+    """Record every write on the data memory bus of the core.
 
     Parameters
     ----------
@@ -33,7 +33,7 @@ async def watch_ram(dut: Any, writes: dict[int, int]) -> None:
 
 @cocotb.test()
 async def test_the_program_runs(dut: Any) -> None:
-    """Run the program and check the words it stores in the RAM."""
+    """Run the program and check the words stored in the data memory."""
     writes: dict[int, int] = {}
     cocotb.start_soon(Clock(dut.i_clk, 10, unit="ns").start())
     dut.i_rst.value = 1

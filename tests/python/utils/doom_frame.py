@@ -9,9 +9,9 @@ lados usarem o mesmo.
 """
 
 # Onde os programas de teste guardam o que leram, em bytes a partir da
-# base da RAM: depois do código e antes da campainha, uma palavra por
-# valor. A palavra de pronto, que o programa do teclado escreve antes
-# de esperar os bytes, fica mais adiante.
+# base da memória de dados: depois do código e antes da campainha, uma
+# palavra por valor. A palavra de pronto, que o programa do teclado
+# escreve antes de esperar os bytes, fica mais adiante.
 RESULT_OFFSET = 0x600
 READY_OFFSET = 0x6F0
 WORD = 4

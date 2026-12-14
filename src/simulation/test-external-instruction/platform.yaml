@@ -1,4 +1,4 @@
-# The memory map of the test-external-instruction platform: Test platform, ROM outside, behind the instruction cache, and the RAM inside the core; no peripheral.
+# The memory map of the test-external-instruction platform: Test platform, instruction memory outside, behind the instruction cache, and the data memory inside the core; no peripheral.
 #
 #   riscv-tools --root . generate-memory-map --platform src/simulation/test-external-instruction/platform.yaml
 #

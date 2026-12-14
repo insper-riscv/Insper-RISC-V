@@ -6,12 +6,13 @@ Uso, da raiz do repositório:
         tests/python/gen_external_data_images.py
 
 O mapa é o de `src/cyclone-v/external-data/platform.yaml`. A BOOT_MEMORY
-guarda `BOOT_MARK` na palavra 0 da SDRAM e salta para a FLASH. A FLASH
-guarda `FLASH_MARK` na palavra 3, lê de volta, como dado, uma palavra
-que ela mesma guarda (`FLASH_DATA`, pela segunda porta) e a copia para
-a palavra 4, escreve `DISPLAY_VALUE` no display, guarda `SDRAM_MARK` na
-palavra 2, escreve `1` em `tohost` e fica em laço. Nenhum código roda a
-partir da SDRAM, porque a plataforma não tem cache de instruções.
+guarda `BOOT_MARK` na palavra 0 da SDRAM e salta para a memória de
+instruções. A memória de instruções guarda `FLASH_MARK` na palavra 3, lê
+de volta, como dado, uma palavra que ela mesma guarda (`FLASH_DATA`,
+pela segunda porta) e a copia para a palavra 4, escreve `DISPLAY_VALUE`
+no display, guarda `SDRAM_MARK` na palavra 2, escreve `1` em `tohost` e
+fica em laço. Nenhum código roda a partir da SDRAM, porque a plataforma
+não tem cache de instruções.
 
 As imagens ficam em tests/python/unittests/rtl/data/external_data/.
 """
@@ -46,11 +47,12 @@ BOOT_MARK = 0xB0
 FLASH_MARK = 0xF1
 SDRAM_MARK = 0x5D
 DISPLAY_VALUE = 0x123
-# A palavra que a FLASH guarda para si e o deslocamento dela.
+# A palavra que a memória de instruções guarda para si e o deslocamento
+# dela.
 FLASH_DATA = 0x5A5AF1A5
 FLASH_DATA_OFFSET = 0x400
-# O programa que o teste do carregador deixa na FLASH: uma marca,
-# `tohost` em 1 e um contador que não para de subir.
+# O programa que o teste do carregador deixa na memória de instruções:
+# uma marca, `tohost` em 1 e um contador que não para de subir.
 LOADER_MARK = 0x1A
 LOADER_MARK_WORD = 4
 LOADER_COUNTER_WORD = 7

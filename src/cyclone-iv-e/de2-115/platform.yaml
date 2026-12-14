@@ -28,7 +28,7 @@ core:
     - AccessFaults
 profiles: ../../../Core/profiles/matrix.yaml
 
-# The memory model: the FLASH is the NOR chip of the board and the RAM is the 128 MB SDRAM, both outside the core behind the
+# The memory model: the instruction memory is the NOR chip of the board and the data memory is the 128 MB SDRAM, both outside the core behind the
 # instruction and the data caches (32768 bits, 4 KiB, the size of the cache entities).
 memory:
   boot:
@@ -43,7 +43,7 @@ memory:
         size_bits: 32768
   data:
     - type: sdram
-      # The NOR programmer runs from the RAM (the boot memory starts it there), so the instruction fetch reaches it.
+      # The NOR programmer runs from the data memory (the boot memory starts it there), so the instruction fetch reaches it.
       fetch: true
       base: 0x40000000
       size: 128M
@@ -51,7 +51,7 @@ memory:
       cache:
         size_bits: 32768
 
-# Words at the top of RAM: the contract between the boot memory, the program and the host.
+# Words at the top of data memory: the contract between the boot memory, the program and the host.
 reserved:
   stdout:   {base: 0x47FFFBE0, size: 1K+8}
   tohost:   {base: 0x47FFFFE8, size: 8}
@@ -61,8 +61,8 @@ boot:
   entry: 0x00001000
   wait_restart: 0x00000100
 
-# The two banks of the FLASH for the program update: each starts with the 256-byte header page of the image
-# (riscv-tools flash-image). The NOR sector is 64 KiB and the offset 0 of the chip is the start of the FLASH region, so bank A
+# The two banks of the instruction memory for the program update: each starts with the 256-byte header page of the image
+# (riscv-tools flash-image). The NOR sector is 64 KiB and the offset 0 of the chip is the start of the instruction memory region, so bank A
 # [0x1000, 0x81000) and bank B [0x81000, 0x101000) start at offsets 0 and 0x80000, multiples of the sector.
 flash:
   region: FLASH

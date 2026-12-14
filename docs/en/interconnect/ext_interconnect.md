@@ -2,7 +2,7 @@
 
 ## 1. What it is
 
-The core knows only the BOOT_MEMORY, the FLASH and the RAM. Every data access outside them, and every access to a region that the platform puts on the bus, leaves through one external port with a `ready` and an `error` handshake. The interconnect behind that port decides where the access goes: to the bus memory, to a peripheral or to no slave. It decodes the window table of the platform, which is why it lives in the `Platform` repository (`Platform/src/interconnect/`) and not in Memory or Peripherals, which it connects without either depending on the other.
+The core knows only the BOOT_MEMORY, the instruction memory and the data memory. Every data access outside them, and every access to a region that the platform puts on the bus, leaves through one external port with a `ready` and an `error` handshake. The interconnect behind that port decides where the access goes: to the bus memory, to a peripheral or to no slave. It decodes the window table of the platform, which is why it lives in the `Platform` repository (`Platform/src/interconnect/`) and not in Memory or Peripherals, which it connects without either depending on the other.
 
 | Block | Role |
 | :--- | :--- |
@@ -35,7 +35,7 @@ The window is the smallest power of two that holds the registers, with at least 
 
 | The address | Slave | Answer |
 | :--- | :--- | :--- |
-| Falls in the FLASH (with `flash_on_bus`) or in the RAM (with `ram_on_bus`) | The bus memory | The `ready` and the data of the memory |
+| Falls in the instruction memory (with `flash_on_bus`) or in the data memory (with `ram_on_bus`) | The bus memory | The `ready` and the data of the memory |
 | Hits a window, inside the registers | The peripheral of the window | A pulse and the `ready` of the interconnect |
 | Hits a window, in the padding, with `strict_periph` | None | `ready` and `error`, read gives 0 |
 | Hits no window and no memory | None | `ready` and `error`, read gives 0 |
@@ -50,11 +50,11 @@ The `error` rises together with the `ready` and stays until `mem_advance`. The c
 | `periph_bases`, `periph_masks`, `periph_sizes` | The window tables; the SoC derives `periph_sizes` from the masks (the whole window, no padding) |
 | `strict_periph` | The padding ends in an error |
 | `periph_addr_width` | Width of the word offset handed to the peripheral |
-| `flash_on_bus`, `flash_base`, `flash_last` | The FLASH is on the bus, and its first and last address |
-| `ram_on_bus`, `ram_base`, `ram_last` | The same for the RAM |
-| `mem_flag` | The classification of the address as a bus memory comes from the `i_is_mem` port, which the core decides in EX and registers, instead of from comparing the address with the FLASH and RAM windows; the map is the same, and the simulation checks on every access that the port and the comparison agree. The SoC uses the port |
+| `flash_on_bus`, `flash_base`, `flash_last` | The instruction memory is on the bus, and its first and last address |
+| `ram_on_bus`, `ram_base`, `ram_last` | The same for the data memory |
+| `mem_flag` | The classification of the address as a bus memory comes from the `i_is_mem` port, which the core decides in EX and registers, instead of from comparing the address with the instruction memory and data memory windows; the map is the same, and the simulation checks on every access that the port and the comparison agree. The SoC uses the port |
 
-The default value of the generics is the table of eight windows at `0x80000000 | i << 28`, mask `0xF0000000` and 64 KiB of registers, with only the RAM at `0x40000000` to `0x43FFFFFF` on the bus: the entity tests use it. The `p_we` and `p_re` ports are one-hot by table index, and `p_rdata` holds one word of `XLEN` bits per index.
+The default value of the generics is the table of eight windows at `0x80000000 | i << 28`, mask `0xF0000000` and 64 KiB of registers, with only the data memory at `0x40000000` to `0x43FFFFFF` on the bus: the entity tests use it. The `p_we` and `p_re` ports are one-hot by table index, and `p_rdata` holds one word of `XLEN` bits per index.
 
 On `de0-cv-emulated` the table has five windows.
 
@@ -116,7 +116,7 @@ The tests run here, with the bus of Memory and the JTAG UART of Peripherals toge
 
 The defect found in the router by reading the handshake rules is in [ROUTER_W_BEFORE_AW.md](../bugs/ROUTER_W_BEFORE_AW.md).
 
-The formal proof (`formal/ext_interconnect_props.sv`, SymbiYosys on the netlist GHDL synthesizes, with the Core's method) covers the interconnect alone, with the default window table (eight windows, `strict_periph` on and only the RAM on the bus), the core, the memory and the eight peripherals free and held to the contract by assumptions.
+The formal proof (`formal/ext_interconnect_props.sv`, SymbiYosys on the netlist GHDL synthesizes, with the Core's method) covers the interconnect alone, with the default window table (eight windows, `strict_periph` on and only the data memory on the bus), the core, the memory and the eight peripherals free and held to the contract by assumptions.
 
 | Property | Proof |
 | :--- | :--- |

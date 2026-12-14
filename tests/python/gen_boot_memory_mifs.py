@@ -10,12 +10,14 @@ RISC-V e do `riscv-tools`):
 A IP da BOOT_MEMORY lê o `boot_memory_init.mif` na compilação do
 Quartus, e o `riscv-tools board generate` copia o arquivo versionado da
 plataforma para o projeto. Se o arquivo ficar para trás da
-`boot_memory.S` ou do `platform.yaml` (que muda as bancas da FLASH no
-`flash_banks.h` e o linker script), a placa roda uma BOOT_MEMORY de
-outro mapa, e o cabeçalho da banca é lido fora da FLASH. Aqui cada MIF é
-montado pelo mesmo caminho do `program` (`boot_memory.S`, o linker
-script gerado e a profundidade de `memory.boot_memory_words`), e com
-`--check` o script só confere se o arquivo versionado é igual a ele.
+`boot_memory.S` ou do `platform.yaml` (que muda as bancas da memória de
+instruções no `flash_banks.h` e o linker script), a placa roda uma
+BOOT_MEMORY de outro mapa, e o cabeçalho da banca é lido fora da memória
+de instruções.
+Aqui cada MIF é montado pelo mesmo caminho do `program`
+(`boot_memory.S`, o linker script gerado e a profundidade de
+`memory.boot_memory_words`), e com `--check` o script só confere se o
+arquivo versionado é igual a ele.
 """
 
 import argparse

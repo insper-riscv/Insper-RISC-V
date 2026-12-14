@@ -38,7 +38,7 @@ begin
             o_ram_byteena => byteena,
             io_sw => switches, io_key => keys
         );
-    -- RAM stores complete on the core clock; here signals are observed on
+    -- Data memory stores complete on the core clock; here signals are observed on
     -- the faster base clock. Duplicate observation cannot change PASS/FAIL.
     host : process (clk)
         file verdict : std.textio.text open write_mode is "verdict.txt";

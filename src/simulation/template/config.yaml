@@ -116,7 +116,7 @@ sim:
     - Common-Components/src/synchronizer.vhd
     - Peripherals/src/UART/jtag/jtag_uart.vhd
     - src/simulation/template/rtl/template_sim_top.vhd
-  # O testbench cocotb é o da plataforma internal-mem, que só observa o barramento da RAM do topo
+  # O testbench cocotb é o da plataforma internal-mem, que só observa o barramento da memória de dados do topo
   # (ram_addr, ram_wren, ram_en, ram_wdata e ram_byteena) e o tohost.
   test_module: testbench.test_c_program
   python_path:

@@ -1,9 +1,9 @@
-# The de0-cv-emulated platform (simulation only): the DE0-CV with the FLASH emulated as a chip behind the caches, with its controller (the
-# design of a real SoC). The core holds only the BOOT_MEMORY; the FLASH (254 KiB right after the BOOT_MEMORY) and the SDRAM
+# The de0-cv-emulated platform (simulation only): the DE0-CV with the instruction memory emulated as a chip behind the caches, with its controller (the
+# design of a real SoC). The core holds only the BOOT_MEMORY; the instruction memory (254 KiB right after the BOOT_MEMORY) and the SDRAM
 # (64 MB at 0x40000000, 143 MHz) are reached through an instruction cache and a write-through data
 # cache, whose line requests a region router sends to the FLASH chip model (through its arbiter) or to
-# the SDRAM controller. The SDRAM is THE RAM: it holds .data, .bss, the heap, the stack and the words
-# the host shares with the program (tohost, fromhost, stdout); there is no RAM inside the FPGA. The host
+# the SDRAM controller. The SDRAM is THE data memory: it holds .data, .bss, the heap, the stack and the words
+# the host shares with the program (tohost, fromhost, stdout); there is no data memory inside the FPGA. The host
 # reads and writes the SDRAM through the debug port (JTAG). Only what differs from internal-mem is
 # written here.
 extends: ../../simulation/internal-mem/config.yaml
@@ -16,7 +16,7 @@ toolchain:
 flash_image: {bank: A, version: 1}
 
 # The addresses and the sizes come from the map of the platform (platform.yaml), as in internal-mem: the SDRAM is
-# the RAM and the FLASH sits right after the BOOT_MEMORY.
+# the data memory and the instruction memory sits right after the BOOT_MEMORY.
 memory_map: platform.yaml
 
 paths:

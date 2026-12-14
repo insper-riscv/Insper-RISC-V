@@ -1,18 +1,18 @@
 """cocotb testbench for the 'sim' test suite.
 
 Clocks rv32i3stage_core_sim_test, releases reset, and watches the
-RAM write bus for a write to the low word of tohost (same
+data memory write bus for a write to the low word of tohost (same
 HTIF convention as rv32_test.h / config.yaml's memory.tohost_addr) until
 the test signals a result or a timeout is hit. For a "memory"-kind
 test (GOLDEN_PATH set — see sim_runner.run_test), also reconstructs
-RAM's final byte content from every write seen on that same bus and
-compares it against golden.json on a tohost PASS, the same
-RAM-vs-golden check orchestrator.run_one does for real hardware from
-a JTAG dump. Before this, a tohost PASS alone was reported as a sim
-PASS regardless of whether the test's actual computed value was
-right — e.g. a wrong sum could reach RV32_PASS() and only get caught
-once the same test ran for real, sometimes much later. Correctness of
-the tohost write itself still ONLY means "the program reached
+data memory's final byte content from every write seen on that same bus
+and compares it against golden.json on a tohost PASS, the same data
+memory against golden check orchestrator.run_one does for real hardware
+from a JTAG dump. Before this, a tohost PASS alone was reported as a sim
+PASS regardless of whether the test's actual computed value was right —
+e.g. a wrong sum could reach RV32_PASS() and only get caught once the
+same test ran for real, sometimes much later. Correctness of the tohost
+write itself still ONLY means "the program reached
 RV32_PASS()/RV32_FAIL()" — it says nothing about whether the values it
 computed along the way were correct, which is exactly what the golden
 compare below is for.
@@ -33,7 +33,7 @@ Unlike sim_runner's own ROM_HEX/TEST_NAME convention, this project's
 ROM_simulation entity loads the program image itself, via a VHDL
 generic (config.yaml's sim.parameters: ROM_FILE) read by a file-open
 process inside rom_simulation.vhd at elaboration — so there's no
-Python-side ROM poking here at all.
+Python-side instruction memory poking here at all.
 
 The same module drives the hardware top (core_fpga_test, see
 config.fpga-sim.yaml) too: its clock, reset and timeout come from the
@@ -65,14 +65,14 @@ LOG = logging.getLogger("cocotb.testbench")
 # Must stay in sync with config.yaml's memory.tohost_addr and
 # boot_memory.S's own hardcoded tohost clear (the tohost write itself
 # still comes from the TEST's own RV32_PASS()/RV32_FAIL(), compiled into
-# FLASH; boot_memory.S only CLEARS it on _reset). Not sourced from
-# config.yaml here since ROM_simulation already takes its program image
-# via a VHDL generic, not env/argv (see module docstring).  dut.ram_addr
-# below is the raw top-level bus (rv32im_pipeline_core's own ram_addr
-# output, i.e. exmem_alu_out), an ABSOLUTE byte address, not
-# RAM-relative, unlike the real-hardware JTAG path (htif.word_offset()'s
-# default). relative=False picks the bus-snoop convention instead, see
-# word_offset's own docstring.
+# Instruction memory; boot_memory.S only CLEARS it on _reset). Not
+# sourced from config.yaml here since ROM_simulation already takes its
+# program image via a VHDL generic, not env/argv (see module docstring).
+# dut.ram_addr below is the raw top-level bus (rv32im_pipeline_core's
+# own ram_addr output, i.e. exmem_alu_out), an ABSOLUTE byte address,
+# not Relative to the data memory, unlike the real-hardware JTAG path
+# (htif.word_offset()'s default). relative=False picks the bus-snoop
+# convention instead, see word_offset's own docstring.
 TOHOST_ADDR = int(os.environ["TOHOST_ADDR"], 0)
 TOHOST_WORD_OFFSET = word_offset(0, TOHOST_ADDR, relative=False)
 # tohost low word: 1 is a pass, (code << 1) | 1 is a failure with that
@@ -85,9 +85,10 @@ FULL_WORD = 0xF
 # per-test (a "unit"-kind test has none — see run_suite), and
 # RAM_BASE, unlike the tohost address, is exactly the kind of number
 # that already caused a real, silent bug once when hand-duplicated
-# instead of threaded through from config.yaml (see the RAM-addressing
-# fix in core_fpga_test.vhd / Tests/docs/MEMORY_ARCHITECTURE.md) — not
-# worth risking a second time here.
+# instead of threaded through from config.yaml (see the data memory
+# addressing fix in core_fpga_test.vhd /
+# Tests/docs/MEMORY_ARCHITECTURE.md) — not worth risking a second time
+# here.
 RAM_BASE = int(os.environ.get("RAM_BASE", "0"))
 _golden_path_env = os.environ.get("GOLDEN_PATH", "")
 GOLDEN_PATH = Path(_golden_path_env) if _golden_path_env else None
@@ -97,8 +98,9 @@ GOLDEN_PATH = Path(_golden_path_env) if _golden_path_env else None
 # active-high reset, and a timeout counted in ticks of i_clk (three per
 # core cycle). config.fpga-sim.yaml overrides them for core_fpga_test,
 # whose clock is i_clock_50, reset is the active-low i_fpga_reset_n, and
-# whose RAM is clocked by the PLL's second output (SIM_SAMPLE_CLOCK):
-# the bus is sampled on the clock the RAM captures it with.
+# whose data memory is clocked by the PLL's second output
+# (SIM_SAMPLE_CLOCK):
+# the bus is sampled on the clock the data memory captures it with.
 SIM_CLOCK = os.environ.get("SIM_CLOCK", "i_clk")
 SIM_CLOCK_PERIOD_NS = int(os.environ.get("SIM_CLOCK_PERIOD_NS", "10"))
 SIM_RESET = os.environ.get("SIM_RESET", "i_rst")
@@ -401,19 +403,19 @@ async def finish_motor(
 
 
 class RamBus:
-    """Rebuild the RAM content from the writes seen on its bus.
+    """Rebuild the data memory content from the writes seen on its bus.
 
-    ``ram_bytes`` maps a RAM-relative byte address to its value. It is
-    updated on every RAM write seen on the bus, honoring ram_byteena
-    the same way ram_simulation.vhd itself does (mask bit i gates byte
-    lane i of the 32-bit word at the write's own word-aligned
-    address), so it ends up an exact reconstruction of whatever
-    RAM_simulation actually stored, not just a record of the
+    ``ram_bytes`` maps a byte address relative to the data memory to its
+    value. It is updated on every data memory write seen on the bus,
+    honoring ram_byteena the same way ram_simulation.vhd itself does
+    (mask bit i gates byte lane i of the 32-bit word at the write's own
+    word-aligned address), so it ends up an exact reconstruction of
+    whatever RAM_simulation actually stored, not just a record of the
     tohost/results writes a test happens to make.
     """
 
     def __init__(self, dut: Any) -> None:
-        """Watch the RAM bus of the given top-level."""
+        """Watch the data memory bus of the given top-level."""
         self.dut = dut
         self.ram_bytes: dict[int, int] = {}
 
@@ -470,14 +472,14 @@ async def finish_pass(
     uart: tuple[bytes | None, Task[bytes] | None, Task[None] | None],
     counters: tuple[int, int],
 ) -> None:
-    """Check the UART and the RAM content after a tohost PASS.
+    """Check the UART and the data memory content after a tohost PASS.
 
     Parameters
     ----------
     test_name : str
         Name of the running test.
     bus : RamBus
-        RAM content reconstructed from the bus.
+        data memory content reconstructed from the bus.
     uart : tuple of (bytes or None, Task or None, Task or None)
         Expected bytes, capture task and drive task of the UART.
     counters : tuple of (int, int)
@@ -507,7 +509,7 @@ async def finish_pass(
     )
     check(
         matches,
-        f"{test_name}: tohost PASS but RAM content doesn't match "
+        f"{test_name}: tohost PASS but data memory content doesn't match "
         f"{GOLDEN_PATH.name} -- see the diff above",
     )
 

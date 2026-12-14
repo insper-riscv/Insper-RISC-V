@@ -7,13 +7,14 @@ RISC-V e do `riscv-tools`):
     uv run python tests/python/gen_real_boot_images.py
     uv run python tests/python/gen_real_boot_images.py --check
 
-As imagens `boot_to_rom.hex` desses testes são só um `jal` para a ROM.
+As imagens `boot_to_rom.hex` desses testes são só um `jal` para a
+memória de instruções.
 Estas são a `boot_memory.S` de verdade, montada pelo mesmo caminho do
-`riscv-tools`, e rodam o mesmo programa mínimo da ROM. A plataforma
-modelo é o núcleo mínimo (`rv32i`, sem Zicsr), e a modular é um núcleo
-com Zicsr e interrupções, então os dois testes cobrem a BOOT sem nenhuma
-extensão e com os fragmentos de Zicsr. Com `--check` o script só confere
-se os arquivos estão em dia com a `boot_memory.S`.
+`riscv-tools`, e rodam o mesmo programa mínimo da memória de instruções.
+A plataforma modelo é o núcleo mínimo (`rv32i`, sem Zicsr), e a modular
+é um núcleo com Zicsr e interrupções, então os dois testes cobrem a BOOT
+sem nenhuma extensão e com os fragmentos de Zicsr. Com `--check` o
+script só confere se os arquivos estão em dia com a `boot_memory.S`.
 """
 
 import argparse

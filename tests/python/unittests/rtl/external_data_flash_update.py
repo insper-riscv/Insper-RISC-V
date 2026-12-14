@@ -1,15 +1,15 @@
-"""A troca de programa pelo carregador da FLASH, ponta a ponta.
+"""A troca de programa pelo carregador, ponta a ponta.
 
 A sequência da seção 6.2 do contrato de entrada
 (`docs/pt-br/platform/contrato-de-entrada.md`), no topo de simulação da
-external-data com a boot memory de verdade. O programa da FLASH roda e
-deixa `tohost` em 1. O hospedeiro manda o comando de parada pela porta
-JTAG do carregador, o núcleo entra em reset e para (o contador que o
-programa incrementa não anda), o hospedeiro grava o programa novo no
-STREAM e confere a contagem e a soma do carregador, e o comando de
-liberação solta o reset para o núcleo partir do endereço 0. A boot
-memory zera `tohost` antes de saltar, então o programa novo lê zero e
-não o 1 que o anterior deixou, e é ele que deixa a marca e o `tohost`
+external-data com a boot memory de verdade. O programa da memória de
+instruções roda e deixa `tohost` em 1. O hospedeiro manda o comando de
+parada pela porta JTAG do carregador, o núcleo entra em reset e para (o
+contador que o programa incrementa não anda), o hospedeiro grava o
+programa novo no STREAM e confere a contagem e a soma do carregador, e o
+comando de liberação solta o reset para o núcleo partir do endereço 0. A
+boot memory zera `tohost` antes de saltar, então o programa novo lê zero
+e não o 1 que o anterior deixou, e é ele que deixa a marca e o `tohost`
 novos. As imagens: o programa antigo e a boot memory saem de
 `gen_external_data_images.py`, e o novo é montado aqui.
 """
@@ -109,7 +109,7 @@ def high_low(address: int) -> tuple[int, int]:
 
 
 def new_program() -> list[int]:
-    """Build the program the host streams into the FLASH.
+    """Build the program the host streams into the instruction memory.
 
     Returns
     -------

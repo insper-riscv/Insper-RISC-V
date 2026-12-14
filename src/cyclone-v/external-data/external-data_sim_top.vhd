@@ -1,15 +1,15 @@
 -- ============================================================================
 -- Topo de simulação da plataforma external-data
 -- ============================================================================
--- O núcleo, a BOOT_MEMORY e a FLASH (vetores VHDL) dentro do chip e a SDRAM fora
--- dele, atrás da cache de dados. A FLASH é uma só cópia de duas portas, como na
+-- O núcleo, a BOOT_MEMORY e a memória de instruções (vetores VHDL) dentro do chip e a SDRAM fora
+-- dele, atrás da cache de dados. A memória de instruções é uma só cópia de duas portas, como na
 -- placa: a porta A é lida pela busca de instrução e a porta B pelo estágio MEM,
--- por meio do carregador de FLASH. O hospedeiro da simulação grava a imagem na
--- elaboração, pelo arquivo de ROM, ou depois, pelos sinais i_flash_*, que são os da
+-- por meio do carregador de memória de instruções. O hospedeiro da simulação grava a imagem na
+-- elaboração, pelo arquivo de memória de instruções, ou depois, pelos sinais i_flash_*, que são os da
 -- instância do Virtual JTAG do carregador: com eles o testbench para o núcleo,
 -- grava uma imagem nova e o libera, como o hospedeiro da placa. A SDRAM, com a
 -- ponte, o árbitro, o controlador e o modelo de chip do repositório Memory, roda
--- em clock próprio. A FLASH começa logo depois da BOOT_MEMORY e termina em 256 KiB,
+-- em clock próprio. A memória de instruções começa logo depois da BOOT_MEMORY e termina em 256 KiB,
 -- e a SDRAM fica em 0x40000000.
 --
 -- i_clk é o clock base do núcleo (um gerador de clock o divide por três, como na
@@ -40,21 +40,21 @@ entity rv32im_external_data_sim_test is
     generic (
         -- Arquivo com a imagem da BOOT_MEMORY, uma palavra de 32 bits por linha em hexadecimal.
         boot_memory_file       : string                := "default.hex";
-        -- Arquivo com a imagem da FLASH, uma palavra de 32 bits por linha em hexadecimal.
+        -- Arquivo com a imagem da memória de instruções, uma palavra de 32 bits por linha em hexadecimal.
         rom_file               : string                := "default.hex";
         -- Largura do endereço de palavra da BOOT_MEMORY.
         boot_memory_addr_width : natural               := 9;
-        -- Largura do endereço de palavra da FLASH.
+        -- Largura do endereço de palavra da memória de instruções.
         rom_addr_width         : natural               := 16;
-        -- Largura do endereço de palavra da RAM; a RAM é a SDRAM, então a largura não dimensiona nada aqui.
+        -- Largura do endereço de palavra da memória de dados; a memória de dados é a SDRAM, então a largura não dimensiona nada aqui.
         ram_addr_width         : natural               := 9;
         -- Quantidade de contadores de eventos do Zihpm (de 0 a 29), com os índices a partir de 3.
         hpm_counters           : natural range 0 to 29 := 29;
         -- Largura, em bits, de cada contador de eventos do Zihpm.
         hpm_width              : natural range 0 to 64 := 64;
-        -- A ROM fica fora do núcleo (o modelo de memória do platform.yaml).
+        -- A memória de instruções fica fora do núcleo (o modelo de memória do platform.yaml).
         rom_external           : boolean               := work.external_data_map_pkg.FLASH_ON_BUS;
-        -- A RAM fica fora do núcleo (o modelo de memória do platform.yaml).
+        -- A memória de dados fica fora do núcleo (o modelo de memória do platform.yaml).
         ram_external           : boolean               := work.external_data_map_pkg.RAM_ON_BUS;
         -- Existe cache de instruções (o modelo de memória do platform.yaml); o topo monta só a de dados.
         mem_l1i             : boolean               := work.external_data_map_pkg.MEM_L1I;
@@ -98,7 +98,7 @@ entity rv32im_external_data_sim_test is
         i_uart_state_udr  : in    std_logic                     := '0';
         -- Estado Update-IR da cadeia da UART.
         i_uart_state_uir  : in    std_logic                     := '0';
-        -- Clock da cadeia JTAG do carregador da FLASH.
+        -- Clock da cadeia JTAG do carregador da memória de instruções.
         i_flash_tck       : in    std_logic                     := '0';
         -- Dado serial vindo do hospedeiro para o carregador.
         i_flash_tdi       : in    std_logic                     := '0';
@@ -123,7 +123,7 @@ end entity rv32im_external_data_sim_test;
 
 architecture behaviour of rv32im_external_data_sim_test is
 
-    -- Bytes da FLASH, uma potência de dois.
+    -- Bytes da memória de instruções, uma potência de dois.
     constant ROM_BYTES  : positive := 4 * 2 ** rom_addr_width;
     -- Bytes da BOOT_MEMORY, uma potência de dois.
     constant BOOT_BYTES : positive := 4 * 2 ** boot_memory_addr_width;
@@ -143,56 +143,56 @@ architecture behaviour of rv32im_external_data_sim_test is
     signal if_rden          : std_logic;
     -- Palavra lida da BOOT_MEMORY.
     signal boot_memory_data : word_st;
-    -- Palavra lida da porta A da FLASH, pelo estágio IF.
+    -- Palavra lida da porta A da memória de instruções, pelo estágio IF.
     signal flash_data       : word_st;
-    -- Endereço de byte da leitura de dado do estágio MEM na FLASH.
+    -- Endereço de byte da leitura de dado do estágio MEM na memória de instruções.
     signal flash_addr2      : addr_st;
-    -- Habilita da leitura de dado do estágio MEM na FLASH.
+    -- Habilita da leitura de dado do estágio MEM na memória de instruções.
     signal flash_rden2      : std_logic;
-    -- Palavra lida da porta B da FLASH, pelo estágio MEM.
+    -- Palavra lida da porta B da memória de instruções, pelo estágio MEM.
     signal flash_data2      : word_st;
-    -- Índice de palavra da porta B da FLASH.
+    -- Índice de palavra da porta B da memória de instruções.
     signal flash_address_b  : std_logic_vector(rom_addr_width - 1 downto 0);
-    -- Habilita de leitura da porta B da FLASH.
+    -- Habilita de leitura da porta B da memória de instruções.
     signal flash_rden_b     : std_logic;
-    -- Habilita de escrita da porta B da FLASH.
+    -- Habilita de escrita da porta B da memória de instruções.
     signal flash_wren_b     : std_logic;
-    -- Dado de escrita da porta B da FLASH.
+    -- Dado de escrita da porta B da memória de instruções.
     signal flash_data_b     : word_st;
-    -- Núcleo parado pelo carregador da FLASH, em '0' enquanto o hospedeiro não manda o comando de parada.
+    -- Núcleo parado pelo carregador da memória de instruções, em '0' enquanto o hospedeiro não manda o comando de parada.
     signal flash_halt       : std_logic;
     -- Reset do núcleo e do que ele usa: o reset do topo ou a parada do carregador, como na placa.
     signal core_reset       : std_logic;
     -- Comando da porta JTAG ao carregador: alternância, operação, endereço de palavra e dado.
     signal flash_cmd_tog    : std_logic;
-    -- Operação do comando da porta JTAG ao carregador de FLASH.
+    -- Operação do comando da porta JTAG ao carregador de memória de instruções.
     signal flash_op         : std_logic_vector(3 downto 0);
-    -- Endereço de palavra do comando da porta JTAG ao carregador de FLASH.
+    -- Endereço de palavra do comando da porta JTAG ao carregador de memória de instruções.
     signal flash_cmd_addr   : std_logic_vector(23 downto 0);
-    -- Dado do comando da porta JTAG ao carregador de FLASH.
+    -- Dado do comando da porta JTAG ao carregador de memória de instruções.
     signal flash_cmd_data   : word_st;
     -- Resposta do carregador à porta JTAG.
     signal flash_done_tog   : std_logic;
-    -- Endereço de palavra da resposta do carregador de FLASH.
+    -- Endereço de palavra da resposta do carregador de memória de instruções.
     signal flash_rsp_addr   : std_logic_vector(23 downto 0);
-    -- Dado da resposta do carregador de FLASH.
+    -- Dado da resposta do carregador de memória de instruções.
     signal flash_rsp_data   : word_st;
-    -- Estado da resposta do carregador de FLASH.
+    -- Estado da resposta do carregador de memória de instruções.
     signal flash_rsp_status : std_logic_vector(7 downto 0);
 
-    -- Porta de RAM interna do núcleo, sem uso nesta plataforma (a RAM é a SDRAM).
+    -- Porta de memória de dados interna do núcleo, sem uso nesta plataforma (a memória de dados é a SDRAM).
     signal ram_addr    : addr_st;
-    -- Dado de escrita da RAM interna, sem uso.
+    -- Dado de escrita da memória de dados interna, sem uso.
     signal ram_wdata   : word_st;
-    -- Dado lido da RAM interna, fixo em zero.
+    -- Dado lido da memória de dados interna, fixo em zero.
     signal ram_rdata   : word_st := (others => '0');
-    -- Habilita da RAM interna, sem uso.
+    -- Habilita da memória de dados interna, sem uso.
     signal ram_en      : std_logic;
-    -- Habilita de escrita da RAM interna, sem uso.
+    -- Habilita de escrita da memória de dados interna, sem uso.
     signal ram_wren    : std_logic;
-    -- Habilita de leitura da RAM interna, sem uso.
+    -- Habilita de leitura da memória de dados interna, sem uso.
     signal ram_rden    : std_logic;
-    -- Máscara de bytes da RAM interna, sem uso.
+    -- Máscara de bytes da memória de dados interna, sem uso.
     signal ram_byteena : std_logic_vector(3 downto 0);
 
     -- Porta externa do núcleo: endereço.
@@ -259,7 +259,7 @@ architecture behaviour of rv32im_external_data_sim_test is
     signal dc_flush       : std_logic;
     -- Falha da cache de dados, evento para os contadores do Zihpm.
     signal dc_miss        : std_logic;
-    -- Eventos externos do Zihpm: espera da FLASH, falha da cache de dados e falha da cache de instruções.
+    -- Eventos externos do Zihpm: espera da memória de instruções, falha da cache de dados e falha da cache de instruções.
     signal hpm_ext_events : std_logic_vector(2 downto 0);
 
     -- A cache de dados não guarda a última página da SDRAM, onde o hospedeiro e o programa se encontram.
@@ -362,7 +362,7 @@ begin
             o_data => boot_memory_data
         );
 
-    -- A FLASH, uma só cópia de duas portas: A para a busca, B para o dado do estágio MEM e para o carregador.
+    -- A memória de instruções, uma só cópia de duas portas: A para a busca, B para o dado do estágio MEM e para o carregador.
     inst_flash : entity work.flash_simulation
         generic map (
             size_bytes => ROM_BYTES, rom_file => rom_file
@@ -380,7 +380,7 @@ begin
             o_q_b       => flash_data2
         );
 
-    -- O carregador da FLASH: repassa a leitura do estágio MEM e, com o núcleo parado por um comando da porta JTAG,
+    -- O carregador da memória de instruções: repassa a leitura do estágio MEM e, com o núcleo parado por um comando da porta JTAG,
     -- escreve a imagem que o hospedeiro manda.
     inst_flash_loader : entity work.flash_loader
         generic map (

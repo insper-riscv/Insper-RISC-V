@@ -1,9 +1,9 @@
 """Interrupções no topo modular: o MTIP do CLINT chega ao mip do núcleo.
 
 O programa (rom_irq_program.hex) lê o mip antes de armar o timer, arma o
-mtimecmp do CLINT, espera o bit MTIP do mip e guarda o resultado na RAM
-interna. O mtime do CLINT conta um tick por ciclo do núcleo e não
-depende do CSR time.
+mtimecmp do CLINT, espera o bit MTIP do mip e guarda o resultado na
+memória de dados interna. O mtime do CLINT conta um tick por ciclo do
+núcleo e não depende do CSR time.
 """
 
 from typing import Any

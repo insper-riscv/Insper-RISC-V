@@ -35,16 +35,16 @@ The `platform.yaml` describes resources in four groups, and each resource has a 
 | Data | `RAM` | FPGA memory block | SDRAM with width by generic, asynchronous SRAM |
 | I/O | Console, switches, keys, LEDs, displays | Simulation model, or absent | Board pins, JTAG UART |
 
-The `on_bus` field of a `memory` segment says whether it sits behind the external port of the core, and `type` says how it is realized (`emulated` is the `emulado` backend, and `flash`, `sdram` and `sram` are the `dispositivo` backend). The `emulado` backend has two targets: in simulation it is the VHDL chip model, of any size, and in the FPGA it is an internal memory block, limited by the RAM inside the board (section 6).
+The `on_bus` field of a `memory` segment says whether it sits behind the external port of the core, and `type` says how it is realized (`emulated` is the `emulado` backend, and `flash`, `sdram` and `sram` are the `dispositivo` backend). The `emulado` backend has two targets: in simulation it is the VHDL chip model, of any size, and in the FPGA it is an internal memory block, limited by the data memory inside the board (section 6).
 
 | Backend | Region | Contract | Board resource (`needs`) |
 | :--- | :--- | :--- | :--- |
-| `emulado/bloco` | BOOT, FLASH, RAM | K3 under K2 | `block_ram` |
-| `dispositivo/sdram` | FLASH, RAM | K2 over pins | `sdram` |
-| `dispositivo/sram` | FLASH, RAM | K2 over pins | `sram` |
-| `dispositivo/nor` | FLASH | K2 and K4 | `nor` |
-| `dispositivo/flash-interna` | FLASH | K2 and K4 | `onchip_flash` |
-| `dispositivo/serial` | FLASH | K2 and K4 | `serial_flash` |
+| `emulado/bloco` | BOOT, instruction memory, data memory | K3 under K2 | `block_ram` |
+| `dispositivo/sdram` | Instruction memory, data memory | K2 over pins | `sdram` |
+| `dispositivo/sram` | Instruction memory, data memory | K2 over pins | `sram` |
+| `dispositivo/nor` | Instruction memory | K2 and K4 | `nor` |
+| `dispositivo/flash-interna` | Instruction memory | K2 and K4 | `onchip_flash` |
+| `dispositivo/serial` | Instruction memory | K2 and K4 | `serial_flash` |
 
 The latency of a device backend, in cycles of a clock of period $T$, is
 
@@ -83,9 +83,9 @@ The debug port of contract K5 exists in every memory backend.
 
 | Realization | Debug port |
 | :--- | :--- |
-| Emulated RAM | Memory loader over JTAG |
+| Emulated data memory | Memory loader over JTAG |
 | SDRAM | Debug master, the second master of the controller |
-| Emulated FLASH | Port B of the storage, owned by the loader with the core stopped |
+| Emulated instruction memory | Port B of the storage, owned by the loader with the core stopped |
 | NOR FLASH | The FLASH controller using the K4 commands |
 
 ## 4. Vendor wrappers
@@ -106,15 +106,15 @@ Legend: `sim` is a resource the board offers to the backend, `lim` is offered wi
 | Region and backend | DE0-CV | DE2-115 | DE0-Nano | DE10-Lite | DE10-Nano | MKR Vidor |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | BOOT, `emulado/bloco` | sim | sim | sim | sim | sim | sim |
-| FLASH, `emulado/bloco` | sim | sim | lim | lim | sim | lim |
-| FLASH, `dispositivo/nor` | não | sim (8 MB, 8 bits) | não | não | não | não |
-| FLASH, `dispositivo/flash-interna` | não | não | não | sim (up to 736 KB) | não | não |
-| FLASH, `dispositivo/serial` | não | não | EPCS64 | não | não | 2 MB QSPI |
-| FLASH, `dispositivo/sdram` | sim (16 bits, 64 MB) | sim (32 bits, 128 MB) | sim (16 bits, 32 MB) | sim (16 bits, 64 MB) | não | sim (16 bits, 8 MB) |
-| FLASH, `dispositivo/sram` | não | sim (16 bits, 2 MB) | não | não | não | não |
-| RAM, `emulado/bloco` | lim | lim | lim | lim | lim | lim |
-| RAM, `dispositivo/sdram` | sim (16 bits, 64 MB) | sim (32 bits, 128 MB) | sim (16 bits, 32 MB) | sim (16 bits, 64 MB) | não | sim (16 bits, 8 MB) |
-| RAM, `dispositivo/sram` | não | sim (16 bits, 2 MB) | não | não | não | não |
+| Instruction memory, `emulado/bloco` | sim | sim | lim | lim | sim | lim |
+| Instruction memory, `dispositivo/nor` | não | sim (8 MB, 8 bits) | não | não | não | não |
+| Instruction memory, `dispositivo/flash-interna` | não | não | não | sim (up to 736 KB) | não | não |
+| Instruction memory, `dispositivo/serial` | não | não | EPCS64 | não | não | 2 MB QSPI |
+| Instruction memory, `dispositivo/sdram` | sim (16 bits, 64 MB) | sim (32 bits, 128 MB) | sim (16 bits, 32 MB) | sim (16 bits, 64 MB) | não | sim (16 bits, 8 MB) |
+| Instruction memory, `dispositivo/sram` | não | sim (16 bits, 2 MB) | não | não | não | não |
+| Data memory, `emulado/bloco` | lim | lim | lim | lim | lim | lim |
+| Data memory, `dispositivo/sdram` | sim (16 bits, 64 MB) | sim (32 bits, 128 MB) | sim (16 bits, 32 MB) | sim (16 bits, 64 MB) | não | sim (16 bits, 8 MB) |
+| Data memory, `dispositivo/sram` | não | sim (16 bits, 2 MB) | não | não | não | não |
 | `jtag` console | sim | sim | sim | sim | sim | sim, through the emulated cable |
 | `pinos` console | não | sim (RS-232) | não | não | não | não |
 | Switches, keys, LEDs | 10, 4, 10 | 18, 4, 27 | 4, 2, 8 | 10, 2, 10 | 4, 2, 8 | none |
@@ -140,7 +140,7 @@ with $s_m$ the size in bytes of each emulated memory, $b_{block}$ the bits per b
 | DE0-Nano-SoC | 246 | 10,240 |
 | MKR Vidor | 56 | 9,216 |
 
-A certification profile with 1 MB of FLASH and 1 MB of RAM only fits through the device backend, because no board holds that memory emulated.
+A certification profile with 1 MB of instruction memory and 1 MB of data memory only fits through the device backend, because no board holds that memory emulated.
 
 ---
 

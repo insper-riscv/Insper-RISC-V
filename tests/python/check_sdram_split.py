@@ -1,10 +1,11 @@
-"""Confere que a divisão FLASH e RAM da SDRAM vem do platform.yaml.
+"""Confere que a divisão da SDRAM vem do platform.yaml.
 
 Uso, da raiz do repositório, na imagem `dev_tools`:
 
     python tests/python/check_sdram_split.py
 
-O padrão da DE0-CV é 32 MiB de FLASH e 32 MiB de RAM no chip de 64 MiB.
+O padrão da DE0-CV é 32 MiB de memória de instruções e 32 MiB de memória
+de dados no chip de 64 MiB.
 Este script reescreve só os tamanhos do `platform.yaml` em outras
 divisões e confere que o `riscv-tools` aceita as que cabem no chip,
 recusa as que não cabem e escreve o `config_pkg` com os limites novos.
@@ -27,9 +28,10 @@ CHIP = 64 * MIB
 FLASH_BASE = 0x1000
 RAM_BASE = 0x40000000
 # Tamanho do cabeçalho de uma banca, e os fins das palavras reservadas
-# abaixo do fim da RAM.
+# abaixo do fim da memória de dados.
 STDOUT_BELOW, TOHOST_BELOW, FROMHOST_BELOW = 0x420, 0x18, 0x10
-# Divisões a testar: (fim da FLASH, tamanho da RAM, cabe no chip).
+# Divisões a testar: (fim da memória de instruções, tamanho da memória
+# de dados, cabe no chip).
 SPLITS = [
     (32 * MIB, 32 * MIB, True),
     (16 * MIB, 48 * MIB, True),
@@ -46,9 +48,9 @@ def variant(flash_end: int, ram_size: int) -> dict[str, Any]:
     Parameters
     ----------
     flash_end : int
-        End of the FLASH, in bytes (it starts at 0x1000).
+        End of the instruction memory, in bytes (it starts at 0x1000).
     ram_size : int
-        Size of the RAM, in bytes.
+        Size of the data memory, in bytes.
 
     Returns
     -------
@@ -59,8 +61,10 @@ def variant(flash_end: int, ram_size: int) -> dict[str, Any]:
     memory = data["memory"]
     memory["instructions"][0]["size"] = flash_end - FLASH_BASE
     memory["data"][0]["size"] = ram_size
-    # A FLASH e a RAM dividem o chip, e cada uma diz onde começa nele:
-    # a FLASH no endereço do SoC e a RAM logo depois dela.
+    # A memória de instruções e a de dados dividem o chip, e cada uma
+    # diz onde começa nele:
+    # a memória de instruções no endereço do SoC e a memória de dados
+    # logo depois dela.
     memory["instructions"][0]["offset"] = FLASH_BASE
     memory["data"][0]["offset"] = flash_end
     ram_end = RAM_BASE + ram_size
@@ -113,9 +117,9 @@ def check_split(
     directory : Path
         Where the variant of the platform is written.
     flash_end : int
-        End of the FLASH, in bytes.
+        End of the instruction memory, in bytes.
     ram_size : int
-        Size of the RAM, in bytes.
+        Size of the data memory, in bytes.
     fits : bool
         Whether the two regions fit in the chip.
 
@@ -143,7 +147,10 @@ def check_split(
         ok = ok and f'x"{flash_end:08X}"' in text
         ok = ok and f'x"{RAM_BASE + ram_size:08X}"' in text
     status = "ok" if ok else "FAILED"
-    print(f"{status}: FLASH end {flash_end:#x}, RAM {ram_size:#x}")
+    print(
+        f"{status}: instruction memory end {flash_end:#x}, "
+        f"data memory {ram_size:#x}"
+    )
     if not ok:
         print(check.stdout + check.stderr + written.stderr)
     return ok

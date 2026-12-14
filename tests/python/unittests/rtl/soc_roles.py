@@ -1,12 +1,12 @@
 """O SoC sozinho, sem placa nem modelo de chip: a memória é do teste.
 
 O teste faz o papel da BOOT_MEMORY (um programa de poucas instruções) e
-do relógio de três fases, e observa a face da RAM interna. Os papéis de
-E/S entram pelos genéricos do SoC: quatro chaves ativas em nível baixo
-na janela 1 e nenhum botão nem display.
+do relógio de três fases, e observa a face da memória de dados interna.
+Os papéis de E/S entram pelos genéricos do SoC: quatro chaves ativas em
+nível baixo na janela 1 e nenhum botão nem display.
 
 O programa espera as chaves sincronizarem, lê o registrador de pinos do
-GPIO das chaves e guarda a palavra lida na RAM.
+GPIO das chaves e guarda a palavra lida na memória de dados.
 """
 
 from typing import Any
@@ -38,7 +38,7 @@ TIMEOUT_CYCLES = 600
 
 
 async def start(dut: Any) -> dict[int, int]:
-    """Start the clocks, the ROM and the watcher; release the reset."""
+    """Start clocks, fetch memory and watcher; release the reset."""
     writes: dict[int, int] = {}
     cocotb.start_soon(three_phase_clock(dut))
     cocotb.start_soon(boot_memory(dut, PROGRAM))
@@ -78,7 +78,7 @@ async def test_chip_faces_stay_idle_without_external_memory(dut: Any) -> None:
     await start(dut)
     for _ in range(100):
         await Timer(3 * PHASE_NS, unit="ns")
-        check(not high(dut.o_flash_rden), "FLASH request")
-        check(not high(dut.o_ramd_rden), "RAM data read")
-        check(not high(dut.o_ramd_wren), "RAM data write")
-        check(not high(dut.o_rami_rden), "RAM instruction read")
+        check(not high(dut.o_flash_rden), "instruction memory request")
+        check(not high(dut.o_ramd_rden), "data memory data read")
+        check(not high(dut.o_ramd_wren), "data memory data write")
+        check(not high(dut.o_rami_rden), "data memory instruction read")

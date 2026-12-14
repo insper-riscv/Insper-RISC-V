@@ -1,8 +1,8 @@
 """Auxiliares dos testes dos topos que rodam o programa mínimo.
 
-O programa guarda 0x5A na base da RAM, lê de volta, soma 1 e guarda o
-resultado na palavra seguinte. A RAM do core fica em 0x8000 nas
-plataformas internal-mem.
+O programa guarda 0x5A na base da memória de dados, lê de volta, soma 1
+e guarda o resultado na palavra seguinte. A memória de dados do core
+fica em 0x8000 nas plataformas internal-mem.
 """
 
 from typing import Any
@@ -31,7 +31,7 @@ async def run_to_the_result(clock: Any, writes: dict[int, int]) -> None:
     clock : Any
         The clock signal the polling counts.
     writes : dict of int to int
-        The words written to the RAM bus, by byte address.
+        The words written to the data memory bus, by byte address.
     """
     for _ in range(TIMEOUT_CYCLES // POLL_CYCLES):
         if RAM_BASE + 4 in writes:

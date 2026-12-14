@@ -1,19 +1,19 @@
-# The external-data platform: the DE0-CV board (Cyclone V) with the ROM inside the core and the RAM outside it.
-# The BOOT_MEMORY and the FLASH are inside the FPGA, the FLASH as one copy of a two-port memory that the host rewrites
-# over JTAG while the core is stopped (the same FLASH and loader as internal-mem); the SDRAM (64 MB at 0x40000000,
-# 143 MHz) is THE RAM and is reached through a write-through data cache. There is no instruction cache and no FLASH
-# chip: the instruction fetch reads port A of the FLASH and the data port of the core reads port B. The host reads and
+# The external-data platform: the DE0-CV board (Cyclone V) with the instruction memory inside the core and the data memory outside it.
+# The BOOT_MEMORY and the instruction memory are inside the FPGA, the instruction memory as one copy of a two-port memory that the host rewrites
+# over JTAG while the core is stopped (the same instruction memory and loader as internal-mem); the SDRAM (64 MB at 0x40000000,
+# 143 MHz) is THE data memory and is reached through a write-through data cache. There is no instruction cache and no instruction memory
+# chip: the instruction fetch reads port A of the instruction memory and the data port of the core reads port B. The host reads and
 # writes the SDRAM through the debug port (JTAG). Only what differs from de0-cv is written here.
 extends: ../de0-cv/config.yaml
 
 toolchain:
   specs: src/cyclone-v/external-data/runtime/rv32im-fpga.specs
 
-# O boot salta direto para a FLASH em 0x1000, sem escolher banco por cabeçalho: os programas são gravados como
+# O boot salta direto para a memória de instruções em 0x1000, sem escolher banco por cabeçalho: os programas são gravados como
 # binário puro, e não no formato de imagem de banco que a de0-cv herdada declara.
 flash_image: null
 
-# The addresses and the sizes come from the map of the platform (platform.yaml): the SDRAM is the RAM and the FLASH sits
+# The addresses and the sizes come from the map of the platform (platform.yaml): the SDRAM is the data memory and the instruction memory sits
 # right after the BOOT_MEMORY.
 memory_map: platform.yaml
 
@@ -158,14 +158,14 @@ quartus:
   project_dir: src/cyclone-v/external-data
   project_name: external-data
   sof_file: output_files/external-data.sof
-  # The path (relative to project_dir) the FLASH IP reads its initial contents from at synthesis time.
+  # The path (relative to project_dir) the instruction memory IP reads its initial contents from at synthesis time.
   rom_mif_target: init.mif
   boot_memory_mif_target: boot_memory_init.mif
-  # The host reaches the RAM (the SDRAM) through the debug port, not the memory editor. The top gives the port the
-  # Virtual JTAG instance 3 (the FLASH loader has the 0, the JTAG UART the 1 and the display the 2).
+  # The host reaches the data memory (the SDRAM) through the debug port, not the memory editor. The top gives the port the
+  # Virtual JTAG instance 3 (the instruction memory loader has the 0, the JTAG UART the 1 and the display the 2).
   ram_backend: sdram_debug
   sdram_debug_instance: 3
-  # The FLASH is a single true dual-port copy that the JTAG loader of the Memory repository rewrites per test with the
+  # The instruction memory is a single true dual-port copy that the JTAG loader of the Memory repository rewrites per test with the
   # core halted: it has no In-System Memory Content Editor instance, and neither has the BOOT_MEMORY.
   rom_write_method: jtag_loader
   rom_mem_instances: []

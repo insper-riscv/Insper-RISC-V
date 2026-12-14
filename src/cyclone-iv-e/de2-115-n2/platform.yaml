@@ -1,5 +1,5 @@
 # The memory map of the de2-115-n2 platform: the DE2-115 board at level N2, with every memory emulated inside the FPGA
-# (the BOOT_MEMORY, the FLASH behind the instruction cache and the RAM behind the data cache, all in M9K blocks) and
+# (the BOOT_MEMORY, the instruction memory behind the instruction cache and the data memory behind the data cache, all in M9K blocks) and
 # the console on the JTAG UART. It is the bring-up of the board before its own chips (SDRAM, FLASH NOR) are used: the
 # size of the emulated memories stays under the ceiling of section 9 of the architecture document of the plan.
 #
@@ -29,7 +29,7 @@ core:
     - AccessFaults
 profiles: ../../../Core/profiles/matrix.yaml
 
-# The memory model: the FLASH is emulated with the latency of a serial chip and the RAM with a latency of two cycles,
+# The memory model: the instruction memory is emulated with the latency of a serial chip and the data memory with a latency of two cycles,
 # both outside the core behind the caches (32768 bits, 4 KiB).
 memory:
   boot:
@@ -53,7 +53,7 @@ memory:
       cache:
         size_bits: 32768
 
-# Words at the top of RAM: the contract between the boot memory, the program and the host.
+# Words at the top of data memory: the contract between the boot memory, the program and the host.
 reserved:
   stdout:   {base: 0x4001FBE0, size: 1K+8}
   tohost:   {base: 0x4001FFE8, size: 8}
@@ -63,7 +63,7 @@ boot:
   entry: 0x00001000
   wait_restart: 0x00000100
 
-# The two banks of the FLASH for the program update: each starts with the 256-byte header page of the image
+# The two banks of the instruction memory for the program update: each starts with the 256-byte header page of the image
 # (riscv-tools flash-image). Bank A [0x1000, 0x20000) and bank B [0x20000, 0x40000) are aligned to the 4 KiB sector.
 flash:
   region: FLASH

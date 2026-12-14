@@ -221,7 +221,7 @@ def render(data: dict[str, Any], base: dict[str, Any] | None) -> str:
     lines = [
         f"## Embench IoT — `{data['profile']}`",
         "",
-        "Simulation: internal ROM/RAM, no caches. "
+        "Simulation: internal instruction and data memories, no caches. "
         "IoT 2.0 development snapshot; all kernels, GSF=1, warmup=1.",
         "",
         "IPC = retired instructions / core cycles. "

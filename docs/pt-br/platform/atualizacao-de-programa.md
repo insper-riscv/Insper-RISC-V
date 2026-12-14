@@ -1,10 +1,10 @@
-# Como um novo programa passa a rodar: rewrite de FLASH e handoff de boot
+# Como um novo programa passa a rodar: rewrite de memória de instruções e handoff de boot
 
 Trocar de teste na placa combina dois mecanismos distintos: um
 genérico, do próprio `riscv-tools` (reescrever uma memória via JTAG
 sem recompilar/reprogramar a FPGA inteira), e um específico deste
 projeto (como o controle chega da BOOT_MEMORY fixa até o programa recém
-escrito em FLASH). O segundo é o mesmo problema que qualquer sistema
+escrito em memória de instruções). O segundo é o mesmo problema que qualquer sistema
 de atualização remota de firmware precisa resolver (veja a seção 3): quem recebe a atualização já
 está rodando código compilado **antes** da atualização existir, então
 os dois lados (o que atualiza e o que é atualizado) precisam
@@ -14,10 +14,10 @@ concordar de antemão sobre onde tudo mora.
 
 1. **Programação inicial (uma única vez)**: `quartus_sh --flow compile`
    + `quartus_pgm` carrega o bitstream inteiro, incluindo o conteúdo
-   inicial de BOOT_MEMORY (`src/simulation/internal-mem/runtime/boot_memory.S`) e da primeira FLASH/RAM.
+   inicial de BOOT_MEMORY (`src/simulation/internal-mem/runtime/boot_memory.S`) e da primeira memória de instruções e de dados.
    BOOT_MEMORY nunca mais é tocada depois disso.
 2. **Troca de teste (caminho rápido)**: `riscv-tools run` reescreve
-   a FLASH, que tem uma só cópia, pelo carregador JTAG (`quartus.rom_write_method:
+   a memória de instruções, que tem uma só cópia, pelo carregador JTAG (`quartus.rom_write_method:
    jtag_loader`): para o core, grava a imagem, confere a contagem e a soma de
    verificação e solta o core, que reinicia pela BOOT_MEMORY no passo 5, sem
    recompilar nem reprogramar a FPGA e sem escrever `fromhost`.
@@ -34,16 +34,16 @@ concordar de antemão sobre onde tudo mora.
    início do programa da banca válida de maior versão (seção 5).
 6. No início do programa (`0x1000` nas plataformas sem bancas, `0x1100` na
    banca A da `de0-cv`) está o `_start` do `crt0` da picolibc, dentro da imagem do
-   teste: ajusta `sp` e `gp`, copia `.data` de FLASH pra RAM, zera
+   teste: ajusta `sp` e `gp`, copia `.data` de memória de instruções pra memória de dados, zera
    `.bss`, prepara o TLS e chama `main`, ver
    [boot.md](boot.md).
 7. Ao terminar, o teste escreve o `tohost` (`RV32_PASS()`/`RV32_FAIL(código)`
    em `rv32_test.h`, ou o retorno de `main` via `_exit`) e chama
    `rv32_wait_restart`, voltando ao passo 3.
 
-O contato entre a BOOT_MEMORY e a FLASH é o salto do passo 5 (BOOT_MEMORY
-para a FLASH) e o salto do passo 7 (programa para `0x100`). Nas
-plataformas sem bancas a BOOT_MEMORY não lê nada da FLASH. Na `de0-cv` ela
+O contato entre a BOOT_MEMORY e a memória de instruções é o salto do passo 5 (BOOT_MEMORY
+para a memória de instruções) e o salto do passo 7 (programa para `0x100`). Nas
+plataformas sem bancas a BOOT_MEMORY não lê nada da memória de instruções. Na `de0-cv` ela
 lê o cabeçalho e a carga das duas bancas para conferir os CRC-32 antes
 do salto.
 
@@ -52,7 +52,7 @@ do salto.
 `_reset` e `rv32_wait_restart` são endereços fixos (`0x0`, `0x100`,
 ver `src/simulation/internal-mem/runtime/boot_memory.ld`), resolvidos no link **único e separado** de
 `src/simulation/internal-mem/runtime/boot_memory.S`, não no link de cada teste. Se BOOT_MEMORY fosse
-reescrita por teste como FLASH é, cada nova compilação poderia mover
+reescrita por teste como memória de instruções é, cada nova compilação poderia mover
 esses offsets, e todo teste que já tem esses mesmos endereços fixos
 embutidos no próprio binário (via `--defsym=rv32_wait_restart=0x100`
 em `rv32im-fpga.specs`) ficaria chamando um endereço errado sem nenhum
@@ -63,8 +63,8 @@ pro handoff funcionar.
 
 A escolha da banca pelo cabeçalho (seção 5) entra na BOOT_MEMORY da `de0-cv` numa única regravação, junto do bitstream de uma compilação completa do Quartus. Depois dela a BOOT_MEMORY volta a ficar congelada, e é por isso que a política cabe inteira nela: a atualização em campo só troca o conteúdo das bancas.
 
-`rv32_wait_restart` também não pode ficar em FLASH: é nele que o core
-espera enquanto o host reescreve a FLASH, então ele precisa estar numa
+`rv32_wait_restart` também não pode ficar em memória de instruções: é nele que o core
+espera enquanto o host reescreve a memória de instruções, então ele precisa estar numa
 memória que ninguém reescreve, senão o core executaria instruções de uma
 memória em reescrita.
 
@@ -80,9 +80,9 @@ mínimo é:
 
 | Combinado | Valor | Quem usa |
 | :--- | :--- | :--- |
-| Entrada do programa | `0x1000`, o `_start` da picolibc (o `picolibc.ld` põe `.init` no começo da FLASH); na `de0-cv`, `0x1100` ou `0x01000100`, o início do programa de cada banca | BOOT_MEMORY salta pra lá |
+| Entrada do programa | `0x1000`, o `_start` da picolibc (o `picolibc.ld` põe `.init` no começo da memória de instruções); na `de0-cv`, `0x1100` ou `0x01000100`, o início do programa de cada banca | BOOT_MEMORY salta pra lá |
 | `rv32_wait_restart` | `0x100` | o programa salta pra lá ao terminar |
-| Palavras do topo da RAM | `fromhost` `0x2FFF0`, `tohost` `0x2FFE8`, cabeçalho do `stdout` `0x2FBE0` (gerados do `platform.yaml` em `memory_map.h`) | BOOT_MEMORY as zera, o programa e o host as usam |
+| Palavras do topo da memória de dados | `fromhost` `0x2FFF0`, `tohost` `0x2FFE8`, cabeçalho do `stdout` `0x2FBE0` (gerados do `platform.yaml` em `memory_map.h`) | BOOT_MEMORY as zera, o programa e o host as usam |
 
 Tudo o mais (onde ficam `.data`, `.bss`, heap e pilha, o tamanho de cada
 seção) é decidido no link de cada teste pelo linker script da toolchain, a
@@ -90,12 +90,12 @@ partir dos endereços de `rv32im-fpga.specs`; a BOOT_MEMORY não sabe de nada
 disso, porque quem copia o `.data` e zera o `.bss` é o `crt0` do próprio
 programa. Por isso a imagem de um teste carrega tudo o que varia nela.
 
-O estágio MEM deste core tem, de fato, um caminho de leitura até FLASH
-(a porta B da FLASH, ver
-[memoria.md](memoria.md#22-flash-o-firmware-de-cada-teste)):
-é assim que o `crt0` lê o `.data` inicial da FLASH pra copiá-lo pra RAM, e
-é assim que `.rodata` consegue ficar residente em FLASH (nunca copiado pra
-RAM, ver [memoria.md](memoria.md)).
+O estágio MEM deste core tem, de fato, um caminho de leitura até memória de instruções
+(a porta B da memória de instruções, ver
+[memoria.md](memoria.md#22-memória-de-instruções-o-firmware-de-cada-teste)):
+é assim que o `crt0` lê o `.data` inicial da memória de instruções pra copiá-lo pra memória de dados, e
+é assim que `.rodata` consegue ficar residente em memória de instruções (nunca copiado pra
+memória de dados, ver [memoria.md](memoria.md)).
 
 Nas plataformas sem bancas nada verifica a integridade da imagem antes de
 saltar pra ela, porque o JTAG é um link local, físico e confiável. Na `de0-cv`
@@ -113,9 +113,9 @@ Tools tem os detalhes de quando cada tier dispara, e
 [placa.md](../guide/placa.md) traz a regra de como compilar e programar
 sem quebrar a sessão JTAG.
 
-## 5. As bancas da FLASH e a imagem
+## 5. As bancas da memória de instruções e a imagem
 
-A FLASH da `de0-cv` tem duas bancas para a atualização de programa em campo, declaradas em `flash.banks` do `platform.yaml`.
+A memória de instruções da `de0-cv` tem duas bancas para a atualização de programa em campo, declaradas em `flash.banks` do `platform.yaml`.
 
 | Banca | Início | Tamanho | Início do programa |
 | :--- | :--- | :--- | :--- |
@@ -131,7 +131,7 @@ O `make generate` escreve, a partir das bancas, os arquivos abaixo.
 | `runtime/rv32im-fpga-bank-a.specs` e `runtime/rv32im-fpga-bank-b.specs` | Flags do linker de um programa para cada banca, com `__flash` no início do programa e `__flash_size` sem a página do cabeçalho |
 | `runtime/flash_banks.h` | Magia da imagem, tamanho da página do cabeçalho e, de cada banca, `RV32_BANK_<NOME>_BASE`, `_SIZE` e `_ENTRY`, para a memória de boot e para a rotina de atualização |
 
-Um programa para a banca B compila com `--specs` apontando para o arquivo de specs dela, e `riscv-tools flash-image pack programa.bin --output imagem.bin --version N --platform src/cyclone-v/de0-cv/platform.yaml --bank B` monta a imagem e confere que cabe. O `riscv-tools check-memory-map` valida as bancas (alinhadas ao setor de 4 KiB, dentro da FLASH, sem sobreposição).
+Um programa para a banca B compila com `--specs` apontando para o arquivo de specs dela, e `riscv-tools flash-image pack programa.bin --output imagem.bin --version N --platform src/cyclone-v/de0-cv/platform.yaml --bank B` monta a imagem e confere que cabe. O `riscv-tools check-memory-map` valida as bancas (alinhadas ao setor de 4 KiB, dentro da memória de instruções, sem sobreposição).
 
 ## 6. O protocolo de atualização no firmware
 
@@ -140,13 +140,13 @@ O hospedeiro empacota o programa com `riscv-tools flash-image pack` e o envia pe
 | Passo | O que acontece |
 | :--- | :--- |
 | 1 | Lê os 256 bytes do cabeçalho e confere a magia, o CRC-32 do cabeçalho e o tamanho, antes de guardar a carga |
-| 2 | Lê a carga, tantos bytes quanto o cabeçalho diz, e confere o CRC-32 dela. Um fluxo cortado ou danificado para aqui, sem tocar na FLASH |
-| 3 | Copia a rotina de atualização para a SDRAM e executa `fence.i`, porque o código que apaga a FLASH não deve depender de uma região dela |
+| 2 | Lê a carga, tantos bytes quanto o cabeçalho diz, e confere o CRC-32 dela. Um fluxo cortado ou danificado para aqui, sem tocar na memória de instruções |
+| 3 | Copia a rotina de atualização para a SDRAM e executa `fence.i`, porque o código que apaga a memória de instruções não deve depender de uma região dela |
 | 4 | Para cada setor da banca de destino, habilita a escrita, apaga e espera o chip ficar livre |
 | 5 | Grava as páginas da carga, uma de 256 bytes por vez pelo buffer do controlador, e por último a página do cabeçalho |
 | 6 | Lê a banca de volta, compara com a imagem recebida e reinicia pela BOOT_MEMORY, que escolhe a imagem de maior versão |
 
-O controlador de FLASH ([flash_controller](https://github.com/insper-riscv/Peripherals/blob/main/docs/pt-br/flash-controller/flash_controller.md)) fica no periférico `FLASH_CTRL` do `platform.yaml`, e a rotina lê o estado do chip a cada comando porque o chip ignora um comando que chega ocupado. Uma recusa do chip (setor protegido, endereço fora da janela) encerra a rotina com um código de erro. As caches recebem do chip o pulso de invalidação da região alterada, então a leitura de volta já vê a FLASH nova.
+O controlador de FLASH ([flash_controller](https://github.com/insper-riscv/Peripherals/blob/main/docs/pt-br/flash-controller/flash_controller.md)) fica no periférico `FLASH_CTRL` do `platform.yaml`, e a rotina lê o estado do chip a cada comando porque o chip ignora um comando que chega ocupado. Uma recusa do chip (setor protegido, endereço fora da janela) encerra a rotina com um código de erro. As caches recebem do chip o pulso de invalidação da região alterada, então a leitura de volta já vê a memória de instruções nova.
 
 Uma atualização interrompida antes do passo 5 terminar deixa o cabeçalho da banca apagado, e a BOOT_MEMORY ignora a banca. O firmware pode simular esse corte com a opção de não gravar o cabeçalho, que é o que o teste de atualização interrompida usa.
 
@@ -163,13 +163,13 @@ Os programas de atualização rodam no topo de simulação da `de0-cv-emulated` 
 
 ## 8. Na placa
 
-O topo de uma placa com o periférico `FLASH_CTRL` e a FLASH emulada tem o controlador, o armazenamento de duas portas e a porta de comandos do chip, os mesmos da simulação; a `de0-cv` não tem esse controlador.
+O topo de uma placa com o periférico `FLASH_CTRL` e a memória de instruções emulada tem o controlador, o armazenamento de duas portas e a porta de comandos do chip, os mesmos da simulação; a `de0-cv` não tem esse controlador.
 
 O carregador JTAG e a porta de comandos dividem a porta B do armazenamento. Com o núcleo parado a porta é do carregador, e com o núcleo em execução é da porta de comandos. As duas caches recebem a invalidação por região, e a linha `FLASH` (fonte 6) do PLIC sinaliza o fim ou a recusa de um comando.
 
 | Instância do Virtual JTAG | Dono |
 | :--- | :--- |
-| 0 | Carregador da FLASH |
+| 0 | Carregador da memória de instruções |
 | 1 | UART sobre JTAG |
 | 2 | Display |
 | 3 | Porta de depuração da SDRAM (`quartus.sdram_debug_instance`) |
@@ -179,7 +179,7 @@ O `riscv-tools run` não envia bytes pela UART, então o `tools/board/board_upda
 | Passo | O que acontece |
 | :--- | :--- |
 | 1 | Zera a palavra de sobrevivência da SDRAM e o `tohost`, porque a placa não zera a SDRAM entre programas |
-| 2 | Grava a FLASH inteira pelo carregador, o que deixa a banca B zerada e inválida, e solta o núcleo |
+| 2 | Grava a memória de instruções inteira pelo carregador, o que deixa a banca B zerada e inválida, e solta o núcleo |
 | 3 | Espera o programa chegar à leitura da UART e envia a imagem da banca B com `riscv-tools flash-image send` |
 | 4 | Espera o `tohost` e confere o texto do buffer de `stdout` com o `uart_expected.txt` |
 
