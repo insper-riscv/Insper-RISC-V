@@ -14,7 +14,7 @@ O mesmo código VHDL serve para três destinos.
 
 Para montar a sua própria CPU ou SoC, siga o passo a passo da [organização insper-riscv](https://github.com/insper-riscv).
 
-![Diagrama do pipeline](Core/docs/img/multi-stage-rv32m_pipeline_final-Pipeline.jpg)
+![Diagrama do pipeline](https://raw.githubusercontent.com/insper-riscv/Core/main/docs/img/multi-stage-rv32m_pipeline_final-Pipeline.jpg)
 
 ## 1. O que há no SoC
 

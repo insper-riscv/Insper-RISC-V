@@ -14,7 +14,7 @@ The same VHDL code serves three targets.
 
 To assemble your own CPU or SoC, follow the steps of the [insper-riscv organization](https://github.com/insper-riscv).
 
-![Pipeline diagram](Core/docs/img/multi-stage-rv32m_pipeline_final-Pipeline.jpg)
+![Pipeline diagram](https://raw.githubusercontent.com/insper-riscv/Core/main/docs/img/multi-stage-rv32m_pipeline_final-Pipeline.jpg)
 
 ## 1. What is in the SoC
 
