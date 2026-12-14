@@ -11,7 +11,7 @@ A plataforma `doom-de2-115` é a [doom](doom.md) na DE2-115 (Cyclone IV E `EP4CE
 | Item | `doom` (DE0-CV) | `doom-de2-115` |
 | :--- | :--- | :--- |
 | SDRAM da placa | 64 MB, um chip de 16 bits | 128 MB, dois chips de 16 bits em um barramento de 32 bits |
-| Byte do chip onde a FLASH começa | `0x3C01000` | `0x7C01000` |
+| Byte do chip onde a memória de instruções começa | `0x3C01000` | `0x7C01000` |
 | Relógio do núcleo e da busca | 100 MHz | 100 MHz |
 | Relógio da SDRAM | 133,33 MHz, latência CAS 2 | 133,333 MHz, latência CAS 2 |
 | Fase do `DRAM_CLK` | 3750 ps, meio período | 5000 ps |
@@ -20,7 +20,7 @@ A plataforma `doom-de2-115` é a [doom](doom.md) na DE2-115 (Cyclone IV E `EP4CE
 | LEDs vermelhos e dígitos do display | 10 e 6 | 18 e 8 |
 | IDCODE | `02B050DD` | `020F70DD` |
 
-A FLASH ocupa os 4 MiB do topo dos 128 MB e a RAM os 60 MiB do começo, e o restante da SDRAM fica sem uso. O programa lê a largura da cor no registrador de formato do vídeo e monta a paleta de acordo.
+A memória de instruções ocupa os 4 MiB do topo dos 128 MB e a memória de dados os 60 MiB do começo, e o restante da SDRAM fica sem uso. O programa lê a largura da cor no registrador de formato do vídeo e monta a paleta de acordo.
 
 ### 2.1. Relógio e fase da SDRAM
 

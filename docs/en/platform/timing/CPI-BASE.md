@@ -12,7 +12,7 @@ This document records the cycles per instruction of the measurement programs of 
 | :--- | :--- |
 | Program | `c-sdram/cpi-kernels` of Tests (`Tests` `c1fcead`) |
 | Simulation | Top `rv32im_sdram_flash_sim_test` in GHDL, `ci-elf` image, `riscv-tools --config tools/riscv_build/config.sdram-flash.yaml sim --only cpi-kernels` |
-| Platform | `de0-cv` with 4 KiB caches, the FLASH behind the caches, profile `rv32im_zicclsm_zicntr_zihpm_zifencei` with the `extras` of `platform.yaml` |
+| Platform | `de0-cv` with 4 KiB caches, the instruction memory behind the caches, profile `rv32im_zicclsm_zicntr_zihpm_zifencei` with the `extras` of `platform.yaml` |
 | Measure | `cycle` and `instret` read before and after each compute kernel; the counts are deterministic |
 
 ## 3. Result

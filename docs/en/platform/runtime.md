@@ -36,10 +36,10 @@ crt0-hosted%O%s
 
 | Part | What it does |
 | :--- | :--- |
-| `__flash`, `__flash_size` | Where `picolibc.ld` puts `.init`, `.text` and `.rodata` (the FLASH, from `0x1000`, 28 KB) |
-| `__ram`, `__ram_size` | Where it puts `.data`, `.bss`, the heap and the stack (the RAM, from `0x8000`). The top 1056 bytes stay out, 24 for `tohost`, `fromhost` and 8 free ones, and 1032 for `stdout` (section 5) |
+| `__flash`, `__flash_size` | Where `picolibc.ld` puts `.init`, `.text` and `.rodata` (the instruction memory, from `0x1000`, 28 KB) |
+| `__ram`, `__ram_size` | Where it puts `.data`, `.bss`, the heap and the stack (the data memory, from `0x8000`). The top 1056 bytes stay out, 24 for `tohost`, `fromhost` and 8 free ones, and 1032 for `stdout` (section 5) |
 | `rv32_wait_restart=0x100` | The fixed address of the BOOT_MEMORY routine every test ends in. It leaves the link when compiling with `-DRV32_SPIKE` (section 6) |
-| `crt0-hosted` | The picolibc startup, which sets `sp` and `gp`, copies `.data` from the FLASH, zeroes `.bss`, prepares TLS, runs constructors, calls `main` and calls `exit` with what `main` returned |
+| `crt0-hosted` | The picolibc startup, which sets `sp` and `gp`, copies `.data` from the instruction memory, zeroes `.bss`, prepares TLS, runs constructors, calls `main` and calls `exit` with what `main` returned |
 
 Outside `riscv-tools`, the same file serves any compilation:
 
@@ -55,15 +55,15 @@ A program compiled this way is hosted. `main` can return (the return becomes `ex
 | Section | Address |
 | :--- | :--- |
 | `_start` (entry), `.init` | `0x1000` |
-| `.text`, `.rodata` (includes `.srodata`) | in the FLASH, after `.init` |
-| `.data` (includes `.sdata`), `.tdata` | VMA `0x8000`, LMA in the FLASH |
+| `.text`, `.rodata` (includes `.srodata`) | in the instruction memory, after `.init` |
+| `.data` (includes `.sdata`), `.tdata` | VMA `0x8000`, LMA in the instruction memory |
 | `.bss` | after `.data` |
 | heap | from `_end` to `__stack` minus 4 KB |
 | `__stack` (initial value of `sp`) | `0x2FBE0` |
 
-`picolibc.ld` reserves 4 KB of stack as a region, and the linker stops with `section .stack will not fit in region "ram"` if the RAM cannot hold data, heap and stack.
+`picolibc.ld` reserves 4 KB of stack as a region, and the linker stops with `section .stack will not fit in region "ram"` if the data memory cannot hold data, heap and stack.
 
-The `memcpy` of this picolibc build is byte by byte (`lbu` from the FLASH, `sb` into the RAM), and it is what copies `.data`. Port B of the FLASH serves byte and halfword reads like the RAM. The tests that exercise this are `c/data-init-*`, `c/bss-zero` and `c/struct-init-heap`.
+The `memcpy` of this picolibc build is byte by byte (`lbu` from the instruction memory, `sb` into the data memory), and it is what copies `.data`. Port B of the instruction memory serves byte and halfword reads like the data memory. The tests that exercise this are `c/data-init-*`, `c/bss-zero` and `c/struct-init-heap`.
 
 ## 4. The project files
 
@@ -81,7 +81,7 @@ In `config.yaml`, `toolchain.specs` points to `rv32im-fpga.specs`, `paths.source
 
 ## 5. Data output (`stdout`)
 
-On `internal-mem`, `stdout` (and `stderr`) goes to the serial UART and is mirrored in a 1 KB buffer in the RAM, which the host reads over JTAG after the test. The region sits at the top of the RAM, outside the space the linker gives the program:
+On `internal-mem`, `stdout` (and `stderr`) goes to the serial UART and is mirrored in a 1 KB buffer in the data memory, which the host reads over JTAG after the test. The region sits at the top of the data memory, outside the space the linker gives the program:
 
 | Address | Content |
 | :--- | :--- |
@@ -89,13 +89,13 @@ On `internal-mem`, `stdout` (and `stderr`) goes to the serial UART and is mirror
 | `0x0002FBE4` | `truncated`, 1 when some byte did not fit |
 | `0x0002FBE8` | `data`, 1024 bytes |
 
-The buffer is linear. When it fills, writing stops and `truncated` stays at 1. The BOOT_MEMORY zeroes the header at every start. The `stdin` of `internal-mem` reads the UART; on Spike it returns end of file. `printf`, `puts` and `putchar` work with no change in the C code. The `c/stdout-printf` test checks the content and `c/stdout-truncate` checks the overflow. The host reads this region with `dump-ram`, at address `0x27BE0` relative to the start of the RAM.
+The buffer is linear. When it fills, writing stops and `truncated` stays at 1. The BOOT_MEMORY zeroes the header at every start. The `stdin` of `internal-mem` reads the UART; on Spike it returns end of file. `printf`, `puts` and `putchar` work with no change in the C code. The `c/stdout-printf` test checks the content and `c/stdout-truncate` checks the overflow. The host reads this region with `dump-ram`, at address `0x27BE0` relative to the start of the data memory.
 
-The full `printf` (with `double` support) costs about 12 KB of the 28 KB of the FLASH.
+The full `printf` (with `double` support) costs about 12 KB of the 28 KB of the instruction memory.
 
 ## 6. Spike
 
-The program of a test ends in `rv32_wait_restart`, which on the hardware is BOOT_MEMORY code at a fixed address, and the test image has nothing there. For Spike, the ELF is assembled separately, with `-DRV32_SPIKE` (which removes the fixed address from the link) and with `src/simulation/internal-mem/runtime/spike_exit.S`, which defines `rv32_wait_restart` as ordinary code (a wait, since the test already wrote `tohost`, where Spike stops). `tohost` and `fromhost` are absolute symbols in the reserved words at the top of the RAM, so the file takes no space and every address of the Spike ELF, and therefore of a golden, is the one of the image the hardware loads.
+The program of a test ends in `rv32_wait_restart`, which on the hardware is BOOT_MEMORY code at a fixed address, and the test image has nothing there. For Spike, the ELF is assembled separately, with `-DRV32_SPIKE` (which removes the fixed address from the link) and with `src/simulation/internal-mem/runtime/spike_exit.S`, which defines `rv32_wait_restart` as ordinary code (a wait, since the test already wrote `tohost`, where Spike stops). `tohost` and `fromhost` are absolute symbols in the reserved words at the top of the data memory, so the file takes no space and every address of the Spike ELF, and therefore of a golden, is the one of the image the hardware loads.
 
 ## 7. Known limits
 

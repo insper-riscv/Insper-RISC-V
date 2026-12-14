@@ -14,7 +14,7 @@ Cada combinação de memória e de periféricos é uma plataforma com o seu `pla
 
 As quatro combinações vêm de `rom_external` e `ram_external` derivados da seção `memory` do `platform.yaml`, e as caches existem só do lado do barramento.
 
-| Combinação | ROM | RAM | Caches | Arquitetura da `modular` |
+| Combinação | Memória de instruções | Memória de dados | Caches | Arquitetura da `modular` |
 | :--- | :--- | :--- | :--- | :--- |
 | `integrated` | interna | interna | nenhuma | A |
 | `external-data` | interna | externa | de dados | B |
@@ -40,16 +40,16 @@ Todas ligam as extensões `Zimop` e `Zicond` em `core.extensions`. As plataforma
 
 ## 4. Mapas de memória
 
-A BOOT_MEMORY de 4 KiB começa em `0x00000000` nas dez, e a ROM (ou a FLASH) começa logo depois dela.
+A BOOT_MEMORY de 4 KiB começa em `0x00000000` nas dez, e a memória de instruções começa logo depois dela.
 
-| Plataformas | ROM | RAM |
+| Plataformas | Memória de instruções | Memória de dados |
 | :--- | :--- | :--- |
 | 1 a 4 | `0x00001000` a `0x00100000` | `0x00100000`, 1 MiB |
 | 5 | `0x00001000`, 28 KiB | `0x00008000`, 160 KiB |
 | 7 | `0x00001000`, 252 KiB | `0x00040000`, 160 KiB |
 | 6, 8, 9 e 10 | `0x00001000`, 252 KiB | `0x40000000`, 32 MiB |
 
-As palavras que o hospedeiro e o programa compartilham (`stdout`, `tohost` e `fromhost`) ficam no topo da RAM de cada plataforma. A SDRAM da placa tem 64 MiB e o mapa usa 32 MiB dela, o maior tamanho do modelo de chip de RAM da simulação (`ram_chip`).
+As palavras que o hospedeiro e o programa compartilham (`stdout`, `tohost` e `fromhost`) ficam no topo da memória de dados de cada plataforma. A SDRAM da placa tem 64 MiB e o mapa usa 32 MiB dela, o maior tamanho do modelo de chip de memória de dados da simulação (`ram_chip`).
 
 ## 5. Periféricos e janelas
 
@@ -93,11 +93,11 @@ O `--memory` do `riscv-tools` troca a combinação de memórias para uma execuç
 
 ## 8. Verificação
 
-`make unit-tests` roda o programa mínimo nas dez (`PlatformTestIntegrated` a `PlatformFpgaUartPins` do `tests.json`), que guarda `0x5A` na base da RAM, lê de volta, soma 1 e guarda o resultado na palavra seguinte. O teste lê a base e o lado da RAM dos genéricos do topo, então a mesma verificação vale para todas.
+`make unit-tests` roda o programa mínimo nas dez (`PlatformTestIntegrated` a `PlatformFpgaUartPins` do `tests.json`), que guarda `0x5A` na base da memória de dados, lê de volta, soma 1 e guarda o resultado na palavra seguinte. O teste lê a base e o lado da memória de dados dos genéricos do topo, então a mesma verificação vale para todas.
 
 | Entrada de `tests.json` | O que confere |
 | :--- | :--- |
-| `Platform<Nome>` (dez) | As duas palavras do programa mínimo, na RAM do núcleo ou no chip externo |
+| `Platform<Nome>` (dez) | As duas palavras do programa mínimo, na memória de dados do núcleo ou no chip externo |
 | `Platform<Nome>Board` (5 a 8) | O programa lê as chaves e os botões que o teste conduz, escreve o valor do display e o lê de volta; `o_display_value` e o dígito de `HEX0` batem |
 | `PlatformFpgaUartPinsUart` | O programa envia `0x55` pelo TX, o teste fecha a linha no RX e o programa recebe o byte com `RX_VALID` |
 | `PlatformFpgaUartJtagUart` | O hospedeiro lê o `H` que o programa envia pelo Virtual JTAG, entrega um byte e lê o eco somado de 1 |

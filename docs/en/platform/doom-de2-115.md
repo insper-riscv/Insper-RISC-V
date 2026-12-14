@@ -11,7 +11,7 @@ The `doom-de2-115` platform is [doom](doom.md) on the DE2-115 (Cyclone IV E `EP4
 | Item | `doom` (DE0-CV) | `doom-de2-115` |
 | :--- | :--- | :--- |
 | SDRAM of the board | 64 MB, one 16-bit chip | 128 MB, two 16-bit chips on a 32-bit bus |
-| Chip byte where the FLASH starts | `0x3C01000` | `0x7C01000` |
+| Chip byte where the instruction memory starts | `0x3C01000` | `0x7C01000` |
 | Core and fetch clock | 100 MHz | 100 MHz |
 | SDRAM clock | 133.33 MHz, CAS latency 2 | 133.333 MHz, CAS latency 2 |
 | Phase of `DRAM_CLK` | 3750 ps, half a period | 5000 ps |
@@ -20,7 +20,7 @@ The `doom-de2-115` platform is [doom](doom.md) on the DE2-115 (Cyclone IV E `EP4
 | Red LEDs and display digits | 10 and 6 | 18 and 8 |
 | IDCODE | `02B050DD` | `020F70DD` |
 
-The FLASH takes the 4 MiB at the top of the 128 MB and the RAM the 60 MiB at the start, and the rest of the SDRAM is unused. The program reads the colour width from the format register of the video and builds the palette to match.
+The instruction memory takes the 4 MiB at the top of the 128 MB and the data memory the 60 MiB at the start, and the rest of the SDRAM is unused. The program reads the colour width from the format register of the video and builds the palette to match.
 
 ### 2.1. SDRAM clock and phase
 

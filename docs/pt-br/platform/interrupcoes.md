@@ -47,7 +47,7 @@ A tabela lista todo evento que o software pode querer receber por interrupção,
 | Controlador de FLASH | Comando concluído (apagar ou gravar) | `IRQ_STATUS.DONE` | `IRQ_ENABLE` bit 0 | Escrever 1 no bit |
 | Controlador de FLASH | Comando recusado | `IRQ_STATUS.REFUSED` | `IRQ_ENABLE` bit 1 | Escrever 1 no bit |
 | CLINT | `mtime >= mtimecmp` e `msip` | `mip.MTIP` e `mip.MSIP` | `mie.MTIE`, `mie.MSIE` | Reescrever `mtimecmp`, zerar `msip` |
-| Display, SDRAM, caches, pontes, ROM e RAM | Nenhum: não geram evento que o software queira receber | | | |
+| Display, SDRAM, caches, pontes, memória de instruções e de dados | Nenhum: não geram evento que o software queira receber | | | |
 
 ## 4. Mapa do PLIC
 

@@ -60,8 +60,8 @@ The top only connects. No logic is born in it besides the reset.
 
 | Backend | Generated instance | Generics filled |
 | :--- | :--- | :--- |
-| `emulado` FLASH | FLASH chip, dual-port storage, loader and Virtual JTAG shell | Size, latency from `memory.instructions[].latency`, family |
-| `emulado` RAM | RAM port over the memory block | Size, latency |
+| `emulado` instruction memory | FLASH chip, dual-port storage, loader and Virtual JTAG shell | Size, latency from `memory.instructions[].latency`, family |
+| `emulado` data memory | Data memory port over the memory block | Size, latency |
 | `dispositivo/sdram` | Data and instruction bridges, arbiter, debug master, Virtual JTAG shell and controller | Width (16 or 32 bits), row, column and bank bits, chip timing, `mem` period |
 | `dispositivo/nor` | 8-bit NOR FLASH controller with page read and commands | Random and page access cycles, sector size |
 | `dispositivo/sram` | `sram_ctrl` controller, arbiter and host access | Width and chip timing |

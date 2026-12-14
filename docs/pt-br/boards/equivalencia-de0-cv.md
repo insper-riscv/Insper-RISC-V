@@ -52,7 +52,7 @@ O gerado fecha o setup e o hold em todos os domínios nas cinco sementes. Os bit
 
 | Escrito à mão | Gerado |
 | :--- | :--- |
-| Topo da placa | Topo fino que liga o SoC, os backends de FLASH e de SDRAM, o PLL e o anel de pinos |
+| Topo da placa | Topo fino que liga o SoC, os backends de memória de instruções e de SDRAM, o PLL e o anel de pinos |
 | PLL em Verilog | PLL com os mesmos parâmetros, escrito a partir de `clocks` |
 | `.qsf`, `.qpf` e `.sdc` | Os mesmos arquivos, com as fontes tiradas do fecho de `requires` do componente `top` |
 | Arquivos `.qip` das memórias | Entidade de bloco de memória parametrizada |

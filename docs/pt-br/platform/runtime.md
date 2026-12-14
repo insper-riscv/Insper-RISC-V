@@ -36,10 +36,10 @@ crt0-hosted%O%s
 
 | Parte | O que faz |
 | :--- | :--- |
-| `__flash`, `__flash_size` | Onde o `picolibc.ld` põe `.init`, `.text` e `.rodata` (a FLASH, de `0x1000`, 28 KB) |
-| `__ram`, `__ram_size` | Onde ele põe `.data`, `.bss`, o heap e a pilha (a RAM, de `0x8000`). Os 1056 bytes do topo ficam de fora: 24 do `tohost`, do `fromhost` e de 8 livres, 1032 do `stdout` (seção 5) |
+| `__flash`, `__flash_size` | Onde o `picolibc.ld` põe `.init`, `.text` e `.rodata` (a memória de instruções, de `0x1000`, 28 KB) |
+| `__ram`, `__ram_size` | Onde ele põe `.data`, `.bss`, o heap e a pilha (a memória de dados, de `0x8000`). Os 1056 bytes do topo ficam de fora: 24 do `tohost`, do `fromhost` e de 8 livres, 1032 do `stdout` (seção 5) |
 | `rv32_wait_restart=0x100` | O endereço fixo da rotina da BOOT_MEMORY em que todo teste termina. Sai do link quando se compila com `-DRV32_SPIKE` (seção 6) |
-| `crt0-hosted` | O startup da picolibc: ajusta `sp` e `gp`, copia `.data` da FLASH, zera `.bss`, prepara o TLS, roda construtores, chama `main` e chama `exit` com o que `main` retornou |
+| `crt0-hosted` | O startup da picolibc: ajusta `sp` e `gp`, copia `.data` da memória de instruções, zera `.bss`, prepara o TLS, roda construtores, chama `main` e chama `exit` com o que `main` retornou |
 
 Fora do `riscv-tools`, o mesmo arquivo serve a qualquer compilação:
 
@@ -55,15 +55,15 @@ Um programa compilado assim é hospedado: `main` pode retornar (o retorno vira `
 | Seção | Endereço |
 | :--- | :--- |
 | `_start` (entrada), `.init` | `0x1000` |
-| `.text`, `.rodata` (inclui o `.srodata`) | na FLASH, depois do `.init` |
-| `.data` (inclui o `.sdata`), `.tdata` | VMA `0x8000`, LMA na FLASH |
+| `.text`, `.rodata` (inclui o `.srodata`) | na memória de instruções, depois do `.init` |
+| `.data` (inclui o `.sdata`), `.tdata` | VMA `0x8000`, LMA na memória de instruções |
 | `.bss` | depois do `.data` |
 | heap | de `_end` até `__stack` menos 4 KB |
 | `__stack` (valor inicial de `sp`) | `0x2FBE0` |
 
-O `picolibc.ld` reserva 4 KB de pilha como uma região, e o linker para com `a seção .stack não vai caber na região "ram"` se a RAM não comportar dados, heap e pilha.
+O `picolibc.ld` reserva 4 KB de pilha como uma região, e o linker para com `a seção .stack não vai caber na região "ram"` se a memória de dados não comportar dados, heap e pilha.
 
-O `memcpy` desta build da picolibc é byte a byte (`lbu` da FLASH, `sb` na RAM), e é ele que copia o `.data`; a porta B da FLASH atende leituras de byte e de meia palavra como a RAM. Os testes que exercitam isso são `c/data-init-*`, `c/bss-zero` e `c/struct-init-heap`.
+O `memcpy` desta build da picolibc é byte a byte (`lbu` da memória de instruções, `sb` na memória de dados), e é ele que copia o `.data`; a porta B da memória de instruções atende leituras de byte e de meia palavra como a memória de dados. Os testes que exercitam isso são `c/data-init-*`, `c/bss-zero` e `c/struct-init-heap`.
 
 ## 4. Os arquivos do projeto
 
@@ -81,7 +81,7 @@ No `config.yaml`: `toolchain.specs` aponta para o `rv32im-fpga.specs`, `paths.so
 
 ## 5. Saída de dados (`stdout`)
 
-Na `internal-mem`, o `stdout` (e `stderr`) vai à UART serial e é espelhado num buffer de 1 KB na RAM, que o host lê por JTAG depois do teste. A região fica no topo da RAM, fora do espaço que o linker dá ao programa:
+Na `internal-mem`, o `stdout` (e `stderr`) vai à UART serial e é espelhado num buffer de 1 KB na memória de dados, que o host lê por JTAG depois do teste. A região fica no topo da memória de dados, fora do espaço que o linker dá ao programa:
 
 | Endereço | Conteúdo |
 | :--- | :--- |
@@ -89,13 +89,13 @@ Na `internal-mem`, o `stdout` (e `stderr`) vai à UART serial e é espelhado num
 | `0x0002FBE4` | `truncated`: 1 quando algum byte não coube |
 | `0x0002FBE8` | `data`: 1024 bytes |
 
-O buffer é linear: quando enche, a escrita para e `truncated` fica em 1. A BOOT_MEMORY zera o cabeçalho a cada início. O `stdin` da `internal-mem` lê a UART; no Spike devolve fim de arquivo. `printf`, `puts` e `putchar` funcionam sem alteração no código C; o teste `c/stdout-printf` confere o conteúdo e o `c/stdout-truncate` confere o estouro. O host lê essa região com o `dump-ram`, no endereço `0x27BE0` relativo ao início da RAM.
+O buffer é linear: quando enche, a escrita para e `truncated` fica em 1. A BOOT_MEMORY zera o cabeçalho a cada início. O `stdin` da `internal-mem` lê a UART; no Spike devolve fim de arquivo. `printf`, `puts` e `putchar` funcionam sem alteração no código C; o teste `c/stdout-printf` confere o conteúdo e o `c/stdout-truncate` confere o estouro. O host lê essa região com o `dump-ram`, no endereço `0x27BE0` relativo ao início da memória de dados.
 
-O `printf` completo (com suporte a `double`) custa cerca de 12 KB dos 28 KB da FLASH.
+O `printf` completo (com suporte a `double`) custa cerca de 12 KB dos 28 KB da memória de instruções.
 
 ## 6. O Spike
 
-O programa de um teste termina no `rv32_wait_restart`, que no hardware é código da BOOT_MEMORY, num endereço fixo, e a imagem do teste não tem nada lá. Para o Spike, o ELF é montado à parte, com `-DRV32_SPIKE` (que tira o endereço fixo do link) e com `src/simulation/internal-mem/runtime/spike_exit.S`, que define o `rv32_wait_restart` como código comum (uma espera, já que o teste escreveu o `tohost`, onde o Spike para). `tohost` e `fromhost` são símbolos absolutos nas palavras reservadas do topo da RAM, então o arquivo não ocupa espaço e todo endereço do ELF do Spike, e portanto de um golden, é o da imagem que o hardware carrega.
+O programa de um teste termina no `rv32_wait_restart`, que no hardware é código da BOOT_MEMORY, num endereço fixo, e a imagem do teste não tem nada lá. Para o Spike, o ELF é montado à parte, com `-DRV32_SPIKE` (que tira o endereço fixo do link) e com `src/simulation/internal-mem/runtime/spike_exit.S`, que define o `rv32_wait_restart` como código comum (uma espera, já que o teste escreveu o `tohost`, onde o Spike para). `tohost` e `fromhost` são símbolos absolutos nas palavras reservadas do topo da memória de dados, então o arquivo não ocupa espaço e todo endereço do ELF do Spike, e portanto de um golden, é o da imagem que o hardware carrega.
 
 ## 7. Limites conhecidos
 

@@ -12,7 +12,7 @@ O dispositivo tem 49.760 LEs e 182 blocos M9K (1.677.312 bits), o bastante para 
 | `FLASH` | `0x00001000` | 124 KiB | M9K emulada, atrás das caches, com 24 ciclos na primeira palavra da rajada e 4 nas seguintes |
 | `RAM` | `0x40000000` | 64 MiB | SDRAM da placa, atrás das caches |
 
-A FLASH tem 124 KiB porque a loja de blocos ocupa a potência de dois que o endereço pede (128 KiB com a `BOOT_MEMORY` na frente). As bancas do atualizador de programa são a A (`0x1000`, 60 KiB) e a B (`0x10000`, 64 KiB). As caches têm 32 kbit cada. O relógio do núcleo é 50 MHz e o do controlador de SDRAM, 100 MHz. A placa não tem FLASH externa, e a FLASH interna (UFM) fica para um backend à parte.
+A memória de instruções tem 124 KiB porque a loja de blocos ocupa a potência de dois que o endereço pede (128 KiB com a `BOOT_MEMORY` na frente). As bancas do atualizador de programa são a A (`0x1000`, 60 KiB) e a B (`0x10000`, 64 KiB). As caches têm 32 kbit cada. O relógio do núcleo é 50 MHz e o do controlador de SDRAM, 100 MHz. A placa não tem FLASH externa, e a FLASH interna (UFM) fica para um backend à parte.
 
 ## 2. Papéis de entrada e saída
 
@@ -30,7 +30,7 @@ O chip é o ISSI IS42S16320D-7 (512 Mbit, 32M x 16), o mesmo da DE0-CV, no catá
 
 ## 4. Configuração da MAX 10
 
-O Quartus só monta o arquivo de programação de uma MAX 10 com memórias de conteúdo inicial (a `BOOT_MEMORY` e a FLASH emulada) no modo de imagem única com a RAM de configuração. A família `max-10` pede esse modo (`INTERNAL_FLASH_UPDATE_MODE "SINGLE IMAGE WITH ERAM"`) na chave `qsf` do arquivo `Platform/boards/families/max-10.yaml`, e o projeto gerado o carrega. O ajuste também recusa `SLEW_RATE` nos pinos 3.3-V LVTTL, o que a chave `slew_rate: false` da família trata.
+O Quartus só monta o arquivo de programação de uma MAX 10 com memórias de conteúdo inicial (a `BOOT_MEMORY` e a memória de instruções emulada) no modo de imagem única com a RAM de configuração. A família `max-10` pede esse modo (`INTERNAL_FLASH_UPDATE_MODE "SINGLE IMAGE WITH ERAM"`) na chave `qsf` do arquivo `Platform/boards/families/max-10.yaml`, e o projeto gerado o carrega. O ajuste também recusa `SLEW_RATE` nos pinos 3.3-V LVTTL, o que a chave `slew_rate: false` da família trata.
 
 ## 5. Cabimento
 

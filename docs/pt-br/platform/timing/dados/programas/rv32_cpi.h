@@ -10,7 +10,7 @@
  * custo de uma janela vazia (as leituras e a chamada) é descontado de todas as medidas.
  *
  * Eventos contados (mhpmevent3 a mhpmevent10): 1 parada de muldiv, 2 espera de memória externa,
- * 3 desvio tomado, 5 falha da cache de instruções, 6 falha da cache de dados, 7 espera da FLASH,
+ * 3 desvio tomado, 5 falha da cache de instruções, 6 falha da cache de dados, 7 espera da memória de instruções,
  * 8 parada de load-use e 9 operação de muldiv fundida. */
 
 /* Registrador de estado da UART JTAG. Fica como macro porque um ponteiro para endereço fixo não pode ser

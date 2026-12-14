@@ -12,7 +12,7 @@ The device has 49,760 LEs and 182 M9K blocks (1,677,312 bits), enough for the pr
 | `FLASH` | `0x00001000` | 124 KiB | Emulated in M9K, behind the caches, with 24 cycles for the first word of a burst and 4 for the following ones |
 | `RAM` | `0x40000000` | 64 MiB | SDRAM of the board, behind the caches |
 
-The FLASH is 124 KiB because the block store takes the power of two that the address asks for (128 KiB with the `BOOT_MEMORY` in front). The banks of the program updater are A (`0x1000`, 60 KiB) and B (`0x10000`, 64 KiB). Each cache has 32 kbit. The core clock is 50 MHz and the SDRAM controller clock is 100 MHz. The board has no external FLASH, and the internal FLASH (UFM) is left to a separate backend.
+The instruction memory is 124 KiB because the block store takes the power of two that the address asks for (128 KiB with the `BOOT_MEMORY` in front). The banks of the program updater are A (`0x1000`, 60 KiB) and B (`0x10000`, 64 KiB). Each cache has 32 kbit. The core clock is 50 MHz and the SDRAM controller clock is 100 MHz. The board has no external FLASH, and the internal FLASH (UFM) is left to a separate backend.
 
 ## 2. Input and output roles
 

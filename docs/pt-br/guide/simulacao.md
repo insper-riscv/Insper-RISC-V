@@ -1,15 +1,15 @@
 # Simulação do topo de hardware
 
-O `riscv-tools sim` tem dois perfis. O padrão (`config.yaml`) simula um topo feito para simulação, com as memórias como arrays VHDL simples. O perfil `config.fpga-sim.yaml` simula o **topo de hardware de verdade** (`core_fpga_test`), com as três memórias reais do Quartus (BOOT_MEMORY, FLASH e RAM) rodando nos modelos de simulação da própria Intel. Este guia explica o que o segundo perfil cobre a mais, como rodá-lo e o que continua só no hardware.
+O `riscv-tools sim` tem dois perfis. O padrão (`config.yaml`) simula um topo feito para simulação, com as memórias como arrays VHDL simples. O perfil `config.fpga-sim.yaml` simula o **topo de hardware de verdade** (`core_fpga_test`), com as três memórias reais do Quartus (BOOT_MEMORY, memória de instruções e de dados) rodando nos modelos de simulação da própria Intel. Este guia explica o que o segundo perfil cobre a mais, como rodá-lo e o que continua só no hardware.
 
 ## 1. O que muda em relação ao sim padrão
 
 | Peça | `config.yaml` (padrão) | `config.fpga-sim.yaml` |
 | :--- | :--- | :--- |
 | Topo | `rv32i3stage_core_sim_test` | `core_fpga_test`, o mesmo arquivo do projeto Quartus, sem alteração |
-| Memórias | `ROM_simulation` e `RAM_simulation` (arrays VHDL) | `boot_memory`, `flash` e `ram`, os wrappers do Quartus sobre o modelo `altsyncram`, mais o carregador da FLASH |
+| Memórias | `ROM_simulation` e `RAM_simulation` (arrays VHDL) | `boot_memory`, `flash` e `ram`, os wrappers do Quartus sobre o modelo `altsyncram`, mais o carregador da memória de instruções |
 | Imagem carregada | `.hex`, por um generic VHDL | `.mif`, pelo `init_file` da IP (`init.mif` e `boot_memory_init.mif`), as mesmas imagens do hardware |
-| Endereço da RAM | Endereço absoluto do barramento | Endereço relativo a `ram_base`, como no hardware (veja `core_fpga_test.vhd`) |
+| Endereço da memória de dados | Endereço absoluto do barramento | Endereço relativo a `ram_base`, como no hardware (veja `core_fpga_test.vhd`) |
 | Clock | `clk_gen_3way`: pulsos de um clock base três vezes mais rápido | `pll_sim.vhd`: três clocks de 50 MHz, ciclo de trabalho de 50%, defasados 0, 6667 e 13333 ps, como o PLL real |
 | Reset | Ativo em nível alto (`i_rst`) | `i_fpga_reset_n`, ativo em nível baixo, mais a espera pelo `locked` do PLL |
 
@@ -49,16 +49,16 @@ O workflow `sim-fpga.yml` do repositório Tests faz o mesmo no runner self-hoste
 
 ## 4. O que a verificação faz
 
-O módulo de teste (`src/simulation/internal-mem/testbench/test_c_program.py`) é o mesmo dos dois perfis. Ele observa o barramento de escrita da RAM (`ram_wren`, `ram_en`, `ram_addr`, `ram_wdata`, `ram_byteena`), procura a escrita no `tohost` (1 é PASS, `(código << 1) | 1` é FAIL) e, em testes de memória, compara o conteúdo reconstruído da RAM com o golden. O perfil do topo de hardware só muda o que ele dirige, por variáveis de ambiente (`sim.env`): nome do clock e do reset, período, clock de amostragem (`pll_clk_idexmem`, o da RAM) e limite de ciclos.
+O módulo de teste (`src/simulation/internal-mem/testbench/test_c_program.py`) é o mesmo dos dois perfis. Ele observa o barramento de escrita da memória de dados (`ram_wren`, `ram_en`, `ram_addr`, `ram_wdata`, `ram_byteena`), procura a escrita no `tohost` (1 é PASS, `(código << 1) | 1` é FAIL) e, em testes de memória, compara o conteúdo reconstruído da memória de dados com o golden. O perfil do topo de hardware só muda o que ele dirige, por variáveis de ambiente (`sim.env`): nome do clock e do reset, período, clock de amostragem (`pll_clk_idexmem`, o da memória de dados) e limite de ciclos.
 
 ## 5. O que continua só no hardware
 
 | Item | Por quê |
 | :--- | :--- |
-| Escrita de FLASH por JTAG (In-System Memory Content Editor) e o `fromhost` vindo do host | Só existem na placa; na simulação a imagem é carregada do arquivo |
+| Escrita de memória de instruções por JTAG (In-System Memory Content Editor) e o `fromhost` vindo do host | Só existem na placa; na simulação a imagem é carregada do arquivo |
 | Temporização e síntese | A simulação é funcional: não vê frequência máxima, violação de setup e hold nem otimização |
 | Estado inicial real da FPGA | A simulação inicializa a memória e os registradores de forma previsível |
-| Conteúdo da RAM lido de dentro da IP | O GHDL só expõe sinais, então o conteúdo é reconstruído do barramento, não lido da memória |
+| Conteúdo da memória de dados lido de dentro da IP | O GHDL só expõe sinais, então o conteúdo é reconstruído do barramento, não lido da memória |
 | PLL real | Substituído por `pll_sim.vhd`, sem jitter nem tempo de travamento real |
 
 ---

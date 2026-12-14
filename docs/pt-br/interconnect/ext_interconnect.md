@@ -2,7 +2,7 @@
 
 ## 1. O que é
 
-O núcleo conhece só a BOOT_MEMORY, a FLASH e a RAM. Todo acesso de dados fora delas, e todo acesso a uma região que a plataforma liga ao barramento, sai por uma porta externa com handshake de `ready` e de `error`. O interconector atrás dessa porta decide para onde o acesso vai: a memória do barramento, um periférico ou nenhum escravo. Ele decodifica a tabela de janelas da plataforma, e por isso mora no repositório `Platform` (`Platform/src/interconnect/`) e não no Memory nem no Peripherals, que ele liga sem que um dependa do outro.
+O núcleo conhece só a BOOT_MEMORY, a memória de instruções e a de dados. Todo acesso de dados fora delas, e todo acesso a uma região que a plataforma liga ao barramento, sai por uma porta externa com handshake de `ready` e de `error`. O interconector atrás dessa porta decide para onde o acesso vai: a memória do barramento, um periférico ou nenhum escravo. Ele decodifica a tabela de janelas da plataforma, e por isso mora no repositório `Platform` (`Platform/src/interconnect/`) e não no Memory nem no Peripherals, que ele liga sem que um dependa do outro.
 
 | Bloco | Papel |
 | :--- | :--- |
@@ -35,7 +35,7 @@ A janela é a menor potência de dois que contém os registradores, com no míni
 
 | O endereço | Escravo | Resposta |
 | :--- | :--- | :--- |
-| Cai na FLASH (com `flash_on_bus`) ou na RAM (com `ram_on_bus`) | A memória do barramento | O `ready` e o dado da memória |
+| Cai na memória de instruções (com `flash_on_bus`) ou na memória de dados (com `ram_on_bus`) | A memória do barramento | O `ready` e o dado da memória |
 | Acerta uma janela, dentro dos registradores | O periférico da janela | Um pulso e o `ready` do interconector |
 | Acerta uma janela, no padding, com `strict_periph` | Nenhum | `ready` e `error`, leitura 0 |
 | Não acerta janela nem memória | Nenhum | `ready` e `error`, leitura 0 |
@@ -50,11 +50,11 @@ O `error` sobe junto com o `ready` e fica até `mem_advance`. O núcleo o recebe
 | `periph_bases`, `periph_masks`, `periph_sizes` | As tabelas de janelas; o SoC deriva `periph_sizes` das máscaras (janela inteira, sem padding) |
 | `strict_periph` | O padding termina em erro |
 | `periph_addr_width` | Largura do deslocamento de palavra entregue ao periférico |
-| `flash_on_bus`, `flash_base`, `flash_last` | A FLASH está no barramento, e o primeiro e o último endereço dela |
-| `ram_on_bus`, `ram_base`, `ram_last` | O mesmo para a RAM |
-| `mem_flag` | A classificação do endereço como memória do barramento vem da porta `i_is_mem`, que o núcleo decide em EX e registra, e não da comparação do endereço com as janelas da FLASH e da RAM; o mapa é o mesmo, e a simulação confere a cada acesso que a porta e a comparação coincidem. O SoC usa a porta |
+| `flash_on_bus`, `flash_base`, `flash_last` | A memória de instruções está no barramento, e o primeiro e o último endereço dela |
+| `ram_on_bus`, `ram_base`, `ram_last` | O mesmo para a memória de dados |
+| `mem_flag` | A classificação do endereço como memória do barramento vem da porta `i_is_mem`, que o núcleo decide em EX e registra, e não da comparação do endereço com as janelas da memória de instruções e da de dados; o mapa é o mesmo, e a simulação confere a cada acesso que a porta e a comparação coincidem. O SoC usa a porta |
 
-O valor padrão dos generics é a tabela de oito janelas de `0x80000000 | i << 28`, máscara `0xF0000000` e 64 KiB de registradores, e só a RAM em `0x40000000` a `0x43FFFFFF` no barramento: é o que os testes de entidade usam. As portas `p_we` e `p_re` são one-hot pelo índice da tabela, e `p_rdata` guarda uma palavra de `XLEN` bits por índice.
+O valor padrão dos generics é a tabela de oito janelas de `0x80000000 | i << 28`, máscara `0xF0000000` e 64 KiB de registradores, e só a memória de dados em `0x40000000` a `0x43FFFFFF` no barramento: é o que os testes de entidade usam. As portas `p_we` e `p_re` são one-hot pelo índice da tabela, e `p_rdata` guarda uma palavra de `XLEN` bits por índice.
 
 Na `de0-cv-emulated` a tabela tem cinco janelas.
 
@@ -116,7 +116,7 @@ Os testes rodam aqui, com o barramento do Memory e a UART sobre JTAG do Peripher
 
 O defeito achado no roteador pela leitura das regras de handshake está em [ROUTER_W_BEFORE_AW.md](../bugs/ROUTER_W_BEFORE_AW.md).
 
-A prova formal (`formal/ext_interconnect_props.sv`, SymbiYosys sobre a netlist que o GHDL sintetiza, com o método do Core) cobre o interconector sozinho, com a tabela padrão de janelas (oito janelas, `strict_periph` ligado e só a RAM no barramento), o núcleo, a memória e os oito periféricos livres e presos ao contrato por suposições.
+A prova formal (`formal/ext_interconnect_props.sv`, SymbiYosys sobre a netlist que o GHDL sintetiza, com o método do Core) cobre o interconector sozinho, com a tabela padrão de janelas (oito janelas, `strict_periph` ligado e só a memória de dados no barramento), o núcleo, a memória e os oito periféricos livres e presos ao contrato por suposições.
 
 | Propriedade | Prova |
 | :--- | :--- |

@@ -75,7 +75,7 @@ io:
   display: {count: 8,  need: optional}
 ```
 
-A FLASH começa em `0x00001000`, o deslocamento 0 do chip. Com o setor de 64 KiB, cada banca começa em múltiplo de 64 KiB a partir do início do chip, e por isso a banca B está em `0x00081000`, deslocamento `0x80000`.
+A memória de instruções começa em `0x00001000`, o deslocamento 0 do chip. Com o setor de 64 KiB, cada banca começa em múltiplo de 64 KiB a partir do início do chip, e por isso a banca B está em `0x00081000`, deslocamento `0x80000`.
 
 ## 2. Derivação de requires e provides
 
@@ -132,7 +132,7 @@ As regras rodam no `check-memory-map`, no `board generate` e antes de compilar. 
 | V6 | W | Papel `optional` ausente ou com menos unidades; o periférico é omitido |
 | V7 | E | Relógio acima da faixa do PLL da família ou do teto do chip |
 | V8 | W | Relógio do núcleo acima do Fmax medido da família e do grau |
-| V9 | E | Banca da FLASH fora do múltiplo do setor, contado a partir do início da região |
+| V9 | E | Banca da memória de instruções fora do múltiplo do setor, contado a partir do início da região |
 | V10 | E | Região maior que a capacidade do dispositivo |
 | V11 | E ou W | Blocos de RAM acima da capacidade (E) ou de 85 % dela (W) |
 | V12 | E | Lógica estimada acima da capacidade, em família com erro máximo de validação até 10 % |

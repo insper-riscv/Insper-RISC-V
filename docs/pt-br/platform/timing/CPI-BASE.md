@@ -12,7 +12,7 @@ Este documento registra os ciclos por instrução dos programas de medida do rep
 | :--- | :--- |
 | Programa | `c-sdram/cpi-kernels` do Tests (`Tests` `c1fcead`) |
 | Simulação | Topo `rv32im_sdram_flash_sim_test` no GHDL, imagem `ci-elf`, `riscv-tools --config tools/riscv_build/config.sdram-flash.yaml sim --only cpi-kernels` |
-| Plataforma | `de0-cv` com caches de 4 KiB, FLASH atrás das caches, perfil `rv32im_zicclsm_zicntr_zihpm_zifencei` com `extras` do `platform.yaml` |
+| Plataforma | `de0-cv` com caches de 4 KiB, memória de instruções atrás das caches, perfil `rv32im_zicclsm_zicntr_zihpm_zifencei` com `extras` do `platform.yaml` |
 | Medida | `cycle` e `instret` lidos antes e depois de cada núcleo de cálculo, as contagens são determinísticas |
 
 ## 3. Resultado
