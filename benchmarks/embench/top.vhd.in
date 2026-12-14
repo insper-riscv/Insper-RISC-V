@@ -28,7 +28,7 @@ begin
             rom_file => rom_file,
             boot_memory_file => boot_file,
             rom_external => false, ram_external => false,
-            has_icache => false, has_dcache => false,
+            mem_l1i => false, mem_l1d => false,
             hpm_counters => hpm_counters, hpm_width => hpm_width
         )
         port map (
