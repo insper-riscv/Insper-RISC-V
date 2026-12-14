@@ -204,4 +204,23 @@ package mkr_vidor_4000_map_pkg is
     -- Nome novo de HAS_DCACHE.
     constant MEM_L1D            : boolean := HAS_DCACHE;
 
+    -- Nome por função de FLASH_BASE_KIB.
+    constant INSTR_BASE_KIB         : natural := FLASH_BASE_KIB;
+    -- Nome por função de FLASH_END_KIB.
+    constant INSTR_END_KIB          : natural := FLASH_END_KIB;
+    -- Nome por função de FLASH_STORAGE_BYTES.
+    constant INSTR_STORAGE_BYTES    : positive := FLASH_STORAGE_BYTES;
+    -- Nome por função de FLASH_ON_BUS.
+    constant INSTR_ON_BUS           : boolean := FLASH_ON_BUS;
+    -- Nome por função de RAM_BASE_KIB.
+    constant DATA_BASE_KIB          : natural := RAM_BASE_KIB;
+    -- Nome por função de RAM_END_KIB.
+    constant DATA_END_KIB           : natural := RAM_END_KIB;
+    -- Nome por função de RAM_STORAGE_BYTES.
+    constant DATA_STORAGE_BYTES     : positive := RAM_STORAGE_BYTES;
+    -- Nome por função de RAM_LAST_PAGE.
+    constant DATA_LAST_PAGE         : std_logic_vector := RAM_LAST_PAGE;
+    -- Nome por função de RAM_ON_BUS.
+    constant DATA_ON_BUS            : boolean := RAM_ON_BUS;
+
 end package mkr_vidor_4000_map_pkg;

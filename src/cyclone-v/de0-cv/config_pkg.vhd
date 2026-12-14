@@ -204,6 +204,37 @@ package config_pkg is
 
     function check_isa return boolean;
 
+    -- Nome por função de FLASH_ON_BUS.
+    constant INSTR_ON_BUS           : boolean := FLASH_ON_BUS;
+    -- Nome por função de RAM_ON_BUS.
+    constant DATA_ON_BUS            : boolean := RAM_ON_BUS;
+    -- Nome por função de FLASH_BASE.
+    constant INSTR_BASE             : map_addr_st := FLASH_BASE;
+    -- Nome por função de FLASH_END.
+    constant INSTR_END              : map_addr_st := FLASH_END;
+    -- Nome por função de FLASH_WINDOW_KIB.
+    constant INSTR_WINDOW_KIB       : natural := FLASH_WINDOW_KIB;
+    -- Nome por função de FLASH_CHIP_OFFSET.
+    constant INSTR_CHIP_OFFSET      : natural := FLASH_CHIP_OFFSET;
+    -- Nome por função de FLASH_CHIP_LOW_BITS.
+    constant INSTR_CHIP_LOW_BITS    : natural := FLASH_CHIP_LOW_BITS;
+    -- Nome por função de FLASH_CHIP_ALIGNED.
+    constant INSTR_CHIP_ALIGNED     : boolean := FLASH_CHIP_ALIGNED;
+    -- Nome por função de FLASH_CHIP_HIGH.
+    constant INSTR_CHIP_HIGH        : natural := FLASH_CHIP_HIGH;
+    -- Nome por função de RAM_BASE.
+    constant DATA_BASE              : map_addr_st := RAM_BASE;
+    -- Nome por função de RAM_END.
+    constant DATA_END               : map_addr_st := RAM_END;
+    -- Nome por função de RAM_CHIP_OFFSET.
+    constant DATA_CHIP_OFFSET       : natural := RAM_CHIP_OFFSET;
+    -- Nome por função de RAM_CHIP_LOW_BITS.
+    constant DATA_CHIP_LOW_BITS     : natural := RAM_CHIP_LOW_BITS;
+    -- Nome por função de RAM_CHIP_ALIGNED.
+    constant DATA_CHIP_ALIGNED      : boolean := RAM_CHIP_ALIGNED;
+    -- Nome por função de RAM_CHIP_HIGH.
+    constant DATA_CHIP_HIGH         : natural := RAM_CHIP_HIGH;
+
 end package config_pkg;
 
 package body config_pkg is

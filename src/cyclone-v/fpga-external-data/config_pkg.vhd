@@ -186,6 +186,19 @@ package config_pkg is
 
     function check_isa return boolean;
 
+    -- Nome por função de FLASH_ON_BUS.
+    constant INSTR_ON_BUS           : boolean := FLASH_ON_BUS;
+    -- Nome por função de RAM_ON_BUS.
+    constant DATA_ON_BUS            : boolean := RAM_ON_BUS;
+    -- Nome por função de FLASH_BASE.
+    constant INSTR_BASE             : map_addr_st := FLASH_BASE;
+    -- Nome por função de FLASH_END.
+    constant INSTR_END              : map_addr_st := FLASH_END;
+    -- Nome por função de RAM_BASE.
+    constant DATA_BASE              : map_addr_st := RAM_BASE;
+    -- Nome por função de RAM_END.
+    constant DATA_END               : map_addr_st := RAM_END;
+
 end package config_pkg;
 
 package body config_pkg is
