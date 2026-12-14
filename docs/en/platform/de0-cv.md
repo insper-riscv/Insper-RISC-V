@@ -65,7 +65,16 @@ The chip model is a sparse table, so the simulation image only needs the words t
 
 `platform.yaml` is the single source of the map. `riscv-tools generate-memory-map` (`make generate`) writes from it the package `de0_cv_map_pkg.vhd`, which the generated board top, the simulation top and the generated Quartus project use for the region limits and the page of the RAM the host shares with the program, besides the link flags, the linker script of the boot memory and `memory_map.h`. The `config.yaml` declares `memory_map: platform.yaml` and receives the bases, the words and `tohost` from the map. The verifier `check-memory-map` checks only what is left written by hand: the boot memory, the VHDL of the core and the header of the programs.
 
-The peripherals occupy the upper 2 GiB of the address space (bit 31 set), one window per peripheral, with base and size given by the `peripherals` list of `platform.yaml` and decoded by the table of the map package: the JTAG UART (index 0, `0xC0000000`), the 7-segment display (index 1, `0xD0000000`), the CLINT (index 2, `0xE0000000`, 64 KiB window) and the external interrupt controller (index 3, `0xF0000000`). An access to an address with no window ends in an access fault. The MTIP, MSIP and MEIP lines reach the core (see the [interconnect](../interconnect/ext_interconnect.md)).
+The peripherals occupy the upper 2 GiB of the address space (bit 31 set), one window per peripheral. Base and size come from the `peripherals` list of `platform.yaml`, and the table of the map package decodes the windows.
+
+| Index | Base | Peripheral |
+| ---: | :--- | :--- |
+| 0 | `0xC0000000` | JTAG UART |
+| 1 | `0xD0000000` | 7-segment display |
+| 2 | `0xE0000000` | CLINT (64 KiB window) |
+| 3 | `0xF0000000` | External interrupt controller |
+
+An access to an address with no window ends in an access fault. The MTIP, MSIP and MEIP lines reach the core (see the [interconnect](../interconnect/ext_interconnect.md)).
 
 ## 6. ACT4
 

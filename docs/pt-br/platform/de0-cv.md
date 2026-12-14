@@ -65,7 +65,16 @@ O modelo de chip é uma tabela esparsa, então a imagem de simulação só preci
 
 O `platform.yaml` é a única fonte do mapa. O `riscv-tools generate-memory-map` (`make generate`) escreve dele o pacote `de0_cv_map_pkg.vhd`, que o topo da placa gerado, o topo de simulação e o projeto do Quartus gerado usam para os limites das regiões e a página da RAM que o hospedeiro compartilha com o programa, além das flags de ligação, do linker script da memória de boot e do `memory_map.h`. O `config.yaml` declara `memory_map: platform.yaml` e recebe do mapa as bases, as palavras e o `tohost`. O verificador `check-memory-map` confere só o que sobra escrito à mão: a memória de boot, o VHDL do núcleo e o cabeçalho dos programas.
 
-Os periféricos ocupam os 2 GiB superiores do espaço de endereços (bit 31 em 1), com uma janela por periférico, de base e tamanho dados pela lista `peripherals` do `platform.yaml` e decodificada pela tabela do pacote de mapa: a UART via JTAG (índice 0, `0xC0000000`), o display de 7 segmentos (índice 1, `0xD0000000`), o CLINT (índice 2, `0xE0000000`, janela de 64 KiB) e o controlador de interrupção externa (índice 3, `0xF0000000`). Um acesso a endereço sem janela termina em falha de acesso. As linhas MTIP, MSIP e MEIP chegam ao núcleo (ver o [interconector](../interconnect/ext_interconnect.md)).
+Os periféricos ocupam os 2 GiB superiores do espaço de endereços (bit 31 em 1), com uma janela por periférico. A base e o tamanho vêm da lista `peripherals` do `platform.yaml`, e a tabela do pacote de mapa decodifica as janelas.
+
+| Índice | Base | Periférico |
+| ---: | :--- | :--- |
+| 0 | `0xC0000000` | UART via JTAG |
+| 1 | `0xD0000000` | Display de 7 segmentos |
+| 2 | `0xE0000000` | CLINT (janela de 64 KiB) |
+| 3 | `0xF0000000` | Controlador de interrupção externa |
+
+Um acesso a endereço sem janela termina em falha de acesso. As linhas MTIP, MSIP e MEIP chegam ao núcleo (ver o [interconector](../interconnect/ext_interconnect.md)).
 
 ## 6. ACT4
 

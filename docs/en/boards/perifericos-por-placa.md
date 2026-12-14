@@ -14,7 +14,7 @@ Each board describes in `board.yaml` the pins the FPGA reaches, by I/O role (`io
 | `de0-nano-soc` | `leds`, `switches`, `keys`, `gpio`, `clock_extra` | `adc` (LTC2308) |
 | `mkr-vidor-4000` | `gpio` | `i2c`, `spi`, `serial` |
 
-## 2. New roles in this version
+## 2. Source of the `gpio` and bus roles
 
 | Board | Role | Signals | Source |
 | :--- | :--- | :--- | :--- |
@@ -40,14 +40,13 @@ The pins below are in `pins.yaml` with a seal and a source, and have no role in 
 
 The USB of the DE2-115 is the HPI interface of the CY7C67200, so DMA access to the internal memory of the chip goes through the data bus of table 4-25 itself, and the board carries no DMA request or acknowledge pins.
 
-## 4. Seals of the new pins
+## 4. Pin certainty seals
 
-| Seal | When it holds | New pins |
-| :--- | :--- | :--- |
-| `manual` | The pin number was read in a manual table or in the board document | The Vidor `bMKR_*` pins (ball checked on the pinout) and `bPEX_*` and `iPEX_*` (ball checked on the schematic) |
-| `repo` | The pin was read in the `.qsf` of the repository | No new pin |
-| `inferred` | The pin came from a third-party source | No new pin |
-| `measured` | The pin was read from a real board | No new pin |
+| Seal | When it holds |
+| :--- | :--- |
+| `manual` | The pin number was read in a manual table or in the board document |
+| `repo` | The pin was read in the `.qsf` of the repository |
+| `inferred` | The pin came from a third-party source |
 
 The I/O standard of the Vidor pins follows the 3.3 V of the datasheet, and the choice of `3.3-V LVTTL` among the 3.3 V standards of Quartus is the project's. The direction of `iPEX_*` comes from the `.qsf`, and the schematic does not confirm it.
 

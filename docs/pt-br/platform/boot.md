@@ -13,7 +13,7 @@ Toda plataforma monta a mesma BOOT, o `boot_core.S` comum (`Platform/src/boot/bo
 | :--- | :--- |
 | `runtime/memory_map.h` | Os endereços de `tohost`, `fromhost`, `stdout` e `RV32_BOOT_ENTRY` |
 | `runtime/flash_banks.h` | As duas bancas da FLASH e o formato da imagem (só nas plataformas com bancas) |
-| `runtime/boot_config.h` | Um `RV32_HAS_<EXTENSÃO>` por extensão e extra do bloco `core`, `RV32_IS_E` e `RV32_TEST_WAIT`, pela chave `generate.boot_config_h` |
+| `runtime/boot_config.h` | Um `RV32_HAS_<EXTENSÃO>` por extensão do bloco `core`, `RV32_IS_E` e `RV32_TEST_WAIT`, pela chave `generate.boot_config_h` |
 | `Core/src/<Extensão>/boot.inc` | O fragmento de cada extensão, que o `boot_core.S` inclui e que se desliga sozinho com `#if RV32_HAS_<EXTENSÃO>` |
 
 ### 1.1. As duas chaves
@@ -44,7 +44,7 @@ A BOOT não prepara `sp`, `gp`, `tp`, `.data` nem `.bss`, que são do `crt0` do 
 | :--- | :--- |
 | Em cada uma das plataformas, a BOOT monta, só tem `fence.i` com Zifencei e só exporta `rv32_wait_restart` com `RV32_TEST_WAIT`. Também monta no núcleo mínimo sem nenhuma instrução de CSR, no núcleo completo, no RV32E e na versão de aplicação | `tests/python/check_boot_contract.py` |
 | As imagens da BOOT real que os testes de simulação carregam estão em dia com os fontes | `tests/python/gen_de0_cv_boot_images.py --check` e `tests/python/gen_real_boot_images.py --check` |
-| O `boot_memory_init.mif` versionado de cada plataforma de placa (`de0-cv`, `doom`, `external-data` e `internal-mem`), que o `board generate` copia para o projeto do Quartus, é o que a `boot_memory.S` e o linker script atuais montam | `tests/python/gen_boot_memory_mifs.py --check`, rodado pelo `--check` do `gen_de0_cv_boot_images.py` |
+| O `boot_memory_init.mif` versionado de cada plataforma de placa (`de0-cv`, `doom`, `doom-de2-115`, `external-data` e `internal-mem`), que o `board generate` copia para o projeto do Quartus, é o que a `boot_memory.S` e o linker script atuais montam | `tests/python/gen_boot_memory_mifs.py --check`, rodado pelo `--check` do `gen_de0_cv_boot_images.py` |
 | A BOOT real inicia o programa no núcleo mínimo (`rv32i`), num núcleo com Zicsr e interrupções e no completo, e escolhe a banca certa em 15 casos | Os testes `TemplateRealBoot`, `ModularRealBoot`, `De0CvBootBanks` e `ExternalDataFlashUpdate` do `tests.json` |
 
 
@@ -56,6 +56,8 @@ A BOOT não prepara `sp`, `gp`, `tp`, `.data` nem `.bss`, que são do `crt0` do 
 4. Chama `main(0, 0)` com `jal`, e o que `main` retornar vai para `exit`, que chama o `_exit` do projeto (`src/simulation/internal-mem/runtime/_exit.c`). Um teste que termina por `RV32_PASS()` ou `RV32_FAIL()` escreve o `tohost` e salta direto para o `rv32_wait_restart`, sem passar por `_exit`.
 
 ## 3. Registradores de propósito geral no momento em que `main()` roda
+
+Os endereços desta seção são os da `internal-mem`.
 
 | Registrador | Nome ABI | Estado em `main()` | Por quê |
 |---|---|---|---|

@@ -73,13 +73,13 @@ As ferramentas não gravam o sketch no SAMD21, porque uma gravação errada pode
 4. Conferir com `jtagconfig`, que deve listar um `USB-Blaster` com o IDCODE `020F20DD`.
 5. Para voltar a usar o SAMD21 como Arduino, carregar outro sketch pela IDE.
 
-O nome exato do exemplo na IDE deve ser conferido na primeira carga. O `.sof` carregado por JTAG é volátil e some ao religar a placa.
+O `.sof` carregado por JTAG é volátil e some ao religar a placa.
 
 ## 6. Níveis de suporte
 
 | Nível | Critério | O que vale para a placa |
 | :--- | :--- | :--- |
-| N0 | `board generate` e `quartus_map` sem erro | O dispositivo é aceito pelo Quartus nas medições do M.0 |
+| N0 | `board generate` e `quartus_map` sem erro | O dispositivo é aceito pelo Quartus |
 | N1 | Ajuste e análise de tempo | Alvo do pacote |
 | N2 | Placa viva | Exige o cabo emulado ou externo funcionando |
 

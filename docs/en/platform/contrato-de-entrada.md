@@ -57,16 +57,16 @@ There is no description table in the BOOT_MEMORY, because the memory map is fixe
 
 ## 5. Shared entry point
 
-`boot.entry` is the only value that the BOOT_MEMORY and the firmware linker both repeat. The BOOT_MEMORY reads it from `RV32_BOOT_ENTRY` and the linker receives it from `rv32im-fpga.specs`, both generated from the same `platform.yaml`, and `riscv-tools check-memory-map` checks that the hand-written copies match it. On `de0-cv` the BOOT_MEMORY reads instead the base, the size and the program start of each bank in `flash_banks.h`, and the linker of each bank receives `rv32im-fpga-bank-a.specs` or `rv32im-fpga-bank-b.specs`, all generated from the same `flash.banks`.
+`boot.entry` is the only value that the BOOT_MEMORY and the firmware linker both repeat. The BOOT_MEMORY reads it from `RV32_BOOT_ENTRY` and the linker receives it from `rv32im-fpga.specs`, both generated from the same `platform.yaml`, and `riscv-tools check-memory-map` checks that the hand-written copies match it. On platforms with banks (such as `de0-cv`) the BOOT_MEMORY reads instead the base, the size and the program start of each bank in `flash_banks.h`, and the linker of each bank receives `rv32im-fpga-bank-a.specs` or `rv32im-fpga-bank-b.specs`, all generated from the same `flash.banks`.
 
 ## 6. How the core reaches the FLASH
 
-There are two jump policies, depending on whether the platform has banks in the FLASH. On platforms without banks the `_reset` of the BOOT_MEMORY always jumps to `boot.entry`, and the guarantee that the FLASH is complete at that moment comes from the hardware that writes it and from the order in which the host uses it. On `de0-cv`, which declares `flash.banks`, the BOOT_MEMORY checks both banks and jumps only to a valid image (section 6.6). As for writing the FLASH, there are two mechanisms.
+There are two jump policies, depending on whether the platform has banks in the FLASH. On platforms without banks the `_reset` of the BOOT_MEMORY always jumps to `boot.entry`, and the guarantee that the FLASH is complete at that moment comes from the hardware that writes it and from the order in which the host uses it. On platforms that declare `flash.banks` (such as `de0-cv`), the BOOT_MEMORY checks both banks and jumps only to a valid image (section 6.6). As for writing the FLASH, there are two mechanisms.
 
 | Mechanism | Platforms | Who keeps the core out of the FLASH during the write |
 | :--- | :--- | :--- |
 | FLASH loader | Internal two-port FLASH, rewritten over JTAG ([internal-mem](internal-mem.md)) | The hardware: the halt output of the loader holds the core in reset |
-| Write with the core parked | FLASH chip behind the caches, written through the debug port of the SDRAM ([de0-cv](de0-cv.md)) | The protocol: the core waits in `rv32_wait_restart`, in the BOOT_MEMORY, and leaves only when the host writes `fromhost` |
+| Write with the core parked | FLASH as a window of the SDRAM, behind the caches, written through its debug port ([de0-cv](de0-cv.md)) | The protocol: the core waits in `rv32_wait_restart`, in the BOOT_MEMORY, and leaves only when the host writes `fromhost` |
 
 ### 6.1. Cold start
 

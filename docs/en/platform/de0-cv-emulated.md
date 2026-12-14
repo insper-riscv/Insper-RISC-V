@@ -2,7 +2,7 @@
 
 ## 1. What it is
 
-It is the memory model of the DE0-CV from before the split of the SDRAM, kept as a simulation top. The FLASH is emulated in blocks of the FPGA with the latency of a serial chip (24 edges for the first word of a burst and 4 for each following one), and the RAM is the SDRAM of the board. Both sit behind the instruction and data caches.
+It is a simulation-only memory model of the DE0-CV. The FLASH is emulated in blocks of the FPGA with the latency of a serial chip (24 edges for the first word of a burst and 4 for each following one), and the RAM is the SDRAM of the board. Both sit behind the instruction and data caches.
 
 The platform exists to test the program update in the field. The FLASH controller and the command chip (erase a sector, program a page, protect) only make sense with a FLASH that the core can program, and [`de0-cv`](de0-cv.md) has none, because its FLASH lives inside the SDRAM chip and only the debug port writes it.
 

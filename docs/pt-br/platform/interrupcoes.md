@@ -16,7 +16,7 @@ Cada periférico que tem eventos de interesse do software expõe uma saída `o_i
 
 ## 2. Fontes
 
-O identificador de cada fonte vale para a plataforma que a declara; a linha 5 é o `TIMER` na `modular` e o `KBD` na `doom`. Ele vem da lista `interrupts.sources` do `platform.yaml`, de onde o `generate-memory-map` escreve `IRQ_<NOME>` no pacote VHDL e `RV32_IRQ_<NOME>` no cabeçalho do runtime. O topo modular repete os números nas constantes `LINE_<NOME>`, e `make check-irq-sources` confere os dois lados.
+O identificador de cada fonte vale para a plataforma que a declara; a linha 5 é o `TIMER` na `modular` e o `KBD` na `doom`. Ele vem da lista `interrupts.sources` do `platform.yaml`, de onde o `generate-memory-map` escreve `IRQ_<NOME>` no pacote VHDL e `RV32_IRQ_<NOME>` no cabeçalho do runtime. O `soc` repete os números nas constantes `LINE_<NOME>`, e `make check-irq-sources` confere os dois lados.
 
 | Id | Nome | Periférico | Plataformas |
 | ---: | :--- | :--- | :--- |
@@ -26,12 +26,12 @@ O identificador de cada fonte vale para a plataforma que a declara; a linha 5 é
 | 4 | `KEYS` | GPIO dos botões KEY | `modular` |
 | 5 | `TIMER` | Temporizador de uso geral | `modular` |
 | 5 | `KBD` | Teclado PS/2 | `doom` |
-| 6 | `FLASH` | Controlador de FLASH | `modular`, `de0-cv-emulated`, `de2-115` |
+| 6 | `FLASH` | Controlador de FLASH | `modular`, `de0-cv-emulated`, `de2-115`, `de2-115-n2`, `de10-lite`, `de0-nano` |
 | 7 | `SD` | Cartão SD | `doom` |
 
 ## 3. Eventos de cada periférico
 
-A tabela lista todo evento que o software pode querer receber por interrupção, o registrador de status, o de habilitação e como a causa é limpa. Os registradores novos não mudam o mapa dos que já existiam: um bit antes reservado ou um registrador antes sem uso.
+A tabela lista todo evento que o software pode querer receber por interrupção, o registrador de status, o de habilitação e como a causa é limpa.
 
 | Periférico | Evento | Status | Habilitação | Limpeza |
 | :--- | :--- | :--- | :--- | :--- |

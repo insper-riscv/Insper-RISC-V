@@ -29,7 +29,7 @@ Peripheral $i$ is hit by an address $a$ when
 
 $$a \wedge \texttt{PERIPH\_MASKS}(i) = \texttt{PERIPH\_BASES}(i)$$
 
-The window is the smallest power of two that holds the registers, with at least 16 bytes, and bits `periph_addr_width + 1` to 2 of the address are the word offset in it (14 bits and 64 KiB by default, 20 bits and 4 MiB for the PLIC). What lies beyond the bytes of registers inside the window is the padding: with `STRICT_PERIPH` the access ends in an error, and without it a read gives 0 and a write has no effect.
+The window is the smallest power of two that holds the registers, with at least 16 bytes, and bits `periph_addr_width + 1` to 2 of the address are the word offset in it (14 bits and 64 KiB by default, 20 bits and 4 MiB for the PLIC). The padding is the part of a window beyond the registers. In the SoC it is empty, because each peripheral gets the whole window. With `strict_periph`, an access to the padding ends in an error; without it, a read gives 0 and a write has no effect.
 
 ### 2.2. The decision for each access
 
@@ -56,7 +56,7 @@ The `error` rises together with the `ready` and stays until `mem_advance`. The c
 
 The default value of the generics is the table of eight windows at `0x80000000 | i << 28`, mask `0xF0000000` and 64 KiB of registers, with only the RAM at `0x40000000` to `0x43FFFFFF` on the bus: the entity tests use it. The `p_we` and `p_re` ports are one-hot by table index, and `p_rdata` holds one word of `XLEN` bits per index.
 
-On `de0-cv-emulated` the table has five windows. `de0-cv` has no FLASH controller and uses four, in the same order from index 0 (UART, display, CLINT and PLIC).
+On `de0-cv-emulated` the table has five windows.
 
 | Index | Base | Peripheral |
 | ---: | :--- | :--- |
@@ -65,6 +65,8 @@ On `de0-cv-emulated` the table has five windows. `de0-cv` has no FLASH controlle
 | 2 | `0xD0000000` | Seven-segment display |
 | 3 | `0xE0000000` | CLINT (`msip`, `mtimecmp` and `mtime`; 64 KiB window) |
 | 4 | `0xF0000000` | PLIC (4 MiB window; see [Platform interrupts](../platform/interrupcoes.md)) |
+
+`de0-cv` has no FLASH controller, and its indices 0 to 3 are UART, display, CLINT and PLIC.
 
 ### 2.4. Machine interrupts
 
@@ -76,7 +78,7 @@ The CLINT and the PLIC enter as slaves by the same path as the other peripherals
 | `o_irq_timer` of the CLINT (`mtime >= mtimecmp`) | `i_irq_timer` | MTIP, bit 7 |
 | `o_meip` of the PLIC | `i_irq_external` | MEIP, bit 11 |
 
-The `mtime` of the CLINT is a counter of its own, which adds 1 every $\texttt{CLINT\_TICK\_CYCLES} = clock\_hz / mtime\_hz$ core cycles and the CSR `time` of Zicntr, which the core serves, is its read-only shadow: the `o_mtime` output of the CLINT reaches the `i_mtime` port of the core. The base of the CLINT, `mtime_hz` and `clock_hz` come from the `interrupts` section of `platform.yaml`, and no address of the CLINT is written by hand in the top or in the runtime. The core enables the interrupts only with `has_interrupts` and Zicsr, and the lines of `EXT_IRQ` stay at zero while no peripheral of the top raises one.
+The `mtime` of the CLINT is a counter of its own, which adds 1 every $\texttt{CLINT\_TICK\_CYCLES} = clock\_hz / mtime\_hz$ core cycles and the CSR `time` of Zicntr, which the core serves, is its read-only shadow: the `o_mtime` output of the CLINT reaches the `i_mtime` port of the core. The base of the CLINT, `mtime_hz` and `clock_hz` come from the `interrupts` section of `platform.yaml`, and no address of the CLINT is written by hand in the top or in the runtime. The core enables the interrupts only with `HAS_INTERRUPTS` and `HAS_ZICSR` of the `config_pkg`, and the lines of `EXT_IRQ` stay at zero while no peripheral of the top raises one.
 
 ## 3. The handshake
 
@@ -110,6 +112,7 @@ The tests run here, with the bus of Memory and the JTAG UART of Peripherals toge
 | `AxiRouter` | The router alone: both slaves, bursts, W before AW, DECERR |
 | `AxiSlavePeriphBank` | The peripheral bank alone: one pulse per beat, SLVERR for a malformed beat and for the padding, DECERR with no window |
 | `ExtInterconnect` | The interconnect alone, with the default table: one pulse per access, the `error` of a hole of the map and of the padding, and the `error` held until the advance |
+| `ExtAxiInterconnect` and `ExtAxiInterconnectWriteThrough` | The `ext_axi_interconnect` alone, without and with write-through |
 
 The defect found in the router by reading the handshake rules is in [ROUTER_W_BEFORE_AW.md](../bugs/ROUTER_W_BEFORE_AW.md).
 
@@ -140,7 +143,7 @@ A warning is a line with the word `warning` or `warnings`, in any case, as a who
 Two rules keep the netlists free of warnings.
 
 1. A signal exposed as `dbg_<signal>` that GHDL removed from the netlist (because a mutant took away its only reader) is tied to zero, never left without a driver, since a wire without a driver is free and could make a property fail without the defect being the cause.
-2. `ext_interconnect.vhd` is analyzed without any file of a submodule, so no Quartus attribute reaches the netlist. If a future proof needs a file with `altera_attribute`, the formal netlist must be generated from a copy without that attribute.
+2. `ext_interconnect.vhd` is analyzed only with the `utils_pkg` and `config_pkg` packages of Common-Components and with `interconnect_pkg`, with no file carrying a Quartus attribute, so none reaches the netlist. If a future proof needs a file with `altera_attribute`, the formal netlist must be generated from a copy without that attribute.
 
 The tests of the guard are in `formal/guard_test.sh`, which injects a warning into GHDL and into `sby` of a real run and requires it to fail.
 

@@ -2,7 +2,7 @@
 
 ## 1. O que ela é
 
-Um único topo de simulação, `modular_sim_top` (`src/simulation/modular/`), instancia o [SoC](../soc/soc.md) e lhe acrescenta o relógio de três fases e os modelos de chip. O SoC monta o núcleo com quatro escolhas independentes: a FLASH e a RAM direta ou no barramento, e a cache de instruções e a de dados presentes ou não. Uma memória no barramento fica num modelo de chip simulado, de tamanho configurável. Serve a qualquer variação do núcleo (o `config_pkg` escolhe as extensões), roda os programas dos repositórios de teste (seção 7) e é a base da simulação do ACT4 dos 60 perfis.
+Um único topo de simulação, `modular_sim_top` (`src/simulation/modular/`), instancia o [SoC](../soc/soc.md) e lhe acrescenta o relógio de três fases e os modelos de chip. O SoC monta o núcleo com quatro escolhas independentes: a FLASH e a RAM direta ou no barramento, e a cache de instruções e a de dados presentes ou não. Uma memória no barramento fica num modelo de chip simulado, de tamanho configurável. Serve a qualquer variação do núcleo (o `config_pkg` escolhe as extensões), roda os programas dos repositórios de teste (seção 7) e é a base da simulação do ACT4 dos perfis do Core.
 
 O topo liga também, por genéricos, periféricos opcionais da placa (chaves, botões, displays e as duas UART) que as [dez plataformas](dez-plataformas.md) usam; a tabela de janelas traz sempre os periféricos do `platform.yaml`, e sem o genérico o periférico não é instanciado.
 
@@ -49,7 +49,7 @@ As quatro arquiteturas que os repositórios de teste e o ACT4 usam são as segui
 | C | `rom=ext,ram=int,icache=on,dcache=off` | externa | interna | de instruções |
 | D | `rom=ext,ram=ext,icache=on,dcache=on` | externa | externa | as duas |
 
-Os genéricos `has_icache` e `has_dcache` valem, quando não informados, `rom_external` ou `HAS_ICACHE` do pacote e `ram_external` ou `HAS_DCACHE` do pacote. Os quatro modelos originais (`integrated`, `external-data`, `external-instruction` e `external`) continuam sendo as arquiteturas A, B, C e D, escolhidas só por `rom_external` e `ram_external`.
+Os genéricos `has_icache` e `has_dcache` valem, quando não informados, `rom_external` ou `HAS_ICACHE` do pacote e `ram_external` ou `HAS_DCACHE` do pacote. Os nomes `integrated`, `external-data`, `external-instruction` e `external` designam as arquiteturas A, B, C e D, escolhidas por `rom_external` e `ram_external`.
 
 ## 3. Caminhos de dados
 
@@ -81,7 +81,15 @@ Os dois chips simulados atendem pedidos de palavra sem cache. A FLASH e a SDRAM 
 
 ## 4. Mapa de memória
 
-O mapa vem de genéricos e vale para o núcleo e para o topo. O valor padrão de cada um está em `src/simulation/modular/platform.yaml`, que é a fonte do mapa, e o `riscv-tools generate-memory-map` o leva ao pacote `modular_map_pkg.vhd` que o topo usa, ao cabeçalho `memory_map.h` do runtime, ao arquivo de specs do ligador e ao script de ligação da BOOT_MEMORY (`make generate`, e `make generate-check` confere no CI). Os valores são os da simulação do ACT4. O pacote traz também os `HAS_*` da plataforma, que o topo não repassa como genéricos: o núcleo e o SoC leem a base e as extensões do `config_pkg`. Traz ainda `BOOT_MEMORY_BITS` (12) e `FLASH_STORAGE_BYTES` (1048576). A escolha padrão é a seção `memory` do `platform.yaml` (as duas memórias do núcleo, sem cache), de onde saem `FLASH_ON_BUS`, `RAM_ON_BUS`, `HAS_ICACHE` e `HAS_DCACHE`; `--memory` do `riscv-tools` a troca para uma execução, e cada teste a sobrescreve pelos parâmetros do `tests.json`. As conferências do `riscv-tools check-memory-map` (`checks` do `platform.yaml`) cobrem a cópia manuscrita da base da RAM nos testes e o cabeçalho de plataforma do repositório de teste. `HAS_ZIMOP`, `HAS_ZICOND` e `HAS_SSCOFPMF` vêm do pacote, ligados por `core.extensions` do `platform.yaml`; o último exige `Zihpm` e `Interrupts` em `core.extensions`.
+O mapa vem de genéricos e vale para o núcleo e para o topo. A fonte dele é `src/simulation/modular/platform.yaml`, e os valores são os da simulação do ACT4.
+
+| Item | Origem e uso |
+| :--- | :--- |
+| Arquivos gerados | O `riscv-tools generate-memory-map` escreve o pacote `modular_map_pkg.vhd`, o `memory_map.h`, o arquivo de specs do ligador e o script de ligação da BOOT_MEMORY (`make generate`; o CI confere com `make generate-check`) |
+| Constantes `HAS_*` | Vêm de `core.extensions`; o núcleo e o SoC as leem do `config_pkg`, e o topo não as repassa como genéricos. `HAS_SSCOFPMF` exige `Zihpm` e `Interrupts` |
+| Tamanhos fixos | `BOOT_MEMORY_BITS` (12) e `FLASH_STORAGE_BYTES` (1048576) |
+| Escolha de memória | A seção `memory` dá o padrão (as duas memórias no núcleo, sem cache), de onde saem `FLASH_ON_BUS`, `RAM_ON_BUS`, `HAS_ICACHE` e `HAS_DCACHE`. O `--memory` do `riscv-tools` troca a escolha numa execução, e cada teste a sobrescreve pelos parâmetros do `tests.json` |
+| Conferências | O `riscv-tools check-memory-map` cobre, pela seção `checks`, a cópia manuscrita da base da RAM nos testes e o cabeçalho de plataforma do repositório de teste |
 
 | Região | Início | Fim | Genéricos |
 | :--- | :--- | :--- | :--- |
@@ -135,7 +143,7 @@ O comando escreve, no repositório de teste, o `config.generated.yaml` com os ge
 
 | Item | Comportamento na plataforma modular |
 | :--- | :--- |
-| BOOT_MEMORY | Zera o cabeçalho da saída padrão, `tohost` e `fromhost` e salta para a ROM; não executa `fence.i`, porque a simulação parte de caches vazias |
+| BOOT_MEMORY | Zera o cabeçalho da saída padrão, `tohost` e `fromhost` e salta para a ROM; executa o `fence.i` só quando o perfil tem Zifencei |
 | Saída padrão | Buffer linear de 1 KiB no topo da RAM |
 | Display | Sem periférico ligado; o temporizador, as chaves, os botões e as duas UART estão ligados |
 | Testbench | Vigia o barramento da RAM do núcleo e o barramento externo ao mesmo tempo, detecta a escrita de `tohost` e, nos testes com `golden.json`, confere a RAM reconstruída das escritas |

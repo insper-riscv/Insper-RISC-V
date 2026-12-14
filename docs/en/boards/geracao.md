@@ -60,13 +60,13 @@ The top only connects. No logic is born in it besides the reset.
 
 | Backend | Generated instance | Generics filled |
 | :--- | :--- | :--- |
-| `emulado` FLASH | FLASH chip, dual-port storage, loader and Virtual JTAG shell | Size, latency from `memory.rom.latency`, family |
+| `emulado` FLASH | FLASH chip, dual-port storage, loader and Virtual JTAG shell | Size, latency from `memory.instructions[].latency`, family |
 | `emulado` RAM | RAM port over the memory block | Size, latency |
 | `dispositivo/sdram` | Data and instruction bridges, arbiter, debug master, Virtual JTAG shell and controller | Width (16 or 32 bits), row, column and bank bits, chip timing, `mem` period |
 | `dispositivo/nor` | 8-bit NOR FLASH controller with page read and commands | Random and page access cycles, sector size |
 | `dispositivo/sram` | `sram_ctrl` controller, arbiter and host access | Width and chip timing |
 
-Data and instructions on `dispositivo/sram` generate the `sram_ctrl` controller with an arbiter and host access. Internal and serial FLASH have no `type` in `platform.yaml`.
+Internal and serial FLASH have no `type` in `platform.yaml`.
 
 ## 5. PLL and constraints per family
 

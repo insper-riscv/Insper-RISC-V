@@ -29,7 +29,7 @@ The sheet is the research section of the page of the board, `docs/en/boards/<boa
 | `inferido` | Deduced from third-party sources, such as a VHDL port or a forum |
 | `measured` | Read from a real cable (`jtagconfig`, `lsusb`) |
 
-The sections of the sheet, in this order, are the same as in the boards already done.
+The sheet has the sections below, in this order.
 
 | Section | Content | Example |
 | :--- | :--- | :--- |
@@ -87,7 +87,7 @@ If the family of the device is already in `Platform/boards/families/`, the board
 
 Each external memory cites a chip of `Memory/chips/<chip>.yaml`, in the format of [../boards/plataforma-e-placa.md](../boards/plataforma-e-placa.md). The file carries organization, datasheet timing and `max_mhz`, with `source: datasheet` or `source: inferido`. A chip of the same series inherits from another with `extends` and writes only what changes: the `IS42S16320B-7` of the `de2-115` inherits everything from the `IS42S16320D-7` of the `de0-cv`.
 
-The SDRAM controller reads width and row, column and bank bits from the chip, and two chips side by side form the 32-bit bus of the `de2-115`. The 8-bit NOR FLASH has its own controller. A memory without a controller (the SRAM) generates no instance in the top, and the region stays idle.
+The SDRAM controller reads width and row, column and bank bits from the chip, and two chips side by side form the 32-bit bus of the `de2-115`. The 8-bit NOR FLASH has its own controller. The SRAM has the `sram_ctrl` controller, with an arbiter and host access.
 
 ## 6. The platform
 
@@ -124,7 +124,7 @@ Each difference is an error (`E`) or a warning (`W`) with a code from V1 to V29,
 | V2, V3 | The platform asks for a device the board lacks | Switch the `type` to `emulated`, as the `de0-nano` does with the FLASH |
 | V5 | `required` role missing | Mark it `optional` or drop the role from the platform |
 | V9 | FLASH bank not a multiple of the sector | Move the bank; on the `de2-115` bank B sits at `0x81000` because of the 64 KiB sector |
-| V11, V12 | The profile does not fit the blocks or the logic | Reduce the profile, the caches or the emulated memory; the `de0-nano` uses RV32I with Zicsr |
+| V11, V12 | The profile does not fit the blocks or the logic | Reduce the profile, the caches or the emulated memory; the `de0-nano` uses RV32I with Zicsr and Zifencei |
 | V16 | `inferred` pin in use | Confirm the pin at the source, or pass `--accept-inferred-pins` aware of the risk |
 
 ## 8. Estimator and calibration
@@ -188,7 +188,7 @@ riscv-tools board lock --board <board> --wait -- \
 
 ### 10.3. N3 and N4
 
-N3 runs the programs of the Tests repository through the `<board>-*` stages of `tools/board/board_run.py` ([Tests](https://github.com/insper-riscv/Tests)), which compile only the programs whose extensions the profile of the platform turns on. N4 runs the ACT4 of the profile that fits through the Certification repository. Each new stage enters the runner with the board, the configuration and the justified exclusions (for example, UART-on-pins programs on a board without a UART).
+N3 runs the programs of the Tests repository through the stages of each board in `tools/board/board_run.py` (for example `de2-115`, `de0-nano-regression` and `de10-lite-sdram`) ([Tests](https://github.com/insper-riscv/Tests)), which compile only the programs whose extensions the profile of the platform turns on. N4 runs the ACT4 of the profile that fits through the Certification repository. Each new stage enters the runner with the board, the configuration and the justified exclusions (for example, UART-on-pins programs on a board without a UART).
 
 ## 11. Tests and checks
 

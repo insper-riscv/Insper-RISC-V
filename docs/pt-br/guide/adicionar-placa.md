@@ -29,7 +29,7 @@ A ficha é a seção de pesquisa da página da placa, `docs/pt-br/boards/<placa>
 | `inferido` | Deduzido de fonte de terceiros, como uma porta VHDL ou um fórum |
 | `measured` | Lido de um cabo real (`jtagconfig`, `lsusb`) |
 
-As seções da ficha, nesta ordem, são as mesmas das placas feitas.
+A ficha tem as seções abaixo, nesta ordem.
 
 | Seção | Conteúdo | Exemplo |
 | :--- | :--- | :--- |
@@ -87,7 +87,7 @@ Se a família do dispositivo já está em `Platform/boards/families/`, a placa s
 
 Cada memória externa cita um chip de `Memory/chips/<chip>.yaml`, no formato de [../boards/plataforma-e-placa.md](../boards/plataforma-e-placa.md). O arquivo traz organização, tempos do datasheet e `max_mhz`, com `source: datasheet` ou `source: inferido`. Um chip da mesma série herda de outro com `extends` e escreve só o que muda: o `IS42S16320B-7` da `de2-115` herda tudo do `IS42S16320D-7` da `de0-cv`.
 
-O controlador de SDRAM lê largura, bits de linha, de coluna e de banco do chip, e dois chips lado a lado formam o barramento de 32 bits da `de2-115`. A FLASH NOR de 8 bits tem controlador próprio. Uma memória sem controlador (a SRAM) não gera instância no topo, e a região fica parada.
+O controlador de SDRAM lê largura, bits de linha, de coluna e de banco do chip, e dois chips lado a lado formam o barramento de 32 bits da `de2-115`. A FLASH NOR de 8 bits tem controlador próprio. A SRAM tem o controlador `sram_ctrl`, com árbitro e acesso do hospedeiro.
 
 ## 6. A plataforma
 
@@ -124,7 +124,7 @@ Cada diferença é um erro (`E`) ou um aviso (`W`) com um código de V1 a V29, l
 | V2, V3 | A plataforma pede um dispositivo que a placa não tem | Trocar o `type` para `emulated`, como a `de0-nano` faz com a FLASH |
 | V5 | Papel `required` ausente | Marcar `optional` ou tirar o papel da plataforma |
 | V9 | Banca da FLASH fora do múltiplo do setor | Mover a banca; na `de2-115` a banca B fica em `0x81000` por causa do setor de 64 KiB |
-| V11, V12 | O perfil não cabe nos blocos ou na lógica | Reduzir o perfil, as caches ou a memória emulada; a `de0-nano` usa o RV32I com Zicsr |
+| V11, V12 | O perfil não cabe nos blocos ou na lógica | Reduzir o perfil, as caches ou a memória emulada; a `de0-nano` usa o RV32I com Zicsr e Zifencei |
 | V16 | Pino `inferred` em uso | Confirmar o pino na fonte, ou passar `--accept-inferred-pins` ciente do risco |
 
 ## 8. Estimador e calibração
@@ -188,7 +188,7 @@ O `program` compila, programa e, no mesmo shell, evita a falha de cadeia descrit
 
 ### 10.3. N3 e N4
 
-O N3 roda os programas do repositório Tests pelas etapas `<placa>-*` do `tools/board/board_run.py` ([Tests](https://github.com/insper-riscv/Tests)), que compilam só os programas cujas extensões o perfil da plataforma liga. O N4 roda o ACT4 do perfil que cabe pelo repositório Certification. Cada etapa nova entra no runner com a placa, a configuração e as exclusões justificadas (por exemplo, programas de UART em pinos numa placa sem UART).
+O N3 roda os programas do repositório Tests pelas etapas de cada placa no `tools/board/board_run.py` (por exemplo `de2-115`, `de0-nano-regression` e `de10-lite-sdram`) ([Tests](https://github.com/insper-riscv/Tests)), que compilam só os programas cujas extensões o perfil da plataforma liga. O N4 roda o ACT4 do perfil que cabe pelo repositório Certification. Cada etapa nova entra no runner com a placa, a configuração e as exclusões justificadas (por exemplo, programas de UART em pinos numa placa sem UART).
 
 ## 11. Testes e conferência
 

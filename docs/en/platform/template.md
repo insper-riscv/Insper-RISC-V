@@ -29,7 +29,7 @@ The 1032 bytes of `stdout`, `tohost` and `fromhost` take the top of the RAM, fro
 | `runtime/_exit.c` | End of the program, which reports the result in `tohost` |
 | `runtime/stdio.c` | Standard output into a RAM buffer |
 | `runtime/spike_exit.S` | Stand-in for `rv32_wait_restart` in the Spike ELF |
-| `runtime/rv32im-fpga.specs`, `runtime/boot_memory.ld`, `runtime/memory_map.h` | Generated from `platform.yaml` |
+| `runtime/rv32im-fpga.specs`, `runtime/boot_memory.ld`, `runtime/memory_map.h`, `runtime/boot_config.h`, `rtl/config_pkg.vhd` | Generated from `platform.yaml` |
 
 ## 4. The top
 

@@ -14,7 +14,7 @@ A plataforma `de0-cv` roda o núcleo e a busca a 76,923077 MHz (1000 MHz dividid
 
 ## 2. O laço de EX
 
-O laço que limita os 100 MHz nasce em `r_we_ok` e `r_fwd_match_rs*` (registradores de `ID/EX` e `EX/MEM`) e atravessa:
+Na medição a 76,9 MHz, o laço que limitava os 100 MHz nascia em `r_we_ok` e `r_fwd_match_rs*` (registradores de `ID/EX` e `EX/MEM`) e atravessava:
 
 | Trecho | Níveis de LUT | Atraso típico (ns) |
 | :--- | ---: | ---: |
@@ -31,29 +31,30 @@ Os arquivos estão em `dados/frente-f-onda2/` e rodam na PC1, com a trava do Qua
 
 ```bash
 export TIMING_DIR=/tmp/timing          # contém os .tcl desta pasta
-flock /tmp/quartus-workstation.lock \
-  printf "6000 1\n6000 2\n6000 3\n6000 4\n6000 5\n" | \
-  xargs -P 3 -L 1 bash -c './run-sementes.sh cem_p$0 <copia-do-repositorio> 100.000000 $0 $1'
+export COPIA=/caminho/da/copia         # cópia do repositório
+printf "6000 1\n6000 2\n6000 3\n6000 4\n6000 5\n" | \
+  flock /tmp/quartus-workstation.lock \
+  xargs -P 3 -L 1 bash -c './run-sementes.sh cem_p$0 "$COPIA" 100.000000 $0 $1'
 ```
 
-O roteiro `run-sementes.sh` copia o repositório por semente, troca a frequência e a fase das saídas 2 e 3 da PLL na cópia, compila com `de0-cv_synth.tcl` e grava `pares.txt` (os 400 piores caminhos por par de relógios) e `detail-*.rpt`. `agrupa_caminhos.py pares.txt` lista os caminhos por origem e destino, `pior_por_par.py pares.txt` dá a pior folga por par, e `levels.tcl` com `niveis_resumo.py` gera a lista por níveis de lógica. Rode no máximo três sementes ao mesmo tempo na PC1.
+O roteiro `run-sementes.sh` copia o repositório por semente, troca a frequência e a fase das saídas 2 e 3 da PLL na cópia, compila com o `de0-cv_synth.tcl` da árvore medida (o projeto do Quartus atual é gerado por `riscv-tools board generate`) e grava `pares.txt` (os 400 piores caminhos por par de relógios) e `detail-*.rpt`. `agrupa_caminhos.py pares.txt` lista os caminhos por origem e destino, `pior_por_par.py pares.txt` dá a pior folga por par, e `levels.tcl` com `niveis_resumo.py` gera a lista por níveis de lógica. Rode no máximo três sementes ao mesmo tempo na PC1.
 
 ## 4. Ideias ainda não tentadas
 
+A seleção do adiantamento no estágio ID e o desvio registrado fazem parte do Core, descritos nos passos [F.P8](../../../../Core/docs/pt-br/timing/P8_ADIANTAMENTO_RESOLVIDO_EM_ID.md) e F.P13 dele.
+
 1. Adiantar para a ULA só a partir de registradores: o resultado de EX é registrado e usado no ciclo seguinte. Tira a seleção e o multiplexador do adiantamento do laço, ao custo de um ciclo em cada dependência de dado imediata (CPI de código com cadeias curtas de dependência sobe). Cabe nos cinco estágios.
-2. Calcular a seleção do adiantamento no estágio ID e registrá-la em `ID/EX`, já combinada com a validade das instruções à frente (hoje o `ok` entra por último e tem fan-out 98).
-3. Registrar o redirecionamento de desvio e JALR (um ciclo a mais por desvio tomado, com o descarte da instrução que entra em EX). Corta os destinos de limpeza, mas não os que terminam em `r_alu_out`; só vale junto com a ideia 1 ou 2.
-4. Calcular a classificação do endereço a partir de `rs1` e `imm` em paralelo com a soma: as três hipóteses do vai-um das páginas de 4 KiB, escolhidas pelo transporte do somador de 12 bits.
-5. Região LogicLock para o laço de EX no `.qsf` versionado, só se medir ganho de roteamento (1,3 a 1,9 ns entre níveis nos caminhos mais longos).
-6. Replicação manual de `r_we_ok` e dos seletores (o atributo `maxfan` não é aceito pelo GHDL do formal e o Quartus não o aproveitou).
-7. Trocar o deslocador por uma versão de dois ciclos só para `sll`, `srl` e `sra` (o deslocamento é o ramo mais longo da ULA depois do somador).
+2. Calcular a classificação do endereço a partir de `rs1` e `imm` em paralelo com a soma: as três hipóteses do vai-um das páginas de 4 KiB, escolhidas pelo transporte do somador de 12 bits.
+3. Região LogicLock para o laço de EX no `.qsf` versionado, só se medir ganho de roteamento (1,3 a 1,9 ns entre níveis nos caminhos mais longos).
+4. Replicação manual de `r_we_ok` e dos seletores (o atributo `maxfan` não é aceito pelo GHDL do formal e o Quartus não o aproveitou).
+5. Trocar o deslocador por uma versão de dois ciclos só para `sll`, `srl` e `sra` (o deslocamento é o ramo mais longo da ULA depois do somador).
 
 ## 5. Critério de pronto dos 100 MHz
 
 | # | Critério | Como se verifica |
 | :--- | :--- | :--- |
 | 1 | As cinco sementes fecham o setup no modelo lento a 85 °C em todos os domínios (núcleo, busca, SDRAM, `DRAM_CLK`, JTAG) e o hold no modelo rápido a 0 °C | `output_files/de0-cv.sta.summary` de cada semente, tabela em `FRENTE-F-ONDA2.md` |
-| 2 | `platform.yaml` traz `clocks.core.mhz: 100`, a fase que fechou e `interrupts.clock_hz` coerente; `make check-memory-map` passa | `riscv-tools check-memory-map` |
+| 2 | `platform.yaml` traz `clocks.core.mhz: 100`, a fase que fechou ; `make memory-map` passa | `riscv-tools check-memory-map` |
 | 3 | Todos os programas da placa passam e os ELFs do ACT4 do perfil completo passam, na placa | `tools/board/board_run.py run` e `certify-board` |
 | 4 | `make test` e `make formal` do Core, a prova da `icache` e os testes de plataforma passam | CI dos repositórios |
 | 5 | O CPI base dos programas do Tests é registrado antes e depois | [CPI-BASE.md](CPI-BASE.md) |
@@ -62,7 +63,7 @@ O roteiro `run-sementes.sh` copia o repositório por semente, troca a frequênci
 
 Os valores vêm de `dados/frente-f-onda2/tabela-sementes.tsv`, gerado por `dados/tabelar_resumos.py` a partir dos `.sta.summary` do Timing Analyzer (modelo lento, 1100 mV, 85 °C). Cada tabela lista, por semente, o pior setup, o pior hold e o domínio em que cada um ocorre. Os domínios são `core` (saída 3 da PLL), `fetch` (saída 2), `mem` (saída 0, controlador da SDRAM), `DRAM_CLK` (pino) e `jtag`; no topo `core_fpga_test` as saídas da PLL aparecem como `pll_c0` e `pll_c1`, e `pll_dram_clk` e `pll_vco` só têm largura mínima de pulso. O TSV traz também TNS, recovery, removal, largura mínima de pulso e o pior valor entre os quatro modelos de temperatura e tensão.
 
-As medições descrevem a plataforma congelada em 76,923077 MHz e os experimentos listados. Um novo ataque de frequência regera a tabela com `python3 dados/tabelar_resumos.py gerar dados/frente-f-onda2` sobre os `.resumo.txt` das sementes novas (o `.sta.summary` e o `.fit.summary` do Quartus renomeados), e `--check` confere o TSV contra eles. Os resumos brutos não são versionados, e as tabelas são a referência de partida para a próxima rodada.
+As medições descrevem as árvores e os relógios da seção 2. Um novo ataque de frequência regera a tabela com `python3 dados/tabelar_resumos.py gerar dados/frente-f-onda2` sobre os `.resumo.txt` das sementes novas (o `.sta.summary` e o `.fit.summary` do Quartus renomeados), e `--check` confere o TSV contra eles. Os resumos brutos não são versionados, e as tabelas são a referência de partida para a próxima rodada.
 
 ### 6.1. `100mhz-fase6000`
 

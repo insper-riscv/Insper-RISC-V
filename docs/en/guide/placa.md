@@ -10,7 +10,7 @@
 | Two separate shell commands, one per tool | 2 successes out of 2 |
 | A single `bash -c "cmd1 && cmd2"` | 2 successes out of 2, even with 1 s between them |
 
-The wait between the two is not the variable. The mechanical cause was not confirmed, and the Intel community research points out that the Quartus command-line tools sometimes do not initialize the JTAG environment the way the graphical interface does. `riscv-tools` (`quartus_program/core.py` in [Tools](https://github.com/insper-riscv/Tools/blob/main/src/riscv_tools/quartus_program/core.py)) already builds the chain as a single shell string.
+Always compile and program in the same shell. `riscv-tools` already does this, since it builds the chain as a single shell string.
 
 ## 2. Compile and program a board
 
@@ -45,11 +45,11 @@ riscv-tools board lock --board <board> --wait -- \
   riscv-tools --config src/<family>/<platform>/config.yaml --board <board> program <image.mif>
 ```
 
-The bench cable of the DE0-CV shows up as `USB-Blaster [3-6]`, with the device `5CE(BA4|FA4)`. A new board follows [adicionar-placa.md](adicionar-placa.md).
+The cable of the DE0-CV shows up as `USB-Blaster [bus-port]`, with the device `5CE(BA4|FA4)`. A new board follows [adicionar-placa.md](adicionar-placa.md).
 
 ## 3. Run programs on the board
 
-With the bitstream already programmed, the `riscv-tools` of the test project ([Tests](https://github.com/insper-riscv/Tests)) writes each program into the BOOT_MEMORY, the FLASH and the RAM over JTAG and checks the result, without recompiling the FPGA. The DE0-CV uses the `sdram-flash` configurations; the other boards use the `<board>-*` stages of `tools/board/board_run.py`.
+With the bitstream already programmed, the `riscv-tools` of the test project ([Tests](https://github.com/insper-riscv/Tests)) writes each program into the BOOT_MEMORY, the FLASH and the RAM over JTAG and checks the result, without recompiling the FPGA. The DE0-CV uses the `sdram-flash` configurations; the others have their own stages in `tools/board/board_run.py` (for example `de2-115`, `de0-nano-regression` and `de10-lite-sdram`).
 
 ```bash
 cd Tests

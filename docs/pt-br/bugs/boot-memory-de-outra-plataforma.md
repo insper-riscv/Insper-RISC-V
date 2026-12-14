@@ -12,12 +12,14 @@ endereços da RAM interna, que a plataforma nova não tem mais.
 | Sintoma | todos os programas terminavam como PASS em cerca de dois segundos, e os programas com golden falhavam na comparação |
 | Causa | a imagem da memória de boot do projeto era a da outra plataforma, com os endereços do mailbox e do `go flag` da RAM interna |
 | Correção | a imagem do projeto é a da memória de boot da plataforma, gerada pelo comando `program` |
-| Defesa adicionada | o host zera o mailbox antes de cada teste (ver `docs/bugs` do Tools), então uma memória de boot errado já não produz PASS falso |
+| Defesa adicionada | a BOOT limpa o `tohost` antes de cada teste e o host lê o resultado por ele, então uma memória de boot errada não produz PASS falso |
 
 ## 2. O mecanismo
 
-A memória de boot de cada plataforma faz duas coisas: limpa as palavras que o host e o programa
-compartilham (mailbox, `go flag`, `tohost`, `fromhost`, cabeçalho do `stdout`) e fica parado
+Este registro descreve a BOOT com mailbox e `go flag`; a BOOT atual está em [boot.md](../platform/boot.md).
+
+A memória de boot de cada plataforma fazia duas coisas: limpava as palavras que o host e o programa
+compartilham (mailbox, `go flag`, `tohost`, `fromhost`, cabeçalho do `stdout`) e ficava parada
 até o host acionar o `go flag`. Os endereços dessas palavras estão dentro do código.
 
 | Plataforma | Fim da RAM | Mailbox |

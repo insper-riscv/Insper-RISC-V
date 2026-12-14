@@ -27,7 +27,7 @@ As mesmas sementes dão o mesmo resultado nas duas máquinas: a `de0-cv` na seme
 
 Os domínios são o do núcleo (`clk_idexmem`), o de busca (`clk_if`), o do controlador da SDRAM, `DRAM_CLK` e o JTAG; no `core_fpga_test` há só núcleo, busca, o relógio de entrada e o JTAG. As folgas estão em ns. A coluna "Pior" traz o maior uso de recursos e a menor Fmax e folga das cinco sementes.
 
-#### `de0-cv`
+### 3.1. `de0-cv`
 
 | Semente | ALMs | Registradores | M10K | Fmax do núcleo (MHz) | setup núcleo | setup busca | setup SDRAM | setup `DRAM_CLK` | setup JTAG | hold mínimo |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -39,7 +39,7 @@ Os domínios são o do núcleo (`clk_idexmem`), o de busca (`clk_if`), o do cont
 | Pior | 8 095 | 9 267 | 271 | 62,23 | -1,345 | 3,403 | -0,744 | -0,127 | 7,612 | 0,002 |
 | Média | 8 082 | 9 222 | 271 | 64,53 |  |  |  |  |  | |
 
-#### `external-data`
+### 3.2. `external-data`
 
 | Semente | ALMs | Registradores | M10K | Fmax do núcleo (MHz) | setup núcleo | setup busca | setup SDRAM | setup `DRAM_CLK` | setup JTAG | hold mínimo |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -51,7 +51,7 @@ Os domínios são o do núcleo (`clk_idexmem`), o de busca (`clk_if`), o do cont
 | Pior | 8 227 | 8 564 | 234 | 62,25 | -0,204 | 4,126 | -0,743 | -0,061 | 9,142 | 0,039 |
 | Média | 8 212 | 8 481 | 234 | 63,85 |  |  |  |  |  | |
 
-#### `core_fpga_test`
+### 3.3. `core_fpga_test`
 
 | Semente | ALMs | Registradores | M10K | Fmax do núcleo (MHz) | setup núcleo | setup busca | setup `i_clock_50` | setup JTAG | hold mínimo |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -63,7 +63,7 @@ Os domínios são o do núcleo (`clk_idexmem`), o de busca (`clk_if`), o do cont
 | Pior | 7 173 | 8 019 | 288 | 64,15 | 1,122 | 3,000 | 15,883 | 9,675 | 0,113 |
 | Média | 7 151 | 7 927 | 288 | 66,36 |  |  |  |  | |
 
-#### `de0-cv` com `has_interrupts`
+### 3.4. `de0-cv` com `has_interrupts`
 
 | Semente | ALMs | Registradores | M10K | Fmax do núcleo (MHz) | setup núcleo | setup busca | setup SDRAM | setup `DRAM_CLK` | setup JTAG | hold mínimo |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -75,7 +75,7 @@ Os domínios são o do núcleo (`clk_idexmem`), o de busca (`clk_if`), o do cont
 | Pior | 8 098 | 9 298 | 271 | 63,02 | -1,702 | 3,237 | -0,744 | -0,127 | 9,465 | 0,010 |
 | Média | 8 078 | 9 253 | 271 | 65,03 |  |  |  |  |  | |
 
-#### `de0-cv` com `has_interrupts` e as entradas em `0`
+### 3.5. `de0-cv` com `has_interrupts` e as entradas em `0`
 
 | Semente | ALMs | Registradores | M10K | Fmax do núcleo (MHz) | setup núcleo | setup busca | setup SDRAM | setup `DRAM_CLK` | setup JTAG | hold mínimo |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -109,7 +109,7 @@ Na semente 5, as entradas presas a `0` dão 8 069 ALMs e 9 190 registradores, co
 | :--- | :--- |
 | `de0-cv` e `external-data` | `quartus_sh -t src/cyclone-v/<plataforma>/<plataforma>_synth.tcl <semente>`, numa cópia do repositório |
 | `core_fpga_test` | Copiar `dados/core-novo/core_fpga_test_synth.tcl` para `src/simulation/internal-mem/quartus/` e rodar `quartus_sh -t core_fpga_test_synth.tcl <semente>` ali |
-| Variante com interrupções | Aplicar `dados/core-novo/experimento-interrupcoes/irq.patch` (ou `irq0.patch`) a `src/cyclone-v/de0-cv/de0-cv_top.vhd` na cópia |
+| Variante com interrupções | Aplicar `dados/core-novo/experimento-interrupcoes/irq.patch` (ou `irq0.patch`) ao `de0-cv_top.vhd` da árvore medida, numa cópia dela |
 | Folgas e Fmax | `output_files/<projeto>.sta.summary` e `output_files/<projeto>.sta.rpt` |
 
 ## 7. Dados brutos
@@ -120,7 +120,7 @@ Em `dados/core-novo/` ficam `tabela-sementes.tsv` (o `.sta.summary` de cada comp
 
 Os valores vêm de `dados/core-novo/tabela-sementes.tsv`, gerado por `dados/tabelar_resumos.py` a partir dos `.sta.summary` do Timing Analyzer (modelo lento, 1100 mV, 85 °C). Cada tabela lista, por semente, o pior setup, o pior hold e o domínio em que cada um ocorre. Os domínios são `core` (saída 3 da PLL), `fetch` (saída 2), `mem` (saída 0, controlador da SDRAM), `DRAM_CLK` (pino) e `jtag`; no topo `core_fpga_test` as saídas da PLL aparecem como `pll_c0` e `pll_c1`, e `pll_dram_clk` e `pll_vco` só têm largura mínima de pulso. O TSV traz também TNS, recovery, removal, largura mínima de pulso e o pior valor entre os quatro modelos de temperatura e tensão. A ocupação por semente está em `dados/core-novo/tabela-ocupacao.tsv`.
 
-As medições descrevem a plataforma congelada em 76,923077 MHz e os experimentos listados. Um novo ataque de frequência regera a tabela com `python3 dados/tabelar_resumos.py gerar dados/core-novo` sobre os `.resumo.txt` das sementes novas (o `.sta.summary` e o `.fit.summary` do Quartus renomeados), e `--check` confere o TSV contra eles. Os resumos brutos não são versionados, e as tabelas são a referência de partida para a próxima rodada.
+As medições descrevem as árvores e os relógios da seção 2. Um novo ataque de frequência regera a tabela com `python3 dados/tabelar_resumos.py gerar dados/core-novo` sobre os `.resumo.txt` das sementes novas (o `.sta.summary` e o `.fit.summary` do Quartus renomeados), e `--check` confere o TSV contra eles. Os resumos brutos não são versionados, e as tabelas são a referência de partida para a próxima rodada.
 
 ### 8.1. `de0-cv`
 

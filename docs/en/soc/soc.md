@@ -32,7 +32,7 @@ Each region the core reaches has a face of ports. The face of a region that is n
 
 A cache exists only on the bus side: the instruction cache requires `rom_external` and the data cache requires `ram_external`, the strict rule of the `check_isa` of the `config_pkg`. The valid combinations of FLASH, RAM and caches are the 9 that the `check_isa` of the `config_pkg` accepts, and the core reaches each memory over the bus exactly when the platform puts it there.
 
-$$\text{rom\_via\_port} = \text{flash\_on\_bus} \qquad \text{ram\_via\_port} = \text{ram\_on\_bus}$$
+The core reaches the FLASH through the bus with `rom_external` and the RAM with `ram_external`.
 
 Every address outside the BOOT_MEMORY, the FLASH and the RAM leaves through the external port and reaches the interconnect, which sends it to a peripheral of the window table or ends it in an error (see the [interconnect](../interconnect/ext_interconnect.md)). With no interconnect, every external access ends in an error.
 
@@ -48,7 +48,7 @@ The I/O roles have their width set by a generic, and a role of width zero is omi
 | Keys | `has_keys` | `keys_width` | `keys_active_low` | `io_keys` |
 | Display | `has_display` | `display_digits` | `display_active_low` | `o_display_hex`, `o_display_value` |
 
-The switches and keys are GPIO blocks, and the display is the `seg_display` register. Each GPIO role is a single group with the pins in natural order and the role polarity replicated on every pin (`pin_active_low`), and the SoC wires the whole read word to the peripheral window, with the bits above the width at zero. Both peripherals accept width zero (the role is omitted) and have the polarity generic, described in the documents of the Peripherals repository. The console in pins mode takes the polarity of its two lines from `uart_tx_invert` and `uart_rx_invert`. The JTAG console and the pins console have the ports `i_uart_*`, `o_uart_tdo`, `i_uart_rx` and `o_uart_tx`, and the timer, the CLINT and the PLIC have no board port.
+The switches and keys are GPIO blocks, and the display is the `seg_display` register. Each GPIO role is a single group with the pins in natural order and the role polarity replicated on every pin (`pin_active_low`), and the SoC wires the whole read word to the peripheral window, with the bits above the width at zero. The GPIO and the display accept width zero (the role is omitted) and have a polarity generic, described in the documents of the Peripherals repository. The console in pins mode takes the polarity of its two lines from `uart_tx_invert` and `uart_rx_invert`. The JTAG console and the pins console have the ports `i_uart_*`, `o_uart_tdo`, `i_uart_rx` and `o_uart_tx`, and the timer, the CLINT and the PLIC have no board port.
 
 ## 5. Map and generics
 
@@ -75,7 +75,7 @@ The memory map arrives by generics with no default: `boot_memory_size_bytes`, `r
 
 ### 5.2. Critical path cuts and program update
 
-The generics below turn on what boards with a high clock need, all off by default so the simulation platforms stay as they were.
+The generics below turn on what boards with a high clock need, all off by default.
 
 | Generic | Effect |
 | :--- | :--- |
@@ -119,11 +119,16 @@ Each single-instance peripheral connects its interrupt to a fixed PLIC line, the
 | 5, 7, 8 and on | One timer per line, in the order of `peripherals` (5 is the first free one) |
 | 6 | FLASH controller |
 
-The number of sources (`plic_n_sources`) covers the highest timer line. `make check-irq-sources` checks the fixed lines against the `interrupts.sources` list of each `platform.yaml` and refuses a timer pinned to one of them.
+The number of sources (`plic_n_sources`) covers the highest timer line. `make check-irq-sources` checks the fixed lines against the `interrupts.sources` list of the `platform.yaml` of `modular` and `de0-cv` and refuses a timer pinned to one of them.
 
 ### 6.1. N timers
 
-The `soc` generates, with a `for generate` over `timer_indices`, one timer instance per element: `p_we`, `p_re` and the `p_rdata` slice of its index, and the interrupt output on the matching `timer_irq_ids` line (zero leaves the timer without a line). The assertions refuse an index outside the table or shared with another peripheral, two equal lines, a line above `plic_n_sources` or on a fixed line. The tables come from the map package (`TIMER_INDICES` and `TIMER_IRQ_IDS`) and the `modular_sim_top` top connects them with `has_timer`.
+The `soc` generates, with a `for generate` over `timer_indices`, one timer instance per element, with `p_we`, `p_re` and the `p_rdata` slice of its index. The interrupt output goes to the matching `timer_irq_ids` line, and zero leaves the timer without a line. The tables come from the map package (`TIMER_INDICES` and `TIMER_IRQ_IDS`), and the `modular_sim_top` top connects them with `has_timer`.
+
+| Elaboration refuses | Condition |
+| :--- | :--- |
+| Index | Outside the table or shared with another peripheral |
+| Line | Repeated, above `plic_n_sources` or on a fixed line |
 
 ## 7. Verification
 

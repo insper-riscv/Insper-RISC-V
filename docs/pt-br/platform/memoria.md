@@ -79,7 +79,8 @@ palavras, convenção HTIF, com 2 palavras livres) e o buffer do `stdout`
 |------------------------|--------------|------------------|--------|---------|
 | BOOT_MEMORY               | `0x00000000` | 4K               | 1024   | 10      |
 | FLASH                  | `0x00001000` | 28K              | 7168   | 13      |
-| RAM (espaço físico)    | `0x00008000` | 160K             | 40960  | 16      |
+| RAM (janela do mapa)  | `0x00008000` | 160K             | 40960  | N/A     |
+| RAM (memória física)  | `0x00008000` | 256K             | 65536  | 16      |
 | RAM (útil, `rv32im-fpga.specs`) | `0x00008000` | 160K − 24 − 1032 bytes | N/A | N/A |
 | `stdout` (cabeçalho e dados) | `0x0002FBE0` | 1032 bytes | N/A | N/A |
 | fromhost               | `0x0002FFF0` | 2 palavras       | N/A      | N/A       |

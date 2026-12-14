@@ -13,7 +13,7 @@ The memory map check compares the RAM base written in the core VHDL against the 
 
 ## 2. The mechanism
 
-The core declares a constant for the internal RAM base and, now, another for the SDRAM base. The name of the second ends exactly with the name of the first:
+At the time of the defect, the core declared a constant for the internal RAM base and another for the SDRAM base. The name of the second ends exactly with the name of the first:
 
 | Constant | Value | Name |
 | :--- | :--- | :--- |

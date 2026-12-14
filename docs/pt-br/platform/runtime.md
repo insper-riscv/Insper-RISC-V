@@ -99,7 +99,7 @@ O programa de um teste termina no `rv32_wait_restart`, que no hardware é códig
 
 ## 7. Limites conhecidos
 
-- O ISA é `rv32im`: sem ponto flutuante em hardware (`float` e `double` rodam por software, pela libgcc). Decidir isso com calma antes de portar código que use.
+- O ISA é `rv32im`: sem ponto flutuante em hardware (`float` e `double` rodam por software, pela libgcc).
 - O `crt0` e a `libc.a` não usam CSR, e a picolibc não faz semihosting. O núcleo implementa Zicsr e traps (ver o Core), e a BOOT aponta `mtvec` para `rv32_boot_trap`, que o `crt0` não altera.
 
 ---

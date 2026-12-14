@@ -213,13 +213,13 @@ A frequência mais alta que a PLL de 1000 MHz entrega e que fecha o setup no mod
 | 5 | +0,707 | +0,707 | +0,710 | +1,063 | +4,022 | +1,660 | +10,494 | +0,108 | 10 333 |
 | Pior | +0,562 | +0,657 | +0,225 | +0,562 | +3,063 | +1,123 | +9,145 | +0,066 | 10 374 |
 
-A 83,333 MHz (fase 7000 ps, mesma árvore) o núcleo fecha em quatro das cinco sementes (pior -0,771 ns, semente 4, 12,6 ns de dados) e o par núcleo para busca falha em quatro (pior -1,268 ns). A frequência, a fase e o arredondamento do tick estão em `platform.yaml` (`pll.core_clock_hz`, `pll.core_phase_ps`, `interrupts.clock_hz`) e no arquivo da PLL, que o `check-memory-map` confere.
+A 83,333 MHz (fase 7000 ps, mesma árvore) o núcleo fecha em quatro das cinco sementes (pior -0,771 ns, semente 4, 12,6 ns de dados) e o par núcleo para busca falha em quatro (pior -1,268 ns). A frequência, a fase e o arredondamento do tick estão em `platform.yaml` (`clocks.core.mhz` e `clocks.core.phase_ps`, de onde sai o arredondamento do tick) e no arquivo da PLL, que o `check-memory-map` confere.
 
 ## 10. Tabelas por semente
 
 Os valores vêm de `dados/frente-f-onda2/tabela-sementes.tsv`, gerado por `dados/tabelar_resumos.py` a partir dos `.sta.summary` do Timing Analyzer (modelo lento, 1100 mV, 85 °C). Cada tabela lista, por semente, o pior setup, o pior hold e o domínio em que cada um ocorre. Os domínios são `core` (saída 3 da PLL), `fetch` (saída 2), `mem` (saída 0, controlador da SDRAM), `DRAM_CLK` (pino) e `jtag`; no topo `core_fpga_test` as saídas da PLL aparecem como `pll_c0` e `pll_c1`, e `pll_dram_clk` e `pll_vco` só têm largura mínima de pulso. O TSV traz também TNS, recovery, removal, largura mínima de pulso e o pior valor entre os quatro modelos de temperatura e tensão.
 
-As medições descrevem a plataforma congelada em 76,923077 MHz e os experimentos listados. Um novo ataque de frequência regera a tabela com `python3 dados/tabelar_resumos.py gerar dados/frente-f-onda2` sobre os `.resumo.txt` das sementes novas (o `.sta.summary` e o `.fit.summary` do Quartus renomeados), e `--check` confere o TSV contra eles. Os resumos brutos não são versionados, e as tabelas são a referência de partida para a próxima rodada.
+As medições descrevem as árvores e os relógios da seção 2. Um novo ataque de frequência regera a tabela com `python3 dados/tabelar_resumos.py gerar dados/frente-f-onda2` sobre os `.resumo.txt` das sementes novas (o `.sta.summary` e o `.fit.summary` do Quartus renomeados), e `--check` confere o TSV contra eles. Os resumos brutos não são versionados, e as tabelas são a referência de partida para a próxima rodada.
 
 ### 10.1. `83mhz-fase6000`
 

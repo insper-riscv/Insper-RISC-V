@@ -73,13 +73,13 @@ The tools do not write the sketch to the SAMD21, because a wrong write can ruin 
 4. Check with `jtagconfig`, which must list a `USB-Blaster` with IDCODE `020F20DD`.
 5. To use the SAMD21 as an Arduino again, upload another sketch with the IDE.
 
-The exact name of the example in the IDE must be checked on the first upload. The `.sof` loaded over JTAG is volatile and disappears when the board is powered off.
+The `.sof` loaded over JTAG is volatile and disappears when the board is powered off.
 
 ## 6. Support levels
 
 | Level | Criterion | What holds for the board |
 | :--- | :--- | :--- |
-| N0 | `board generate` and `quartus_map` without error | The device is accepted by Quartus in the M.0 measurements |
+| N0 | `board generate` and `quartus_map` without error | The device is accepted by Quartus |
 | N1 | Fit and timing analysis | Target of the package |
 | N2 | Live board | Needs the emulated or external cable working |
 

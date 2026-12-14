@@ -99,7 +99,7 @@ The program of a test ends in `rv32_wait_restart`, which on the hardware is BOOT
 
 ## 7. Known limits
 
-- The ISA is `rv32im`, with no hardware floating point (`float` and `double` run in software, through libgcc). Decide this carefully before porting code that uses them.
+- The ISA is `rv32im`, with no hardware floating point (`float` and `double` run in software, through libgcc).
 - The `crt0` and `libc.a` do not use CSRs, and picolibc does not do semihosting. The core implements Zicsr and traps (see the Core), and the BOOT points `mtvec` at `rv32_boot_trap`, which `crt0` does not change.
 
 ---

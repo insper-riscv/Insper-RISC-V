@@ -26,7 +26,7 @@ O `board.yaml` cita sinais só pelo nome. Número de pino e padrão de E/S exist
 | `jtag.samd21`, `jtag.external_pads` | Só na `samd21-usbblaster`: o sketch que expõe o cabo emulado e os pads de JTAG para cabo externo |
 | `resources` | `logic`, `block_ram`, `multipliers`, `plls`, `user_pins` (`null` quando a capacidade é desconhecida) |
 | `clocks.inputs`, `clocks.reference`, `clocks.reset` | Relógios de entrada (`name`, `signal`, `mhz`), o que alimenta o PLL e o reset do usuário com polaridade |
-| `io.<papel>` | Papéis `leds`, `switches`, `keys`, `display` e `leds_green`, cada um com `signals` e `active` (`high` ou `low`), os papéis de uso geral `gpio`, `ex_io`, `hsmc` e `clock_extra`, sem polaridade, com `signals` (um grupo ou uma lista de grupos, numerados na ordem da lista) e `bidirectional: true` quando os pinos são de E/S, e o papel `video`, descrito na seção 4 |
+| `io.<papel>` | Um papel de entrada e saída, com os campos da tabela da seção 2.5 |
 | `memories` | `sdram`, `sram`, `nor`, `onchip_flash` e `serial_flash`, cada um com o chip do catálogo e os sinais |
 | `buses` | Papéis de pino dos periféricos externos (seção 2.3), um por papel, com o sinal de cada pino do papel |
 | `console` | `default: jtag` (JTAG UART) e `uart: {rx, tx}` só quando a placa tem UART em pinos |
@@ -83,6 +83,14 @@ O vídeo não entra em `buses`; ele é o papel `io.video`. Uma placa que declara
 ### 2.4. Selo dos pinos lidos só no manual
 
 O selo `manual` de um pino quer dizer que o número do pino foi lido numa tabela do manual. Os pinos da DE2-115 de PS/2, áudio, Ethernet, TV, USB e IR trazem no `note` que o banco e a tensão não foram conferidos contra o esquemático, e nenhum foi medido na placa.
+
+### 2.5. Papéis de entrada e saída
+
+| Papel | Campos |
+| :--- | :--- |
+| `leds`, `switches`, `keys`, `display` e `leds_green` | `signals` e `active` (`high` ou `low`) |
+| `gpio`, `ex_io`, `hsmc` e `clock_extra` (uso geral, sem polaridade) | `signals` (um grupo ou uma lista de grupos, numerados na ordem da lista) e `bidirectional: true` quando os pinos são de E/S |
+| `video` | Ver a seção 4 |
 
 ## 3. Campos do pins.yaml
 

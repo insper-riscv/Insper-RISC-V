@@ -2,97 +2,109 @@
 
 🌐 [Português](README.md) · [English](README.en.md)
 
+Insper-RISC-V is the top of the Insper RISC-V project, a 32-bit RISC-V SoC in VHDL that is **modular** and open source. The processor has a five-stage in-order pipeline. Core, memories and peripherals are independent modules, each in its own repository. This repository pins one version of each module and combines them into complete platforms, ready to simulate or to program into a board.
+
+The same VHDL code serves three targets.
+
+| Target | What exists today |
+| :--- | :--- |
+| FPGA | Platforms for the Terasic DE0-CV, DE2-115, DE0-Nano and DE10-Lite boards, and peripheral examples that include the DE0-Nano-SoC, the DE10-Nano and the Arduino MKR Vidor 4000 |
+| ASIC | Project without a process library, with mask ROM and SRAM as black boxes and a structural check of the netlist. Synthesis for a process, layout and fabrication are up to the user |
+| Simulation | GHDL and cocotb, without a board |
+
+To assemble your own CPU or SoC, follow the steps of the [insper-riscv organization](https://github.com/insper-riscv).
+
 ![Pipeline diagram](Core/docs/img/multi-stage-rv32m_pipeline_final-Pipeline.jpg)
 
-32-bit RISC-V SoC in VHDL. The core is an in-order five-stage pipeline implementing RV32IM with the Zicsr, Zicntr, Zihpm, Zifencei and Zicclsm extensions, in 480 profiles (240 on the RV32I base and 240 on the RV32E base) generated from one matrix, plus the Zimop, Zicond, Zihintntl and Zihintpause extensions turned on by generics. This repository is the top of the project. It wires the core (`Core`), the memories (`Memory`), the peripherals (`Peripherals`), the shared blocks (`Common-Components`) and the common base (`Platform`) into seven platforms (three for simulation, three for the DE0-CV board, Cyclone V, and one for the DE2-115 board, Cyclone IV E), and it holds the Quartus project, the runtime, the memory map, the platform testbenches and the joint continuous integration. The work is split into repositories of the [insper-riscv](https://github.com/insper-riscv) organization, one per responsibility.
+## 1. What is in the SoC
 
-## 1. Documentation
+A **platform** is a combination of core, memories and peripherals, described in a `platform.yaml` file. The **BOOT_MEMORY** is the startup memory, the **FLASH** holds the program and the **RAM** holds the data.
 
-- [AUTHORS.en.md](AUTHORS.en.md): authors with commits in the repository, with name and GitHub account.
-- [CONTRIBUTING.en.md](CONTRIBUTING.en.md): mandatory contribution rules, the VHDL-2008, C23 and Python standards, documentation rules and the checks before opening a Pull Request.
-- [CITATION.cff](CITATION.cff): metadata to cite the software.
-- [docs/pt-br/guide/](docs/pt-br/guide/README.md): guides (board, adding a new board, simulation, KPIs and new architecture), in Portuguese.
-- [docs/pt-br/platform/](docs/pt-br/platform/README.md): the seven platforms and the ten (four for tests, four on the FPGA and two for the UART), with the memory map, boot, runtime and program update of each one, in Portuguese.
-- [docs/en/boards/](docs/en/boards/README.md): the multi-FPGA architecture, the board package format (`Platform/boards/<board>/board.yaml` and `pins.yaml`), project generation, JTAG identification, profile fit and the table of the seven boards.
-- [docs/pt-br/bugs/](docs/pt-br/bugs): diagnosed defects, in Portuguese.
-- [docs/en/conformance/](docs/en/conformance/riscv-nao-privilegiado.md): the conformance report for chapters 1, 2 and 4 to 11 of the RISC-V unprivileged volume, with the evidence for each requirement, and [riscv-privilegiado.md](docs/en/conformance/riscv-privilegiado.md), the one for the privileged volume for the machine-mode-only hart.
-- [docs/en/interconnect/ext_interconnect.md](docs/en/interconnect/ext_interconnect.md): the external interconnect, which decodes the platform map between the SDRAM and the peripherals, its AXI4 variant and the integration tests.
-- [docs/pt-br/guide/kpis.md](docs/pt-br/guide/kpis.md): KPI scripts (frequency, resources, CPI and tests) from a Quartus run (in Portuguese).
-
-## 2. Repositories
-
-| Repository | Responsibility | Depends on |
-| :--- | :--- | :--- |
-| [Infra](https://github.com/insper-riscv/Infra) | The toolchain image (GCC with picolibc, Spike, GHDL, uv) the continuous integration runs in | Nothing |
-| [Tools](https://github.com/insper-riscv/Tools) | `riscv-tools`, to build, simulate, run on the board, certify and verify | Infra (at run time) |
-| [Common-Components](https://github.com/insper-riscv/Common-Components) | The generic VHDL blocks (adder, flip-flop, registers, multiplexers, one-hot decoder and tri-state buffer) | Nothing |
-| [Core](https://github.com/insper-riscv/Core) | The processor in VHDL, by ISA extension, profiles and per-entity tests | Common-Components |
-| [Memory](https://github.com/insper-riscv/Memory) | Memories, caches, controllers and simulation models | Core (memory interface) |
-| [Peripherals](https://github.com/insper-riscv/Peripherals) | GPIO, TIMER, CLINT, external interrupt controller, UART, FLASH controller and display, with per-entity tests | Common-Components |
-| [Platform](https://github.com/insper-riscv/Platform) | The common base: the SoC, the external interconnect, the boot code, the board packages and calibration, the modular simulation top and its testbench | Common-Components, Core, Memory, Peripherals |
-| [Tests](https://github.com/insper-riscv/Tests) | The test programs (`asm/`, `c/`), goldens and the flows that run them | This repository, Tools |
-| [Certification](https://github.com/insper-riscv/Certification) | The official ACT4 suite (riscv-arch-test) | This repository, Tools |
-
-`Common-Components`, `Core`, `Memory`, `Peripherals` and `Platform` are the submodules of this repository. The tops read the four modules of the root, not the copies `Platform` records as its own submodules.
-
-## 3. Platforms
-
-| Path | Platform |
+| Part | What it offers |
 | :--- | :--- |
-| `src/simulation/internal-mem/` | Simulation-only platform, with BOOT_MEMORY, FLASH and RAM inside the FPGA and the `rv32i3stage_core_sim_test` simulation top. It is the base of the pipeline entity tests |
-| `src/simulation/modular/` | Configurable simulation top, with the ROM and the RAM inside or outside the chip and the instruction and data caches present or not, in the 16 combinations, 1 MB FLASH and RAM and 4 kbit caches by default. It runs the programs of the Tests repository and is the base of the ACT4 simulation |
-| `src/simulation/template/` | Minimal model platform (internal RAM and ROM, optional UART over JTAG, `rv32i` profile), the starting point of the new architecture guide |
-| `src/cyclone-v/external-data/` | The DE0-CV board platform with the BOOT_MEMORY and the two-port FLASH inside the FPGA (a single copy, rewritten over JTAG) and the SDRAM behind the data cache, plus a JTAG UART and a display. The Quartus top is `external-data_top.vhd` and the simulation top is `rv32im_external_data_sim_test` |
-| `src/cyclone-v/de0-cv/` | The DE0-CV board platform, with the BOOT_MEMORY in the core and the FLASH and the SDRAM behind the caches, plus a JTAG UART and a display. The Quartus top is generated by `riscv-tools board generate` (`build/de0-cv-de0-cv/`) and the simulation top is `rv32im_sdram_flash_sim_test` |
-| `src/cyclone-v/doom/` | The DE0-CV board platform tuned to run DOOM, with the FLASH and the RAM in the SDRAM and 4:3 video |
-| `src/cyclone-iv-e/doom-de2-115/` | The `doom` platform on the DE2-115 board (Cyclone IV E) |
+| Base | RV32I (32 registers) or RV32E (16 registers) |
+| Extensions | M or Zmmul, Zicsr, Zicntr, Zihpm, Zifencei, Zicclsm, Zimop, Zicond, Zihintntl, Zihintpause and Sscofpmf |
+| Interrupts | Software and timer interrupts from the CLINT, external ones from the PLIC controller |
+| Memories | BOOT_MEMORY inside the core; FLASH and RAM wired directly to it or behind the bus, with optional caches |
+| Peripherals | GPIO, timer, UART, display and the others of [Peripherals](https://github.com/insper-riscv/Peripherals) |
 
-Every platform has the `platform.yaml` and the `runtime/`. The `internal-mem` platform separates the Quartus project in `quartus/` and its own modules in `rtl/`, the `template` has only `rtl/`, the `modular` has the map package, the `config.yaml`, the `config_pkg.vhd` and the variants (its simulation top and testbench are the ones of `Platform`), and `external-data` keeps the Quartus project, the top and the synthesis and programming scripts in the folder itself. The `de0-cv` and `doom` platforms keep the simulation top, the `.mif` images and the map in the folder itself, and their Quartus project is generated by `riscv-tools board generate`. The `doom-de2-115` also keeps the `.mif` images, and the other DE2-115 ones (`de2-115` and `de2-115-n2`) keep only the `platform.yaml`, the map, the `config.yaml` and the `runtime/`.
+The `core` section of `platform.yaml` chooses the base and the extensions of each platform.
 
-| Folder or file | Content |
-| :--- | :--- |
-| `platform.yaml` | The memory map and the list of each hand-written copy of it, checked by `riscv-tools check-memory-map` |
-| `config.yaml` | `riscv-tools` configuration for toolchain, memory, Quartus and simulation |
-| `quartus/`, or the folder itself on `external-data` | The Quartus project (`.qpf`, `.qsf`, `.sdc`, hardware top, `.mif` images and the `<platform>_synth.tcl` and `<platform>_program.sh` scripts) |
-| `pll/` | The PLL IP |
-| `rtl/` | The simulation top and the modules of the platform |
-| `runtime/` | `rv32im-fpga.specs`, `boot_memory.S`, `boot_memory.ld`, `_exit.c`, `stdio.c` and `spike_exit.S` |
-| `testbench/` | `test_c_program.py`, the cocotb testbench that decides PASS or FAIL of a program (`internal-mem` and `de0-cv`) |
+## 2. Getting started
 
-The per-entity tests of the platform RTL are in `tests/python/`, with the `tests.json` catalog that drives them.
-
-## 4. Cloning and Running
+The submodules come with the clone.
 
 ```bash
 git clone --recurse-submodules https://github.com/insper-riscv/Insper-RISC-V.git
 cd Insper-RISC-V
-make all        # paths, integration check, and the tests and formal proofs of this repository
+make all
 ```
 
-The tools come from the `ci-vhdl` image (`ghcr.io/insper-riscv/ci-vhdl`) of Infra, which the continuous integration runs in.
+The tools come from the `ghcr.io/insper-riscv/ci-vhdl` image, the same one the continuous integration uses. `make all` runs the targets below, which can also be called one by one.
 
-| Target | What it runs |
+| Target | What it checks |
 | :--- | :--- |
-| `make paths` | Existence of the paths the configuration of this repository lists (`paths.yaml`, `riscv-tools check-paths`) and the shape of the tree |
-| `make check` | The build of the simulation top of each platform with the pinned submodules and the check that no entity or package is defined in two repositories |
-| `make memory-map` | Agreement of every copy of the memory map with the `platform.yaml` of the platform |
-| `make unit-tests` | Cocotb tests of the platforms of this repository, plus `memory-map` |
-| `make formal` | Formal proofs (SymbiYosys) of the interconnect of this repository, with the engine of `FORMAL_ENGINE` (`bitwuzla` by default; the CI runs `yices`, `bitwuzla` and `abc-bmc3`) |
+| `make paths` | The paths of `paths.yaml`, the shape of the tree and the board packages |
+| `make check` | The build of the simulation tops, names repeated across repositories and the generated files |
+| `make unit-tests` | The cocotb tests of the platforms and the memory map |
+| `make formal` | The formal proofs of the interconnect |
 
-Each repository runs only its own checks, tests and proofs; those of the submodules run in the CI of each one.
+The tests and proofs of each module run in its own repository.
 
-## 5. Board
+## 3. Platforms
 
-The Quartus project of the DE0-CV (Cyclone V 5CEBA4F23) is written by `riscv-tools board generate` in `build/de0-cv-de0-cv/de0_cv_de0_cv.qpf`. Programming it and running tests on it is done by `riscv-tools run` from `Tests`, as described in [placa.md](docs/pt-br/guide/placa.md) (in Portuguese); other boards follow the same command, and a new board follows [adicionar-placa.md](docs/pt-br/guide/adicionar-placa.md) (in Portuguese).
+| Where it runs | Platforms | Folder |
+| :--- | :--- | :--- |
+| Simulation | `internal-mem`, `modular`, `template` and the four `test-*` | `src/simulation/` |
+| Simulation with the DE0-CV peripherals | `de0-cv-emulated` and the six `fpga-*` | `src/cyclone-v/` |
+| DE0-CV | `de0-cv`, `external-data` and `doom` | `src/cyclone-v/` |
+| DE2-115 | `de2-115`, `de2-115-n2` and `doom-de2-115` | `src/cyclone-iv-e/` |
+| DE0-Nano | `de0-nano` | `src/cyclone-iv-e/` |
+| DE10-Lite | `de10-lite` | `src/max-10/` |
 
-## 6. KPIs
+The [platform list](docs/en/platform/README.md) describes each one and the files of its folder.
 
-`scripts/kpi_report.py` and `scripts/compare_kpis.py` generate the KPI reports (clock, resources, CPI and tests) from a Quartus run, as described in [docs/pt-br/guide/kpis.md](docs/pt-br/guide/kpis.md). The `embench` workflow compares each PR base with its proposed merge using all 19 Embench IoT programs on the explicit Core profiles. Its summary uses GHDL simulation only, including cycles, instructions, CPI/IPC and per-program/profile/operation-category indices. Physical clock, Fmax and MIPS are not measured by simulation. The `ci` workload uses one local repetition per algorithm and labels its index as an estimate; `workload=full` preserves the original loops. No board or lab runner is required. Methodology, limits and reproduction are documented in [benchmarks/embench/AUTOMATION.md](benchmarks/embench/AUTOMATION.md).
+## 4. Running on a board
 
-## 7. C, C++ and Rust programs
+One `riscv-tools` command writes the Quartus project from `platform.yaml`, compiles it and programs the board. For the DE0-CV, replace `<image.mif>` with the image of your program.
 
-The templates and guides to write the programs of a project created by `riscv-tools new-project` are in the [Platform](https://github.com/insper-riscv/Platform/tree/main/sdk) repository.
+```bash
+uv run riscv-tools --config src/cyclone-v/de0-cv/config.yaml --board de0-cv program <image.mif>
+```
+
+The [board guide](docs/en/guide/placa.md) covers the other boards and running tests.
+
+## 5. Repositories
+
+The first five in the table are submodules of this repository.
+
+| Repository | Responsibility |
+| :--- | :--- |
+| [Core](https://github.com/insper-riscv/Core) | The processor, organized by ISA extension |
+| [Memory](https://github.com/insper-riscv/Memory) | Memories, caches, controllers and simulation models |
+| [Peripherals](https://github.com/insper-riscv/Peripherals) | The peripherals and their tests |
+| [Common-Components](https://github.com/insper-riscv/Common-Components) | Generic VHDL blocks |
+| [Platform](https://github.com/insper-riscv/Platform) | SoC, external interconnect, boot code, board packages, modular simulation top and program SDK |
+| [Tools](https://github.com/insper-riscv/Tools) | `riscv-tools`, to build, simulate, program the board and verify |
+| [Infra](https://github.com/insper-riscv/Infra) | Tool images and CI infrastructure |
+| [Tests](https://github.com/insper-riscv/Tests) | Test programs and the flows that run them |
+| [Certification](https://github.com/insper-riscv/Certification) | The official ACT4 suite (riscv-arch-test) |
+
+## 6. Documentation
+
+| Subject | Where to read |
+| :--- | :--- |
+| Step-by-step guides (board, new board, simulation, KPIs and Embench, new architecture) | [docs/en/guide/](docs/en/guide/README.md) |
+| Platforms, memory map, boot, runtime and program update | [docs/en/platform/](docs/en/platform/README.md) |
+| Boards and FPGA project generation | [docs/en/boards/](docs/en/boards/README.md) |
+| SoC | [docs/en/soc/soc.md](docs/en/soc/soc.md) |
+| External interconnect | [docs/en/interconnect/ext_interconnect.md](docs/en/interconnect/ext_interconnect.md) |
+| RISC-V conformance | [unprivileged](docs/en/conformance/riscv-nao-privilegiado.md) and [privileged](docs/en/conformance/riscv-privilegiado.md) |
+| Diagnosed defects | [docs/en/bugs/](docs/en/bugs) |
+| C, C++ and Rust programs of your own project | [Platform SDK](https://github.com/insper-riscv/Platform/tree/main/sdk) |
+| Contributing | [CONTRIBUTING.en.md](CONTRIBUTING.en.md) |
+| Authors and citation | [AUTHORS.en.md](AUTHORS.en.md) and [CITATION.cff](CITATION.cff) |
 
 ---
 
-Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](LICENSE), except [Platform/boards/mkr-vidor-4000](https://github.com/insper-riscv/Platform/blob/main/boards/mkr-vidor-4000/README.en.md), in the submodule, under the GPL version 3.
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](LICENSE), except [Platform/boards/mkr-vidor-4000](https://github.com/insper-riscv/Platform/blob/main/boards/mkr-vidor-4000/README.md), in the submodule, under GPL version 3.

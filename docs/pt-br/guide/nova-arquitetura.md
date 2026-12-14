@@ -12,6 +12,7 @@ Este guia leva a partir de um clone limpo do `Insper-RISC-V` até uma plataforma
 | Memory | `Memory` | BOOT_MEMORY, ROM e FLASH (inclusive a FLASH de duas portas), RAM e SDRAM, caches, chip de FLASH e roteador de regiões |
 | Peripherals | `Peripherals` | UART, GPIO, temporizador, CLINT, controlador de interrupção externa, controlador de FLASH e display, cada um com um lado `soc` (independente de família) e, quando precisa, um lado por família |
 | Common-Components | `Common-Components` | Multiplexadores, registradores e pacotes de utilidades, presentes como submódulo nos outros três |
+| Platform | `Platform` | SoC, interconexão externa, código de boot, pacotes de placa e topo de simulação modular |
 | Insper-RISC-V | este repositório | Fixa a versão de cada submódulo e traz as plataformas, que ligam os blocos |
 
 ### 1.2. O que a plataforma contém
@@ -79,7 +80,7 @@ make all
 
 ### 2.4. Quartus (só para placa)
 
-Para uma plataforma de FPGA da família Cyclone V, instale o Quartus Prime Lite no host e deixe `quartus_sh`, `quartus_pgm` e `jtagconfig` no `PATH`. O capítulo 10 os usa.
+Para uma plataforma de placa, instale o Quartus Prime Lite no host, com o suporte à família do dispositivo, e deixe `quartus_sh`, `quartus_pgm` e `jtagconfig` no `PATH`. O capítulo 10 os usa.
 
 ## 3. Criar a pasta da plataforma
 
@@ -285,7 +286,7 @@ As extensões `Zihintntl`, `Zihintpause`, `Interrupts`, `Sscofpmf` e `AccessFaul
 
 ### 5.3. Como o topo passa o perfil ao `core`
 
-O `generate-memory-map` escreve no pacote uma constante `HAS_*` por extensão (`HAS_E`, `HAS_M`, `HAS_ZICSR` e as outras). O núcleo e o SoC leem a base e as extensões dessas constantes do `config_pkg`, e o topo não declara genérico de extensão (passo 6.3). Os valores vêm do bloco `core` do `platform.yaml`.
+O `generate-memory-map` escreve no pacote a constante `IS_E` (base E) e uma constante `HAS_*` por extensão (`HAS_M`, `HAS_ZICSR` e as outras). O núcleo e o SoC leem a base e as extensões dessas constantes do `config_pkg`, e o topo não declara genérico de extensão (passo 6.3). Os valores vêm do bloco `core` do `platform.yaml`.
 
 Para rodar a mesma plataforma sobre outro perfil sem editá-la, passe a opção global `--profile`.
 
@@ -320,7 +321,9 @@ Os tamanhos das memórias são genéricos em potência de dois, cujo valor padr�
 
 ### 6.3. Perfil e mapa no `core`
 
-O núcleo não tem genérico de extensão: ele lê a base e as extensões das constantes `HAS_*` do `config_pkg` gerado da plataforma, que o topo compila no lugar do pacote padrão do Common-Components. O `generic map` do `core` leva só o que não vem do pacote (`hpm_counters`, `hpm_width`, `tick_cycles`, `time_external`). O topo também não declara genérico de extensão. Os limites das regiões (`flash_end_kib`, `ram_base_kib`, `ram_end_kib`) e a tabela de janelas (`periph_count`, `periph_bases`, `periph_masks`, `periph_sizes`, `strict_periph`) recebem as constantes de mesmo nome do pacote. Se o perfil do passo 4.2 liga o `M`, a constante `HAS_M` já chega verdadeira, e nada mais muda no topo.
+O núcleo não tem genérico de extensão nem de mapa. Ele lê a base, as extensões e o mapa do `config_pkg` gerado da plataforma, que o topo compila no lugar do pacote padrão do Common-Components. O `generic map` do `core` leva só o que não vem do pacote (`time_external`, `tick_cycles`, `hpm_counters`, `hpm_width` e `early_addr`). O topo também não declara genérico de extensão.
+
+Os limites das regiões (`rom_end_kib`, `ram_base_kib` e `ram_end_kib`) e a tabela de janelas (`periph_count`, `periph_bases`, `periph_masks` e `strict_periph`) são generics da entidade `soc`, para o topo que a instancia. Se o perfil do passo 4.2 liga o `M`, a constante `HAS_M` já chega verdadeira, e nada mais muda no topo.
 
 Um parâmetro de simulação que nomeia um genérico que o topo não declara falha na elaboração com `cannot find in top entity generic`; o topo que não instancia o SoC não declara os genéricos de extensão, e a extensão de um teste muda trocando o `config_pkg` da lista de fontes.
 
@@ -419,7 +422,7 @@ Ele reúne, para o `riscv-tools`, o que é da plataforma. Nenhum endereço nem t
 | `sim.parameters` | `BOOT_MEMORY_FILE` e `ROM_FILE` com as imagens de cada programa |
 | `emulator.sources` | `spike_exit.S` |
 
-A lista `sim.vhdl_sources` não se edita à mão. Ela vem do componente do topo no `provides` do `paths.yaml` da plataforma, que declara os componentes que o topo requer, e o `make generate-sources` a escreve na ordem de análise. Se o topo ganhar um periférico, o componente dele entra no `requires` do topo e a lista é regenerada.
+A lista `sim.vhdl_sources` não se edita à mão. Ela vem do componente do topo no `provides` do `paths.yaml` da raiz, que declara os componentes que o topo requer, e o `make generate-sources` a escreve na ordem de análise. Se o topo ganhar um periférico, o componente dele entra no `requires` do topo e a lista é regenerada.
 
 As fontes do núcleo, em ordem de dependência, saem de:
 
@@ -773,7 +776,7 @@ peripherals:
   LED:  {base: 0xD0000000, size: 1K}
 ```
 
-Depois de `generate-memory-map`, o pacote ganha `LED_BASE` e `LED_INDEX`, e uma janela nas tabelas `PERIPH_BASES`, e `PERIPH_MASKS`, e o `memory_map.h`, `RV32_LED_BASE`. No topo, o seletor da janela, os enables filtrados e o dado de leitura seguem o padrão do passo 6.4, e a fonte `led_register.vhd` é declarada no `requires` do topo, seguida de `make generate-sources`.
+Depois de `generate-memory-map`, o pacote ganha `LED_BASE`, `LED_INDEX` e uma entrada em `PERIPH_BASES` e `PERIPH_MASKS`, e o `memory_map.h` ganha `RV32_LED_BASE`. No topo, o seletor da janela, os enables filtrados e o dado de leitura seguem o padrão do passo 6.4, e a fonte `led_register.vhd` é declarada no `requires` do topo, seguida de `make generate-sources`.
 
 ## 12. Adicionar um tipo de memória novo
 
@@ -923,7 +926,7 @@ make generate-check
 
 ### 13.2. O que o CI roda
 
-O CI roda a cada push, nos jobs abaixo, dentro da imagem `ci-vhdl` do Infra.
+O CI roda em cada pull request e em cada push na `main`, nos jobs abaixo, dentro da imagem `ci-vhdl` do Infra.
 
 | Job | O que confere |
 | :--- | :--- |
@@ -935,6 +938,7 @@ O CI roda a cada push, nos jobs abaixo, dentro da imagem `ci-vhdl` do Infra.
 | `Python: Lint` | `ruff`, `pycodestyle`, `pydocstyle`, `pylint`, `pyright`, `pyrefly`, `deptry`, `complexipy`, `codeclone`, `semgrep` e `uv audit` sobre os arquivos Python |
 | `Repository: Guides` | `riscv-tools check-guides` sobre o Markdown e os scripts Bash (`lint.yml`) |
 | `Repository: Tree` | `riscv-tools check-tree --kind top` (`tree.yml`) |
+| `Repository: Version-Bump` | O pull request que muda código aumenta a versão do projeto (`version-bump.yml`) |
 | `VHDL: Boot-Memory-Images` | As imagens da BOOT dos testes são as que os fontes montam (imagem `ci-elf`) |
 
 Uma plataforma nova entra nesses jobs pelas listas do passo 4.4: o `make paths` confere os arquivos dela, o `make check` elabora o topo e o `make unit-tests` roda o teste dela e confere o mapa.

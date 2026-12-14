@@ -10,7 +10,7 @@
 | Dois comandos de shell separados, um para cada ferramenta | 2 sucessos em 2 |
 | Um único `bash -c "cmd1 && cmd2"` | 2 sucessos em 2, mesmo com 1 s entre eles |
 
-O tempo de espera entre os dois não é a variável. A causa mecanística não foi confirmada, e a pesquisa na comunidade Intel aponta que as ferramentas de linha de comando do Quartus às vezes não inicializam o ambiente JTAG como a interface gráfica faz. O `riscv-tools` (`quartus_program/core.py` do [Tools](https://github.com/insper-riscv/Tools/blob/main/src/riscv_tools/quartus_program/core.py)) já monta a cadeia numa única string de shell.
+Compile e programe sempre no mesmo shell. O `riscv-tools` já faz isso, porque monta a cadeia numa única string de shell.
 
 ## 2. Compilar e programar uma placa
 
@@ -45,11 +45,11 @@ riscv-tools board lock --board <placa> --wait -- \
   riscv-tools --config src/<família>/<plataforma>/config.yaml --board <placa> program <imagem.mif>
 ```
 
-O cabo da bancada da DE0-CV aparece como `USB-Blaster [3-6]`, com o dispositivo `5CE(BA4|FA4)`. Uma placa nova segue [adicionar-placa.md](adicionar-placa.md).
+O cabo da DE0-CV aparece como `USB-Blaster [barramento-porta]`, com o dispositivo `5CE(BA4|FA4)`. Uma placa nova segue [adicionar-placa.md](adicionar-placa.md).
 
 ## 3. Rodar programas na placa
 
-Com o bitstream já programado, o `riscv-tools` do projeto de testes ([Tests](https://github.com/insper-riscv/Tests)) escreve cada programa na BOOT_MEMORY, na FLASH e na RAM por JTAG e confere o resultado, sem recompilar a FPGA. A DE0-CV usa as configurações `sdram-flash`; as demais placas usam as etapas `<placa>-*` do `tools/board/board_run.py`.
+Com o bitstream já programado, o `riscv-tools` do projeto de testes ([Tests](https://github.com/insper-riscv/Tests)) escreve cada programa na BOOT_MEMORY, na FLASH e na RAM por JTAG e confere o resultado, sem recompilar a FPGA. A DE0-CV usa as configurações `sdram-flash`; as demais têm etapas próprias no `tools/board/board_run.py` (por exemplo `de2-115`, `de0-nano-regression` e `de10-lite-sdram`).
 
 ```bash
 cd Tests

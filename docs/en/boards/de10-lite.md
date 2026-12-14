@@ -4,7 +4,7 @@ This page describes the `de10-lite` platform, the Terasic DE10-Lite (MAX 10, 10M
 
 ## 1. Profile and memory map
 
-The device has 49,760 LEs and 182 M9K blocks (1,677,312 bits), enough for the `rv32im_zicclsm_zicntr_zihpm_zifencei` profile with the extras of the DE0-CV (Zimop, Zicond, Zihintntl, Zihintpause, interrupts and Sscofpmf).
+The device has 49,760 LEs and 182 M9K blocks (1,677,312 bits), enough for the profile of the DE0-CV (RV32IM with Zicclsm, Zicntr, Zihpm, Zifencei, Zimop, Zicond, Zihintntl, Zihintpause, interrupts and Sscofpmf).
 
 | Region | Base | Size | Realization |
 | :--- | :--- | ---: | :--- |

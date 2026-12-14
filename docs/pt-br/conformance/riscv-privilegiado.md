@@ -42,7 +42,7 @@ A numeração das seções é a do volume privilegiado. Cada requisito tem uma l
 | Sigla | Onde fica | Como reproduzir |
 | :--- | :--- | :--- |
 | cocotb `X` | Entrada `X` de `tests/python/tests.json` do Core (ou do Peripherals, nas linhas do CLINT) | `make test TEST=X` no repositório |
-| formal `arquivo` ou `prova` | `formal/<arquivo>.sv` do Core, com os mutantes que a prova rejeita; o rótulo `csri_safety` e os parecidos são as provas de `formal/run.sh` | `make formal` no Core |
+| formal `arquivo` ou `prova` | `formal/<arquivo>.sv` do Core, com os mutantes que a prova rejeita; o rótulo `csri_safety` e os parecidos são as provas de `formal/run.py` | `make formal` no Core |
 | programa `P` | `asm/P`, `asm-irq/P` ou `asm-plic/P` do repositório Tests | `riscv-tools` do Tests, em simulação e na placa; os de `asm-irq/` com `tests/python/runner.py irq-programs` |
 | ACT4 `pasta` | Pasta de testes do ACT4 (`riscv-arch-test`) que o repositório Certification executa; o ACT4 desta versão não traz testes do modo máquina além dos de Zicsr, Zicntr, Zihpm e `I` | Fluxo `certify` da Certification |
 
@@ -292,11 +292,11 @@ A validade do endereço de dados sai de EX junto da classificação que o `reg_e
 
 ## 16. Lacunas e escolhas
 
-Não há lacuna aberta. Duas linhas dependem de a plataforma ligar a extensão: as falhas de acesso 1, 5 e 7 (X2, X8 e A2) só existem onde o `platform.yaml` tem `AccessFaults` em `core.extensions` (as plataformas das placas, fora as de calibração e de exemplo de periféricos), e o `time` espelha o `mtime` (L8) onde há `Interrupts` e, portanto, CLINT.
+Não há lacuna aberta. Duas linhas dependem de a plataforma ligar a extensão: as falhas de acesso 1, 5 e 7 (X2, X8 e A2) só existem onde o `platform.yaml` tem `AccessFaults` em `core.extensions` (`de0-cv`, `de0-cv-emulated`, `doom`, `de2-115`, `de2-115-n2`, `doom-de2-115` e `de10-lite`), e o `time` espelha o `mtime` (L8) onde há `Interrupts` e, portanto, CLINT.
 
 As escolhas do EEI que mudam o que o programa vê são: `mvendorid`, `marchid`, `mimpid` e `mconfigptr` valem zero (D8 a D12); `mtval` é zero na instrução ilegal e no `EBREAK` (T8 e T9); o modo vetorado de `mtvec` pede `BASE` alinhada a 64 bytes (V5); a `WFI` é um `nop` (I2); a interrupção vence a exceção da mesma instrução (Q11); a `FENCE.I` espera um ciclo uma interrupção (Q12); o acesso desalinhado à memória principal é executado em duas etapas (X7).
 
-Uma mudança no que o ACT4 ou a Certification esperam: os endereços `0x723` a `0x73F` (`mhpmeventNh`) e o bit 13 de `mip` e `mie` passam a existir nas plataformas que ligam a Sscofpmf (as que têm `Sscofpmf` no `platform.yaml`); os perfis do ACT4 não dependem deles.
+Nas plataformas com `Sscofpmf` no `platform.yaml` existem os endereços `0x723` a `0x73F` (`mhpmeventNh`) e o bit 13 de `mip` e `mie`. Os perfis do ACT4 não dependem deles.
 
 ## 17. Como reproduzir
 

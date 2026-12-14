@@ -26,7 +26,7 @@ Each supported board has a folder `boards/<board>/` in the `Platform` repository
 | `jtag.samd21`, `jtag.external_pads` | Only for `samd21-usbblaster`: the sketch that exposes the emulated cable and the JTAG pads for an external cable |
 | `resources` | `logic`, `block_ram`, `multipliers`, `plls`, `user_pins` (`null` when the capacity is unknown) |
 | `clocks.inputs`, `clocks.reference`, `clocks.reset` | Input clocks (`name`, `signal`, `mhz`), the one that feeds the PLL, and the user reset with polarity |
-| `io.<role>` | Roles `leds`, `switches`, `keys`, `display` and `leds_green`, each with `signals` and `active` (`high` or `low`), the general-use roles `gpio`, `ex_io`, `hsmc` and `clock_extra`, with no polarity, with `signals` (one group or a list of groups, numbered in list order) and `bidirectional: true` when the pins are I/O, and the `video` role, described in section 4 |
+| `io.<role>` | An input and output role, with the fields of the table in section 2.5 |
 | `memories` | `sdram`, `sram`, `nor`, `onchip_flash` and `serial_flash`, each with the catalog chip and the signals |
 | `buses` | Pin roles of the external peripherals (section 2.3), one per role, with the signal of each role pin |
 | `console` | `default: jtag` (JTAG UART) and `uart: {rx, tx}` only when the board has a UART on pins |
@@ -83,6 +83,14 @@ Video is not in `buses`; it is the `io.video` role. A board that declares in `bu
 ### 2.4. Seal of the pins read only from the manual
 
 The `manual` seal of a pin means the pin number was read from a manual table. The DE2-115 pins of PS/2, audio, Ethernet, TV, USB and IR carry in `note` that the bank and the voltage were not checked against the schematic, and none was measured on the board.
+
+### 2.5. Input and output roles
+
+| Role | Fields |
+| :--- | :--- |
+| `leds`, `switches`, `keys`, `display` and `leds_green` | `signals` and `active` (`high` or `low`) |
+| `gpio`, `ex_io`, `hsmc` and `clock_extra` (general use, no polarity) | `signals` (one group or a list of groups, numbered in list order) and `bidirectional: true` when the pins are I/O |
+| `video` | See section 4 |
 
 ## 3. pins.yaml fields
 
