@@ -94,7 +94,7 @@ check-tops:
 	  echo "the simulation top of the $$n platform builds"; \
 	done
 
-# Every HAS_* constant of the generated package of a platform is a generic of its tops: the generics
+# Every switch constant of the generated package of a platform is a generic of its tops: the generics
 # that the generate step and riscv-tools platform sync pass to GHDL must exist there.
 check-generics:
 	uv run --no-project python scripts/check_top_generics.py
