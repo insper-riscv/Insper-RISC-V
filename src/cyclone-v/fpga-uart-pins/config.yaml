@@ -103,6 +103,9 @@ sim:
     - Core/src/Zimop/zimop_decode.vhd
     - Core/src/Zihintntl/zihintntl_decode.vhd
     - Core/src/Zihintpause/zihintpause_decode.vhd
+    - Core/src/trace/trace_pkg.vhd
+    - Core/src/trace/trace_pipe.vhd
+    - Core/src/trace/trace_retire.vhd
     - Core/src/core/stage_if.vhd
     - Core/src/core/stage_id.vhd
     - Core/src/core/stage_ex.vhd
@@ -170,7 +173,7 @@ sim:
   parameters:
     BOOT_MEMORY_FILE: "{boot_memory_hex_path}"
     ROM_FILE: "{hex_path}"
-    HAS_UART_PINS: "true"
+    SOC_UART_PINS: "true"
 
 # O Spike executa a imagem de cada programa, que termina no rv32_wait_restart de spike_exit.S.
 emulator:

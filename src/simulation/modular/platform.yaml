@@ -6,7 +6,7 @@
 # Every combination of memories and caches shares this map: the choice only changes where each memory sits
 # and which cache stands in front of it. The ROM starts right after the BOOT_MEMORY. The `memory` section below
 # is the default (both memories inside the core, no cache); a test replaces it for one run (`--memory`, or
-# the rom_external, ram_external, has_icache and has_dcache generics of the top).
+# the rom_external, ram_external, mem_l1i and mem_l1d generics of the top).
 #
 # The programs of the Tests repository run on it with `riscv-tools --profile P --memory M --config
 # src/simulation/modular/config.yaml`, in the four architectures A (rom=int,ram=int), B (rom=int,ram=ext,

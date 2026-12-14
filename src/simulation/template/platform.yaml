@@ -40,7 +40,7 @@ boot:
 # the map package of the platform carries it as STRICT_PERIPH.
 strict_periph: true
 
-# A UART sobre JTAG é opcional: o topo a instancia quando o genérico has_uart é verdadeiro.
+# A UART sobre JTAG é opcional: o topo a instancia quando o genérico soc_uart é verdadeiro.
 peripherals:
   UART:
     base: 0xC0000000

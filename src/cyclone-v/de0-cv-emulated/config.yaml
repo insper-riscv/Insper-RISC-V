@@ -109,6 +109,9 @@ sim:
     - Core/src/Zimop/zimop_decode.vhd
     - Core/src/Zihintntl/zihintntl_decode.vhd
     - Core/src/Zihintpause/zihintpause_decode.vhd
+    - Core/src/trace/trace_pkg.vhd
+    - Core/src/trace/trace_pipe.vhd
+    - Core/src/trace/trace_retire.vhd
     - Core/src/core/stage_if.vhd
     - Core/src/core/stage_id.vhd
     - Core/src/core/stage_ex.vhd

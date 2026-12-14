@@ -80,7 +80,7 @@ flash:
 strict_periph: true
 
 # The peripheral windows of the external interconnect (base and size of the registers of each): the FLASH controller of the program update
-# (commands of the FLASH chip; wired in the board top and, with HAS_FLASH_CONTROLLER, in the simulation top), the
+# (commands of the FLASH chip; wired in the board top and, with SOC_FLASH_CTRL, in the simulation top), the
 # JTAG UART and the seven-segment display of the board top, the CLINT (a 64 KiB window: msip, mtimecmp and mtime) and the
 # PLIC (a 4 MiB window), the controller of the external interrupt lines, whose output is the MEIP of the core.
 peripherals:

@@ -83,6 +83,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -236,6 +239,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -382,6 +388,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -529,6 +538,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -676,6 +688,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -824,6 +839,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -961,6 +979,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -1098,6 +1119,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -1235,6 +1259,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -1286,7 +1313,7 @@
             "rom_end_kib": 1024,
             "ram_base_kib": 1024,
             "ram_end_kib": 2048,
-            "has_switches": true,
+            "soc_switches": true,
             "switches_width": 4,
             "switches_active_low": true
         },
@@ -1307,7 +1334,7 @@
             "boot_memory_file": "tests/python/unittests/rtl/data/modular/boot_to_rom.hex",
             "rom_file": "tests/python/unittests/rtl/data/modular/rom_program.hex",
             "rom_external": true,
-            "has_icache": false
+            "mem_l1i": false
         },
         "sources": [
             "Common-Components/src/utils_pkg.vhd",
@@ -1384,6 +1411,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -1446,7 +1476,7 @@
             "boot_memory_file": "tests/python/unittests/rtl/data/modular/boot_to_rom.hex",
             "rom_file": "tests/python/unittests/rtl/data/modular/rom_program.hex",
             "ram_external": true,
-            "has_dcache": false
+            "mem_l1d": false
         },
         "sources": [
             "Common-Components/src/utils_pkg.vhd",
@@ -1523,6 +1553,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -1585,9 +1618,9 @@
             "boot_memory_file": "tests/python/unittests/rtl/data/modular/boot_to_rom.hex",
             "rom_file": "tests/python/unittests/rtl/data/modular/rom_program.hex",
             "rom_external": true,
-            "has_icache": false,
+            "mem_l1i": false,
             "ram_external": true,
-            "has_dcache": false
+            "mem_l1d": false
         },
         "sources": [
             "Common-Components/src/utils_pkg.vhd",
@@ -1664,6 +1697,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -1726,9 +1762,9 @@
             "boot_memory_file": "tests/python/unittests/rtl/data/modular/boot_to_rom.hex",
             "rom_file": "tests/python/unittests/rtl/data/modular/rom_program.hex",
             "rom_external": true,
-            "has_icache": false,
+            "mem_l1i": false,
             "ram_external": true,
-            "has_dcache": true
+            "mem_l1d": true
         },
         "sources": [
             "Common-Components/src/utils_pkg.vhd",
@@ -1805,6 +1841,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -1867,9 +1906,9 @@
             "boot_memory_file": "tests/python/unittests/rtl/data/modular/boot_to_rom.hex",
             "rom_file": "tests/python/unittests/rtl/data/modular/rom_program.hex",
             "rom_external": true,
-            "has_icache": true,
+            "mem_l1i": true,
             "ram_external": true,
-            "has_dcache": false
+            "mem_l1d": false
         },
         "sources": [
             "Common-Components/src/utils_pkg.vhd",
@@ -1946,6 +1985,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -2009,8 +2051,8 @@
             "rom_file": "tests/python/unittests/rtl/data/modular/rom_program.hex",
             "rom_external": true,
             "ram_external": true,
-            "has_icache": true,
-            "has_dcache": true
+            "mem_l1i": true,
+            "mem_l1d": true
         },
         "sources": [
             "Common-Components/src/utils_pkg.vhd",
@@ -2087,6 +2129,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -2337,6 +2382,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -2480,6 +2528,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -2675,6 +2726,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -2810,6 +2864,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -3229,6 +3286,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -3375,6 +3435,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -3521,6 +3584,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -3667,6 +3733,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -3813,6 +3882,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -3887,9 +3959,9 @@
         "test_module": "tests.python.unittests.rtl.platform_board",
         "parameters": {
             "rom_file": "tests/python/unittests/rtl/data/platforms/fpga-integrated/board_program.hex",
-            "has_switches": true,
-            "has_keys": true,
-            "has_display": true
+            "soc_switches": true,
+            "soc_keys": true,
+            "soc_display": true
         }
     },
     "PlatformFpgaExternalData": {
@@ -3969,6 +4041,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -4043,9 +4118,9 @@
         "test_module": "tests.python.unittests.rtl.platform_board",
         "parameters": {
             "rom_file": "tests/python/unittests/rtl/data/platforms/fpga-external-data/board_program.hex",
-            "has_switches": true,
-            "has_keys": true,
-            "has_display": true
+            "soc_switches": true,
+            "soc_keys": true,
+            "soc_display": true
         }
     },
     "PlatformFpgaExternalInstruction": {
@@ -4125,6 +4200,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -4199,9 +4277,9 @@
         "test_module": "tests.python.unittests.rtl.platform_board",
         "parameters": {
             "rom_file": "tests/python/unittests/rtl/data/platforms/fpga-external-instruction/board_program.hex",
-            "has_switches": true,
-            "has_keys": true,
-            "has_display": true
+            "soc_switches": true,
+            "soc_keys": true,
+            "soc_display": true
         }
     },
     "PlatformFpgaExternal": {
@@ -4281,6 +4359,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -4355,9 +4436,9 @@
         "test_module": "tests.python.unittests.rtl.platform_board",
         "parameters": {
             "rom_file": "tests/python/unittests/rtl/data/platforms/fpga-external/board_program.hex",
-            "has_switches": true,
-            "has_keys": true,
-            "has_display": true
+            "soc_switches": true,
+            "soc_keys": true,
+            "soc_display": true
         }
     },
     "PlatformFpgaUartJtag": {
@@ -4437,6 +4518,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -4511,7 +4595,7 @@
         "test_module": "tests.python.unittests.rtl.platform_uart_jtag",
         "parameters": {
             "rom_file": "tests/python/unittests/rtl/data/platforms/fpga-uart-jtag/uart_program.hex",
-            "has_uart_jtag": true
+            "soc_uart_jtag": true
         }
     },
     "PlatformFpgaUartPins": {
@@ -4591,6 +4675,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -4665,7 +4752,7 @@
         "test_module": "tests.python.unittests.rtl.platform_uart_pins",
         "parameters": {
             "rom_file": "tests/python/unittests/rtl/data/platforms/fpga-uart-pins/uart_program.hex",
-            "has_uart_pins": true
+            "soc_uart_pins": true
         }
     },
     "ModularBridgeCachesWindow128": {
@@ -4676,8 +4763,8 @@
             "rom_file": "tests/python/unittests/rtl/data/modular/rom_program.hex",
             "rom_external": true,
             "ram_external": true,
-            "has_icache": true,
-            "has_dcache": true,
+            "mem_l1i": true,
+            "mem_l1d": true,
             "cache_window_bits": 27
         },
         "sources": [
@@ -4755,6 +4842,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",
@@ -4817,9 +4907,9 @@
             "boot_memory_file": "tests/python/unittests/rtl/data/modular/boot_to_rom.hex",
             "rom_file": "tests/python/unittests/rtl/data/modular/rom_program.hex",
             "rom_external": true,
-            "has_icache": false,
+            "mem_l1i": false,
             "ram_external": true,
-            "has_dcache": true,
+            "mem_l1d": true,
             "cache_window_bits": 27
         },
         "sources": [
@@ -4897,6 +4987,9 @@
             "Core/src/Zimop/zimop_decode.vhd",
             "Core/src/Zihintntl/zihintntl_decode.vhd",
             "Core/src/Zihintpause/zihintpause_decode.vhd",
+            "Core/src/trace/trace_pkg.vhd",
+            "Core/src/trace/trace_pipe.vhd",
+            "Core/src/trace/trace_retire.vhd",
             "Core/src/core/stage_if.vhd",
             "Core/src/core/stage_id.vhd",
             "Core/src/core/stage_ex.vhd",

@@ -48,9 +48,9 @@ entity rv32i3stage_core_sim_test is
         -- A RAM fica fora do core (o modelo de memória do platform.yaml).
         ram_external           : boolean               := work.internal_mem_map_pkg.RAM_ON_BUS;
         -- Existe cache de instruções (o modelo de memória do platform.yaml).
-        has_icache             : boolean               := work.internal_mem_map_pkg.HAS_ICACHE;
+        mem_l1i             : boolean               := work.internal_mem_map_pkg.MEM_L1I;
         -- Existe cache de dados (o modelo de memória do platform.yaml).
-        has_dcache             : boolean               := work.internal_mem_map_pkg.HAS_DCACHE;
+        mem_l1d             : boolean               := work.internal_mem_map_pkg.MEM_L1D;
         -- Tamanho da cache de instruções, em bits (o modelo de memória do platform.yaml).
         icache_size_bits       : positive              := work.internal_mem_map_pkg.ICACHE_SIZE_BITS;
         -- Tamanho da cache de dados, em bits (o modelo de memória do platform.yaml).

@@ -106,6 +106,9 @@ sim:
     - Core/src/Zimop/zimop_decode.vhd
     - Core/src/Zihintntl/zihintntl_decode.vhd
     - Core/src/Zihintpause/zihintpause_decode.vhd
+    - Core/src/trace/trace_pkg.vhd
+    - Core/src/trace/trace_pipe.vhd
+    - Core/src/trace/trace_retire.vhd
     - Core/src/core/stage_if.vhd
     - Core/src/core/stage_id.vhd
     - Core/src/core/stage_ex.vhd
@@ -175,11 +178,11 @@ sim:
     ROM_FILE: "{hex_path}"
     # Os periféricos da janela (o PLIC e o CLINT sempre estão): os programas de asm-plic/ do repositório Tests
     # levantam a interrupção de cada um.
-    HAS_TIMER: "true"
-    HAS_SWITCHES: "true"
-    HAS_KEYS: "true"
-    HAS_UART_PINS: "true"
-    HAS_UART_JTAG: "true"
+    SOC_TIMER: "true"
+    SOC_SWITCHES: "true"
+    SOC_KEYS: "true"
+    SOC_UART_PINS: "true"
+    SOC_UART_JTAG: "true"
 
 # O Spike executa a imagem de cada programa, que termina no rv32_wait_restart de spike_exit.S.
 emulator:

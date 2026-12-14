@@ -57,9 +57,9 @@ entity rv32im_external_data_sim_test is
         -- A RAM fica fora do núcleo (o modelo de memória do platform.yaml).
         ram_external           : boolean               := work.external_data_map_pkg.RAM_ON_BUS;
         -- Existe cache de instruções (o modelo de memória do platform.yaml); o topo monta só a de dados.
-        has_icache             : boolean               := work.external_data_map_pkg.HAS_ICACHE;
+        mem_l1i             : boolean               := work.external_data_map_pkg.MEM_L1I;
         -- Existe cache de dados (o modelo de memória do platform.yaml).
-        has_dcache             : boolean               := work.external_data_map_pkg.HAS_DCACHE;
+        mem_l1d             : boolean               := work.external_data_map_pkg.MEM_L1D;
         -- Tamanho da cache de instruções, em bits (o modelo de memória do platform.yaml).
         icache_size_bits       : positive              := work.external_data_map_pkg.ICACHE_SIZE_BITS;
         -- Tamanho da cache de dados, em bits (o modelo de memória do platform.yaml).

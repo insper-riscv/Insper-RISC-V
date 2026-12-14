@@ -49,7 +49,7 @@ entity rv32im_sdram_flash_emulated_sim_test is
         -- Largura do endereço de palavra da RAM interna; com a SDRAM como RAM não dimensiona nada.
         ram_addr_width         : natural               := 9;
         -- Interrupcoes de maquina: o CLINT e o controlador externo na janela de periféricos, e as tres linhas no core.
-        has_interrupts         : boolean               := true;
+        priv_m_interrupts         : boolean               := true;
         -- Ciclos de clock do core por incremento do mtime do CLINT.
         clint_tick_cycles      : positive              := work.de0_cv_emulated_map_pkg.CLINT_TICK_CYCLES;
         -- Quantidade de contadores de eventos do Zihpm (de 0 a 29), com os indices a partir de 3.
@@ -61,9 +61,9 @@ entity rv32im_sdram_flash_emulated_sim_test is
         -- A RAM fica fora do core (o modelo de memória do platform.yaml).
         ram_external           : boolean               := work.de0_cv_emulated_map_pkg.RAM_ON_BUS;
         -- Existe cache de instruções (o modelo de memória do platform.yaml).
-        has_icache             : boolean               := work.de0_cv_emulated_map_pkg.HAS_ICACHE;
+        mem_l1i             : boolean               := work.de0_cv_emulated_map_pkg.MEM_L1I;
         -- Existe cache de dados (o modelo de memória do platform.yaml).
-        has_dcache             : boolean               := work.de0_cv_emulated_map_pkg.HAS_DCACHE;
+        mem_l1d             : boolean               := work.de0_cv_emulated_map_pkg.MEM_L1D;
         -- Tamanho da cache de instruções, em bits (o modelo de memória do platform.yaml).
         icache_size_bits       : positive              := work.de0_cv_emulated_map_pkg.ICACHE_SIZE_BITS;
         -- Tamanho da cache de dados, em bits (o modelo de memória do platform.yaml).
@@ -71,7 +71,7 @@ entity rv32im_sdram_flash_emulated_sim_test is
         -- Controlador de FLASH na janela de periferico 3 (0xB0000000), com a FLASH de duas portas e o chip de comandos
         -- (apagar, gravar, proteger) atras dele: a atualizacao de programa em campo. Desligado, a FLASH e so de
         -- leitura.
-        has_flash_controller   : boolean               := false;
+        soc_flash_ctrl   : boolean               := false;
         -- Bordas de espera de um apagar de setor do chip de FLASH, antes da varredura do setor.
         flash_erase_latency    : natural               := 2000;
         -- Bordas de espera de uma gravacao de pagina do chip de FLASH, antes da varredura da pagina.
@@ -400,7 +400,7 @@ architecture behaviour of rv32im_sdram_flash_emulated_sim_test is
     -- Dado lido do armazenamento do chip de FLASH.
     signal flash_mem_data : word_st;
 
-    -- Controlador de FLASH e chip de comandos (so com HAS_FLASH_CONTROLLER): comando, estado, buffer de pagina,
+    -- Controlador de FLASH e chip de comandos (so com SOC_FLASH_CTRL): comando, estado, buffer de pagina,
     -- porta B do armazenamento e invalidacao por regiao das duas caches.
     signal fl_cmd_valid                  : std_logic                     := '0';
     -- Controlador de FLASH: operação em andamento.
@@ -445,7 +445,7 @@ begin
 
     inst_core : entity work.core
         generic map (
-            hpm_counters => hpm_counters, hpm_width => hpm_width, time_external => has_interrupts
+            hpm_counters => hpm_counters, hpm_width => hpm_width, time_external => priv_m_interrupts
         )
         port map (
             o_trap       => core_trap,
@@ -683,7 +683,7 @@ begin
             i_mem_data => flash_mem_data
         );
 
-    g_plain : if not has_flash_controller generate
+    g_plain : if not soc_flash_ctrl generate
         -- O armazenamento atrás do chip: um vetor com leitura registrada, carregado da imagem do programa
         inst_flash_storage : entity work.rom_simulation
             generic map (
@@ -701,7 +701,7 @@ begin
     -- Com o controlador o armazenamento tem duas portas: a A é lida pelo chip atrás das caches e a B é a que a porta
     -- de comandos do chip escreve (apagar, gravar), como na FLASH de duas portas da placa.
 
-    g_update : if has_flash_controller generate
+    g_update : if soc_flash_ctrl generate
 
         inst_flash_storage : entity work.flash_simulation
             generic map (
@@ -833,7 +833,7 @@ begin
     -- clock do núcleo: as saídas deles são o MSIP, o MTIP e o MEIP do núcleo, sem sincronizador. A UART JTAG
     -- e o controlador de FLASH levantam as suas linhas (IRQ_UART_JTAG e IRQ_FLASH); as outras ficam em zero.
 
-    g_irq : if has_interrupts generate
+    g_irq : if priv_m_interrupts generate
 
         process (pll_clk_idexmem) is
         begin

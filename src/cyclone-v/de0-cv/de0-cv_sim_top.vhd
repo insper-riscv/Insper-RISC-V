@@ -50,7 +50,7 @@ entity rv32im_sdram_flash_sim_test is
         -- Largura do endereço de palavra da RAM interna; com a SDRAM como RAM não dimensiona nada.
         ram_addr_width         : natural               := 9;
         -- Interrupcoes de maquina: o CLINT e o controlador externo na janela de periféricos, e as tres linhas no core.
-        has_interrupts         : boolean               := true;
+        priv_m_interrupts         : boolean               := true;
         -- Ciclos de clock do core por incremento do mtime do CLINT.
         clint_tick_cycles      : positive              := work.de0_cv_map_pkg.CLINT_TICK_CYCLES;
         -- Quantidade de contadores de eventos do Zihpm (de 0 a 29), com os indices a partir de 3.
@@ -62,9 +62,9 @@ entity rv32im_sdram_flash_sim_test is
         -- A RAM fica fora do core (o modelo de memória do platform.yaml).
         ram_external           : boolean               := work.de0_cv_map_pkg.RAM_ON_BUS;
         -- Existe cache de instruções (o modelo de memória do platform.yaml).
-        has_icache             : boolean               := work.de0_cv_map_pkg.HAS_ICACHE;
+        mem_l1i             : boolean               := work.de0_cv_map_pkg.MEM_L1I;
         -- Existe cache de dados (o modelo de memória do platform.yaml).
-        has_dcache             : boolean               := work.de0_cv_map_pkg.HAS_DCACHE;
+        mem_l1d             : boolean               := work.de0_cv_map_pkg.MEM_L1D;
         -- Tamanho da cache de instruções, em bits (o modelo de memória do platform.yaml).
         icache_size_bits       : positive              := work.de0_cv_map_pkg.ICACHE_SIZE_BITS;
         -- Tamanho da cache de dados, em bits (o modelo de memória do platform.yaml).
@@ -447,7 +447,7 @@ begin
 
     inst_core : entity work.core
         generic map (
-            hpm_counters => hpm_counters, hpm_width => hpm_width, time_external => has_interrupts
+            hpm_counters => hpm_counters, hpm_width => hpm_width, time_external => priv_m_interrupts
         )
         port map (
             o_trap       => core_trap,
@@ -774,7 +774,7 @@ begin
     -- clock do núcleo: as saídas deles são o MSIP, o MTIP e o MEIP do núcleo, sem sincronizador. A UART JTAG
     -- e o controlador de FLASH levantam as suas linhas (IRQ_UART_JTAG e IRQ_FLASH); as outras ficam em zero.
 
-    g_irq : if has_interrupts generate
+    g_irq : if priv_m_interrupts generate
 
         process (pll_clk_idexmem) is
         begin

@@ -2,7 +2,7 @@
 -- Topo de simulação da plataforma modelo
 -- ============================================================================
 -- Liga o núcleo (perfil rv32i) à BOOT_MEMORY, à ROM e à RAM de simulação, todas
--- dentro do chip, e, quando has_uart é verdadeiro, a uma UART sobre JTAG na
+-- dentro do chip, e, quando soc_uart é verdadeiro, a uma UART sobre JTAG na
 -- janela de periféricos do núcleo. O mapa vem dos genéricos, cujo valor padrão
 -- é o do pacote template_map_pkg, gerado do platform.yaml.
 --
@@ -34,7 +34,7 @@ entity template_sim_top is
         -- Tamanho da RAM em bytes, uma potência de dois
         ram_size_bytes         : positive := RAM_STORAGE_BYTES;
         -- Instancia a UART sobre JTAG na janela de periféricos
-        has_uart               : boolean  := false
+        soc_uart               : boolean  := false
     );
     port (
         -- Clock base; o gerador o divide por três para os estágios do núcleo
@@ -216,7 +216,7 @@ begin
 
     -- Sem UART, o barramento externo não tem dispositivo e o topo não o usa
 
-    gen_no_uart : if not has_uart generate
+    gen_no_uart : if not soc_uart generate
     begin
         uart_selected <= '0';
         uart_rdata    <= (others => '0');
@@ -225,7 +225,7 @@ begin
 
     -- Com UART, ela responde na janela de periféricos cuja base é UART_BASE
 
-    gen_uart : if has_uart generate
+    gen_uart : if soc_uart generate
     begin
         uart_selected <= '1' when window_hit(ext_addr, UART_BASE, PERIPH_MASKS(UART_INDEX)) else '0';
 

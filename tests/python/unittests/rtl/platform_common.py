@@ -50,7 +50,7 @@ def ram_is_internal(dut: Any) -> bool:
     bool
         True when the RAM is not reached through the port of the core.
     """
-    return not (int(dut.ram_external.value) or int(dut.has_dcache.value))
+    return not (int(dut.ram_external.value) or int(dut.mem_l1d.value))
 
 
 def ram_base(dut: Any) -> int:

@@ -364,12 +364,12 @@ begin
     -- núcleo toma uma exceção, sinalizada em o_trap_take (com ou sem Zicsr), e fica aceso até o próximo reset; LEDR2
     -- acende com o núcleo
     -- parado pelo carregador da FLASH; LEDR3 fica apagado.
-    LEDR(9) <= '1' when HAS_ZICCLSM else '0';
-    LEDR(8) <= '1' when HAS_ZIFENCEI else '0';
-    LEDR(7) <= '1' when HAS_ZICSR and not HAS_ZICNTR else '0';
-    LEDR(6) <= '1' when HAS_ZMMUL else '0';
-    LEDR(5) <= '1' when HAS_ZICNTR else '0';
-    LEDR(4) <= '1' when HAS_M else '0';
+    LEDR(9) <= '1' when ISA_ZICCLSM else '0';
+    LEDR(8) <= '1' when ISA_ZIFENCEI else '0';
+    LEDR(7) <= '1' when ISA_ZICSR and not ISA_ZICNTR else '0';
+    LEDR(6) <= '1' when ISA_ZMMUL else '0';
+    LEDR(5) <= '1' when ISA_ZICNTR else '0';
+    LEDR(4) <= '1' when ISA_M else '0';
     LEDR(3) <= '0';
     LEDR(2) <= flash_halt;
     LEDR(1) <= trap_seen;
