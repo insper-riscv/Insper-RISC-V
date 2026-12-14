@@ -110,6 +110,45 @@ package config_pkg is
     -- Interrupção de estouro de contador (Sscofpmf) ativa, o que exige Zihpm e interrupções.
     constant HAS_SSCOF          : boolean := HAS_SSCOFPMF and HAS_ZIHPM and HAS_INTERRUPTS;
 
+    -- Nome novo de IS_64.
+    constant RV64               : boolean := IS_64;
+    -- Nome novo de IS_E.
+    constant RVE                : boolean := IS_E;
+    -- Nome novo de HAS_ICACHE.
+    constant MEM_L1I            : boolean := HAS_ICACHE;
+    -- Nome novo de HAS_DCACHE.
+    constant MEM_L1D            : boolean := HAS_DCACHE;
+    -- Nome novo de HAS_ZICCLSM.
+    constant ISA_ZICCLSM        : boolean := HAS_ZICCLSM;
+    -- Nome novo de HAS_ZIFENCEI.
+    constant ISA_ZIFENCEI       : boolean := HAS_ZIFENCEI;
+    -- Nome novo de HAS_ZIMOP.
+    constant ISA_ZIMOP          : boolean := HAS_ZIMOP;
+    -- Nome novo de HAS_ZICOND.
+    constant ISA_ZICOND         : boolean := HAS_ZICOND;
+    -- Nome novo de HAS_ZMMUL.
+    constant ISA_ZMMUL          : boolean := HAS_ZMMUL;
+    -- Nome novo de HAS_M.
+    constant ISA_M              : boolean := HAS_M;
+    -- Nome novo de HAS_ZICSR.
+    constant ISA_ZICSR          : boolean := HAS_ZICSR;
+    -- Nome novo de HAS_INTERRUPTS.
+    constant PRIV_M_INTERRUPTS  : boolean := HAS_INTERRUPTS;
+    -- Nome novo de HAS_ACCESS_FAULTS.
+    constant PRIV_ACCESS_FAULTS : boolean := HAS_ACCESS_FAULTS;
+    -- Nome novo de HAS_ZICNTR.
+    constant ISA_ZICNTR         : boolean := HAS_ZICNTR;
+    -- Nome novo de HAS_ZIHPM.
+    constant ISA_ZIHPM          : boolean := HAS_ZIHPM;
+    -- Nome novo de HAS_SSCOFPMF.
+    constant ISA_SSCOFPMF       : boolean := HAS_SSCOFPMF;
+    -- Nome novo de HAS_ZIHINTNTL.
+    constant ISA_ZIHINTNTL      : boolean := HAS_ZIHINTNTL;
+    -- Nome novo de HAS_ZIHINTPAUSE.
+    constant ISA_ZIHINTPAUSE    : boolean := HAS_ZIHINTPAUSE;
+    -- Nome novo de HAS_ANY_COUNTER.
+    constant CAP_COUNTERS       : boolean := HAS_ANY_COUNTER;
+
     -- Configurações das memórias principais (BOOT, $I, FLASH, $D e RAM).
 
     -- Configurações da BOOT_MEMORY (memória de inicialização).

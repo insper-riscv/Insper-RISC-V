@@ -20,7 +20,7 @@ package mkr_vidor_4000_map_pkg is
 	-- A extensão M está no perfil.
 	constant HAS_M               : boolean  := true;
 	-- A extensão Zmmul está no perfil.
-	constant HAS_ZMMUL           : boolean  := false;
+	constant HAS_ZMMUL           : boolean  := true;
 	-- A extensão Zicsr está no perfil.
 	constant HAS_ZICSR           : boolean  := true;
 	-- A extensão Zicntr está no perfil.
@@ -167,5 +167,41 @@ package mkr_vidor_4000_map_pkg is
 	constant SDRAM_CLOCK_HZ : positive := 100000000;
 	-- Período desse clock, em picossegundos: a base da conversão dos tempos do chip em ciclos.
 	constant SDRAM_TCK_PS   : positive := 10000;
+
+
+    -- Nome novo de IS_E.
+    constant RVE                : boolean := IS_E;
+    -- Nome novo de HAS_M.
+    constant ISA_M              : boolean := HAS_M;
+    -- Nome novo de HAS_ZMMUL.
+    constant ISA_ZMMUL          : boolean := HAS_ZMMUL;
+    -- Nome novo de HAS_ZICSR.
+    constant ISA_ZICSR          : boolean := HAS_ZICSR;
+    -- Nome novo de HAS_ZICNTR.
+    constant ISA_ZICNTR         : boolean := HAS_ZICNTR;
+    -- Nome novo de HAS_ZIHPM.
+    constant ISA_ZIHPM          : boolean := HAS_ZIHPM;
+    -- Nome novo de HAS_ZIMOP.
+    constant ISA_ZIMOP          : boolean := HAS_ZIMOP;
+    -- Nome novo de HAS_ZICOND.
+    constant ISA_ZICOND         : boolean := HAS_ZICOND;
+    -- Nome novo de HAS_ZIHINTNTL.
+    constant ISA_ZIHINTNTL      : boolean := HAS_ZIHINTNTL;
+    -- Nome novo de HAS_ZIHINTPAUSE.
+    constant ISA_ZIHINTPAUSE    : boolean := HAS_ZIHINTPAUSE;
+    -- Nome novo de HAS_ZIFENCEI.
+    constant ISA_ZIFENCEI       : boolean := HAS_ZIFENCEI;
+    -- Nome novo de HAS_ZICCLSM.
+    constant ISA_ZICCLSM        : boolean := HAS_ZICCLSM;
+    -- Nome novo de HAS_INTERRUPTS.
+    constant PRIV_M_INTERRUPTS  : boolean := HAS_INTERRUPTS;
+    -- Nome novo de HAS_SSCOFPMF.
+    constant ISA_SSCOFPMF       : boolean := HAS_SSCOFPMF;
+    -- Nome novo de HAS_ACCESS_FAULTS.
+    constant PRIV_ACCESS_FAULTS : boolean := HAS_ACCESS_FAULTS;
+    -- Nome novo de HAS_ICACHE.
+    constant MEM_L1I            : boolean := HAS_ICACHE;
+    -- Nome novo de HAS_DCACHE.
+    constant MEM_L1D            : boolean := HAS_DCACHE;
 
 end package mkr_vidor_4000_map_pkg;

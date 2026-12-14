@@ -139,6 +139,9 @@ set_global_assignment -name VHDL_FILE ../../../Core/src/Zifencei/fencei_unit.vhd
 set_global_assignment -name VHDL_FILE ../../../Core/src/Zimop/zimop_decode.vhd
 set_global_assignment -name VHDL_FILE ../../../Core/src/Zihintntl/zihintntl_decode.vhd
 set_global_assignment -name VHDL_FILE ../../../Core/src/Zihintpause/zihintpause_decode.vhd
+set_global_assignment -name VHDL_FILE ../../../Core/src/trace/trace_pkg.vhd
+set_global_assignment -name VHDL_FILE ../../../Core/src/trace/trace_pipe.vhd
+set_global_assignment -name VHDL_FILE ../../../Core/src/trace/trace_retire.vhd
 set_global_assignment -name VHDL_FILE ../../../Core/src/core/stage_if.vhd
 set_global_assignment -name VHDL_FILE ../../../Core/src/core/stage_id.vhd
 set_global_assignment -name VHDL_FILE ../../../Core/src/core/stage_ex.vhd
