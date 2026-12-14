@@ -1,6 +1,6 @@
 // Propriedades do ext_interconnect, verificadas na netlist Verilog que o GHDL sintetiza do VHDL com a tabela padrão
 // de janelas (oito janelas de 256 MiB em 0x80000000 | i << 28, 64 KiB de registradores cada, strict_periph ligado) e
-// só a RAM (0x40000000 a 0x43FFFFFF) no barramento. O núcleo, a memória e os oito periféricos são entradas livres,
+// só a memória de dados (0x40000000 a 0x43FFFFFF) no barramento. O núcleo, a memória e os oito periféricos são entradas livres,
 // presas ao contrato por suposições; as asserções são o que o interconector garante. Os registradores (dbg_*,
 // adicionados a uma cópia da netlist) são expostos: o estado (0 livre, 1 pedido a caminho do periférico, 2 pronto), a
 // seleção do dado devolvido (0 memória, 1 o dado guardado), o dado guardado, o dado lido no pulso, a marca de erro do

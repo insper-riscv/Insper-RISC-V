@@ -1,9 +1,9 @@
 # The doom-de2-115 platform: the `doom` platform (src/cyclone-v/doom) on the Terasic DE2-115 (Cyclone IV E). The BOOT_MEMORY
 # is inside the core and one SDRAM controller serves two windows of the 128 MiB of the board (two 16-bit chips side by side), the
-# FLASH (the instructions and constants of the DOOM, 4 MiB at the top of the memory, read only for the core) and the RAM (the
+# Instruction memory (the instructions and constants of the DOOM, 4 MiB at the top of the memory, read only for the core) and the data memory (the
 # data, 60 MiB from its start), both behind the instruction and the data caches. The address map is the one of `doom`, so the
-# same `doom.bin` runs on both boards. There is no emulated FLASH, no FLASH controller and no loader: the host writes the image
-# into the FLASH window through the debug port of the SDRAM.
+# same `doom.bin` runs on both boards. There is no emulated instruction memory, no FLASH controller and no loader: the host writes the image
+# into the instruction memory window through the debug port of the SDRAM.
 #
 #   uv run riscv-tools --root . check-memory-map --platform src/cyclone-iv-e/doom-de2-115/platform.yaml
 #
@@ -38,11 +38,11 @@ core:
     - AccessFaults
 profiles: ../../../Core/profiles/matrix.yaml
 
-# The memory model: the BOOT_MEMORY inside the core, the FLASH (the instructions) and the RAM (the data), the last two in the
+# The memory model: the BOOT_MEMORY inside the core, the instruction memory (the instructions) and the data memory (the data), the last two in the
 # SDRAM of the board behind the instruction cache (262144 bits, 32 KiB) and the data cache (262144 bits, 32 KiB, with a
-# write buffer of four words and an internal memory of 64 KiB, `scratch_kib` at `scratch_base`, inside the RAM, that the data cache
-# serves in the time of a hit and that never reaches the SDRAM). The RAM keeps the chip addresses it always had (the WAD at
-# 0x40100000 is SDRAM byte 1 MiB); the FLASH is the 4 MiB at the top of the 128 MiB, from the SDRAM byte 124 MiB (`offset`).
+# write buffer of four words and an internal memory of 64 KiB, `scratch_kib` at `scratch_base`, inside the data memory, that the data cache
+# serves in the time of a hit and that never reaches the SDRAM). The data memory keeps the chip addresses it always had (the WAD at
+# 0x40100000 is SDRAM byte 1 MiB); the instruction memory is the 4 MiB at the top of the 128 MiB, from the SDRAM byte 124 MiB (`offset`).
 # The DOOM image (about 600 KiB of code, constants and initial data) is linked from 0x1000 and the core only reads it.
 memory:
   boot:
@@ -68,7 +68,7 @@ memory:
         scratch_kib: 64
         scratch_base: 0x43BD0000
 
-# Words at the top of RAM: the contract between the boot memory, the program and the host.
+# Words at the top of data memory: the contract between the boot memory, the program and the host.
 reserved:
   stdout:   {base: 0x43BFFBE0, size: 1K+8}
   tohost:   {base: 0x43BFFFE8, size: 8}
@@ -174,7 +174,7 @@ generate:
   # this file takes the place of the default config_pkg of the Common-Components in the source lists.
   config_pkg: {path: src/cyclone-iv-e/doom-de2-115/config_pkg.vhd}
 
-# What the config.yaml of the platform reads from this map (`memory_map: platform.yaml`). The RAM is the SDRAM, so
+# What the config.yaml of the platform reads from this map (`memory_map: platform.yaml`). The data memory is the SDRAM, so
 # only the BOOT_MEMORY is a simulation array with an address width.
 config:
   rom: FLASH
@@ -190,7 +190,7 @@ checks:
 
   # --- VHDL of the core ----------------------------------------------------
 
-  # --- the SDRAM is the RAM: the core decodes it as its external data region -------------
+  # --- the SDRAM is the data memory: the core decodes it as its external data region -------------
 
   # --- the testbench and the test programs' header (only in RV32IM's tree) -----------------
   - {name: Tests header RV32_RAM_BASE, file: ../Tests/tools/riscv_build/include-sdram/rv32_platform.h, optional: true, pattern: '#define RV32_RAM_BASE\s+(0x[0-9A-Fa-f]+)', expect: RAM.base}

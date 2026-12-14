@@ -40,7 +40,7 @@ memory:
       size: 160K
       on_bus: false
 
-# Words at the top of RAM: the contract between the boot memory, the program and
+# Words at the top of data memory: the contract between the boot memory, the program and
 # the host (platform/boot_memory.S clears them at every reset).
 reserved:
   stdout:   {base: 0x0002FBE0, size: 1K+8}
@@ -96,8 +96,8 @@ checks:
   # --- VHDL of the core ----------------------------------------------------
 
   # --- Quartus IPs (only in RV32IM's tree) ---------------------------------
-  # The Quartus wrappers hold a power of two (size_bytes); the BOOT_MEMORY region fills its IP, and the FLASH and RAM
-  # regions leave the tail of the next power of two (32 KB for the 28 KB FLASH, 256 KB for the 160 KB RAM) unused.
+  # The Quartus wrappers hold a power of two (size_bytes); the BOOT_MEMORY region fills its IP, and the instruction memory and data memory
+  # regions leave the tail of the next power of two (32 KB for the 28 KB instruction memory, 256 KB for the 160 KB data memory) unused.
 
   # --- the test programs' header (only in RV32IM's tree) ----------------------------------
   - {name: Tests header RV32_RAM_BASE, file: ../Tests/tools/riscv_build/include/rv32_platform.h, optional: true, pattern: '#define RV32_RAM_BASE\s+(0x[0-9A-Fa-f]+)', expect: RAM.base}

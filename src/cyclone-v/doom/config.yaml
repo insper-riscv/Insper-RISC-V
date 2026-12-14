@@ -1,9 +1,9 @@
-# The de0-cv platform: the DE0-CV board (Cyclone V) with the FLASH as a chip behind the caches (the
-# design of a real SoC). The core holds only the BOOT_MEMORY; the FLASH (254 KiB right after the BOOT_MEMORY) and the SDRAM
+# The de0-cv platform: the DE0-CV board (Cyclone V) with the instruction memory as a chip behind the caches (the
+# design of a real SoC). The core holds only the BOOT_MEMORY; the instruction memory (254 KiB right after the BOOT_MEMORY) and the SDRAM
 # (64 MB at 0x40000000, 143 MHz) are reached through an instruction cache and a write-through data
 # cache, whose line requests a region router sends to the FLASH chip model (through its arbiter) or to
-# the SDRAM controller. The SDRAM is THE RAM: it holds .data, .bss, the heap, the stack and the words
-# the host shares with the program (tohost, fromhost, stdout); there is no RAM inside the FPGA. The host
+# the SDRAM controller. The SDRAM is THE data memory: it holds .data, .bss, the heap, the stack and the words
+# the host shares with the program (tohost, fromhost, stdout); there is no data memory inside the FPGA. The host
 # reads and writes the SDRAM through the debug port (JTAG). Only what differs from internal-mem is
 # written here.
 extends: ../../simulation/internal-mem/config.yaml
@@ -12,7 +12,7 @@ toolchain:
   specs: src/cyclone-v/doom/runtime/rv32im-fpga.specs
 
 # The addresses and the sizes come from the map of the platform (platform.yaml), as in internal-mem: the SDRAM is
-# the RAM and the FLASH sits right after the BOOT_MEMORY.
+# the data memory and the instruction memory sits right after the BOOT_MEMORY.
 memory_map: platform.yaml
 
 paths:
@@ -190,9 +190,9 @@ quartus:
   sof_file: output_files/doom_de0_cv.sof
   rom_mif_target: init.mif
   boot_memory_mif_target: boot_memory_init.mif
-  # the host reaches the RAM (the SDRAM) through the debug port, not the memory editor
+  # the host reaches the data memory (the SDRAM) through the debug port, not the memory editor
   ram_backend: sdram_debug
-  # The FLASH is a two-port storage with no memory editor instance: the host rewrites it through the FLASH loader (a
+  # The instruction memory is a two-port storage with no memory editor instance: the host rewrites it through the instruction memory loader (a
   # Virtual JTAG instance 0 that halts the core while it writes port B); the BOOT_MEMORY is written once by the full
   # compile and the SDRAM is reached through the debug port (Virtual JTAG instance 3: the JTAG UART is 1, the display 2).
   rom_mem_instances: []

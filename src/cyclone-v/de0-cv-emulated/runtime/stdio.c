@@ -1,8 +1,8 @@
 /* stdout, stdin e stderr da stdio da picolibc (printf, puts, putchar).
  *
- * O núcleo não tem dispositivo de saída, então a saída vai para um buffer na RAM que o hospedeiro lê pela
- * JTAG quando o teste termina: uma região fixa no topo da RAM, logo abaixo das palavras que a BOOT_MEMORY
- * zera (tohost e fromhost). O rv32im-fpga.specs a deixa fora do tamanho da RAM, então a pilha nunca a
+ * O núcleo não tem dispositivo de saída, então a saída vai para um buffer na memória de dados que o hospedeiro lê pela
+ * JTAG quando o teste termina: uma região fixa no topo da memória de dados, logo abaixo das palavras que a BOOT_MEMORY
+ * zera (tohost e fromhost). O rv32im-fpga.specs a deixa fora do tamanho da memória de dados, então a pilha nunca a
  * alcança. A BOOT_MEMORY zera o cabeçalho a cada partida.
  *
  *   +0   length     bytes escritos, no máximo STDOUT_SIZE

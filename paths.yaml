@@ -270,7 +270,7 @@ provides:
       - src/calibration/de10-nano/de10_nano_map_pkg.vhd
   # The components the generated tops of the calibration platforms need (docs/pt-br/boards/calibracao.md): `board generate`
   # takes the sources of the project from the closure of the `top` of each platform. The platforms with the SDRAM of the board
-  # carry its controller, and the others emulate the RAM in blocks of the FPGA.
+  # carry its controller, and the others emulate the data memory in blocks of the FPGA.
   cal_de0_cv_board:
     requires: [Platform/soc,cal_de0_cv_map, Common-Components/utils, Common-Components/virtual_jtag, Memory/sdram_jtag_shell, Memory/sdram, Memory/sdram_debug, Memory/boot_memory, Memory/flash, Memory/flash_loader, Memory/flash_jtag_shell, Memory/flash_cmd_port, Memory/flash_chip]
     sources: []
@@ -397,8 +397,8 @@ provides:
     requires: [sdram_board, de10_lite_map]
     sources: []
   # The components the generated tops of the DE2-115 need: `board generate` takes the sources of the board project from their
-  # closure (`top` of the platform). At level N2 every memory is emulated in blocks of the FPGA; at level N4 the FLASH is the
-  # NOR chip and the RAM is the SDRAM of the board.
+  # closure (`top` of the platform). At level N2 every memory is emulated in blocks of the FPGA; at level N4 the instruction memory is the
+  # NOR chip and the data memory is the SDRAM of the board.
   de2_115_n2_board:
     requires: [Platform/soc,de2_115_n2_map, Common-Components/utils, Common-Components/virtual_jtag, Memory/boot_memory, Memory/flash, Memory/flash_loader, Memory/flash_jtag_shell, Memory/flash_cmd_port, Memory/flash_chip, Memory/onchip_ram_port, Memory/ram_cyclone_v]
     sources: []

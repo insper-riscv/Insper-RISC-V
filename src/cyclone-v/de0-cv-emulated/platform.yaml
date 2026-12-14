@@ -1,5 +1,5 @@
-# The memory map of the SDRAM platform with the FLASH behind the caches: the BOOT_MEMORY inside the core, the
-# FLASH (right after the BOOT_MEMORY, up to 256 KiB) and the board's 64 MB SDRAM (the RAM) reached through the instruction and data
+# The memory map of the SDRAM platform with the instruction memory behind the caches: the BOOT_MEMORY inside the core, the
+# Instruction memory (right after the BOOT_MEMORY, up to 256 KiB) and the board's 64 MB SDRAM (the data memory) reached through the instruction and data
 # caches: the source of truth `riscv-tools check-memory-map` checks every hand-written copy against.
 #
 #   uv run riscv-tools --root . check-memory-map --platform src/cyclone-v/de0-cv-emulated/platform.yaml
@@ -30,7 +30,7 @@ core:
     - AccessFaults
 profiles: ../../../Core/profiles/matrix.yaml
 
-# The memory model: the FLASH is emulated in the M10K blocks with the latency of a serial chip (24 cycles for the first
+# The memory model: the instruction memory is emulated in the M10K blocks with the latency of a serial chip (24 cycles for the first
 # word of a burst, 4 for each following) and the SDRAM is the device of the board, both outside the core behind the
 # instruction and the data caches (32768 bits, 4 KiB, the size of the cache entities). The package takes FLASH_ON_BUS,
 # RAM_ON_BUS and the caches from here.
@@ -55,7 +55,7 @@ memory:
       cache:
         size_bits: 32768
 
-# Words at the top of RAM: the contract between the boot memory, the program and
+# Words at the top of data memory: the contract between the boot memory, the program and
 # the host (platform/boot_memory.S clears them at every reset).
 reserved:
   stdout:   {base: 0x43FFFBE0, size: 1K+8}
@@ -66,7 +66,7 @@ boot:
   entry: 0x00001000
   wait_restart: 0x00000100
 
-# The two banks of the FLASH for the program update: each starts with the 256-byte header page of the image
+# The two banks of the instruction memory for the program update: each starts with the 256-byte header page of the image
 # (riscv-tools flash-image), so its program is linked from the bank base + 0x100. Bank A [0x1000, 0x20000) and
 # bank B [0x20000, 0x40000) are aligned to the 4 KiB sector.
 flash:
@@ -155,8 +155,8 @@ generate:
   # this file takes the place of the default config_pkg of the Common-Components in the source lists.
   config_pkg: {path: src/cyclone-v/de0-cv-emulated/config_pkg.vhd}
 
-# What the config.yaml of the platform reads from this map (`memory_map: platform.yaml`). The RAM is the SDRAM, so
-# only the BOOT_MEMORY and the FLASH are simulation arrays with an address width.
+# What the config.yaml of the platform reads from this map (`memory_map: platform.yaml`). The data memory is the SDRAM, so
+# only the BOOT_MEMORY and the instruction memory are simulation arrays with an address width.
 config:
   rom: FLASH
   ram: RAM
@@ -171,7 +171,7 @@ checks:
 
   # --- VHDL of the core ----------------------------------------------------
 
-  # --- the SDRAM is the RAM: the core decodes it as its external data region -------------
+  # --- the SDRAM is the data memory: the core decodes it as its external data region -------------
 
   # --- the testbench and the test programs' header (only in RV32IM's tree) -----------------
   - {name: Tests header RV32_RAM_BASE, file: ../Tests/tools/riscv_build/include-sdram-emulated/rv32_platform.h, optional: true, pattern: '#define RV32_RAM_BASE\s+(0x[0-9A-Fa-f]+)', expect: RAM.base}

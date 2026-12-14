@@ -1,7 +1,7 @@
 # The memory map of the DE0-Nano platform: the reduced profile (RV32I with Zicsr and Zifencei) of the Terasic DE0-Nano (Cyclone IV E, EP4CE22,
-# 22,320 LEs and 608 kbit of M9K). The BOOT_MEMORY is inside the core, the FLASH is emulated in the M9K blocks (28 KiB, right after the
-# BOOT_MEMORY, so that the store is 32 KiB) and the RAM is the 32 MB SDRAM of the board (one 16-bit chip), both behind two small caches. The full DE0-CV profile
-# does not fit this device: `riscv-tools board generate` refuses it by the RAM bits and the LEs (docs/pt-br/boards/de0-nano.md).
+# 22,320 LEs and 608 kbit of M9K). The BOOT_MEMORY is inside the core, the instruction memory is emulated in the M9K blocks (28 KiB, right after the
+# BOOT_MEMORY, so that the store is 32 KiB) and the data memory is the 32 MB SDRAM of the board (one 16-bit chip), both behind two small caches. The full DE0-CV profile
+# does not fit this device: `riscv-tools board generate` refuses it by the data memory bits and the LEs (docs/pt-br/boards/de0-nano.md).
 #
 #   uv run riscv-tools --root . check-memory-map --platform src/cyclone-iv-e/de0-nano/platform.yaml
 platform: de0-nano
@@ -20,7 +20,7 @@ core:
     - Zifencei
 profiles: ../../../Core/profiles/matrix.yaml
 
-# The FLASH is emulated in the M9K blocks with the latency of a serial chip and the SDRAM is the device of the board, both behind
+# The instruction memory is emulated in the M9K blocks with the latency of a serial chip and the SDRAM is the device of the board, both behind
 # the instruction and the data caches (8192 bits each).
 memory:
   boot:
@@ -43,7 +43,7 @@ memory:
       cache:
         size_bits: 8192
 
-# Words at the top of RAM: the contract between the boot memory, the program and the host.
+# Words at the top of data memory: the contract between the boot memory, the program and the host.
 reserved:
   stdout:   {base: 0x41FFFBE0, size: 1K+8}
   tohost:   {base: 0x41FFFFE8, size: 8}
@@ -53,7 +53,7 @@ boot:
   entry: 0x00001000
   wait_restart: 0x00000100
 
-# The two banks of the FLASH for the program update, each starting with the 256-byte header page of the image and aligned to the 4 KiB sector.
+# The two banks of the instruction memory for the program update, each starting with the 256-byte header page of the image and aligned to the 4 KiB sector.
 flash:
   region: FLASH
   banks:

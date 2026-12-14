@@ -1,7 +1,7 @@
 -- ============================================================================
 -- Topo de simulação da plataforma modelo
 -- ============================================================================
--- Liga o núcleo (perfil rv32i) à BOOT_MEMORY, à ROM e à RAM de simulação, todas
+-- Liga o núcleo (perfil rv32i) à BOOT_MEMORY, à memória de instruções e à de dados de simulação, todas
 -- dentro do chip, e, quando has_uart é verdadeiro, a uma UART sobre JTAG na
 -- janela de periféricos do núcleo. O mapa vem dos genéricos, cujo valor padrão
 -- é o do pacote template_map_pkg, gerado do platform.yaml.
@@ -23,15 +23,15 @@ entity template_sim_top is
     generic (
         -- Imagem da BOOT_MEMORY, uma palavra de 32 bits por linha em hexadecimal
         boot_memory_file       : string   := "default.hex";
-        -- Imagem da ROM, a partir do seu início
+        -- Imagem da memória de instruções, a partir do seu início
         rom_file               : string   := "default.hex";
-        -- Imagem inicial da RAM; vazio deixa tudo em zero
+        -- Imagem inicial da memória de dados; vazio deixa tudo em zero
         ram_file               : string   := "";
         -- Tamanho da BOOT_MEMORY em bytes, uma potência de dois
         boot_memory_size_bytes : positive := BOOT_MEMORY_SIZE_BYTES;
-        -- Tamanho do armazenamento da ROM em bytes, uma potência de dois
+        -- Tamanho do armazenamento da memória de instruções em bytes, uma potência de dois
         rom_size_bytes         : positive := FLASH_STORAGE_BYTES;
-        -- Tamanho da RAM em bytes, uma potência de dois
+        -- Tamanho da memória de dados em bytes, uma potência de dois
         ram_size_bytes         : positive := RAM_STORAGE_BYTES;
         -- Instancia a UART sobre JTAG na janela de periféricos
         has_uart               : boolean  := false
@@ -75,32 +75,32 @@ architecture behaviour of template_sim_top is
     signal if_rden          : std_logic;
     -- Palavra lida da BOOT_MEMORY
     signal boot_memory_data : word_st;
-    -- Palavra de instrução lida da ROM
+    -- Palavra de instrução lida da memória de instruções
     signal rom_data         : word_st;
-    -- Endereço de byte da segunda porta da ROM (estágio MEM)
+    -- Endereço de byte da segunda porta da memória de instruções (estágio MEM)
     signal rom_addr2        : addr_st;
-    -- Habilitação de leitura da segunda porta da ROM
+    -- Habilitação de leitura da segunda porta da memória de instruções
     signal rom_rden2        : std_logic;
-    -- Palavra de dado lida da segunda porta da ROM
+    -- Palavra de dado lida da segunda porta da memória de instruções
     signal rom_data2        : word_st;
 
-    -- Endereço de byte do acesso à RAM
+    -- Endereço de byte do acesso à memória de dados
     signal ram_addr     : addr_st;
-    -- Dado de escrita na RAM
+    -- Dado de escrita na memória de dados
     signal ram_wdata    : word_st;
-    -- Dado lido da RAM
+    -- Dado lido da memória de dados
     signal ram_rdata    : word_st;
-    -- Habilitação geral da RAM
+    -- Habilitação geral da memória de dados
     signal ram_en       : std_logic;
-    -- Habilitação de escrita da RAM do núcleo
+    -- Habilitação de escrita da memória de dados do núcleo
     signal ram_wren     : std_logic;
-    -- Habilitação de leitura da RAM do núcleo
+    -- Habilitação de leitura da memória de dados do núcleo
     signal ram_rden     : std_logic;
-    -- Habilitação de bytes da escrita na RAM
+    -- Habilitação de bytes da escrita na memória de dados
     signal ram_byteena  : std_logic_vector(3 downto 0);
-    -- Leitura da RAM habilitada pelo núcleo e pelo habilita geral
+    -- Leitura da memória de dados habilitada pelo núcleo e pelo habilita geral
     signal ram_re_gated : std_logic;
-    -- Escrita na RAM habilitada pelo núcleo e pelo habilita geral
+    -- Escrita na memória de dados habilitada pelo núcleo e pelo habilita geral
     signal ram_we_gated : std_logic;
 
     -- Endereço de byte do barramento externo do núcleo
@@ -183,7 +183,7 @@ begin
             o_data => boot_memory_data
         );
 
-    -- A ROM tem duas portas: instruções e dados de somente leitura
+    -- A memória de instruções tem duas portas: instruções e dados de somente leitura
     inst_rom : entity work.rom_simulation
         generic map (
             rom_file => rom_file, size_bytes => rom_size_bytes

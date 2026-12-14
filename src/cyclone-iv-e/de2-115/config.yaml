@@ -33,11 +33,11 @@ quartus:
   sof_file: output_files/de2_115_de2_115.sof
   rom_mif_target: init.mif
   boot_memory_mif_target: boot_memory_init.mif
-  # The host reaches the RAM (the SDRAM) through the debug port (Virtual JTAG instance 3: the FLASH loader is 0, the JTAG UART 1
-  # and the display 2). The FLASH is the NOR chip, written by the program update through the FLASH controller.
+  # The host reaches the data memory (the SDRAM) through the debug port (Virtual JTAG instance 3: the instruction memory loader is 0, the JTAG UART 1
+  # and the display 2). The instruction memory is the NOR chip, written by the program update through the FLASH controller.
   ram_backend: sdram_debug
   sdram_debug_instance: 3
   rom_mem_instances: []
-  # The NOR has no loader: a program in the SDRAM writes the bank (the boot memory starts it through its RAM entry).
+  # The NOR has no loader: a program in the SDRAM writes the bank (the boot memory starts it through its data memory entry).
   rom_write_method: nor_program
   display_digits: 8

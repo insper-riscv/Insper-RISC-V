@@ -1,15 +1,15 @@
 -- ============================================================================
 -- Topo da DE0-CV da plataforma external-data
 -- ============================================================================
--- O núcleo na placa com a ROM dentro do chip e a RAM fora dele. A BOOT_MEMORY e a
--- FLASH ficam na FPGA; a FLASH é uma só cópia de uma memória de duas portas
+-- O núcleo na placa com a memória de instruções dentro do chip e a memória de dados fora dele. A BOOT_MEMORY e a
+-- memória de instruções ficam na FPGA; a memória de instruções é uma só cópia de uma memória de duas portas
 -- verdadeiras, a mesma da internal-mem: a porta A é lida pelo estágio IF, a
--- porta B pelo estágio MEM (dado) e pelo carregador de FLASH, que a reescreve
--- por JTAG com o núcleo parado. A RAM é a SDRAM da placa em 0x40000000, ligada
+-- porta B pelo estágio MEM (dado) e pelo carregador de memória de instruções, que a reescreve
+-- por JTAG com o núcleo parado. A memória de dados é a SDRAM da placa em 0x40000000, ligada
 -- por uma cache de dados write-through à ponte, ao árbitro e ao controlador do
 -- repositório Memory; não há cache de instruções nem chip de FLASH, porque a
--- busca de instruções lê a FLASH direto. O hospedeiro lê e escreve a SDRAM pelo
--- mestre de depuração e a UART, o display e o carregador da FLASH são instâncias
+-- busca de instruções lê a memória de instruções direto. O hospedeiro lê e escreve a SDRAM pelo
+-- mestre de depuração e a UART, o display e o carregador da memória de instruções são instâncias
 -- do Virtual JTAG. O clock do núcleo é de 50 MHz; o controlador e o mestre de
 -- depuração rodam no clock de 100 MHz do mesmo PLL (SDRAM_TCK_PS do pacote do mapa).
 -- ============================================================================
@@ -108,17 +108,17 @@ architecture behaviour of core_fpga_external_data is
     signal if_rden          : std_logic;
     -- Palavra lida da BOOT_MEMORY.
     signal boot_memory_data : word_st;
-    -- Palavra lida da porta A da FLASH, pelo estágio IF.
+    -- Palavra lida da porta A da memória de instruções, pelo estágio IF.
     signal flash_data       : word_st;
 
-    -- Endereço de byte da leitura de dado do estágio MEM na FLASH.
+    -- Endereço de byte da leitura de dado do estágio MEM na memória de instruções.
     signal flash_addr2 : addr_st;
-    -- Habilita da leitura de dado do estágio MEM na FLASH.
+    -- Habilita da leitura de dado do estágio MEM na memória de instruções.
     signal flash_rden2 : std_logic;
-    -- Palavra lida da porta B da FLASH, pelo estágio MEM.
+    -- Palavra lida da porta B da memória de instruções, pelo estágio MEM.
     signal flash_data2 : word_st;
 
-    -- Alternância de comando do carregador da FLASH, vinda do Virtual JTAG.
+    -- Alternância de comando do carregador da memória de instruções, vinda do Virtual JTAG.
     signal flash_cmd_tog    : std_logic;
     -- Código do comando do carregador.
     signal flash_op         : std_logic_vector(3 downto 0);
@@ -134,30 +134,30 @@ architecture behaviour of core_fpga_external_data is
     signal flash_rsp_data   : word_st;
     -- Status da resposta do carregador.
     signal flash_rsp_status : std_logic_vector(7 downto 0);
-    -- Núcleo parado pelo carregador da FLASH.
+    -- Núcleo parado pelo carregador da memória de instruções.
     signal flash_halt       : std_logic;
-    -- Índice de palavra da porta B da FLASH.
+    -- Índice de palavra da porta B da memória de instruções.
     signal flash_address_b  : std_logic_vector(log2_exact(FLASH_STORAGE_BYTES) - 3 downto 0);
-    -- Habilita de leitura da porta B da FLASH.
+    -- Habilita de leitura da porta B da memória de instruções.
     signal flash_rden_b     : std_logic;
-    -- Habilita de escrita da porta B da FLASH.
+    -- Habilita de escrita da porta B da memória de instruções.
     signal flash_wren_b     : std_logic;
-    -- Dado de escrita da porta B da FLASH.
+    -- Dado de escrita da porta B da memória de instruções.
     signal flash_data_b     : word_st;
 
-    -- Porta de RAM interna do núcleo, sem uso nesta plataforma (a RAM é a SDRAM).
+    -- Porta de memória de dados interna do núcleo, sem uso nesta plataforma (a memória de dados é a SDRAM).
     signal ram_addr    : addr_st;
-    -- Dado de escrita da RAM interna, sem uso.
+    -- Dado de escrita da memória de dados interna, sem uso.
     signal ram_wdata   : word_st;
-    -- Dado lido da RAM interna, fixo em zero.
+    -- Dado lido da memória de dados interna, fixo em zero.
     signal ram_rdata   : word_st := (others => '0');
-    -- Habilita da RAM interna, sem uso.
+    -- Habilita da memória de dados interna, sem uso.
     signal ram_en      : std_logic;
-    -- Habilita de escrita da RAM interna, sem uso.
+    -- Habilita de escrita da memória de dados interna, sem uso.
     signal ram_wren    : std_logic;
-    -- Habilita de leitura da RAM interna, sem uso.
+    -- Habilita de leitura da memória de dados interna, sem uso.
     signal ram_rden    : std_logic;
-    -- Máscara de bytes da RAM interna, sem uso.
+    -- Máscara de bytes da memória de dados interna, sem uso.
     signal ram_byteena : std_logic_vector(3 downto 0);
 
     -- Pulso do FENCE.I do núcleo, que esvazia a cache de dados.
@@ -166,7 +166,7 @@ architecture behaviour of core_fpga_external_data is
     signal dc_flush       : std_logic;
     -- Falha da cache de dados, evento para os contadores do Zihpm.
     signal dc_miss        : std_logic;
-    -- Eventos externos do Zihpm: espera da FLASH, falha da cache de dados e falha da cache de instruções.
+    -- Eventos externos do Zihpm: espera da memória de instruções, falha da cache de dados e falha da cache de instruções.
     signal hpm_ext_events : std_logic_vector(2 downto 0);
     -- A cache de dados não guarda a última página da SDRAM, onde o hospedeiro e o programa se encontram.
     signal dc_bypass      : std_logic;
@@ -258,7 +258,7 @@ architecture behaviour of core_fpga_external_data is
     -- O PLL travou.
     signal pll_locked      : std_logic;
 
-    -- Reset do núcleo: PLL destravado, botão ou carregador da FLASH.
+    -- Reset do núcleo: PLL destravado, botão ou carregador da memória de instruções.
     signal core_reset : std_logic;
 
     -- Pulso de um ciclo de o_trap_take do núcleo (exceção tomada, com ou sem Zicsr) e a bandeira que o segura até o
@@ -363,7 +363,7 @@ begin
     -- quando o
     -- núcleo toma uma exceção, sinalizada em o_trap_take (com ou sem Zicsr), e fica aceso até o próximo reset; LEDR2
     -- acende com o núcleo
-    -- parado pelo carregador da FLASH; LEDR3 fica apagado.
+    -- parado pelo carregador da memória de instruções; LEDR3 fica apagado.
     LEDR(9) <= '1' when HAS_ZICCLSM else '0';
     LEDR(8) <= '1' when HAS_ZIFENCEI else '0';
     LEDR(7) <= '1' when HAS_ZICSR and not HAS_ZICNTR else '0';
@@ -450,7 +450,7 @@ begin
             o_q       => boot_memory_data
         );
 
-    -- A FLASH, uma só cópia de duas portas: A para a busca, B para o dado do estágio MEM e para o carregador.
+    -- A memória de instruções, uma só cópia de duas portas: A para a busca, B para o dado do estágio MEM e para o carregador.
     inst_flash : entity work.flash
         generic map (
             size_bytes => FLASH_STORAGE_BYTES
@@ -468,7 +468,7 @@ begin
             o_q_b       => flash_data2
         );
 
-    -- O carregador da FLASH: com o núcleo parado, escreve a imagem pela porta B; com ele rodando, repassa o estágio
+    -- O carregador da memória de instruções: com o núcleo parado, escreve a imagem pela porta B; com ele rodando, repassa o estágio
     -- MEM.
     inst_flash_loader : entity work.flash_loader
         generic map (
@@ -623,7 +623,7 @@ begin
     hex5 <= display_hex(41 downto 35);
 
     -- A SDRAM: a ponte (clock do núcleo), o árbitro e o controlador (clock da SDRAM) e a porta de depuração.
-    -- A porta de instruções do árbitro fica ociosa, porque a busca lê a FLASH.
+    -- A porta de instruções do árbitro fica ociosa, porque a busca lê a memória de instruções.
     inst_sdram_bridge : entity work.sdram_cpu_bridge
         port map (
             i_clk_cpu     => pll_clk_idexmem,
@@ -712,7 +712,7 @@ begin
             i_b_rdata    => b_rdata
         );
 
-    -- O índice 3 do Virtual JTAG fica com a porta de depuração da SDRAM: o 0 é do carregador da FLASH (que o Quartus
+    -- O índice 3 do Virtual JTAG fica com a porta de depuração da SDRAM: o 0 é do carregador da memória de instruções (que o Quartus
     -- numera sozinho, pelo menor índice livre) e o 1 e o 2 são da UART e do display.
     inst_sdram_jtag : entity work.sdram_jtag_shell
         generic map (

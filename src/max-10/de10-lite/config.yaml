@@ -1,5 +1,5 @@
-# The de10-lite platform: the Terasic DE10-Lite (MAX 10) with the full profile, the FLASH emulated in the M9K blocks and the
-# 64 MB SDRAM as the RAM, behind the instruction and the data caches. It is the de0-cv platform with the other map
+# The de10-lite platform: the Terasic DE10-Lite (MAX 10) with the full profile, the instruction memory emulated in the M9K blocks and the
+# 64 MB SDRAM as the data memory, behind the instruction and the data caches. It is the de0-cv platform with the other map
 # (platform.yaml), the other runtime and the project that `board generate` writes for the board.
 extends: ../../cyclone-v/de0-cv/config.yaml
 

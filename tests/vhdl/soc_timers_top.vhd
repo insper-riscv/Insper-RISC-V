@@ -3,7 +3,7 @@
 --
 -- O SoC com a tabela padrão de oito janelas, o PLIC no índice 7 e `timers` temporizadores nas janelas de índice
 -- 0, 1 e 2 (0x80000000, 0x90000000 e 0xA0000000), cada um na sua fonte do PLIC (5, 7 e 8). O testbench faz o
--- papel da BOOT_MEMORY e observa a RAM interna do núcleo. Os generics de tabela do SoC não se passam pelo
+-- papel da BOOT_MEMORY e observa a memória de dados interna do núcleo. Os generics de tabela do SoC não se passam pelo
 -- simulador, então este topo os monta a partir do número de temporizadores.
 -- =============================================================================
 
@@ -29,13 +29,13 @@ entity soc_timers_top is
         o_if_rden   : out   std_logic;
         -- Palavra de instrução devolvida pelo testbench.
         i_boot_data : in    word_st;
-        -- Habilitação geral da RAM interna do núcleo.
+        -- Habilitação geral da memória de dados interna do núcleo.
         o_ram_en    : out   std_logic;
-        -- Habilitação de escrita da RAM interna do núcleo.
+        -- Habilitação de escrita da memória de dados interna do núcleo.
         o_ram_wren  : out   std_logic;
-        -- Endereço de byte do acesso à RAM interna.
+        -- Endereço de byte do acesso à memória de dados interna.
         o_ram_addr  : out   addr_st;
-        -- Dado de escrita na RAM interna.
+        -- Dado de escrita na memória de dados interna.
         o_ram_wdata : out   word_st
     );
 end entity soc_timers_top;

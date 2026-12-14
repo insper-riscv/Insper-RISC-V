@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Topo de simulação da plataforma internal-mem
 --
--- Monta o núcleo com as memórias simuladas (BOOT_MEMORY, FLASH e RAM), o GPIO do motor
+-- Monta o núcleo com as memórias simuladas (BOOT_MEMORY, memória de instruções e de dados), o GPIO do motor
 -- mapeado em 0x90000000 e a UART em 0xC0000000, alimentados pelo gerador de clock de três
 -- fases. As larguras de endereço das memórias e as extensões do núcleo são genéricos, para
 -- o testbench dimensionar a plataforma.
@@ -19,33 +19,33 @@ entity rv32i3stage_core_sim_test is
     generic (
         -- Imagem da BOOT_MEMORY, montada UMA vez por execução de testes (ver
         -- riscv_tools.boot_memory.build_boot_memory), e não por teste como o ROM_FILE
-        -- (a imagem própria da FLASH; ver sim.parameters do config.yaml). Os dois têm
+        -- (a imagem própria da memória de instruções; ver sim.parameters do config.yaml). Os dois têm
         -- "default.hex" como padrão para os chamadores que não os informam (por
         -- exemplo tests/python/tests.json).
         boot_memory_file       : string                := "default.hex";
-        -- Imagem da FLASH, uma palavra de 32 bits por linha em hexadecimal.
+        -- Imagem da memória de instruções, uma palavra de 32 bits por linha em hexadecimal.
         rom_file               : string                := "default.hex";
-        -- Conteúdo inicial da RAM, no formato do ROM_FILE; vazio significa zero.
+        -- Conteúdo inicial da memória de dados, no formato do ROM_FILE; vazio significa zero.
         ram_file               : string                := "";
         -- Largura do endereço de palavra do vetor interno de memória da BOOT_MEMORY, da
-        -- FLASH e da RAM simuladas (profundidade 2**largura palavras). Os três valem 9
+        -- memória de instruções e da memória de dados simuladas (profundidade 2**largura palavras). Os três valem 9
         -- (512 palavras) dentro dos modelos, pouco para um programa ou um endereço de
         -- tohost dimensionados para o hardware real. Expostos aqui para um testbench
         -- do pipeline completo ajustá-los ao mapa de memória dos seus testes sem editar
         -- este arquivo; o padrão 9/9/9 mantém os chamadores de tests.json
         -- (testes por instrução) como estão.
         boot_memory_addr_width : natural               := 9;
-        -- Largura, em bits, do endereço de palavra da FLASH simulada (profundidade 2**largura).
+        -- Largura, em bits, do endereço de palavra da memória de instruções simulada (profundidade 2**largura).
         rom_addr_width         : natural               := 9;
-        -- Largura, em bits, do endereço de palavra da RAM simulada (profundidade 2**largura).
+        -- Largura, em bits, do endereço de palavra da memória de dados simulada (profundidade 2**largura).
         ram_addr_width         : natural               := 9;
         -- Quantidade de contadores de eventos do Zihpm (de 0 a 29), com os indices a partir de 3.
         hpm_counters           : natural range 0 to 29 := 29;
         -- Largura, em bits, de cada contador de eventos do Zihpm.
         hpm_width              : natural range 0 to 64 := 64;
-        -- A ROM fica fora do core (o modelo de memória do platform.yaml).
+        -- A memória de instruções fica fora do core (o modelo de memória do platform.yaml).
         rom_external           : boolean               := work.internal_mem_map_pkg.FLASH_ON_BUS;
-        -- A RAM fica fora do core (o modelo de memória do platform.yaml).
+        -- A memória de dados fica fora do core (o modelo de memória do platform.yaml).
         ram_external           : boolean               := work.internal_mem_map_pkg.RAM_ON_BUS;
         -- Existe cache de instruções (o modelo de memória do platform.yaml).
         has_icache             : boolean               := work.internal_mem_map_pkg.HAS_ICACHE;
@@ -81,7 +81,7 @@ architecture behaviour of rv32i3stage_core_sim_test is
     -- PC da instrução que gerou a exceção sinalizada.
     signal core_trap_pc    : word_st;
 
-    -- IF stage: barramento UNICO compartilhado por BOOT_MEMORY e FLASH
+    -- IF stage: barramento UNICO compartilhado por BOOT_MEMORY e memória de instruções
     -- (ver rv32im_pipeline_core.vhd is_boot_memory_if/is_boot_memory_d) --
     -- ambas as ROM_simulation instancias abaixo recebem o MESMO
     -- if_addr/if_rden, cada uma devolvendo seu proprio dado.
@@ -90,36 +90,36 @@ architecture behaviour of rv32i3stage_core_sim_test is
     signal if_rden          : std_logic;
     -- Palavra de instrução lida da BOOT_MEMORY.
     signal boot_memory_data : word_st;
-    -- Palavra de instrução lida da FLASH.
+    -- Palavra de instrução lida da memória de instruções.
     signal flash_data       : word_st;
 
-    -- Estagio MEM: segunda porta da FLASH, so' para o copy-loop de
+    -- Estagio MEM: segunda porta da memória de instruções, so' para o copy-loop de
     -- .data em boot_memory.S (ver rv32im_pipeline_core.vhd flash_addr2).
     signal flash_addr2 : addr_st;
-    -- Habilitação de leitura da segunda porta da FLASH ('1' = lê).
+    -- Habilitação de leitura da segunda porta da memória de instruções ('1' = lê).
     signal flash_rden2 : std_logic;
-    -- Palavra de dado lida da segunda porta da FLASH (estágio MEM).
+    -- Palavra de dado lida da segunda porta da memória de instruções (estágio MEM).
     signal flash_data2 : word_st;
 
-    -- Endereço de byte do acesso à RAM do núcleo.
+    -- Endereço de byte do acesso à memória de dados do núcleo.
     signal ram_addr         : addr_st;
-    -- Dado de escrita na RAM do núcleo.
+    -- Dado de escrita na memória de dados do núcleo.
     signal ram_wdata        : word_st;
-    -- Dado lido da RAM entregue ao núcleo.
+    -- Dado lido da memória de dados entregue ao núcleo.
     signal ram_rdata        : word_st;
-    -- Dado lido diretamente da memória RAM, antes de chegar ao núcleo.
+    -- Dado lido diretamente da memória de dados, antes de chegar ao núcleo.
     signal ram_memory_rdata : word_st;
-    -- Habilitação geral da RAM do núcleo (estágio MEM).
+    -- Habilitação geral da memória de dados do núcleo (estágio MEM).
     signal ram_en           : std_logic;
-    -- Leitura da RAM habilitada pelo núcleo e pelo enable geral ('1' = lê).
+    -- Leitura da memória de dados habilitada pelo núcleo e pelo enable geral ('1' = lê).
     signal ram_re_gated     : std_logic;
-    -- Escrita na RAM habilitada pelo núcleo e pelo enable geral ('1' = escreve).
+    -- Escrita na memória de dados habilitada pelo núcleo e pelo enable geral ('1' = escreve).
     signal ram_we_gated     : std_logic;
-    -- Habilitação de escrita da RAM do núcleo ('1' = escreve).
+    -- Habilitação de escrita da memória de dados do núcleo ('1' = escreve).
     signal ram_wren         : std_logic;
-    -- Habilitação de leitura da RAM do núcleo ('1' = lê).
+    -- Habilitação de leitura da memória de dados do núcleo ('1' = lê).
     signal ram_rden         : std_logic;
-    -- Habilitação de bytes da escrita na RAM do núcleo.
+    -- Habilitação de bytes da escrita na memória de dados do núcleo.
     signal ram_byteena      : std_logic_vector(3 downto 0);
 
     -- Clock do estágio de busca (IF), primeira fase do gerador de clock.
@@ -219,7 +219,7 @@ begin
 
             ----------------------------------------------------------------------
             -- Interface de busca de instrucao -- barramento unico
-            -- compartilhado por BOOT_MEMORY e FLASH (ver
+            -- compartilhado por BOOT_MEMORY e memória de instruções (ver
             -- rv32im_pipeline_core.vhd)
             ----------------------------------------------------------------------
             o_if_addr          => if_addr,
@@ -232,7 +232,7 @@ begin
             i_flash_data2 => flash_data2,
 
             ----------------------------------------------------------------------
-            -- Interface com a RAM (leitura e escrita)
+            -- Interface com a memória de dados (leitura e escrita)
             ----------------------------------------------------------------------
             o_ram_addr    => ram_addr,
             o_ram_wdata   => ram_wdata,
@@ -324,12 +324,12 @@ begin
                    (others => '0');
     ram_rdata   <= ram_memory_rdata;
 
-    -- BOOT_MEMORY e FLASH: duas instancias separadas da MESMA entidade
+    -- BOOT_MEMORY e memória de instruções: duas instancias separadas da MESMA entidade
     -- ROM_simulation, cada uma com seu proprio arquivo/largura.
     -- BOOT_MEMORY: so' porta 1 (nunca tem .data proprio, addr2/clk2/re2
-    -- ficam nos valores default). FLASH: porta 2 tambem usada, pelo
+    -- ficam nos valores default). Memória de instruções: porta 2 tambem usada, pelo
     -- estagio MEM (ver rv32im_pipeline_core.vhd flash_addr2 -- o
-    -- copy-loop de .data em boot_memory.S le FLASH como dado).
+    -- copy-loop de .data em boot_memory.S le memória de instruções como dado).
     inst_boot_memory : entity work.rom_simulation
         generic map (
             rom_file => boot_memory_file, size_bytes => 4 * 2 ** boot_memory_addr_width

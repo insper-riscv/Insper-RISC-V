@@ -1,4 +1,4 @@
-# A configuração do pipeline de compilação e simulação da plataforma test-external-instruction (Test platform, ROM outside, behind the instruction cache, and the RAM inside the core; no peripheral.)
+# A configuração do pipeline de compilação e simulação da plataforma test-external-instruction (Test platform, memória de instruções outside, behind the instruction cache, and the memória de dados inside the core; no peripheral.)
 # O topo é o modular_sim_top; o mapa, a combinação de memórias e os genéricos HAS_* vêm do platform.yaml.
 #
 #   riscv-tools --profile PERFIL --config src/simulation/test-external-instruction/config.yaml ...
@@ -165,7 +165,7 @@ sim:
     SIM_SAMPLE_CLOCK: pll_clk_idexmem
     SIM_TIMEOUT_CYCLES: "2000000"
   ghdl_std: "08"
-  # As imagens: a BOOT_MEMORY é construída uma vez e a ROM vem do programa de cada teste. Os tamanhos das
+  # As imagens: a BOOT_MEMORY é construída uma vez e a memória de instruções vem do programa de cada teste. Os tamanhos das
   # memórias são os genéricos do topo, cujo padrão vem de modular_map_pkg.
   parameters:
     BOOT_MEMORY_FILE: "{boot_memory_hex_path}"
