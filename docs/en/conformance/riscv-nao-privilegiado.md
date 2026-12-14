@@ -79,7 +79,7 @@ ACT4 covers the whole folder named, and the count in parentheses is the number o
 | :--- | :--- | :--- | :--- |
 | I12 | `LB`, `LBU`, `LH`, `LHU`, `LW`, `SB`, `SH` and `SW` with sign or zero extension | Conforming | cocotb `ExtenderRAM` and `StoreManager`, programs `load-byte-signed`, `load-byte-unsigned`, `load-halfword-signed`, `load-halfword-unsigned`, `load-word`, `store-byte-roundtrip`, `store-halfword-roundtrip`, `store-word-roundtrip`, `section6-loadstore` |
 | I13 | An aligned load or store never raises a misalignment exception | Conforming | formal `trap_unit_props` (aligned accesses never raise causes 4 and 6, by induction) |
-| I14 | A misaligned access may be executed, emulated or trap, as the EEI decides | EEI choice | With `HAS_ZICCLSM` the Core runs the access in two steps in the main memory and raises causes 4 and 6 (with `mtval` equal to the address) outside it. Without Zicclsm every misaligned access traps. cocotb `MisalignedUnit`, `CoreMisaligned`, `CoreMisalignedHalf`, `TrapUnit`, `TrapUnitNoZicclsm`, `TrapUnitExtFlash`, `TrapUnitExtRom`, formal `trap_unit_props` (the four maps), programs `misaligned-crossing`, `trap-misaligned-ldst` and `misaligned-cache-lines`, ACT4 `rv32i/Zicclsm` (13) |
+| I14 | A misaligned access may be executed, emulated or trap, as the EEI decides | EEI choice | With `ISA_ZICCLSM` the Core runs the access in two steps in the main memory and raises causes 4 and 6 (with `mtval` equal to the address) outside it. Without Zicclsm every misaligned access traps. cocotb `MisalignedUnit`, `CoreMisaligned`, `CoreMisalignedHalf`, `TrapUnit`, `TrapUnitNoZicclsm`, `TrapUnitExtFlash`, `TrapUnitExtRom`, formal `trap_unit_props` (the four maps), programs `misaligned-crossing`, `trap-misaligned-ldst` and `misaligned-cache-lines`, ACT4 `rv32i/Zicclsm` (13) |
 | I15 | A misaligned access need not be atomic | Conforming | The Core does it as two word accesses in the MEM stage, with no atomicity guarantee. Program `misaligned-crossing` |
 | I16 | A load with `rd = x0` still raises the exceptions and side effects of the access | Conforming | Program `conformance-decode` (`lw x0` at an odd address raises cause 4 with `mtval` equal to the effective address) and program `trap-mem-squash` |
 
@@ -107,7 +107,7 @@ ACT4 covers the whole folder named, and the count in parentheses is the number o
 | :--- | :--- | :--- | :--- |
 | E1 | The RV32E has 16 general-purpose registers, `x0` to `x15`, with `x0` zero | Conforming | cocotb `CoreRv32e`, ACT4 `rv32e/E` |
 | E2 | Encodings that use `x16` to `x31` in `rd`, `rs1` or `rs2` are reserved | EEI choice | The Core raises an illegal instruction (cause 2) without writing the destination. cocotb `CoreRv32e` and `CoreIllegalInstruction` |
-| E3 | Apart from the register file, the RV32E is identical to the RV32I | Conforming | The pipeline and the forwarding do not change with `IS_E`. ACT4 `rv32e/E`, `rv32e/M` and `rv32e/Zmmul` |
+| E3 | Apart from the register file, the RV32E is identical to the RV32I | Conforming | The pipeline and the forwarding do not change with `RVE`. ACT4 `rv32e/E`, `rv32e/M` and `rv32e/Zmmul` |
 | E4 | `misa` reports the `E` extension in place of `I` | Conforming | cocotb `CsrFileRveNoM` |
 | E5 | The RV32E combines with the M and Zmmul extensions | Conforming | ACT4 `rv32e/M` and `rv32e/Zmmul`, cocotb `CoreRv32e` |
 
@@ -141,7 +141,7 @@ ACT4 covers the whole folder named, and the count in parentheses is the number o
 
 | ID | Requirement | Status | Evidence |
 | :--- | :--- | :--- | :--- |
-| K1 | Zicntr depends on Zicsr | Conforming | The profile matrix implies Zicsr, and elaboration fails with `HAS_ZICNTR` on without `HAS_ZICSR` (`config_pkg`). `make profiles` in the Core |
+| K1 | Zicntr depends on Zicsr | Conforming | The profile matrix implies Zicsr, and elaboration fails with `ISA_ZICNTR` on without `ISA_ZICSR` (`config_pkg`). `make profiles` in the Core |
 | K2 | `cycle`, `time` and `instret` are 64-bit counters, read in two halves on RV32 (`cycleh`, `timeh` and `instreth`) | Conforming | cocotb `Counter64`, `CsrFileZicntr`, formal `counter64_props`, ACT4 `rv32i/Zicntr` (2) |
 | K3 | The counters are read-only at addresses `0xC00` to `0xC02` and `0xC80` to `0xC82`, and the read uses `CSRRS` with `rs1 = x0` | Conforming | Program `cntr-readonly-illegal`, cocotb `CsrFileZicntr`, ACT4 `rv32i/Zicntr` (2) |
 | K4 | `cycle` counts core clock cycles and never goes backwards | Conforming | Programs `cntr-cycle-monotonic` and `cntr-muldiv-cost`, formal `counter64_props` (monotonic without a write) and `csr_cntr_props` (64-bit model) |
@@ -221,7 +221,7 @@ Zihpm conformance has its own document, with the matrix of the requirements of t
 | M6 | Latency has no requirement | Conforming | The pipeline stalls for a fixed number of cycles. Programs `cntr-muldiv-cost` and `hpm-muldiv-stall`, cocotb `CoreMulDiv` |
 | M7 | Results reach whoever uses them next | Conforming | Programs `hazard-forwarding-mul`, `div-rem-back-to-back`, `trap-muldiv-load-use` and `wb-hold-crossing` |
 | M8 | Zmmul has only the four multiplications, and division is illegal | Conforming | cocotb `CoreZmmul` and `MDecode`, ACT4 `rv32i/Zmmul` (4) and `rv32e/Zmmul` |
-| M9 | M implies Zmmul | Conforming | The profile matrix forbids the two names together, and multiplication is turned on by `HAS_M` or by `HAS_ZMMUL` (`config_pkg`). `make profiles` in the Core |
+| M9 | M implies Zmmul | Conforming | The profile matrix forbids the two names together, and multiplication is turned on by `ISA_M` or by `ISA_ZMMUL` (`config_pkg`). `make profiles` in the Core |
 
 ## 13. Additions from other volumes
 

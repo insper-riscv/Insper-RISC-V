@@ -8,7 +8,7 @@ Changing the test on the board combines two distinct mechanisms. One is generic,
 2. **Test change (fast path)**: `riscv-tools run` rewrites the instruction memory, which has a single copy, through the JTAG loader (`quartus.rom_write_method: jtag_loader`). It halts the core, writes the image, checks the count and the checksum and releases the core, which restarts from the BOOT_MEMORY in step 5, without recompiling or reprogramming the FPGA and without writing `fromhost`.
 3. **The core, from the inside**: between one test and the next, the core is parked in `rv32_wait_restart` (fixed address `0x100` in the BOOT_MEMORY), in a loop that only does `lw` from `fromhost_addr` until it reads non-zero.
 4. On seeing `fromhost` different from zero, `rv32_wait_restart` jumps to `_reset` (fixed address `0x0`). The previous test already wrote its result to `tohost` before getting there.
-5. `_reset` zeroes `tohost`, `fromhost` and the `stdout` header (so neither the result nor the output of the previous test leaks) and jumps to `FLASH_BASE` (`0x00001000`). On `de0-cv`, which has two banks, the BOOT_MEMORY first checks the header and the CRC-32 of each bank and jumps to the program start of the valid bank with the larger version (section 5).
+5. `_reset` zeroes `tohost`, `fromhost` and the `stdout` header (so neither the result nor the output of the previous test leaks) and jumps to `INSTR_BASE` (`0x00001000`). On `de0-cv`, which has two banks, the BOOT_MEMORY first checks the header and the CRC-32 of each bank and jumps to the program start of the valid bank with the larger version (section 5).
 6. At the program start (`0x1000` on platforms without banks, `0x1100` in bank A of `de0-cv`) is the `_start` of the picolibc `crt0`, inside the test image. It sets `sp` and `gp`, copies `.data` from the instruction memory to the data memory, zeroes `.bss`, prepares TLS and calls `main`, see [boot.md](boot.md).
 7. When it ends, the test writes `tohost` (`RV32_PASS()` or `RV32_FAIL(code)` in `rv32_test.h`, or the return of `main` through `_exit`) and calls `rv32_wait_restart`, going back to step 3.
 
@@ -88,7 +88,7 @@ An update interrupted before step 5 ends leaves the header of the bank erased, a
 | Complete update | `c-sdram-update/flash-update` of the Tests repository | The program of bank A receives the image of bank B, updates, restarts and the BOOT_MEMORY runs bank B |
 | Interrupted update | `c-sdram-update/flash-update-interrupted` | The header of bank B is not written and the BOOT_MEMORY returns to bank A |
 
-The update programs run on the simulation top of `de0-cv-emulated` with `HAS_FLASH_CONTROLLER`, which adds the controller, the two-port storage and the command chip, with the erase and program waits in the generics `FLASH_ERASE_LATENCY` and `FLASH_PROGRAM_LATENCY`. The Tests repository runs them with a fast chip and with a slow one.
+The update programs run on the simulation top of `de0-cv-emulated` with `SOC_FLASH_CTRL`, which adds the controller, the two-port storage and the command chip, with the erase and program waits in the generics `FLASH_ERASE_LATENCY` and `FLASH_PROGRAM_LATENCY`. The Tests repository runs them with a fast chip and with a slow one.
 
 ## 8. On the board
 

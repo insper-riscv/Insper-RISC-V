@@ -171,7 +171,7 @@ riscv-tools --root . check-memory-map --platform src/simulation/exemplo/platform
 | Expected output | Common error and cause |
 | :--- | :--- |
 | Six `generated:` lines (specs, `boot_memory.ld`, `boot_config.h`, `memory_map.h`, VHDL package and `config_pkg.vhd`) and `memory map OK` | `reserved stdout ... is not inside a RAM region`, because the reserved addresses ended up outside the data memory after changing the size |
-| `HAS_M` true and `RAM_END_KIB` equal to 96 in the generated package | `profile` with a name that is not in `matrix.yaml` |
+| `ISA_M` true and `DATA_END_KIB` equal to 96 in the generated package | `profile` with a name that is not in `matrix.yaml` |
 
 When the map changes, run the first command again. With `--check` at the end, the same command writes nothing and fails if any generated file is out of date.
 
@@ -205,7 +205,7 @@ open(caminho, "a").write("\n")
 EOF
 ```
 
-The test reads the data memory base in `RAM_BASE`, at the start of `exemplo_sim_top.py`, and this value changes together with the data memory region of the `platform.yaml`.
+The test reads the data memory base in `DATA_BASE`, at the start of `exemplo_sim_top.py`, and this value changes together with the data memory region of the `platform.yaml`.
 
 `paths.yaml` still has to declare the top and the map package as components (`provides`), which is where `make generate-sources` takes the source list of `config.yaml` and `tests.json` from.
 
@@ -282,11 +282,11 @@ riscv-tools profiles --spec Core/profiles/matrix.yaml --format names
 
 ### 5.2. Extensions outside the matrix
 
-The extensions `Zihintntl`, `Zihintpause`, `Interrupts`, `Sscofpmf` and `AccessFaults` are not part of the profile name and survive `--profile`. The platform lists them in `core.extensions` of the `platform.yaml`, and the generated package carries the `HAS_*` constant of each one set to true.
+The extensions `Zihintntl`, `Zihintpause`, `Interrupts`, `Sscofpmf` and `AccessFaults` are not part of the profile name and survive `--profile`. The platform lists them in `core.extensions` of the `platform.yaml`, and the generated package carries the constant of each one (`ISA_*` or `PRIV_*`) set to true.
 
 ### 5.3. How the top passes the profile to the `core`
 
-`generate-memory-map` writes the `IS_E` constant (base E) and one `HAS_*` constant per extension in the package (`HAS_M`, `HAS_ZICSR` and the others). The core and the SoC read the base and the extensions from these constants of the `config_pkg`, and the top declares no extension generic (step 6.3). The values come from the `core` block of the `platform.yaml`.
+`generate-memory-map` writes the `RVE` constant (base E) and one constant per extension in the package (`ISA_M`, `ISA_ZICSR` and the others). The core and the SoC read the base and the extensions from these constants of the `config_pkg`, and the top declares no extension generic (step 6.3). The values come from the `core` block of the `platform.yaml`.
 
 To run the same platform over another profile without editing it, pass the global option `--profile`.
 
@@ -317,13 +317,13 @@ The core has three memory outputs: the instruction fetch (BOOT_MEMORY and instru
 
 ### 6.2. Size generics
 
-The memory sizes are power-of-two generics whose default value comes from the generated package (`BOOT_MEMORY_SIZE_BYTES`, `FLASH_STORAGE_BYTES`, `RAM_STORAGE_BYTES`). No size is written in the top.
+The memory sizes are power-of-two generics whose default value comes from the generated package (`BOOT_MEMORY_SIZE_BYTES`, `INSTR_STORAGE_BYTES`, `DATA_STORAGE_BYTES`). No size is written in the top.
 
 ### 6.3. Profile and map in the `core`
 
 The core has no extension or map generic. It reads the base, the extensions and the map from the generated `config_pkg` of the platform, which the top compiles in place of the default package of Common-Components. The `generic map` of the `core` carries only what does not come from the package (`time_external`, `tick_cycles`, `hpm_counters`, `hpm_width` and `early_addr`). The top declares no extension generic either.
 
-The region limits (`rom_end_kib`, `ram_base_kib` and `ram_end_kib`) and the window table (`periph_count`, `periph_bases`, `periph_masks` and `strict_periph`) are generics of the `soc` entity, for the top that instantiates it. If the profile of step 4.2 turns on `M`, the `HAS_M` constant is already true, and nothing else changes in the top.
+The region limits (`rom_end_kib`, `data_base_kib` and `ram_end_kib`) and the window table (`periph_count`, `periph_bases`, `periph_masks` and `strict_periph`) are generics of the `soc` entity, for the top that instantiates it. If the profile of step 4.2 turns on `M`, the `ISA_M` constant is already true, and nothing else changes in the top.
 
 A simulation parameter that names a generic the top does not declare fails at elaboration with `cannot find in top entity generic`; the top that does not instantiate the SoC declares no extension generic, and the extension of a test changes by swapping the `config_pkg` of the source list.
 
@@ -333,7 +333,7 @@ The external bus of the core delivers to the top the address, the write data and
 
 ### 6.5. Interrupts
 
-The core receives the machine interrupts through three level ports, `i_irq_software`, `i_irq_timer` and `i_irq_external`, all with default value `'0'`. They only have effect with the `HAS_INTERRUPTS` and `HAS_ZICSR` constants true, and then `mip` mirrors the three ports and `mie` masks them. The CLINT (`Peripherals/src/CLINT/soc/`) delivers `o_irq_timer` and `o_irq_software`, and the PLIC (`Peripherals/src/PLIC/soc/`) gathers the peripheral lines into `o_meip`. Each one is an ordinary peripheral, with its own window (step 6.4), and its outputs connect directly to the ports of the core.
+The core receives the machine interrupts through three level ports, `i_irq_software`, `i_irq_timer` and `i_irq_external`, all with default value `'0'`. They only have effect with the `PRIV_M_INTERRUPTS` and `ISA_ZICSR` constants true, and then `mip` mirrors the three ports and `mie` masks them. The CLINT (`Peripherals/src/CLINT/soc/`) delivers `o_irq_timer` and `o_irq_software`, and the PLIC (`Peripherals/src/PLIC/soc/`) gathers the peripheral lines into `o_meip`. Each one is an ordinary peripheral, with its own window (step 6.4), and its outputs connect directly to the ports of the core.
 
 ### 6.6. CONTRIBUTING conventions
 
@@ -902,7 +902,7 @@ riscv-tools --root . check-vhdl-style
 
 ### 12.4. Use in a platform
 
-The top instantiates the new memory in place of one of the existing ones, as long as the interface is that of the block it replaces (rule 3 of section 5 of the CONTRIBUTING). When the region stops being internal, the segment of `memory` in the `platform.yaml` gains `on_bus: true` and `cache: {size_bits: 32768}`, and the generated package carries `FLASH_ON_BUS`, `RAM_ON_BUS` and the cache sizes.
+The top instantiates the new memory in place of one of the existing ones, as long as the interface is that of the block it replaces (rule 3 of section 5 of the CONTRIBUTING). When the region stops being internal, the segment of `memory` in the `platform.yaml` gains `on_bus: true` and `cache: {size_bits: 32768}`, and the generated package carries `INSTR_ON_BUS`, `DATA_ON_BUS` and the cache sizes.
 
 ## 13. CI and pull request
 

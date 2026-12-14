@@ -28,7 +28,7 @@ core:
 profiles: ../../../Core/profiles/matrix.yaml
 
 # The memory model (external-data): the instruction memory inside the core, the SDRAM outside it behind the data cache (32768 bits,
-# 4 KiB, the size of the cache entity), and no instruction cache. The package takes FLASH_ON_BUS, RAM_ON_BUS and the
+# 4 KiB, the size of the cache entity), and no instruction cache. The package takes INSTR_ON_BUS, DATA_ON_BUS and the
 # caches from here.
 memory:
   boot:

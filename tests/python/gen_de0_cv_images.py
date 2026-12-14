@@ -63,9 +63,9 @@ from tests.python.utils.rv32_asm import (  # noqa: E402  # pylint: disable=C0413
 DATA = Path(__file__).resolve().parent / "unittests/rtl/data/de0_cv"
 ROOT = Path(__file__).resolve().parents[2]
 MAP = symbols(load_platform(ROOT / "src/cyclone-v/de0-cv/platform.yaml"))
-FLASH_BASE = MAP["FLASH.base"]
-FLASH_END = MAP["FLASH.end"]
-RAM_BASE = MAP["RAM.base"]
+INSTR_BASE = MAP["FLASH.base"]
+INSTR_END = MAP["FLASH.end"]
+DATA_BASE = MAP["RAM.base"]
 TOHOST = MAP["tohost.base"]
 DISPLAY_BASE = MAP["DISPLAY.base"]
 # Onde o código da memória de dados começa, 4 KiB depois da base da
@@ -177,7 +177,7 @@ def ram_code() -> list[int]:
         The mark in the data memory, `tohost` and the loop.
     """
     return [
-        *store_value(RAM_BASE + WORD * MARK_WORD["ram"], SDRAM_MARK),
+        *store_value(DATA_BASE + WORD * MARK_WORD["ram"], SDRAM_MARK),
         *store_value(TOHOST, 1),
         jal(X0, 0),
     ]
@@ -193,7 +193,7 @@ def handler() -> list[int]:
         over the instruction that faulted and returns.
     """
     return [
-        *load_address(T4, RAM_BASE),
+        *load_address(T4, DATA_BASE),
         csrrs(T3, CSR_MCAUSE, X0),
         sw(T3, T4, WORD * MARK_WORD["cause"]),
         csrrs(T3, CSR_MTVAL, X0),
@@ -214,25 +214,25 @@ def flash_program() -> list[int]:
         The marks, the protected store, the copy of the data memory code
         and the jump to it.
     """
-    protected = FLASH_BASE + PROTECTED_OFFSET
+    protected = INSTR_BASE + PROTECTED_OFFSET
     words = [
-        *store_value(RAM_BASE + WORD * MARK_WORD["flash"], FLASH_MARK),
+        *store_value(DATA_BASE + WORD * MARK_WORD["flash"], FLASH_MARK),
         *store_value(DISPLAY_BASE, DISPLAY_VALUE),
-        *load_address(T0, FLASH_BASE + HANDLER_OFFSET),
+        *load_address(T0, INSTR_BASE + HANDLER_OFFSET),
         csrrw(X0, CSR_MTVEC, T0),
         *store_value(protected, STORE_VALUE),
         *load_address(T0, protected),
         lw(T1, T0, 0),
-        *load_address(T2, RAM_BASE),
+        *load_address(T2, DATA_BASE),
         sw(T1, T2, WORD * MARK_WORD["readback"]),
     ]
     for index, word in enumerate(ram_code()):
         words += [
-            *load_address(T0, RAM_BASE + RAM_CODE_OFFSET + WORD * index),
+            *load_address(T0, DATA_BASE + RAM_CODE_OFFSET + WORD * index),
             *load_address(T1, word),
             sw(T1, T0, 0),
         ]
-    words += [*load_address(T0, RAM_BASE + RAM_CODE_OFFSET), jalr(X0, T0, 0)]
+    words += [*load_address(T0, DATA_BASE + RAM_CODE_OFFSET), jalr(X0, T0, 0)]
     return words
 
 
@@ -254,7 +254,7 @@ def chip_image() -> list[int]:
     if WORD * len(program) > HANDLER_OFFSET:
         message = "the main program of the instruction memory is too long"
         raise ValueError(message)
-    words = [0] * (FLASH_BASE // WORD)
+    words = [0] * (INSTR_BASE // WORD)
     words += program
     words += [0] * ((HANDLER_OFFSET - WORD * len(program)) // WORD)
     words += handler()
@@ -281,8 +281,8 @@ def write(name: str, words: list[int]) -> None:
 
 def main() -> None:
     """Write the images."""
-    boot = store_value(RAM_BASE, BOOT_MARK)
-    boot.append(jal(X0, FLASH_BASE - WORD * len(boot)))
+    boot = store_value(DATA_BASE, BOOT_MARK)
+    boot.append(jal(X0, INSTR_BASE - WORD * len(boot)))
     write("boot_memory.hex", boot)
     write("sdram.hex", chip_image())
     (DATA / "flash.hex").unlink(missing_ok=True)

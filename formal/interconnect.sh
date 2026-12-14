@@ -66,7 +66,7 @@ mutant "$ic" "$props" ext_interconnect '' write_reads "s/o_p_we(idx) <= p_we_q;/
 mutant "$ic" "$props" ext_interconnect '' address_dropped "s/p_addr_q  <= i_addr(periph_addr_width + 1 downto 2);/p_addr_q  <= i_addr(periph_addr_width + 2 downto 3);/"
 mutant "$ic" "$props" ext_interconnect '' hole_without_error "s/err_q   <= '1';/err_q   <= '0';/"
 mutant "$ic" "$props" ext_interconnect '' padding_is_a_slave "s/(not strict_periph or in_reg_q(idx) = '1')/(true)/"
-mutant "$ic" "$props" ext_interconnect '' hole_is_memory "s/(ram_on_bus and in_range(i_addr, ram_base, ram_last))/(ram_on_bus)/"
+mutant "$ic" "$props" ext_interconnect '' hole_is_memory "s/(data_on_bus and in_range(i_addr, data_base, data_last))/(data_on_bus)/"
 mutant "$ic" "$props" ext_interconnect '' error_kept "s/o_error <= '1' when st = ST_DONE and err_q = '1' else '0';/o_error <= err_q;/;s/err_q <= '0';/null;/"
 
 if [ "$fail" -eq 0 ]; then

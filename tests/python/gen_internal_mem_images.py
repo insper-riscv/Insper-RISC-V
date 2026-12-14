@@ -24,15 +24,15 @@ ROOT = Path(__file__).resolve().parents[2]
 MAP = symbols(
     load_platform(ROOT / "src/simulation/internal-mem/platform.yaml")
 )
-FLASH_BASE = MAP["FLASH.base"]
-RAM_BASE = MAP["RAM.base"]
+INSTR_BASE = MAP["FLASH.base"]
+DATA_BASE = MAP["RAM.base"]
 
 
 def main() -> None:
     """Write the BOOT_MEMORY image and the instruction memory image."""
     DATA.mkdir(parents=True, exist_ok=True)
-    (DATA / "boot_to_flash.hex").write_text(hex_lines([jal(X0, FLASH_BASE)]))
-    program = [0] * (FLASH_BASE // 4) + body(RAM_BASE >> 12, 0)
+    (DATA / "boot_to_flash.hex").write_text(hex_lines([jal(X0, INSTR_BASE)]))
+    program = [0] * (INSTR_BASE // 4) + body(DATA_BASE >> 12, 0)
     (DATA / "flash_program.hex").write_text(hex_lines(program))
 
 

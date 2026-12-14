@@ -60,7 +60,7 @@ TOHOST_PASS = 1
 FULL_WORD = 0xF
 
 SDRAM_BASE = 0x40000000
-RAM_BASE = int(os.environ.get("RAM_BASE", str(SDRAM_BASE)))
+DATA_BASE = int(os.environ.get("DATA_BASE", str(SDRAM_BASE)))
 # Byte of the chip where the data memory starts, after the instruction
 # memory.
 RAM_CHIP_OFFSET = int(os.environ.get("RAM_CHIP_OFFSET", "0"), 0)
@@ -116,7 +116,7 @@ async def model_bytes(dut: Any, golden: dict[int, int]) -> dict[int, int]:
         Byte value by byte address relative to the data memory.
     """
     actual: dict[int, int] = {}
-    first_word = (RAM_BASE - SDRAM_BASE + RAM_CHIP_OFFSET) // 4
+    first_word = (DATA_BASE - SDRAM_BASE + RAM_CHIP_OFFSET) // 4
     for word in sorted({address // 4 for address in golden}):
         value = await read_model_word(dut, first_word + word)
         for i in range(4):

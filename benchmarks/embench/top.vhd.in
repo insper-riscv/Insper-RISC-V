@@ -27,15 +27,15 @@ begin
         generic map (
             rom_file => rom_file,
             boot_memory_file => boot_file,
-            rom_external => false, ram_external => false,
-            has_icache => false, has_dcache => false,
+            instr_external => false, data_external => false,
+            mem_l1i => false, mem_l1d => false,
             hpm_counters => hpm_counters, hpm_width => hpm_width
         )
         port map (
             i_clk => clk, i_rst => rst,
-            o_ram_en => enabled, o_ram_wren => writing,
-            o_ram_addr => address, o_ram_wdata => data,
-            o_ram_byteena => byteena,
+            o_dmem_en => enabled, o_dmem_wren => writing,
+            o_dmem_addr => address, o_dmem_wdata => data,
+            o_dmem_byteena => byteena,
             io_sw => switches, io_key => keys
         );
     -- Data memory stores complete on the core clock; here signals are observed on

@@ -38,13 +38,14 @@ sim:
     - Platform/src/interconnect/interconnect_pkg.vhd
     - Platform/src/interconnect/ext_interconnect.vhd
     - Core/src/shared/pipeline_types.vhd
+    - Core/src/shared/decode_pkg.vhd
     - Core/src/shared/byte_mask_consts.vhd
     - Core/src/shared/opcode_consts.vhd
     - Core/src/shared/funct3_consts.vhd
     - Core/src/shared/funct7_consts.vhd
     - Core/src/shared/alu_consts.vhd
     - Core/src/shared/ext_imm_consts.vhd
-    - Core/src/shared/ext_ram_consts.vhd
+    - Core/src/shared/ext_dmem_consts.vhd
     - Core/src/shared/wb_sel_consts.vhd
     - Core/src/shared/pc_src_consts.vhd
     - Core/src/shared/mem_map_consts.vhd
@@ -85,7 +86,7 @@ sim:
     - Core/src/shared/reg_mem_wb.vhd
     - Core/src/I-E/alu.vhd
     - Core/src/I-E/extender_imm.vhd
-    - Core/src/I-E/extender_ram.vhd
+    - Core/src/I-E/extender_dmem.vhd
     - Core/src/I-E/store_manager.vhd
     - Core/src/M/m_decode.vhd
     - Core/src/M/booth_multiplier_rv32.vhd
@@ -98,15 +99,24 @@ sim:
     - Core/src/Zicond/zicond_unit.vhd
     - Common-Components/src/counter64.vhd
     - Core/src/Zicntr/tick_divider.vhd
+    - Core/src/Zicntr/csr_counter_bank.vhd
     - Core/src/Zihpm/hpm_counter_bank.vhd
+    - Core/src/Zihpm/csr_hpm_bank.vhd
     - Core/src/Zicsr/csr_decode.vhd
+    - Core/src/Zicsr/csr_mmode_bank.vhd
+    - Core/src/Zicsr/csr_inhibit_bank.vhd
     - Core/src/Zicsr/csr_file.vhd
     - Core/src/Zicsr/trap_unit.vhd
+    - Core/src/Zifencei/fencei_decode.vhd
     - Core/src/Zifencei/fencei_unit.vhd
     - Core/src/Zimop/zimop_decode.vhd
     - Core/src/Zihintntl/zihintntl_decode.vhd
     - Core/src/Zihintpause/zihintpause_decode.vhd
+    - Core/src/trace/trace_pkg.vhd
+    - Core/src/trace/trace_pipe.vhd
+    - Core/src/trace/trace_retire.vhd
     - Core/src/core/stage_if.vhd
+    - Core/src/core/decode_hub.vhd
     - Core/src/core/stage_id.vhd
     - Core/src/core/stage_ex.vhd
     - Core/src/core/stage_mem.vhd
@@ -175,11 +185,11 @@ sim:
     ROM_FILE: "{hex_path}"
     # Os periféricos da janela (o PLIC e o CLINT sempre estão): os programas de asm-plic/ do repositório Tests
     # levantam a interrupção de cada um.
-    HAS_TIMER: "true"
-    HAS_SWITCHES: "true"
-    HAS_KEYS: "true"
-    HAS_UART_PINS: "true"
-    HAS_UART_JTAG: "true"
+    SOC_TIMER: "true"
+    SOC_SWITCHES: "true"
+    SOC_KEYS: "true"
+    SOC_UART_PINS: "true"
+    SOC_UART_JTAG: "true"
 
 # O Spike executa a imagem de cada programa, que termina no rv32_wait_restart de spike_exit.S.
 emulator:

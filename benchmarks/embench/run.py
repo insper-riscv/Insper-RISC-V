@@ -73,6 +73,13 @@ def write_json(path: Path, value: object) -> None:
     path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n")
 
 
+# Declaração com valor de uma chave do config_pkg, nos dois nomes.
+SWITCH = (
+    r"constant ((?:HAS|IS|ISA|PRIV|MEM)_\w+|RVE|RV64)"
+    r"\s*:\s*boolean\s*:=\s*(true|false)"
+)
+
+
 @dataclass
 class Experiment:
     """Paths and immutable suite settings for one execution."""
@@ -143,11 +150,11 @@ def expanded_settings(root: Path, profile: str) -> dict[str, Any]:
     selected = next((p for p in expanded if p["name"] == profile), None)
     if selected is None:
         raise ValueError(f"Unknown CPU profile: {profile}")
-    switches = {"IS_E": selected["generics"]["has_e"]}
-    switches.update(
-        {k.upper(): v for k, v in selected["generics"].items() if k != "has_e"}
-    )
-    base = "E" if switches["IS_E"] else "I"
+    switches = {
+        "RVE" if key == "has_e" else key.upper(): value
+        for key, value in selected["generics"].items()
+    }
+    base = "E" if switches["RVE"] else "I"
     return {
         "profile": profile,
         "extensions": [base, *selected["extensions"]],
@@ -175,6 +182,43 @@ def compiler_isa(settings: dict[str, Any]) -> str:
     return base + "".join("_" + e for e in supported if e in extensions)
 
 
+def value_constant(name: str, package: str) -> str:
+    """Follow the aliases of a switch to the constant that holds it.
+
+    A package declares each switch under its new and its previous name,
+    and only one of the two has the value: overriding the other one
+    would leave them different without any error.
+    """
+    seen: set[str] = set()
+    while name not in seen:
+        seen.add(name)
+        found = re.search(
+            rf"^\s*(?:constant\s+{name}\s*:\s*boolean\s*:="
+            rf"|alias\s+{name}\s*:\s*boolean\s+is)\s*(\w+)\s*;",
+            package,
+            re.MULTILINE,
+        )
+        if found is None:
+            break
+        if found[1] in {"true", "false"}:
+            return name
+        name = found[1]
+    raise ValueError(f"Switch not declared in the config_pkg: {name}")
+
+
+def variant_switches(
+    defaults: str, profile: dict[str, Any], package: str
+) -> dict[str, str]:
+    """Merge Core defaults and profile onto the platform package."""
+    found = re.findall(SWITCH, defaults)
+    if not found:
+        raise ValueError("No switch found in the Core config_pkg")
+    return {
+        value_constant(str(key), package): str(value).lower()
+        for key, value in [*found, *profile.items()]
+    }
+
+
 def build_config(
     exp: Experiment, folder: Path, settings: dict[str, Any]
 ) -> Path:
@@ -193,18 +237,13 @@ def build_config(
     )
     # Follow Core/formal/build_profile.sh defaults and overrides.
     defaults = (exp.root / "Core/src/common/src/config_pkg.vhd").read_text()
-    switches = dict(
-        re.findall(
-            r"constant (HAS_\w+|IS_E|IS_64)\s*:\s*boolean"
-            r"\s*:=\s*(true|false)",
-            defaults,
-        )
-    )
-    switches.update(
-        {str(k): str(v).lower() for k, v in settings["config"].items()}
-    )
     target = folder / "config_pkg.vhd"
-    overrides = " ".join(f"{key}={value}" for key, value in switches.items())
+    overrides = " ".join(
+        f"{key}={value}"
+        for key, value in variant_switches(
+            defaults, settings["config"], base.read_text()
+        ).items()
+    )
     command(
         [
             "env",
@@ -277,13 +316,12 @@ def boot_defines(exp: Experiment, folder: Path) -> list[str]:
     if not source.is_file():
         return []
     text = source.read_text()
-    switches = re.findall(
-        r"constant (HAS_\w+|IS_E)\s*:\s*boolean\s*:=\s*(true|false)",
-        (folder / "config_pkg.vhd").read_text(),
-    )
+    switches = re.findall(SWITCH, (folder / "config_pkg.vhd").read_text())
+    if not switches:
+        raise ValueError("No switch found in the elaborated config_pkg")
     for key, value in switches:
         text = re.sub(
-            rf"(#define RV32_{key} )[01]\b",
+            rf"(#define (?:RV32|RV)_{key} )[01]\b",
             rf"\g<1>{int(value == 'true')}",
             text,
         )

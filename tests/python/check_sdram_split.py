@@ -25,8 +25,8 @@ ROOT = Path(__file__).resolve().parents[2]
 PLATFORM = ROOT / "src/cyclone-v/de0-cv/platform.yaml"
 MIB = 1 << 20
 CHIP = 64 * MIB
-FLASH_BASE = 0x1000
-RAM_BASE = 0x40000000
+INSTR_BASE = 0x1000
+DATA_BASE = 0x40000000
 # Tamanho do cabeçalho de uma banca, e os fins das palavras reservadas
 # abaixo do fim da memória de dados.
 STDOUT_BELOW, TOHOST_BELOW, FROMHOST_BELOW = 0x420, 0x18, 0x10
@@ -59,23 +59,23 @@ def variant(flash_end: int, ram_size: int) -> dict[str, Any]:
     """
     data = yaml.safe_load(PLATFORM.read_text(encoding="utf-8"))
     memory = data["memory"]
-    memory["instructions"][0]["size"] = flash_end - FLASH_BASE
+    memory["instructions"][0]["size"] = flash_end - INSTR_BASE
     memory["data"][0]["size"] = ram_size
     # A memória de instruções e a de dados dividem o chip, e cada uma
     # diz onde começa nele:
     # a memória de instruções no endereço do SoC e a memória de dados
     # logo depois dela.
-    memory["instructions"][0]["offset"] = FLASH_BASE
+    memory["instructions"][0]["offset"] = INSTR_BASE
     memory["data"][0]["offset"] = flash_end
-    ram_end = RAM_BASE + ram_size
+    ram_end = DATA_BASE + ram_size
     data["reserved"] = {
         "stdout": {"base": ram_end - STDOUT_BELOW, "size": "1K+8"},
         "tohost": {"base": ram_end - TOHOST_BELOW, "size": 8},
         "fromhost": {"base": ram_end - FROMHOST_BELOW, "size": 8},
     }
-    middle = (flash_end + FLASH_BASE) // 2 // 4096 * 4096
+    middle = (flash_end + INSTR_BASE) // 2 // 4096 * 4096
     data["flash"]["banks"] = [
-        {"name": "A", "base": FLASH_BASE, "size": middle - FLASH_BASE},
+        {"name": "A", "base": INSTR_BASE, "size": middle - INSTR_BASE},
         {"name": "B", "base": middle, "size": flash_end - middle},
     ]
     data["checks"] = []
@@ -145,7 +145,7 @@ def check_split(
     if fits:
         text = package.read_text() if package.exists() else ""
         ok = ok and f'x"{flash_end:08X}"' in text
-        ok = ok and f'x"{RAM_BASE + ram_size:08X}"' in text
+        ok = ok and f'x"{DATA_BASE + ram_size:08X}"' in text
     status = "ok" if ok else "FAILED"
     print(
         f"{status}: instruction memory end {flash_end:#x}, "

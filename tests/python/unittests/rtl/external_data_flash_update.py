@@ -48,15 +48,15 @@ WORD_MASK = 0xFFFFFFFF
 POLL_CYCLES = 500
 TIMEOUT_CYCLES = 400_000
 SETTLE_COMMANDS = 200
-FLASH_BASE = 0x1000
-RAM_BASE = 0x40000000
+INSTR_BASE = 0x1000
+DATA_BASE = 0x40000000
 TOHOST = 0x43FFFFE8
 OLD_MARK_WORD, OLD_MARK = 4, 0x1A
 NEW_MARK_WORD, NEW_MARK = 5, 0x2B
 SEEN_TOHOST_WORD = 6
 COUNTER_WORD = 7
 NEW_TOHOST = 2
-ENTRY_INDEX = FLASH_BASE // 4
+ENTRY_INDEX = INSTR_BASE // 4
 SIGN_LIMIT = 0x800
 
 
@@ -118,7 +118,7 @@ def new_program() -> list[int]:
         (the boot memory must have cleared it), writes a new `tohost`
         and loops.
     """
-    ram_high, ram_low = high_low(RAM_BASE)
+    ram_high, ram_low = high_low(DATA_BASE)
     host_high, host_low = high_low(TOHOST)
     return [
         lui(T0, ram_high),

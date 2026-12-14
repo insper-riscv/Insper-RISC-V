@@ -4,7 +4,7 @@
 
 ## 1. Escopo
 
-Este documento registra a compilação completa no Quartus dos três topos do Insper-RISC-V com o Core novo (Zimop e Zicond como `extras:`, Zihintntl, Zihintpause e interrupções com `has_interrupts`, padrão `false`) e o custo do mecanismo de interrupções ligado na `de0-cv`. Ele complementa a [linha de base](README.md), que mediu o perfil completo antes desses recursos, e é a referência de área e de Fmax anterior a qualquer decisão sobre os 100 MHz. Nenhum arquivo de RTL foi alterado.
+Este documento registra a compilação completa no Quartus dos três topos do Insper-RISC-V com o Core novo (Zimop e Zicond como `extras:`, Zihintntl, Zihintpause e interrupções com `priv_m_interrupts`, padrão `false`) e o custo do mecanismo de interrupções ligado na `de0-cv`. Ele complementa a [linha de base](README.md), que mediu o perfil completo antes desses recursos, e é a referência de área e de Fmax anterior a qualquer decisão sobre os 100 MHz. Nenhum arquivo de RTL foi alterado.
 
 Os caminhos `de0-cv.qsf`, `de0-cv_synth.tcl` e `pll/sdram_platform_pll.v` citados aqui são os da árvore medida. O projeto Quartus da `de0-cv` é gerado por `riscv-tools board generate`.
 
@@ -63,7 +63,7 @@ Os domínios são o do núcleo (`clk_idexmem`), o de busca (`clk_if`), o do cont
 | Pior | 7 173 | 8 019 | 288 | 64,15 | 1,122 | 3,000 | 15,883 | 9,675 | 0,113 |
 | Média | 7 151 | 7 927 | 288 | 66,36 |  |  |  |  | |
 
-### 3.4. `de0-cv` com `has_interrupts`
+### 3.4. `de0-cv` com `priv_m_interrupts`
 
 | Semente | ALMs | Registradores | M10K | Fmax do núcleo (MHz) | setup núcleo | setup busca | setup SDRAM | setup `DRAM_CLK` | setup JTAG | hold mínimo |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -75,7 +75,7 @@ Os domínios são o do núcleo (`clk_idexmem`), o de busca (`clk_if`), o do cont
 | Pior | 8 098 | 9 298 | 271 | 63,02 | -1,702 | 3,237 | -0,744 | -0,127 | 9,465 | 0,010 |
 | Média | 8 078 | 9 253 | 271 | 65,03 |  |  |  |  |  | |
 
-### 3.5. `de0-cv` com `has_interrupts` e as entradas em `0`
+### 3.5. `de0-cv` com `priv_m_interrupts` e as entradas em `0`
 
 | Semente | ALMs | Registradores | M10K | Fmax do núcleo (MHz) | setup núcleo | setup busca | setup SDRAM | setup `DRAM_CLK` | setup JTAG | hold mínimo |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -83,9 +83,9 @@ Os domínios são o do núcleo (`clk_idexmem`), o de busca (`clk_if`), o do cont
 
 ## 4. Custo do mecanismo de interrupções
 
-A variante `de0-cv` com `has_interrupts => true` liga `i_irq_software`, `i_irq_timer` e `i_irq_external` a três bits de `sdram_rdata` registrados no relógio do núcleo, porque o CLINT e o controlador externo ainda não estão ligados ao topo e entradas constantes deixariam o Quartus podar o `mip`. A variante de controle prende as três entradas a `0` (semente 5). Os `diff` das duas cópias descartáveis estão em `dados/core-novo/experimento-interrupcoes/`.
+A variante `de0-cv` com `priv_m_interrupts => true` liga `i_irq_software`, `i_irq_timer` e `i_irq_external` a três bits de `sdram_rdata` registrados no relógio do núcleo, porque o CLINT e o controlador externo ainda não estão ligados ao topo e entradas constantes deixariam o Quartus podar o `mip`. A variante de controle prende as três entradas a `0` (semente 5). Os `diff` das duas cópias descartáveis estão em `dados/core-novo/experimento-interrupcoes/`.
 
-| Medida (média das sementes 1 a 5) | `de0-cv` | com `has_interrupts` | Diferença |
+| Medida (média das sementes 1 a 5) | `de0-cv` | com `priv_m_interrupts` | Diferença |
 | :--- | ---: | ---: | ---: |
 | ALMs | 8 082 | 8 078 | -4 |
 | Registradores | 9 222 | 9 253 | +31 |
@@ -101,7 +101,7 @@ Na semente 5, as entradas presas a `0` dão 8 069 ALMs e 9 190 registradores, co
 2. **Fmax.** O domínio do núcleo fecha em 62,23 a 67,32 MHz na `de0-cv`, 62,25 a 65,38 MHz no `external-data` e 64,15 a 67,80 MHz no `core_fpga_test`. O pior valor da `de0-cv` (62,23 MHz) é 2 MHz abaixo do pior da linha de base (64,30 MHz), dentro da dispersão entre sementes de cerca de 5 MHz. Nenhum topo chega perto de 100 MHz, e a conclusão estrutural da frente F não muda.
 3. **Folga a 50 MHz.** Na `de0-cv` o núcleo falha em todas as sementes (pior -1,345 ns), contra -1,604 ns da linha de base, e o controlador da SDRAM e `DRAM_CLK` mantêm a violação pequena já conhecida (pior -0,744 e -0,127 ns). No `external-data` o núcleo fecha em quatro sementes (pior -0,204 ns na semente 5) e a violação restante é a do controlador da SDRAM (pior -0,743 ns) e de `DRAM_CLK` (pior -0,061 ns). O `core_fpga_test` fecha o setup em todas as sementes (menor folga 1,122 ns).
 4. **Hold.** A folga de hold no modelo rápido a 0 °C é positiva em todos os topos e sementes; o menor valor é 0,002 ns (JTAG, `de0-cv`, semente 4), e nos relógios do núcleo e da busca o menor é 0,039 ns (núcleo do `external-data`, semente 3).
-5. **Interrupções.** O mecanismo custa menos que a dispersão entre sementes: a diferença de ALMs (-4) e a de Fmax (+0,50 MHz) estão dentro dela, e os 31 registradores a mais correspondem ao `mie`, aos bits de `mstatus` e ao ponto de captura das entradas. As folgas de setup do núcleo com `has_interrupts` (-0,237 a -1,702 ns) cobrem a mesma faixa que sem ele (-0,350 a -1,345 ns).
+5. **Interrupções.** O mecanismo custa menos que a dispersão entre sementes: a diferença de ALMs (-4) e a de Fmax (+0,50 MHz) estão dentro dela, e os 31 registradores a mais correspondem ao `mie`, aos bits de `mstatus` e ao ponto de captura das entradas. As folgas de setup do núcleo com `priv_m_interrupts` (-0,237 a -1,702 ns) cobrem a mesma faixa que sem ele (-0,350 a -1,345 ns).
 
 ## 6. Como reproduzir
 
@@ -114,7 +114,7 @@ Na semente 5, as entradas presas a `0` dão 8 069 ALMs e 9 190 registradores, co
 
 ## 7. Dados brutos
 
-Em `dados/core-novo/` ficam `tabela-sementes.tsv` (o `.sta.summary` de cada compilação `<topo>-semente-<n>`) e `tabela-ocupacao.tsv` (o `.fit.summary`). Os topos são `de0-cv`, `external-data`, `core_fpga_test`, `irq` (`de0-cv` com `has_interrupts`, sementes 1 a 5) e `irq0` (entradas em `0`, semente 5). As extensões `.rpt` e `.summary` foram trocadas por `.txt` porque o `.gitignore` as ignora. Os relatórios completos e logs do Quartus não são versionados; regere-os com `quartus_sh -t src/cyclone-v/de0-cv/de0-cv_synth.tcl <semente>` sobre a compilação da semente pedida, que deixa o `.sta.rpt` e o `.fit.rpt` em `output_files/`.
+Em `dados/core-novo/` ficam `tabela-sementes.tsv` (o `.sta.summary` de cada compilação `<topo>-semente-<n>`) e `tabela-ocupacao.tsv` (o `.fit.summary`). Os topos são `de0-cv`, `external-data`, `core_fpga_test`, `irq` (`de0-cv` com `priv_m_interrupts`, sementes 1 a 5) e `irq0` (entradas em `0`, semente 5). As extensões `.rpt` e `.summary` foram trocadas por `.txt` porque o `.gitignore` as ignora. Os relatórios completos e logs do Quartus não são versionados; regere-os com `quartus_sh -t src/cyclone-v/de0-cv/de0-cv_synth.tcl <semente>` sobre a compilação da semente pedida, que deixa o `.sta.rpt` e o `.fit.rpt` em `output_files/`.
 
 ## 8. Tabelas por semente
 

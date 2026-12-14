@@ -12,14 +12,14 @@ Todas as combinações têm a BOOT_MEMORY, a memória de inicialização que dei
 
 | Escolha | Genérico | Valores |
 | :--- | :--- | :--- |
-| Memória de instruções | `rom_external` | direta (falso) ou no barramento (verdadeiro) |
-| Memória de dados | `ram_external` | direta (falso) ou no barramento (verdadeiro) |
-| Cache de instruções | `has_icache` | sem ou com |
-| Cache de dados | `has_dcache` | sem ou com |
+| Memória de instruções | `instr_external` | direta (falso) ou no barramento (verdadeiro) |
+| Memória de dados | `data_external` | direta (falso) ou no barramento (verdadeiro) |
+| Cache de instruções | `mem_l1i` | sem ou com |
+| Cache de dados | `mem_l1d` | sem ou com |
 
-O núcleo só conhece o protocolo do barramento nas caches, então uma cache só existe do lado dele: a cache de instruções exige `rom_external` e a cache de dados exige `ram_external`, a regra estrita do `check_isa` do `config_pkg`. Das 16 combinações de `rom_external`, `ram_external`, `has_icache` e `has_dcache`, 9 são válidas e 7 são recusadas.
+O núcleo só conhece o protocolo do barramento nas caches, então uma cache só existe do lado dele: a cache de instruções exige `instr_external` e a cache de dados exige `data_external`, a regra estrita do `check_isa` do `config_pkg`. Das 16 combinações de `instr_external`, `data_external`, `mem_l1i` e `mem_l1d`, 9 são válidas e 7 são recusadas.
 
-| `rom_external` | `ram_external` | Combinações de caches válidas |
+| `instr_external` | `data_external` | Combinações de caches válidas |
 | :---: | :---: | :--- |
 | falso | falso | nenhuma cache |
 | falso | verdadeiro | sem cache ou só a de dados |
@@ -49,7 +49,7 @@ As quatro arquiteturas que os repositórios de teste e o ACT4 usam são as segui
 | C | `rom=ext,ram=int,icache=on,dcache=off` | externa | interna | de instruções |
 | D | `rom=ext,ram=ext,icache=on,dcache=on` | externa | externa | as duas |
 
-Os genéricos `has_icache` e `has_dcache` valem, quando não informados, `rom_external` ou `HAS_ICACHE` do pacote e `ram_external` ou `HAS_DCACHE` do pacote. Os nomes `integrated`, `external-data`, `external-instruction` e `external` designam as arquiteturas A, B, C e D, escolhidas por `rom_external` e `ram_external`.
+Os genéricos `mem_l1i` e `mem_l1d` valem, quando não informados, `instr_external` ou `MEM_L1I` do pacote e `data_external` ou `MEM_L1D` do pacote. Os nomes `integrated`, `external-data`, `external-instruction` e `external` designam as arquiteturas A, B, C e D, escolhidas por `instr_external` e `data_external`.
 
 ## 3. Caminhos de dados
 
@@ -86,16 +86,16 @@ O mapa vem de genéricos e vale para o núcleo e para o topo. A fonte dele é `s
 | Item | Origem e uso |
 | :--- | :--- |
 | Arquivos gerados | O `riscv-tools generate-memory-map` escreve o pacote `modular_map_pkg.vhd`, o `memory_map.h`, o arquivo de specs do ligador e o script de ligação da BOOT_MEMORY (`make generate`; o CI confere com `make generate-check`) |
-| Constantes `HAS_*` | Vêm de `core.extensions`; o núcleo e o SoC as leem do `config_pkg`, e o topo não as repassa como genéricos. `HAS_SSCOFPMF` exige `Zihpm` e `Interrupts` |
-| Tamanhos fixos | `BOOT_MEMORY_BITS` (12) e `FLASH_STORAGE_BYTES` (1048576) |
-| Escolha de memória | A seção `memory` dá o padrão (as duas memórias no núcleo, sem cache), de onde saem `FLASH_ON_BUS`, `RAM_ON_BUS`, `HAS_ICACHE` e `HAS_DCACHE`. O `--memory` do `riscv-tools` troca a escolha numa execução, e cada teste a sobrescreve pelos parâmetros do `tests.json` |
+| Constantes `ISA_*` e `PRIV_*` | Vêm de `core.extensions`; o núcleo e o SoC as leem do `config_pkg`, e o topo não as repassa como genéricos. `ISA_SSCOFPMF` exige `Zihpm` e `Interrupts` |
+| Tamanhos fixos | `BOOT_MEMORY_BITS` (12) e `INSTR_STORAGE_BYTES` (1048576) |
+| Escolha de memória | A seção `memory` dá o padrão (as duas memórias no núcleo, sem cache), de onde saem `INSTR_ON_BUS`, `DATA_ON_BUS`, `MEM_L1I` e `MEM_L1D`. O `--memory` do `riscv-tools` troca a escolha numa execução, e cada teste a sobrescreve pelos parâmetros do `tests.json` |
 | Conferências | O `riscv-tools check-memory-map` cobre, pela seção `checks`, a cópia manuscrita da base da memória de dados nos testes e o cabeçalho de plataforma do repositório de teste |
 
 | Região | Início | Fim | Genéricos |
 | :--- | :--- | :--- | :--- |
 | BOOT_MEMORY | `0x00000000` | `0x00001000` | `boot_memory_size_bytes` |
 | Memória de instruções | logo depois da BOOT_MEMORY, `0x00001000` | `0x00100000` | `rom_end_kib` |
-| Memória de dados | `0x00100000` | `0x00200000` | `ram_base_kib`, `ram_end_kib` |
+| Memória de dados | `0x00100000` | `0x00200000` | `data_base_kib`, `ram_end_kib` |
 | Periféricos | as janelas da tabela do pacote de mapa, a partir de `0x80000000` | | `periph_count`, `periph_bases`, `periph_masks` |
 
 Os limites estão em KiB. As palavras que o hospedeiro e o programa compartilham (a saída padrão, `tohost` e `fromhost`) ficam no topo da memória de dados, na última página de 4 KiB, que as caches contornam. A BOOT_MEMORY zera essas palavras e salta para o início da memória de instruções.
@@ -122,7 +122,7 @@ As imagens entram pelos genéricos `boot_memory_file`, `rom_file` e `ram_file`, 
 | :--- | :--- |
 | `i_clk`, `i_rst` | Clock base e reset |
 | `i_dbg_word_addr`, `o_dbg_word_data` | Lê uma palavra do chip de memória de dados pelo índice, sem passar pelas caches. É como o testbench vê o `tohost` quando ele está no chip |
-| `o_ram_en`, `o_ram_wren`, `o_ram_addr`, `o_ram_wdata`, `o_ram_byteena` | O barramento da memória de dados interna do núcleo, que o testbench observa quando a memória de dados é do núcleo |
+| `o_dmem_en`, `o_dmem_wren`, `o_dmem_addr`, `o_dmem_wdata`, `o_dmem_byteena` | O barramento da memória de dados interna do núcleo, que o testbench observa quando a memória de dados é do núcleo |
 
 O GHDL aloca os arrays das memórias na pilha, então a simulação de memórias de 1 MB pede o limite de pilha elevado (`ulimit -s unlimited` ou `--max-stack-alloc=0`).
 
@@ -139,7 +139,7 @@ riscv-tools --profile rv32im_zicclsm_zicntr_zihpm_zifencei_zimop_zicond \
   --output tools/riscv_build/config.generated.yaml
 ```
 
-O comando escreve, no repositório de teste, o `config.generated.yaml` com os genéricos `ROM_EXTERNAL`, `RAM_EXTERNAL`, `HAS_ICACHE`, `HAS_DCACHE`, `ICACHE_SIZE_BITS` e `DCACHE_SIZE_BITS`, e o texto do `config_pkg` do perfil em `sim.config_pkg`, que a simulação compila no lugar do `config_pkg.vhd` da plataforma (a base e as extensões do perfil não são genéricos do topo). Um arquivo que o estenda e aponte `paths.include_dir` para o diretório de cabeçalhos da plataforma modular (`tools/riscv_build/include-modular` do repositório de teste, com o mapa da seção 4) compila e simula os programas de `c/` e `asm/` com `compile --emit hex` e `sim`.
+O comando escreve, no repositório de teste, o `config.generated.yaml` com os genéricos `ROM_EXTERNAL`, `RAM_EXTERNAL`, `MEM_L1I`, `MEM_L1D`, `ICACHE_SIZE_BITS` e `DCACHE_SIZE_BITS`, e o texto do `config_pkg` do perfil em `sim.config_pkg`, que a simulação compila no lugar do `config_pkg.vhd` da plataforma (a base e as extensões do perfil não são genéricos do topo). Um arquivo que o estenda e aponte `paths.include_dir` para o diretório de cabeçalhos da plataforma modular (`tools/riscv_build/include-modular` do repositório de teste, com o mapa da seção 4) compila e simula os programas de `c/` e `asm/` com `compile --emit hex` e `sim`.
 
 | Item | Comportamento na plataforma modular |
 | :--- | :--- |
@@ -165,11 +165,11 @@ O comando escreve, no repositório de teste, o `config.generated.yaml` com os ge
 | `ModularBridgeDcache` | via porta, ponte de busca | via porta, cache de dados |
 | `ModularIcacheDirect` | via porta, cache de instruções | via porta, direto |
 | `ModularBridgeCaches` | via porta, cache de instruções | via porta, cache de dados |
-| `ModularInterrupts` | do núcleo, com `HAS_ZICSR` do `config_pkg` e CLINT na janela de periféricos | do núcleo |
+| `ModularInterrupts` | do núcleo, com `ISA_ZICSR` do `config_pkg` e CLINT na janela de periféricos | do núcleo |
 
-As entradas que estendem `ModularIntegrated` (`extends` no `tests.json`) herdam a lista de fontes e trocam só os parâmetros. `make check-tops` elabora o topo e `make check-generics` confere que o topo declara os `HAS_*` do pacote gerado que não são de ISA (as caches).
+As entradas que estendem `ModularIntegrated` (`extends` no `tests.json`) herdam a lista de fontes e trocam só os parâmetros. `make check-tops` elabora o topo e `make check-generics` confere que o topo declara os generics de chave do pacote gerado que não são da ISA nem do privilégio (as caches).
 
-O `ModularInterrupts` roda o modelo `integrated` com `HAS_ZICSR` ligado no `config_pkg` e a imagem `rom_irq_program.hex`: o programa escreve o maior valor no `mtimecmp`, lê o `mip` (MTIP baixo), arma o `mtimecmp` poucos ticks à frente do `mtime` e espera o bit MTIP do `mip`. O `mtimecmp` do CLINT é limpo de forma síncrona e o gerador de clock para os clocks durante o reset, então o programa o escreve antes de ler o `mip`.
+O `ModularInterrupts` roda o modelo `integrated` com `ISA_ZICSR` ligado no `config_pkg` e a imagem `rom_irq_program.hex`: o programa escreve o maior valor no `mtimecmp`, lê o `mip` (MTIP baixo), arma o `mtimecmp` poucos ticks à frente do `mtime` e espera o bit MTIP do `mip`. O `mtimecmp` do CLINT é limpo de forma síncrona e o gerador de clock para os clocks durante o reset, então o programa o escreve antes de ler o `mip`.
 
 ---
 

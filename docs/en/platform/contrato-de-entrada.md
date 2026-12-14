@@ -48,7 +48,7 @@ There is a single description, and it comes from `platform.yaml`, the source of 
 | Constant | Meaning |
 | :--- | :--- |
 | `RV32_BOOT_ENTRY` | Address where the firmware starts |
-| `RV32_RAM_END` | End of the data memory |
+| `RV_DATA_END` | End of the data memory |
 | `RV32_STDOUT_BASE` | Start of the `stdout` region, the upper limit of the firmware data memory |
 | `RV32_TOHOST_ADDR` and `RV32_FROMHOST_ADDR` | Words of the protocol with the test host |
 | `RV32_UART_BASE`, `RV32_DISPLAY_BASE` | Base of each peripheral present on the platform |

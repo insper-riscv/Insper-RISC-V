@@ -10,7 +10,7 @@ from tests.python.utils.checks import check
 
 FIRST = 0x5A
 SECOND = 0x5B
-RAM_BASE = 0x8000
+DATA_BASE = 0x8000
 POLL_CYCLES = 200
 TIMEOUT_CYCLES = 200_000
 
@@ -41,9 +41,9 @@ async def test_the_program_runs(dut: Any) -> None:
     dut.i_rst.value = 0
     cocotb.start_soon(watch_ram(dut, writes))
     cycles = 0
-    while RAM_BASE + 4 not in writes and cycles < TIMEOUT_CYCLES:
+    while DATA_BASE + 4 not in writes and cycles < TIMEOUT_CYCLES:
         await ClockCycles(dut.i_clk, POLL_CYCLES)
         cycles += POLL_CYCLES
-    check(RAM_BASE + 4 in writes, "the program did not store its result")
-    check(writes[RAM_BASE] == FIRST, f"first word {writes[RAM_BASE]:#x}")
-    check(writes[RAM_BASE + 4] == SECOND, "second word is not 0x5B")
+    check(DATA_BASE + 4 in writes, "the program did not store its result")
+    check(writes[DATA_BASE] == FIRST, f"first word {writes[DATA_BASE]:#x}")
+    check(writes[DATA_BASE + 4] == SECOND, "second word is not 0x5B")

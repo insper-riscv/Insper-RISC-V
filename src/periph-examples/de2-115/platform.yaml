@@ -93,7 +93,7 @@ peripherals:
   ETH0:   {kind: eth, base: 0x8000E000}
   ETH1:   {kind: eth, base: 0x8000E100}
   TV:     {kind: tv, base: 0x8000F000}
-  SERIAL: {kind: uart, base: 0x80220000, has_flow_control: true}
+  SERIAL: {kind: uart, base: 0x80220000, opt_flow_control: true}
 
 interrupts:
   clock_hz: 50000000

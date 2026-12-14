@@ -19,7 +19,7 @@ from cocotb.triggers import FallingEdge
 
 from tests.python.gen_doom_images import (
     CLK_MEM_NS,
-    RAM_BASE,
+    DATA_BASE,
     TOHOST,
     ram_word,
 )
@@ -31,7 +31,7 @@ from tests.python.unittests.rtl.sdram_sim_common import (
 from tests.python.utils import doom_frame as frame
 from tests.python.utils.checks import check
 
-RESULT_WORD = ram_word(RAM_BASE + frame.RESULT_OFFSET)
+RESULT_WORD = ram_word(DATA_BASE + frame.RESULT_OFFSET)
 # A linha em que o pulso de sincronismo vertical começa: a referência da
 # captura, que marca a coluna 0 dessa linha.
 VS_BEGIN = frame.V_VISIBLE + frame.V_FRONT

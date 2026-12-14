@@ -51,7 +51,7 @@ def ram_is_internal(dut: Any) -> bool:
         True when the data memory is not reached through the port of the
         core.
     """
-    return not (int(dut.ram_external.value) or int(dut.has_dcache.value))
+    return not (int(dut.data_external.value) or int(dut.mem_l1d.value))
 
 
 def ram_base(dut: Any) -> int:
@@ -67,7 +67,7 @@ def ram_base(dut: Any) -> int:
     int
         The base of the data memory.
     """
-    return int(dut.ram_base_kib.value) * 1024
+    return int(dut.data_base_kib.value) * 1024
 
 
 class Results:
@@ -92,9 +92,11 @@ class Results:
         """Record every write to the core's internal data memory."""
         while True:
             await RisingEdge(self.dut.pll_clk_idexmem)
-            if int(self.dut.o_ram_en.value) and int(self.dut.o_ram_wren.value):
-                self.writes[int(self.dut.o_ram_addr.value)] = int(
-                    self.dut.o_ram_wdata.value
+            if int(self.dut.o_dmem_en.value) and int(
+                self.dut.o_dmem_wren.value
+            ):
+                self.writes[int(self.dut.o_dmem_addr.value)] = int(
+                    self.dut.o_dmem_wdata.value
                 )
 
     async def word(self, index: int) -> int:

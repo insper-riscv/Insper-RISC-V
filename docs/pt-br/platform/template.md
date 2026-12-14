@@ -33,12 +33,12 @@ Os 1032 bytes do `stdout`, o `tohost` e o `fromhost` ocupam o topo da memória d
 
 ## 4. O topo
 
-`template_sim_top` tem os genéricos de arquivo (`boot_memory_file`, `rom_file`, `ram_file`), os de tamanho (`boot_memory_size_bytes`, `rom_size_bytes`, `ram_size_bytes`, potências de dois cujo padrão vem do pacote do mapa) e `has_uart`. O núcleo lê as extensões do `config_pkg` gerado da plataforma, então o topo não declara genérico de extensão.
+`template_sim_top` tem os genéricos de arquivo (`boot_memory_file`, `rom_file`, `ram_file`), os de tamanho (`boot_memory_size_bytes`, `rom_size_bytes`, `ram_size_bytes`, potências de dois cujo padrão vem do pacote do mapa) e `soc_uart`. O núcleo lê as extensões do `config_pkg` gerado da plataforma, então o topo não declara genérico de extensão.
 
 | Porta | Uso |
 | :--- | :--- |
 | `i_clk`, `i_rst` | Clock base e reset ativo em `'1'` |
-| `i_uart_tck`, `i_uart_tdi`, `o_uart_tdo`, `i_uart_ir`, `i_uart_cdr`, `i_uart_sdr`, `i_uart_udr`, `i_uart_uir` | Lado do hospedeiro da UART sobre JTAG, ignorado quando `has_uart` é falso |
+| `i_uart_tck`, `i_uart_tdi`, `o_uart_tdo`, `i_uart_ir`, `i_uart_cdr`, `i_uart_sdr`, `i_uart_udr`, `i_uart_uir` | Lado do hospedeiro da UART sobre JTAG, ignorado quando `soc_uart` é falso |
 
 O testbench observa o barramento da memória de dados do núcleo (`ram_en`, `ram_wren`, `ram_addr`, `ram_wdata`, `ram_byteena`) e o `tohost`, como nas outras plataformas.
 
