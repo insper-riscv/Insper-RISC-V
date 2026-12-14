@@ -12,7 +12,7 @@ Each combination of memory and peripherals is a platform with its own `platform.
 
 ## 2. The memory combinations
 
-The four combinations come from `rom_external` and `ram_external`, derived from the `memory` section of the `platform.yaml`, and the caches exist only on the bus side.
+The four combinations come from `instr_external` and `data_external`, derived from the `memory` section of the `platform.yaml`, and the caches exist only on the bus side.
 
 | Combination | Instruction memory | Data memory | Caches | `modular` architecture |
 | :--- | :--- | :--- | :--- | :--- |
@@ -69,16 +69,16 @@ On the test platforms the peripheral window has no device: a read answers zero a
 
 1. `riscv-tools generate-memory-map` writes, from each `platform.yaml`, the `modular_map_pkg.vhd` package in the folder of the platform, the `runtime/memory_map.h` header, the linker specs file and the linker script of the BOOT_MEMORY (`make generate`, and `make generate-check` verifies).
 2. The package of each platform is called `modular_map_pkg`, the name the top uses, and the source list of the platform carries the package of its own folder. The `<name>_sim_top` component of the `provides` (with the platform name in snake_case) lists the sources in the right order.
-3. The memory combination and the `HAS_*` of the profile reach the top through the package. The peripherals enter through the generics of the table below, which the `sim.parameters` of each platform `config.yaml` turns on. Both UARTs enter through the same `console` entity of the Peripherals (see `Peripherals/docs/en/UART/console.md`), and each stays wired to its PLIC source (`UART` at id 1 and `UART_JTAG` at id 2).
+3. The memory combination and the `ISA_*` and `PRIV_*` constants of the profile reach the top through the package. The peripherals enter through the generics of the table below, which the `sim.parameters` of each platform `config.yaml` turns on. Both UARTs enter through the same `console` entity of the Peripherals (see `Peripherals/docs/en/UART/console.md`), and each stays wired to its PLIC source (`UART` at id 1 and `UART_JTAG` at id 2).
 4. The I/O roles take their width and polarity from generics (`switches_width`, `keys_width`, `display_digits`, `*_active_low`), with the DE0-CV values as default. Width zero omits the role (see the [SoC](../soc/soc.md) document).
 
 | Peripheral | Presence generic | Index generic | Top ports |
 | :--- | :--- | :--- | :--- |
-| Switches | `has_switches` | `switches_index` | `io_sw` |
-| Buttons | `has_keys` | `keys_index` | `io_key` |
-| Display | `has_display` | `display_index` | `o_display_hex`, `o_display_value` |
-| UART over JTAG | `has_uart_jtag` | `uart_jtag_index` | `i_uart_*`, `o_uart_tdo` |
-| UART on the pins | `has_uart_pins` | `uart_pins_index` | `i_uart_rx`, `o_uart_tx` |
+| Switches | `soc_switches` | `switches_index` | `io_sw` |
+| Buttons | `soc_keys` | `keys_index` | `io_key` |
+| Display | `soc_display` | `display_index` | `o_display_hex`, `o_display_value` |
+| UART over JTAG | `soc_uart_jtag` | `uart_jtag_index` | `i_uart_*`, `o_uart_tdo` |
+| UART on the pins | `soc_uart_pins` | `uart_pins_index` | `i_uart_rx`, `o_uart_tx` |
 
 ## 7. How to use
 
@@ -102,7 +102,7 @@ riscv-tools --profile rv32im_zicclsm_zicntr_zihpm_zifencei_zimop_zicond \
 | `PlatformFpgaUartPinsUart` | The program sends `0x55` on TX, the test closes the line back to RX and the program receives the byte with `RX_VALID` |
 | `PlatformFpgaUartJtagUart` | The host reads the `H` that the program sends over the Virtual JTAG, delivers a byte and reads the echo plus 1 |
 
-`make check-tops` elaborates the top of each one, `make check-generics` checks that the top declares the `HAS_*` of the package that are not ISA ones (the caches) and `make sources-check` checks the generated source lists.
+`make check-tops` elaborates the top of each one, `make check-generics` checks that the top declares the switch generics of the package that are neither ISA nor privilege ones (the caches) and `make sources-check` checks the generated source lists.
 
 ---
 

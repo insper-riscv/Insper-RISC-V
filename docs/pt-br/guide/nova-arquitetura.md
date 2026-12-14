@@ -171,7 +171,7 @@ riscv-tools --root . check-memory-map --platform src/simulation/exemplo/platform
 | Saída esperada | Erro comum e causa |
 | :--- | :--- |
 | Seis linhas `generated:` (specs, `boot_memory.ld`, `boot_config.h`, `memory_map.h`, pacote VHDL e `config_pkg.vhd`) e `memory map OK` | `reserved stdout ... is not inside a RAM region`, porque os endereços reservados ficaram fora da memória de dados depois de mudar o tamanho |
-| `HAS_M` verdadeiro e `RAM_END_KIB` igual a 96 no pacote gerado | `profile` com nome que não está em `matrix.yaml` |
+| `ISA_M` verdadeiro e `DATA_END_KIB` igual a 96 no pacote gerado | `profile` com nome que não está em `matrix.yaml` |
 
 Quando o mapa mudar, rode o primeiro comando de novo. Com `--check` no fim, o mesmo comando não escreve nada e falha se algum arquivo gerado estiver fora de data.
 
@@ -205,7 +205,7 @@ open(caminho, "a").write("\n")
 EOF
 ```
 
-O teste lê a base da memória de dados em `RAM_BASE`, no começo de `exemplo_sim_top.py`, e esse valor muda junto com a região de memória de dados do `platform.yaml`.
+O teste lê a base da memória de dados em `DATA_BASE`, no começo de `exemplo_sim_top.py`, e esse valor muda junto com a região de memória de dados do `platform.yaml`.
 
 O `paths.yaml` ainda precisa declarar o topo e o pacote do mapa como componentes (`provides`), que são de onde o `make generate-sources` tira a lista de fontes do `config.yaml` e do `tests.json`.
 
@@ -282,11 +282,11 @@ riscv-tools profiles --spec Core/profiles/matrix.yaml --format names
 
 ### 5.2. Extensões fora da matriz
 
-As extensões `Zihintntl`, `Zihintpause`, `Interrupts`, `Sscofpmf` e `AccessFaults` não fazem parte do nome do perfil e sobrevivem ao `--profile`. A plataforma as lista em `core.extensions` do `platform.yaml`, e o pacote gerado traz a constante `HAS_*` de cada uma verdadeira.
+As extensões `Zihintntl`, `Zihintpause`, `Interrupts`, `Sscofpmf` e `AccessFaults` não fazem parte do nome do perfil e sobrevivem ao `--profile`. A plataforma as lista em `core.extensions` do `platform.yaml`, e o pacote gerado traz a constante de cada uma (`ISA_*` ou `PRIV_*`) verdadeira.
 
 ### 5.3. Como o topo passa o perfil ao `core`
 
-O `generate-memory-map` escreve no pacote a constante `IS_E` (base E) e uma constante `HAS_*` por extensão (`HAS_M`, `HAS_ZICSR` e as outras). O núcleo e o SoC leem a base e as extensões dessas constantes do `config_pkg`, e o topo não declara genérico de extensão (passo 6.3). Os valores vêm do bloco `core` do `platform.yaml`.
+O `generate-memory-map` escreve no pacote a constante `RVE` (base E) e uma constante por extensão (`ISA_M`, `ISA_ZICSR` e as outras). O núcleo e o SoC leem a base e as extensões dessas constantes do `config_pkg`, e o topo não declara genérico de extensão (passo 6.3). Os valores vêm do bloco `core` do `platform.yaml`.
 
 Para rodar a mesma plataforma sobre outro perfil sem editá-la, passe a opção global `--profile`.
 
@@ -317,13 +317,13 @@ O núcleo tem três saídas de memória: a busca de instrução (BOOT_MEMORY e m
 
 ### 6.2. Genéricos de tamanho
 
-Os tamanhos das memórias são genéricos em potência de dois, cujo valor padrão vem do pacote gerado (`BOOT_MEMORY_SIZE_BYTES`, `FLASH_STORAGE_BYTES`, `RAM_STORAGE_BYTES`). Não se escreve um tamanho no topo.
+Os tamanhos das memórias são genéricos em potência de dois, cujo valor padrão vem do pacote gerado (`BOOT_MEMORY_SIZE_BYTES`, `INSTR_STORAGE_BYTES`, `DATA_STORAGE_BYTES`). Não se escreve um tamanho no topo.
 
 ### 6.3. Perfil e mapa no `core`
 
 O núcleo não tem genérico de extensão nem de mapa. Ele lê a base, as extensões e o mapa do `config_pkg` gerado da plataforma, que o topo compila no lugar do pacote padrão do Common-Components. O `generic map` do `core` leva só o que não vem do pacote (`time_external`, `tick_cycles`, `hpm_counters`, `hpm_width` e `early_addr`). O topo também não declara genérico de extensão.
 
-Os limites das regiões (`rom_end_kib`, `ram_base_kib` e `ram_end_kib`) e a tabela de janelas (`periph_count`, `periph_bases`, `periph_masks` e `strict_periph`) são generics da entidade `soc`, para o topo que a instancia. Se o perfil do passo 4.2 liga o `M`, a constante `HAS_M` já chega verdadeira, e nada mais muda no topo.
+Os limites das regiões (`rom_end_kib`, `data_base_kib` e `ram_end_kib`) e a tabela de janelas (`periph_count`, `periph_bases`, `periph_masks` e `strict_periph`) são generics da entidade `soc`, para o topo que a instancia. Se o perfil do passo 4.2 liga o `M`, a constante `ISA_M` já chega verdadeira, e nada mais muda no topo.
 
 Um parâmetro de simulação que nomeia um genérico que o topo não declara falha na elaboração com `cannot find in top entity generic`; o topo que não instancia o SoC não declara os genéricos de extensão, e a extensão de um teste muda trocando o `config_pkg` da lista de fontes.
 
@@ -333,7 +333,7 @@ O barramento externo do núcleo entrega ao topo o endereço, o dado de escrita e
 
 ### 6.5. Interrupções
 
-O núcleo recebe as interrupções de máquina por três portas de nível, `i_irq_software`, `i_irq_timer` e `i_irq_external`, todas com valor padrão `'0'`. Elas só têm efeito com as constantes `HAS_INTERRUPTS` e `HAS_ZICSR` verdadeiras, e então o `mip` espelha as três portas e o `mie` as mascara. O CLINT (`Peripherals/src/CLINT/soc/`) entrega `o_irq_timer` e `o_irq_software`, e o PLIC (`Peripherals/src/PLIC/soc/`) reúne as linhas dos periféricos em `o_meip`. Cada um é um periférico comum, com janela própria (passo 6.4), e as suas saídas ligam diretamente às portas do núcleo.
+O núcleo recebe as interrupções de máquina por três portas de nível, `i_irq_software`, `i_irq_timer` e `i_irq_external`, todas com valor padrão `'0'`. Elas só têm efeito com as constantes `PRIV_M_INTERRUPTS` e `ISA_ZICSR` verdadeiras, e então o `mip` espelha as três portas e o `mie` as mascara. O CLINT (`Peripherals/src/CLINT/soc/`) entrega `o_irq_timer` e `o_irq_software`, e o PLIC (`Peripherals/src/PLIC/soc/`) reúne as linhas dos periféricos em `o_meip`. Cada um é um periférico comum, com janela própria (passo 6.4), e as suas saídas ligam diretamente às portas do núcleo.
 
 ### 6.6. Convenções do CONTRIBUTING
 
@@ -902,7 +902,7 @@ riscv-tools --root . check-vhdl-style
 
 ### 12.4. Uso numa plataforma
 
-O topo instancia a memória nova no lugar de uma das existentes, desde que a interface seja a do bloco que ela substitui (regra 3 da seção 5 do CONTRIBUTING). Quando a região deixa de ser interna, o segmento de `memory` do `platform.yaml` ganha `on_bus: true` e `cache: {size_bits: 32768}`, e o pacote gerado traz `FLASH_ON_BUS`, `RAM_ON_BUS` e os tamanhos das caches.
+O topo instancia a memória nova no lugar de uma das existentes, desde que a interface seja a do bloco que ela substitui (regra 3 da seção 5 do CONTRIBUTING). Quando a região deixa de ser interna, o segmento de `memory` do `platform.yaml` ganha `on_bus: true` e `cache: {size_bits: 32768}`, e o pacote gerado traz `INSTR_ON_BUS`, `DATA_ON_BUS` e os tamanhos das caches.
 
 ## 13. CI e pull request
 

@@ -79,7 +79,7 @@ architecture behaviour of core_fpga_test is
     -- Core parado pelo carregador: entra no reset do core.
     signal flash_halt       : std_logic;
     -- Porta B da memória de instruções, ja' comutada entre o estagio MEM e o carregador.
-    signal flash_address_b  : std_logic_vector(log2_exact(FLASH_STORAGE_BYTES) - 3 downto 0);
+    signal flash_address_b  : std_logic_vector(log2_exact(INSTR_STORAGE_BYTES) - 3 downto 0);
     -- Habilitação de leitura da porta B da memória de instruções ('1' = lê).
     signal flash_rden_b     : std_logic;
     -- Habilitação de escrita da porta B da memória de instruções ('1' = escreve).
@@ -88,13 +88,13 @@ architecture behaviour of core_fpga_test is
     signal flash_data_b     : word_st;
 
     -- O In-System Memory Content Editor (JTAG) da memória de dados a endereça como um vetor
-    -- iniciado em zero e relativo a memory.ram_base (ver a docstring de
+    -- iniciado em zero e relativo a memory.data_base (ver a docstring de
     -- riscv_tools.htif.word_offset: "relative=True ... o que as primitivas JTAG
     -- do mem_edit esperam"), e não pelo endereço absoluto cru da CPU. Nas rodadas
-    -- anteriores do mapa de memória isso funcionava por acaso (ram_base era uma
+    -- anteriores do mapa de memória isso funcionava por acaso (data_base era uma
     -- potência de dois igual à largura de endereço da própria memória de dados, então truncar o
-    -- endereço cru àquela largura equivalia a subtrair ram_base) e quebrou em
-    -- silêncio quando deixou de valer (ram_base = 0x11000, desalinhado da largura
+    -- endereço cru àquela largura equivalia a subtrair data_base) e quebrou em
+    -- silêncio quando deixou de valer (data_base = 0x11000, desalinhado da largura
     -- de 16 bits da memória de dados). Confirmado no hardware: um LED de depuração ligado
     -- direto à escrita de tohost (ram_addr = tohost_addr) acendeu certo, o que
     -- prova que o núcleo escreve o endereço de byte correto, mas as leituras JTAG
@@ -104,9 +104,9 @@ architecture behaviour of core_fpga_test is
     -- barramento ram_addr cru em vez de reler o vetor interno da memória de dados por índice
     -- relativo, então essa classe de erro é invisível a ele.
     -- Base da memória de dados em palavras, subtraída do endereço cru para obter o endereço relativo que o JTAG usa.
-    constant RAM_BASE_WORD : unsigned(19 downto 0) := to_unsigned(RAM_BASE_KIB * 256, 20);
+    constant RAM_BASE_WORD : unsigned(19 downto 0) := to_unsigned(DATA_BASE_KIB * 256, 20);
     -- Endereço de palavra da memória de dados relativo à base da memória de dados, como o JTAG o enxerga.
-    signal   ram_word_addr : unsigned(log2_exact(RAM_STORAGE_BYTES) - 3 downto 0);
+    signal   ram_word_addr : unsigned(log2_exact(DATA_STORAGE_BYTES) - 3 downto 0);
 
     -- Endereço de byte do acesso à memória de dados do núcleo.
     signal ram_addr    : addr_st;
@@ -264,19 +264,19 @@ begin
             o_if_addr          => if_addr,
             o_if_rden          => if_rden,
             i_boot_memory_data => boot_memory_data,
-            i_flash_data       => flash_data,
+            i_imem_data        => flash_data,
 
-            o_flash_addr2 => flash_addr2,
-            o_flash_rden2 => flash_rden2,
-            i_flash_data2 => flash_data2,
+            o_imem_addr2 => flash_addr2,
+            o_imem_rden2 => flash_rden2,
+            i_imem_data2 => flash_data2,
 
-            o_ram_addr    => ram_addr,
-            o_ram_wdata   => ram_wdata,
-            i_ram_rdata   => ram_rdata,
-            o_ram_en      => ram_en,
-            o_ram_wren    => ram_wren,
-            o_ram_rden    => ram_rden,
-            o_ram_byteena => ram_byteena,
+            o_dmem_addr    => ram_addr,
+            o_dmem_wdata   => ram_wdata,
+            i_dmem_rdata   => ram_rdata,
+            o_dmem_en      => ram_en,
+            o_dmem_wren    => ram_wren,
+            o_dmem_rden    => ram_rden,
+            o_dmem_byteena => ram_byteena,
 
             o_ext_addr    => sdram_addr,
             o_ext_wdata   => sdram_wdata,
@@ -382,11 +382,11 @@ begin
     -- BOOT_MEMORY continua so' de porta unica.
     inst_flash : entity work.flash
         generic map (
-            size_bytes => FLASH_STORAGE_BYTES
+            size_bytes => INSTR_STORAGE_BYTES
         )
         port map (
             i_clk_a     => pll_clk_if,
-            i_address_a => if_addr(log2_exact(FLASH_STORAGE_BYTES) - 1 downto 2),
+            i_address_a => if_addr(log2_exact(INSTR_STORAGE_BYTES) - 1 downto 2),
             i_rden_a    => if_rden,
             o_q_a       => flash_data,
             i_clk_b     => pll_clk_idexmem,
@@ -400,7 +400,7 @@ begin
     -- Carregador: dono da porta B com o core parado, e quem para o core.
     inst_flash_loader : entity work.flash_loader
         generic map (
-            addr_width => log2_exact(FLASH_STORAGE_BYTES) - 2
+            addr_width => log2_exact(INSTR_STORAGE_BYTES) - 2
         )
         port map (
             i_clk         => pll_clk_idexmem,
@@ -414,7 +414,7 @@ begin
             o_rsp_data    => flash_rsp_data,
             o_rsp_status  => flash_rsp_status,
             o_halt        => flash_halt,
-            i_mem_address => flash_addr2(log2_exact(FLASH_STORAGE_BYTES) - 1 downto 2),
+            i_mem_address => flash_addr2(log2_exact(INSTR_STORAGE_BYTES) - 1 downto 2),
             i_mem_rden    => flash_rden2,
             o_address_b   => flash_address_b,
             o_rden_b      => flash_rden_b,
@@ -441,7 +441,7 @@ begin
 
     inst_ram : entity work.ram
         generic map (
-            size_bytes => RAM_STORAGE_BYTES
+            size_bytes => DATA_STORAGE_BYTES
         )
         port map (
             i_address => std_logic_vector(ram_word_addr),

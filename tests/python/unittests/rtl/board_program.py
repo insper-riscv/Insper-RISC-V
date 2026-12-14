@@ -18,9 +18,9 @@ from tests.python.unittests.rtl.template_sim_top import (
 )
 from tests.python.utils.checks import check
 
-RAM_BASE = 0x8000
+DATA_BASE = 0x8000
 
-__all__ = ["RAM_BASE", "run_to_the_result", "watch_ram"]
+__all__ = ["DATA_BASE", "run_to_the_result", "watch_ram"]
 
 
 async def run_to_the_result(clock: Any, writes: dict[int, int]) -> None:
@@ -34,9 +34,9 @@ async def run_to_the_result(clock: Any, writes: dict[int, int]) -> None:
         The words written to the data memory bus, by byte address.
     """
     for _ in range(TIMEOUT_CYCLES // POLL_CYCLES):
-        if RAM_BASE + 4 in writes:
+        if DATA_BASE + 4 in writes:
             break
         await ClockCycles(clock, POLL_CYCLES)
-    check(RAM_BASE + 4 in writes, "the program did not store its result")
-    check(writes[RAM_BASE] == FIRST, f"first word {writes[RAM_BASE]:#x}")
-    check(writes[RAM_BASE + 4] == SECOND, "second word is not 0x5B")
+    check(DATA_BASE + 4 in writes, "the program did not store its result")
+    check(writes[DATA_BASE] == FIRST, f"first word {writes[DATA_BASE]:#x}")
+    check(writes[DATA_BASE + 4] == SECOND, "second word is not 0x5B")

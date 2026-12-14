@@ -32,8 +32,8 @@ profiles: ../../../Core/profiles/matrix.yaml
 
 # The memory model: the instruction memory is emulated in the M10K blocks with the latency of a serial chip (24 cycles for the first
 # word of a burst, 4 for each following) and the SDRAM is the device of the board, both outside the core behind the
-# instruction and the data caches (32768 bits, 4 KiB, the size of the cache entities). The package takes FLASH_ON_BUS,
-# RAM_ON_BUS and the caches from here.
+# instruction and the data caches (32768 bits, 4 KiB, the size of the cache entities). The package takes INSTR_ON_BUS,
+# DATA_ON_BUS and the caches from here.
 memory:
   boot:
     base: 0x00000000
@@ -80,7 +80,7 @@ flash:
 strict_periph: true
 
 # The peripheral windows of the external interconnect (base and size of the registers of each): the FLASH controller of the program update
-# (commands of the FLASH chip; wired in the board top and, with HAS_FLASH_CONTROLLER, in the simulation top), the
+# (commands of the FLASH chip; wired in the board top and, with SOC_FLASH_CTRL, in the simulation top), the
 # JTAG UART and the seven-segment display of the board top, the CLINT (a 64 KiB window: msip, mtimecmp and mtime) and the
 # PLIC (a 4 MiB window), the controller of the external interrupt lines, whose output is the MEIP of the core.
 peripherals:

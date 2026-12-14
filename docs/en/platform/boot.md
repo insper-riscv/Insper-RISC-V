@@ -12,8 +12,8 @@ Every platform builds the same BOOT, the common `boot_core.S` (`Platform/src/boo
 | :--- | :--- |
 | `runtime/memory_map.h` | The addresses of `tohost`, `fromhost`, `stdout` and `RV32_BOOT_ENTRY` |
 | `runtime/flash_banks.h` | The two instruction memory banks and the image format (only on platforms with banks) |
-| `runtime/boot_config.h` | One `RV32_HAS_<EXTENSION>` per extension of the `core` block, `RV32_IS_E` and `RV32_TEST_WAIT`, through the `generate.boot_config_h` key |
-| `Core/src/<Extension>/boot.inc` | The fragment of each extension, which `boot_core.S` includes and which switches itself off with `#if RV32_HAS_<EXTENSION>` |
+| `runtime/boot_config.h` | One `RV_ISA_<EXTENSION>` per extension of the `core` block, `RV_RVE` and `RV32_TEST_WAIT`, through the `generate.boot_config_h` key |
+| `Core/src/<Extension>/boot.inc` | The fragment of each extension, which `boot_core.S` includes and which switches itself off with `#if RV_ISA_<EXTENSION>` |
 
 ### 1.1. The two switches
 
@@ -22,7 +22,7 @@ Every platform builds the same BOOT, the common `boot_core.S` (`Platform/src/boo
 | `RV32_TEST_WAIT` | The `boot.wait_restart` key of `platform.yaml` | Present, the BOOT is the test one. `_reset` clears `tohost`, `fromhost` and the `stdout` header, and `rv32_wait_restart` is fixed at `0x100`. Absent, the BOOT is the application one, none of that exists and the symbol is not exported |
 | `RV32_BANK_A_BASE` | `flash_banks.h` | Present, the BOOT chooses between instruction memory banks A and B. Absent, it jumps straight to `RV32_BOOT_ENTRY` |
 
-The `de2-115` platform also defines `RV32_BOOT_RAM_SIGNATURE` in its wrapper, and so accepts a program the host left in the data memory.
+The `de2-115` platform also defines `RV32_BOOT_DATA_SIGNATURE` in its wrapper, and so accepts a program the host left in the data memory.
 
 ### 1.2. The state the BOOT hands the core over in
 

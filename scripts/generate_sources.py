@@ -147,6 +147,7 @@ TESTS_JSON = "tests/python/tests.json"
 # axi_slave_periph_bank usa a ponte de palavra, que o provides do
 # axi_interconnect não requer.
 ENTRADAS = (
+    Saida(TESTS_JSON, ("internal_mem_sim_top",), "InternalMemSimTop"),
     Saida(
         TESTS_JSON,
         ("modular_map", "Platform/modular_sim_top"),

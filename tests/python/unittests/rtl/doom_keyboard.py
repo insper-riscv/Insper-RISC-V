@@ -17,7 +17,7 @@ from cocotb.triggers import Timer
 
 from tests.python.gen_doom_images import (
     CLK_MEM_NS,
-    RAM_BASE,
+    DATA_BASE,
     TOHOST,
     ram_word,
 )
@@ -32,8 +32,8 @@ from tests.python.utils.checks import check
 # Um quarto do período do clock PS/2 do dispositivo, em nanossegundos
 # (mais rápido que um teclado de verdade, que a simulação não espera).
 QUARTER_NS = 1000
-RESULT_WORD = ram_word(RAM_BASE + frame.RESULT_OFFSET)
-READY_WORD = ram_word(RAM_BASE + frame.READY_OFFSET)
+RESULT_WORD = ram_word(DATA_BASE + frame.RESULT_OFFSET)
+READY_WORD = ram_word(DATA_BASE + frame.READY_OFFSET)
 # A fonte do teclado no PLIC.
 KBD_LINE = 5
 POLL_NS = 20_000

@@ -1,9 +1,11 @@
-"""Confere que cada top declara os HAS_* do seu pacote gerado.
+"""Confere que cada top declara os generics de chave do seu pacote.
 
-Um generic ``HAS_*`` que o top não declara quebra a elaboração com
-``cannot find in top entity generic`` quando o teste ou a plataforma o
-passa ao GHDL. As constantes de ISA ficam de fora de todos os tops,
-porque o núcleo e o SoC as leem do ``config_pkg``.
+Um generic de chave (como ``mem_l1i``) que o top não declara quebra a
+elaboração com ``cannot find in top entity generic`` quando o teste ou
+a plataforma o passa ao GHDL. As constantes da ISA e do privilégio
+ficam de fora de todos os tops, porque o núcleo e o SoC as leem do
+``config_pkg``. Um pacote sem nenhum nome novo também é erro, para a
+conferência nunca passar por não ter o que conferir.
 """
 
 import re
@@ -61,37 +63,23 @@ PLATFORMS: dict[str, list[str]] = {
 }
 
 # Tops sem cache: os generics de cache só existem nos tops com cache.
-CACHE = {"HAS_ICACHE", "HAS_DCACHE"}
+CACHE = {"MEM_L1I", "MEM_L1D"}
 NO_CACHE = {
     "src/simulation/internal-mem/quartus/core_fpga_test.vhd",
 }
 
-# Constantes de ISA: o núcleo e o SoC as leem do config_pkg da
-# plataforma, então nenhum top as declara como generic.
-ISA = {
-    "HAS_E",
-    "HAS_M",
-    "HAS_ZMMUL",
-    "HAS_ZICSR",
-    "HAS_ZICNTR",
-    "HAS_ZIHPM",
-    "HAS_ZIMOP",
-    "HAS_ZICOND",
-    "HAS_ZIHINTNTL",
-    "HAS_ZIHINTPAUSE",
-    "HAS_ZIFENCEI",
-    "HAS_ZICCLSM",
-    "HAS_INTERRUPTS",
-    "HAS_SSCOFPMF",
-    "HAS_ACCESS_FAULTS",
-}
+# Constantes da ISA e do privilégio: o núcleo e o SoC as leem do
+# config_pkg da plataforma, então nenhum top as declara como generic.
+ISA = ("RV64", "RVE", "ISA_", "PRIV_", "CAP_")
 
-CONSTANT = re.compile(r"constant\s+(HAS_\w+)\s*:", re.IGNORECASE)
-GENERIC = re.compile(r"^\s*(HAS_\w+)\s*:", re.IGNORECASE | re.MULTILINE)
+# Nomes novos das chaves; o pacote também declara os anteriores.
+SWITCH = r"(?:ISA|PRIV|MEM|CAP|SOC)_\w+|RVE|RV64"
+CONSTANT = re.compile(rf"constant\s+({SWITCH})\s*:", re.IGNORECASE)
+GENERIC = re.compile(rf"^\s*({SWITCH})\s*:", re.IGNORECASE | re.MULTILINE)
 
 
 def names(pattern: re.Pattern[str], path: Path) -> set[str]:
-    """Devolve os nomes ``HAS_*`` que o padrão acha no arquivo.
+    """Devolve os nomes de chave que o padrão acha no arquivo.
 
     Parameters
     ----------
@@ -108,25 +96,27 @@ def names(pattern: re.Pattern[str], path: Path) -> set[str]:
     return {n.upper() for n in pattern.findall(path.read_text("utf-8"))}
 
 
-def exempt_for(top: str) -> set[str]:
-    """Devolve os generics que o top não precisa declarar.
+def exempt_for(top: str, name: str) -> bool:
+    """Diga se o top é dispensado de declarar o generic.
 
     Parameters
     ----------
     top : str
         Caminho do top, relativo à raiz do repositório.
+    name : str
+        Nome da chave, em maiúsculas.
 
     Returns
     -------
-    set of str
-        Os nomes ``HAS_*`` dispensados nesse top.
+    bool
+        Verdadeiro para a ISA e o privilégio em qualquer top, e para as
+        caches nos tops sem cache.
     """
-    exempt: set[str] = CACHE if top in NO_CACHE else set()
-    return exempt | ISA
+    return name.startswith(ISA) or (top in NO_CACHE and name in CACHE)
 
 
 def missing(root: Path) -> list[str]:
-    """Lista os ``HAS_*`` do pacote que o top não declara.
+    """Lista os generics de chave do pacote que o top não declara.
 
     Parameters
     ----------
@@ -136,21 +126,31 @@ def missing(root: Path) -> list[str]:
     Returns
     -------
     list of str
-        Uma mensagem por par (top, generic) ausente.
+        Uma mensagem por par (top, generic) ausente, e uma por pacote
+        sem nenhum nome de chave.
     """
     problems: list[str] = []
     for package, tops in PLATFORMS.items():
         wanted = names(CONSTANT, root / package)
+        if not wanted:
+            problems.append(f"{package}: nenhum nome de chave no pacote")
         for top in tops:
-            absent = wanted - names(GENERIC, root / top) - exempt_for(top)
-            problems += [f"{top}: falta o generic {n}" for n in sorted(absent)]
+            absent = wanted - names(GENERIC, root / top)
+            problems += [
+                f"{top}: falta o generic {n.lower()}"
+                for n in sorted(absent)
+                if not exempt_for(top, n)
+            ]
     return problems
 
 
 def main() -> int:
     """Imprime os generics ausentes e devolve o código de saída."""
     problems = missing(Path(__file__).resolve().parents[1])
-    print("\n".join(problems) or "todos os HAS_* do pacote estão nos tops")
+    print(
+        "\n".join(problems)
+        or "todos os generics de chave do pacote estão nos tops"
+    )
     return 1 if problems else 0
 
 

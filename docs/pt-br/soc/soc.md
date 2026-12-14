@@ -25,14 +25,14 @@ Cada região que o núcleo alcança tem uma face de portas. A face de uma regiã
 | Região | Portas do SoC | Backend que o topo liga |
 | :--- | :--- | :--- |
 | BOOT_MEMORY | `o_if_addr`, `o_if_rden`, `i_boot_data` | Bloco de memória do FPGA com imagem inicial |
-| Memória de instruções direta | `o_if_addr`, `o_if_rden`, `i_rom_data`, `o_rom_addr2`, `o_rom_rden2`, `i_rom_data2` | Bloco de memória de duas portas |
+| Memória de instruções direta | `o_if_addr`, `o_if_rden`, `i_imem_data`, `o_imem_addr2`, `o_imem_rden2`, `i_imem_data2` | Bloco de memória de duas portas |
 | Memória de instruções no barramento | `o_flash_*`, `i_flash_*` | Chip de FLASH, emulado ou de dispositivo |
-| Memória de dados direta | `o_ram_*`, `i_ram_rdata` | Bloco de memória do FPGA |
-| Memória de dados no barramento | `o_ramd_*` e `o_rami_*`, com `i_ramd_*` e `i_rami_*` | Chip de memória de dados, emulado ou de dispositivo |
+| Memória de dados direta | `o_dmem_*`, `i_dmem_rdata` | Bloco de memória do FPGA |
+| Memória de dados no barramento | `o_dmemd_*` e `o_dmemi_*`, com `i_dmemd_*` e `i_dmemi_*` | Chip de memória de dados, emulado ou de dispositivo |
 
-Uma cache só existe do lado do barramento: a cache de instruções exige `rom_external` e a cache de dados exige `ram_external`, a regra estrita do `check_isa` do `config_pkg`. As combinações válidas de memória de instruções, memória de dados e caches são as 9 que o `check_isa` do `config_pkg` aceita, e o núcleo alcança cada memória pelo barramento exatamente quando a plataforma a liga a ele.
+Uma cache só existe do lado do barramento: a cache de instruções exige `instr_external` e a cache de dados exige `data_external`, a regra estrita do `check_isa` do `config_pkg`. As combinações válidas de memória de instruções, memória de dados e caches são as 9 que o `check_isa` do `config_pkg` aceita, e o núcleo alcança cada memória pelo barramento exatamente quando a plataforma a liga a ele.
 
-O núcleo alcança a memória de instruções pelo barramento com `rom_external` e a memória de dados com `ram_external`.
+O núcleo alcança a memória de instruções pelo barramento com `instr_external` e a memória de dados com `data_external`.
 
 Todo endereço fora da BOOT_MEMORY, da memória de instruções e da de dados sai pela porta externa e chega ao interconector, que o envia a um periférico da tabela de janelas ou o termina em erro (ver [interconector](../interconnect/ext_interconnect.md)). Sem interconector, todo acesso externo termina em erro.
 
@@ -44,31 +44,31 @@ Os papéis de E/S têm a largura por generic, e um papel de largura zero é omit
 
 | Papel | Presença | Largura | Polaridade | Porta |
 | :--- | :--- | :--- | :--- | :--- |
-| Chaves | `has_switches` | `switches_width` | `switches_active_low` | `io_switches` |
-| Botões | `has_keys` | `keys_width` | `keys_active_low` | `io_keys` |
-| Display | `has_display` | `display_digits` | `display_active_low` | `o_display_hex`, `o_display_value` |
+| Chaves | `soc_switches` | `switches_width` | `switches_active_low` | `io_switches` |
+| Botões | `soc_keys` | `keys_width` | `keys_active_low` | `io_keys` |
+| Display | `soc_display` | `display_digits` | `display_active_low` | `o_display_hex`, `o_display_value` |
 
 As chaves e os botões são blocos GPIO, e o display é o registrador `seg_display`. Cada papel de GPIO é um único grupo com os pinos em ordem natural e a polaridade do papel replicada em todos os pinos (`pin_active_low`), e o SoC liga a palavra de leitura inteira à janela do periférico, com os bits acima da largura em zero. O GPIO e o display aceitam largura zero (o papel é omitido) e têm generic de polaridade, descritos nos documentos do repositório Peripherals. O console em pinos recebe a polaridade das suas duas linhas de `uart_tx_invert` e `uart_rx_invert`. O console sobre JTAG e o console em pinos têm as portas `i_uart_*`, `o_uart_tdo`, `i_uart_rx` e `o_uart_tx`, e o temporizador, o CLINT e o PLIC não têm porta de placa.
 
 ## 5. Mapa e generics
 
-O mapa de memória chega por generics, sem valor padrão: `boot_memory_size_bytes`, `rom_end_kib`, `ram_base_kib` e `ram_end_kib`. Os valores vêm do `platform.yaml`, pelo pacote que o topo lê. O núcleo lê o mesmo mapa do `config_pkg` que o `platform.yaml` gera para a plataforma (`generate.config_pkg`), e o SoC confere em asserções que esses generics concordam com ele. A base, as extensões do núcleo, as interrupções e a cache de dados (`IS_E`, `HAS_*`) não são generics: o núcleo e o SoC as leem do `config_pkg`. As caches de instruções (`has_icache` e os tamanhos), os parâmetros do PLIC e do CLINT (`plic_*`, `clint_*`) e os índices dos periféricos na tabela de janelas são generics. A tabela (`periph_count`, `periph_bases`, `periph_masks` e `strict_periph`) vem do pacote de mapa da plataforma e o SoC liga cada periférico pelo índice dele.
+O mapa de memória chega por generics, sem valor padrão: `boot_memory_size_bytes`, `rom_end_kib`, `data_base_kib` e `ram_end_kib`. Os valores vêm do `platform.yaml`, pelo pacote que o topo lê. O núcleo lê o mesmo mapa do `config_pkg` que o `platform.yaml` gera para a plataforma (`generate.config_pkg`), e o SoC confere em asserções que esses generics concordam com ele. A base, as extensões do núcleo, as interrupções e a cache de dados (`RVE`, `ISA_*`, `PRIV_*`) não são generics: o núcleo e o SoC as leem do `config_pkg`. As caches de instruções (`mem_l1i` e os tamanhos), os parâmetros do PLIC e do CLINT (`plic_*`, `clint_*`) e os índices dos periféricos na tabela de janelas são generics. A tabela (`periph_count`, `periph_bases`, `periph_masks` e `strict_periph`) vem do pacote de mapa da plataforma e o SoC liga cada periférico pelo índice dele.
 
 ### 5.1. Generics do mapa e das caches
 
 | Grupo | Generics | Valor padrão |
 | :--- | :--- | :--- |
-| Mapa | `boot_memory_size_bytes`, `rom_end_kib`, `ram_base_kib`, `ram_end_kib` | sem padrão |
-| Regiões no barramento | `rom_external`, `ram_external` | `false` |
+| Mapa | `boot_memory_size_bytes`, `rom_end_kib`, `data_base_kib`, `ram_end_kib` | sem padrão |
+| Regiões no barramento | `instr_external`, `data_external` | `false` |
 | Tabela de janelas | `periph_count`, `periph_bases`, `periph_masks`, `strict_periph` | a tabela padrão de oito janelas de 256 MiB, 64 KiB de registradores e `true` |
-| Cache de instruções | `has_icache` | `false` |
+| Cache de instruções | `mem_l1i` | `false` |
 | Tamanho das caches | `icache_size_bits`, `dcache_size_bits` | 4096 bits |
 | Janela das caches | `cache_window_bits`, de 26 a 29 (26 é 64 MiB, 27 é 128 MiB, a janela de endereços que a tag cobre) | 26 |
 | Contadores do Zihpm | `hpm_counters`, de 0 a 29, e `hpm_width`, de 0 a 64 bits | 29 e 64 |
 | Interrupções | `clint_tick_cycles`, `clint_index`, `plic_index`, `plic_n_sources`, `plic_priority_bits`, `plic_addr_width` | 1 ciclo, CLINT no índice 6 e PLIC no 7, 6 fontes, 3 bits, 20 bits |
 | Temporizadores | `timer_indices` (o índice de cada um na tabela de janelas) e `timer_irq_ids` (a fonte de cada um no PLIC, 0 sem linha); um temporizador por elemento, sem teto | `NO_INTEGERS`, um marcador de tabela vazia, e nenhum temporizador |
 | Índices dos periféricos | `switches_index`, `keys_index`, `uart_pins_index`, `uart_jtag_index`, `display_index`, `flash_ctrl_index` | 1, 2, 3, 4, 5 e 3 |
-| Presença dos periféricos | `has_switches`, `has_keys`, `has_display`, `has_uart_jtag`, `has_uart_pins` | `false` |
+| Presença dos periféricos | `soc_switches`, `soc_keys`, `soc_display`, `soc_uart_jtag`, `soc_uart_pins` | `false` |
 | Largura dos papéis | `switches_width`, `keys_width`, `display_digits` | 10, 4 e 6 |
 | Polaridade dos pinos | `switches_active_low`, `keys_active_low`, `display_active_low`, `uart_tx_invert`, `uart_rx_invert` | `false`, exceto o display (`true`) |
 | Periféricos externos | `ext_indices`, `ext_irq_ids`, `ext_addr_width` (o SoC leva a janela deles às portas `o_ext_*`, `i_ext_rdata` e `i_ext_irq`) | nenhum, nenhum e 16 |
@@ -83,8 +83,8 @@ Os generics abaixo ligam o que as placas de relógio alto precisam, todos deslig
 | `fast_icache_select` | A cache de instruções escolhe a região pelo endereço registrado e não confere o endereço a cada consulta; exige o relógio de busca defasado do relógio do núcleo |
 | `dcache_write_buffer`, `dcache_scratch_kib`, `dcache_scratch_base_kib` | Fila de escrita e memória interna da cache de dados (0 não tem) |
 | `early_fetch_addr` | As memórias de instrução leem o endereço do PC do ciclo seguinte; com cache de instruções exige `fast_icache_select` |
-| `has_dcache_bypass` e `bypass_page` | A página de 4 KiB indicada (a do topo da memória de dados) nunca fica na cache de dados, porque ali estão as palavras que o hospedeiro compartilha com o programa |
-| `has_flash_ctrl` e `flash_ctrl_index` | O controlador de FLASH da atualização de programa fica na janela do índice indicado, com a interrupção na linha 6 e os comandos do chip em `o_flash_cmd_*` e `i_flash_cmd_*` |
+| `mem_l1d_bypass` e `bypass_page` | A página de 4 KiB indicada (a do topo da memória de dados) nunca fica na cache de dados, porque ali estão as palavras que o hospedeiro compartilha com o programa |
+| `soc_flash_ctrl` e `flash_ctrl_index` | O controlador de FLASH da atualização de programa fica na janela do índice indicado, com a interrupção na linha 6 e os comandos do chip em `o_flash_cmd_*` e `i_flash_cmd_*` |
 | `i_inval_valid`, `i_inval_first` e `i_inval_last` (portas) | A região regravada da memória de instruções, que derruba as linhas das duas caches |
 | `i_display_*`, `o_display_tdo` e `o_display_fail` (portas) | O Virtual JTAG pelo qual o hospedeiro lê e grava o registrador do display e a bandeira de falha; o topo da placa liga o nó de índice 2 |
 
@@ -95,13 +95,13 @@ A elaboração do SoC para com `severity failure` quando uma combinação de gen
 | Regra | Generics |
 | :--- | :--- |
 | A BOOT_MEMORY é potência de dois e múltipla de 1 KiB | `boot_memory_size_bytes` |
-| O mapa é ordenado, sem sobreposição: BOOT_MEMORY, memória de instruções e de dados | `rom_end_kib`, `ram_base_kib`, `ram_end_kib` |
-| As regiões e as caches concordam com o `config_pkg`, e uma cache exige a memória dela no barramento | `rom_external`, `ram_external`, `has_icache` |
+| O mapa é ordenado, sem sobreposição: BOOT_MEMORY, memória de instruções e de dados | `rom_end_kib`, `data_base_kib`, `ram_end_kib` |
+| As regiões e as caches concordam com o `config_pkg`, e uma cache exige a memória dela no barramento | `instr_external`, `data_external`, `mem_l1i` |
 | A tabela de janelas é alinhada, de máscara contígua e sem sobreposição | `periph_bases`, `periph_masks`, `periph_count` |
-| A memória de instruções e a de dados no barramento cabem nas janelas das caches | `cache_window_bits`, `rom_end_kib`, `ram_base_kib`, `ram_end_kib` |
+| A memória de instruções e a de dados no barramento cabem nas janelas das caches | `cache_window_bits`, `rom_end_kib`, `data_base_kib`, `ram_end_kib` |
 | Cada cache existente tem tamanho em potência de dois de pelo menos 256 bits | `icache_size_bits`, `dcache_size_bits` |
-| As opções de uma cache só valem com ela | `has_dcache_bypass` exige `HAS_DCACHE` do `config_pkg`, `fast_icache_select` exige `has_icache`, `early_fetch_addr` com cache de instruções exige `fast_icache_select` |
-| A polaridade dos pinos da UART só vale no papel de pinos | `uart_tx_invert` e `uart_rx_invert` exigem `has_uart_pins` |
+| As opções de uma cache só valem com ela | `mem_l1d_bypass` exige `MEM_L1D` do `config_pkg`, `fast_icache_select` exige `mem_l1i`, `early_fetch_addr` com cache de instruções exige `fast_icache_select` |
+| A polaridade dos pinos da UART só vale no papel de pinos | `uart_tx_invert` e `uart_rx_invert` exigem `soc_uart_pins` |
 | Um periférico presente tem índice dentro da tabela, e dois não dividem o mesmo índice | `clint_index`, `plic_index`, `switches_index`, `keys_index`, `display_index`, `uart_jtag_index`, `uart_pins_index`, `flash_ctrl_index` |
 
 A coerência entre as extensões (os contadores exigem Zicsr, as interrupções e o Sscofpmf exigem Zicsr) é conferida pelo `config_pkg`, que o `riscv-tools generate-config-pkg` gera do `platform.yaml`.
@@ -123,7 +123,7 @@ O número de fontes (`plic_n_sources`) cobre a maior linha de temporizador. O `m
 
 ### 6.1. N temporizadores
 
-O `soc` gera, por `for generate` sobre `timer_indices`, uma instância do temporizador para cada elemento, com `p_we`, `p_re` e a fatia de `p_rdata` do índice dele. A saída de interrupção vai para a linha `timer_irq_ids` correspondente, e zero deixa o temporizador sem linha. As tabelas vêm do pacote de mapa (`TIMER_INDICES` e `TIMER_IRQ_IDS`), e o topo `modular_sim_top` as liga com `has_timer`.
+O `soc` gera, por `for generate` sobre `timer_indices`, uma instância do temporizador para cada elemento, com `p_we`, `p_re` e a fatia de `p_rdata` do índice dele. A saída de interrupção vai para a linha `timer_irq_ids` correspondente, e zero deixa o temporizador sem linha. As tabelas vêm do pacote de mapa (`TIMER_INDICES` e `TIMER_IRQ_IDS`), e o topo `modular_sim_top` as liga com `soc_timer`.
 
 | A elaboração recusa | Condição |
 | :--- | :--- |

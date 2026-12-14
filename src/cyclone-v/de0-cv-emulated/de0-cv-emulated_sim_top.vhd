@@ -37,19 +37,19 @@ entity rv32im_sdram_flash_emulated_sim_test is
         -- Arquivo com a imagem da BOOT_MEMORY, uma palavra de 32 bits por linha em hexadecimal.
         boot_memory_file       : string                := "default.hex";
         -- Arquivo com a imagem da memória de instruções, uma palavra de 32 bits por linha em hexadecimal.
-        rom_file               : string                := "default.hex";
+        instr_file             : string                := "default.hex";
         -- Largura do endereço de palavra da BOOT_MEMORY.
         boot_memory_addr_width : natural               := 9;
         -- Largura do endereço de palavra da memória de instruções.
-        rom_addr_width         : natural               := 18;
+        instr_addr_width       : natural               := 18;
         -- Bordas até a primeira palavra do chip de FLASH e entre as palavras de uma linha.
         flash_first_latency    : natural               := 24;
         -- Bordas de espera entre as palavras de uma linha do chip de FLASH.
         flash_next_latency     : natural               := 4;
         -- Largura do endereço de palavra da memória de dados interna; com a SDRAM como memória de dados não dimensiona nada.
-        ram_addr_width         : natural               := 9;
+        data_addr_width        : natural               := 9;
         -- Interrupcoes de maquina: o CLINT e o controlador externo na janela de periféricos, e as tres linhas no core.
-        has_interrupts         : boolean               := true;
+        priv_m_interrupts      : boolean               := true;
         -- Ciclos de clock do core por incremento do mtime do CLINT.
         clint_tick_cycles      : positive              := work.de0_cv_emulated_map_pkg.CLINT_TICK_CYCLES;
         -- Quantidade de contadores de eventos do Zihpm (de 0 a 29), com os indices a partir de 3.
@@ -57,13 +57,13 @@ entity rv32im_sdram_flash_emulated_sim_test is
         -- Largura, em bits, de cada contador de eventos do Zihpm.
         hpm_width              : natural range 0 to 64 := 64;
         -- A memória de instruções fica fora do core (o modelo de memória do platform.yaml).
-        rom_external           : boolean               := work.de0_cv_emulated_map_pkg.FLASH_ON_BUS;
+        instr_external         : boolean               := work.de0_cv_emulated_map_pkg.INSTR_ON_BUS;
         -- A memória de dados fica fora do core (o modelo de memória do platform.yaml).
-        ram_external           : boolean               := work.de0_cv_emulated_map_pkg.RAM_ON_BUS;
+        data_external          : boolean               := work.de0_cv_emulated_map_pkg.DATA_ON_BUS;
         -- Existe cache de instruções (o modelo de memória do platform.yaml).
-        has_icache             : boolean               := work.de0_cv_emulated_map_pkg.HAS_ICACHE;
+        mem_l1i                : boolean               := work.de0_cv_emulated_map_pkg.MEM_L1I;
         -- Existe cache de dados (o modelo de memória do platform.yaml).
-        has_dcache             : boolean               := work.de0_cv_emulated_map_pkg.HAS_DCACHE;
+        mem_l1d                : boolean               := work.de0_cv_emulated_map_pkg.MEM_L1D;
         -- Tamanho da cache de instruções, em bits (o modelo de memória do platform.yaml).
         icache_size_bits       : positive              := work.de0_cv_emulated_map_pkg.ICACHE_SIZE_BITS;
         -- Tamanho da cache de dados, em bits (o modelo de memória do platform.yaml).
@@ -71,7 +71,7 @@ entity rv32im_sdram_flash_emulated_sim_test is
         -- Controlador de FLASH na janela de periferico 3 (0xB0000000), com a memória de instruções de duas portas e o chip de comandos
         -- (apagar, gravar, proteger) atras dele: a atualizacao de programa em campo. Desligado, a memória de instruções e so de
         -- leitura.
-        has_flash_controller   : boolean               := false;
+        soc_flash_ctrl         : boolean               := false;
         -- Bordas de espera de um apagar de setor do chip de FLASH, antes da varredura do setor.
         flash_erase_latency    : natural               := 2000;
         -- Bordas de espera de uma gravacao de pagina do chip de FLASH, antes da varredura da pagina.
@@ -400,7 +400,7 @@ architecture behaviour of rv32im_sdram_flash_emulated_sim_test is
     -- Dado lido do armazenamento do chip de FLASH.
     signal flash_mem_data : word_st;
 
-    -- Controlador de FLASH e chip de comandos (so com HAS_FLASH_CONTROLLER): comando, estado, buffer de pagina,
+    -- Controlador de FLASH e chip de comandos (so com SOC_FLASH_CTRL): comando, estado, buffer de pagina,
     -- porta B do armazenamento e invalidacao por regiao das duas caches.
     signal fl_cmd_valid                  : std_logic                     := '0';
     -- Controlador de FLASH: operação em andamento.
@@ -445,7 +445,7 @@ begin
 
     inst_core : entity work.core
         generic map (
-            hpm_counters => hpm_counters, hpm_width => hpm_width, time_external => has_interrupts
+            hpm_counters => hpm_counters, hpm_width => hpm_width, time_external => priv_m_interrupts
         )
         port map (
             o_trap       => core_trap,
@@ -459,19 +459,19 @@ begin
             o_if_addr          => if_addr,
             o_if_rden          => if_rden,
             i_boot_memory_data => boot_memory_data,
-            i_flash_data       => flash_data,
+            i_imem_data        => flash_data,
 
-            o_flash_addr2 => flash_addr2,
-            o_flash_rden2 => flash_rden2,
-            i_flash_data2 => flash_data2,
+            o_imem_addr2 => flash_addr2,
+            o_imem_rden2 => flash_rden2,
+            i_imem_data2 => flash_data2,
 
-            o_ram_addr    => ram_addr,
-            o_ram_wdata   => ram_wdata,
-            i_ram_rdata   => ram_rdata,
-            o_ram_en      => ram_en,
-            o_ram_wren    => ram_wren,
-            o_ram_rden    => ram_rden,
-            o_ram_byteena => ram_byteena,
+            o_dmem_addr    => ram_addr,
+            o_dmem_wdata   => ram_wdata,
+            i_dmem_rdata   => ram_rdata,
+            o_dmem_en      => ram_en,
+            o_dmem_wren    => ram_wren,
+            o_dmem_rden    => ram_rden,
+            o_dmem_byteena => ram_byteena,
 
             o_ext_addr    => sdram_addr,
             o_ext_wdata   => sdram_wdata,
@@ -498,8 +498,8 @@ begin
 
     inst_icache : entity work.icache
         generic map (
-            size_bits    => icache_size_bits, flash_base_kib => FLASH_BASE_KIB, flash_end_kib => FLASH_END_KIB,
-            sel_from_kib => FLASH_BASE_KIB, check_addr => false
+            size_bits    => icache_size_bits, flash_base_kib => INSTR_BASE_KIB, flash_end_kib => INSTR_END_KIB,
+            sel_from_kib => INSTR_BASE_KIB, check_addr => false
         )
         port map (
             i_clk          => pll_clk_if,
@@ -563,8 +563,8 @@ begin
 
     inst_dcache : entity work.dcache
         generic map (
-            size_bits   => dcache_size_bits, write_through => true, flash_base_kib => FLASH_BASE_KIB,
-            flash_end_kib => FLASH_END_KIB
+            size_bits   => dcache_size_bits, write_through => true, flash_base_kib => INSTR_BASE_KIB,
+            flash_end_kib => INSTR_END_KIB
         )
         port map (
             i_clk          => pll_clk_idexmem,
@@ -666,7 +666,7 @@ begin
     inst_flash_chip : entity work.flash_chip
         generic map (
             first_latency => flash_first_latency, next_latency => flash_next_latency,
-            size_bytes    => FLASH_STORAGE_BYTES
+            size_bytes    => INSTR_STORAGE_BYTES
         )
         port map (
             i_clk      => pll_clk_idexmem,
@@ -683,11 +683,11 @@ begin
             i_mem_data => flash_mem_data
         );
 
-    g_plain : if not has_flash_controller generate
+    g_plain : if not soc_flash_ctrl generate
         -- O armazenamento atrás do chip: um vetor com leitura registrada, carregado da imagem do programa
         inst_flash_storage : entity work.rom_simulation
             generic map (
-                rom_file => rom_file, size_bytes => 4 * 2 ** rom_addr_width
+                rom_file => instr_file, size_bytes => 4 * 2 ** instr_addr_width
             )
             port map (
                 i_addr => flash_mem_addr(31 downto 2),
@@ -701,19 +701,19 @@ begin
     -- Com o controlador o armazenamento tem duas portas: a A é lida pelo chip atrás das caches e a B é a que a porta
     -- de comandos do chip escreve (apagar, gravar), como na memória de instruções de duas portas da placa.
 
-    g_update : if has_flash_controller generate
+    g_update : if soc_flash_ctrl generate
 
         inst_flash_storage : entity work.flash_simulation
             generic map (
-                size_bytes => 4 * 2 ** rom_addr_width, rom_file => rom_file
+                size_bytes => 4 * 2 ** instr_addr_width, rom_file => instr_file
             )
             port map (
                 i_clk_a     => pll_clk_idexmem,
-                i_address_a => flash_mem_addr(rom_addr_width + 1 downto 2),
+                i_address_a => flash_mem_addr(instr_addr_width + 1 downto 2),
                 i_rden_a    => '1',
                 o_q_a       => flash_mem_data,
                 i_clk_b     => pll_clk_idexmem,
-                i_address_b => fl_b_addr(rom_addr_width + 1 downto 2),
+                i_address_b => fl_b_addr(instr_addr_width + 1 downto 2),
                 i_rden_b    => '1',
                 i_wren_b    => fl_b_we,
                 i_data_b    => fl_b_wdata,
@@ -722,7 +722,7 @@ begin
 
         inst_flash_cmd : entity work.flash_cmd_port
             generic map (
-                size_bytes    => 4 * 2 ** rom_addr_width, base_addr => (others => '0'),
+                size_bytes    => 4 * 2 ** instr_addr_width, base_addr => (others => '0'),
                 erase_latency => flash_erase_latency, program_latency => flash_program_latency
             )
             port map (
@@ -775,12 +775,12 @@ begin
             periph_sizes      => window_sizes(addr_array_t(PERIPH_MASKS)),
             strict_periph     => STRICT_PERIPH,
             periph_addr_width => PLIC_ADDR_WIDTH,
-            flash_on_bus      => FLASH_ON_BUS,
-            flash_base        => addr_from(to_unsigned(FLASH_BASE_KIB, ADDR_BITS) sll 10),
-            flash_last        => addr_from((to_unsigned(FLASH_END_KIB, ADDR_BITS) sll 10) - 1),
-            ram_on_bus        => RAM_ON_BUS,
-            ram_base          => addr_from(to_unsigned(RAM_BASE_KIB, ADDR_BITS) sll 10),
-            ram_last          => addr_from((to_unsigned(RAM_END_KIB, ADDR_BITS) sll 10) - 1)
+            instr_on_bus      => INSTR_ON_BUS,
+            instr_base        => addr_from(to_unsigned(INSTR_BASE_KIB, ADDR_BITS) sll 10),
+            instr_last        => addr_from((to_unsigned(INSTR_END_KIB, ADDR_BITS) sll 10) - 1),
+            data_on_bus       => DATA_ON_BUS,
+            data_base         => addr_from(to_unsigned(DATA_BASE_KIB, ADDR_BITS) sll 10),
+            data_last         => addr_from((to_unsigned(DATA_END_KIB, ADDR_BITS) sll 10) - 1)
         )
         port map (
             i_clk         => pll_clk_idexmem,
@@ -833,7 +833,7 @@ begin
     -- clock do núcleo: as saídas deles são o MSIP, o MTIP e o MEIP do núcleo, sem sincronizador. A UART JTAG
     -- e o controlador de FLASH levantam as suas linhas (IRQ_UART_JTAG e IRQ_FLASH); as outras ficam em zero.
 
-    g_irq : if has_interrupts generate
+    g_irq : if priv_m_interrupts generate
 
         process (pll_clk_idexmem) is
         begin

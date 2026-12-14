@@ -29,7 +29,7 @@ concordar de antemão sobre onde tudo mora.
    em `tohost` antes de chegar lá.
 5. `_reset` zera `tohost`, `fromhost` e o cabeçalho do
    `stdout` (pra não vazar o resultado nem a saída do teste anterior) e
-   salta pra `FLASH_BASE` (`0x00001000`). Na `de0-cv`, que tem duas bancas, a
+   salta pra `INSTR_BASE` (`0x00001000`). Na `de0-cv`, que tem duas bancas, a
    BOOT_MEMORY antes confere o cabeçalho e o CRC-32 de cada banca e salta pro
    início do programa da banca válida de maior versão (seção 5).
 6. No início do programa (`0x1000` nas plataformas sem bancas, `0x1100` na
@@ -159,7 +159,7 @@ Uma atualização interrompida antes do passo 5 terminar deixa o cabeçalho da b
 | Atualização completa | `c-sdram-update/flash-update` do repositório Tests | O programa da banca A recebe a imagem da banca B, atualiza, reinicia e a BOOT_MEMORY executa a banca B |
 | Atualização interrompida | `c-sdram-update/flash-update-interrupted` | O cabeçalho da banca B não é gravado e a BOOT_MEMORY volta para a banca A |
 
-Os programas de atualização rodam no topo de simulação da `de0-cv-emulated` com `HAS_FLASH_CONTROLLER`, que acrescenta o controlador, o armazenamento de duas portas e o chip de comandos, com as esperas de apagar e de gravar nos genéricos `FLASH_ERASE_LATENCY` e `FLASH_PROGRAM_LATENCY`. O repositório Tests os roda com um chip rápido e com um lento.
+Os programas de atualização rodam no topo de simulação da `de0-cv-emulated` com `SOC_FLASH_CTRL`, que acrescenta o controlador, o armazenamento de duas portas e o chip de comandos, com as esperas de apagar e de gravar nos genéricos `FLASH_ERASE_LATENCY` e `FLASH_PROGRAM_LATENCY`. O repositório Tests os roda com um chip rápido e com um lento.
 
 ## 8. Na placa
 

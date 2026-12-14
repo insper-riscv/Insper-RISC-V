@@ -14,8 +14,8 @@ from typing import Any
 import cocotb
 
 from tests.python.gen_de0_cv_images import (
-    FLASH_BASE,
-    RAM_BASE,
+    DATA_BASE,
+    INSTR_BASE,
     TOHOST,
     WORD,
     load_address,
@@ -62,7 +62,7 @@ def program() -> list[int]:
         words += [
             *load_address(T0, offset),
             lw(T1, T0, 0),
-            *load_address(T2, RAM_BASE + WORD * WORD_OF[name]),
+            *load_address(T2, DATA_BASE + WORD * WORD_OF[name]),
             sw(T1, T2, 0),
         ]
     words += [*store_value(TOHOST, 1), jal(X0, 0)]
@@ -84,7 +84,7 @@ def cases(build_dir: Path) -> list[dict[str, Any]]:
     """
     image = [0] * (max(OFFSETS.values()) // WORD + 1)
     code = program()
-    first = FLASH_BASE // WORD
+    first = INSTR_BASE // WORD
     end = first + len(code)
     image[first:end] = code
     for name, offset in OFFSETS.items():
@@ -110,6 +110,6 @@ async def test_the_flash_is_read_above_one_mebibyte(dut: Any) -> None:
     await start(dut)
     await wait_for_tohost(dut)
     for name, mark in MARKS.items():
-        index = ram_word(RAM_BASE + WORD * WORD_OF[name])
+        index = ram_word(DATA_BASE + WORD * WORD_OF[name])
         got = await sdram_word(dut, index)
         check(got == mark, f"{name}: read {got:#x}, want {mark:#x}")

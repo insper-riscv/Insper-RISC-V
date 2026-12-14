@@ -53,7 +53,7 @@ PLATFORM = ROOT / "src/cyclone-v/de0-cv/platform.yaml"
 MAP = symbols(load_platform(PLATFORM)) | bank_map.symbols(
     load_platform(PLATFORM)
 )
-RAM_BASE = MAP["RAM.base"]
+DATA_BASE = MAP["RAM.base"]
 TOHOST = MAP["tohost.base"]
 BANK = {
     "A": (MAP["BANK_A.base"], MAP["BANK_A.size"]),
@@ -107,7 +107,7 @@ def program(mark: int) -> bytes:
         The code: the mark, `a0 + 0x55`, `a1 + 0x66`, then `tohost`.
     """
     code = [
-        *load_address(T0, RAM_BASE),
+        *load_address(T0, DATA_BASE),
         *load_address(T1, mark),
         sw(T1, T0, 0),
         addi(T2, A0, A0_ADD),

@@ -205,4 +205,59 @@ package doom_de2_115_map_pkg is
 	-- Período desse clock, em picossegundos: a base da conversão dos tempos do chip em ciclos.
 	constant SDRAM_TCK_PS   : positive := 7500;
 
+
+    -- Nome novo de IS_E.
+    constant RVE                : boolean := IS_E;
+    -- Nome novo de HAS_M.
+    constant ISA_M              : boolean := HAS_M;
+    -- Nome novo de HAS_ZMMUL.
+    constant ISA_ZMMUL          : boolean := HAS_ZMMUL;
+    -- Nome novo de HAS_ZICSR.
+    constant ISA_ZICSR          : boolean := HAS_ZICSR;
+    -- Nome novo de HAS_ZICNTR.
+    constant ISA_ZICNTR         : boolean := HAS_ZICNTR;
+    -- Nome novo de HAS_ZIHPM.
+    constant ISA_ZIHPM          : boolean := HAS_ZIHPM;
+    -- Nome novo de HAS_ZIMOP.
+    constant ISA_ZIMOP          : boolean := HAS_ZIMOP;
+    -- Nome novo de HAS_ZICOND.
+    constant ISA_ZICOND         : boolean := HAS_ZICOND;
+    -- Nome novo de HAS_ZIHINTNTL.
+    constant ISA_ZIHINTNTL      : boolean := HAS_ZIHINTNTL;
+    -- Nome novo de HAS_ZIHINTPAUSE.
+    constant ISA_ZIHINTPAUSE    : boolean := HAS_ZIHINTPAUSE;
+    -- Nome novo de HAS_ZIFENCEI.
+    constant ISA_ZIFENCEI       : boolean := HAS_ZIFENCEI;
+    -- Nome novo de HAS_ZICCLSM.
+    constant ISA_ZICCLSM        : boolean := HAS_ZICCLSM;
+    -- Nome novo de HAS_INTERRUPTS.
+    constant PRIV_M_INTERRUPTS  : boolean := HAS_INTERRUPTS;
+    -- Nome novo de HAS_SSCOFPMF.
+    constant ISA_SSCOFPMF       : boolean := HAS_SSCOFPMF;
+    -- Nome novo de HAS_ACCESS_FAULTS.
+    constant PRIV_ACCESS_FAULTS : boolean := HAS_ACCESS_FAULTS;
+    -- Nome novo de HAS_ICACHE.
+    constant MEM_L1I            : boolean := HAS_ICACHE;
+    -- Nome novo de HAS_DCACHE.
+    constant MEM_L1D            : boolean := HAS_DCACHE;
+
+    -- Nome por função de FLASH_BASE_KIB.
+    constant INSTR_BASE_KIB         : natural := FLASH_BASE_KIB;
+    -- Nome por função de FLASH_END_KIB.
+    constant INSTR_END_KIB          : natural := FLASH_END_KIB;
+    -- Nome por função de FLASH_STORAGE_BYTES.
+    constant INSTR_STORAGE_BYTES    : positive := FLASH_STORAGE_BYTES;
+    -- Nome por função de FLASH_ON_BUS.
+    constant INSTR_ON_BUS           : boolean := FLASH_ON_BUS;
+    -- Nome por função de RAM_BASE_KIB.
+    constant DATA_BASE_KIB          : natural := RAM_BASE_KIB;
+    -- Nome por função de RAM_END_KIB.
+    constant DATA_END_KIB           : natural := RAM_END_KIB;
+    -- Nome por função de RAM_STORAGE_BYTES.
+    constant DATA_STORAGE_BYTES     : positive := RAM_STORAGE_BYTES;
+    -- Nome por função de RAM_LAST_PAGE.
+    constant DATA_LAST_PAGE         : std_logic_vector := RAM_LAST_PAGE;
+    -- Nome por função de RAM_ON_BUS.
+    constant DATA_ON_BUS            : boolean := RAM_ON_BUS;
+
 end package doom_de2_115_map_pkg;

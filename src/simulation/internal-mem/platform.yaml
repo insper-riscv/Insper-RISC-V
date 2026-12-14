@@ -24,7 +24,7 @@ core:
     - Zicond
 profiles: ../../../Core/profiles/matrix.yaml
 
-# The memory model: both memories inside the chip, no cache. The package takes FLASH_ON_BUS and RAM_ON_BUS from here.
+# The memory model: both memories inside the chip, no cache. The package takes INSTR_ON_BUS and DATA_ON_BUS from here.
 memory:
   boot:
     base: 0x00000000

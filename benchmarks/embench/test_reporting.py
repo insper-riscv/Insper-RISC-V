@@ -56,6 +56,29 @@ class BootProfileTests(unittest.TestCase):
                     self.assertIn("#define RV32_BOOT_CONFIG_H", generated)
                     self.assertEqual(header.read_text(), original)
 
+    def test_new_names_override_the_constant_with_the_value(self) -> None:
+        """Follow aliases, so both names of a switch stay equal."""
+        generated = (
+            "    constant HAS_M : boolean := false;\n"
+            "    constant ISA_M : boolean := HAS_M;\n"
+        )
+        handwritten = (
+            "    constant ISA_M : boolean := true;\n"
+            "    alias HAS_M : boolean is ISA_M;\n"
+        )
+        self.assertEqual(
+            run.variant_switches(handwritten, {"ISA_M": True}, generated),
+            {"HAS_M": "true"},
+        )
+        self.assertEqual(
+            run.variant_switches(handwritten, {"HAS_M": False}, handwritten),
+            {"ISA_M": "false"},
+        )
+        with self.assertRaisesRegex(ValueError, "not declared"):
+            run.variant_switches(handwritten, {"ISA_A": True}, generated)
+        with self.assertRaisesRegex(ValueError, "No switch"):
+            run.variant_switches("", {}, generated)
+
     def test_legacy_boot_needs_no_generated_header(self) -> None:
         """Keep pre-fragment boot sources usable on older revisions."""
         with tempfile.TemporaryDirectory() as temporary:
