@@ -487,7 +487,7 @@ def measure(
         "-r",
         "--std=08",
         "embench_top",
-        "-grom_file=" + str(image),
+        "-ginstr_file=" + str(image),
         "-gboot_file=" + str(options["boot"]),
         "-gmax_cycles=" + str(exp.suite["max_cycles"]),
     ]

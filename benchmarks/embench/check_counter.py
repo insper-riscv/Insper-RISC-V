@@ -63,7 +63,7 @@ def run_kernel(exp: Experiment, folder: Path, boot: Path, code: int) -> None:
             "-r",
             "--std=08",
             "embench_top",
-            "-grom_file=" + str(image),
+            "-ginstr_file=" + str(image),
             "-gboot_file=" + str(boot),
             "-gmax_cycles=10000",
         ],
