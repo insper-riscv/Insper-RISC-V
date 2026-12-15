@@ -103,7 +103,7 @@ generate:
 config:
   instr: INSTR
   data: DATA
-  addr_widths: [boot_memory, rom]
+  addr_widths: [boot_memory, instr]
 
 checks:
   # --- the testbench and the test programs' header (only in RV32IM's tree) -----------------

@@ -84,7 +84,7 @@ generate:
 config:
   instr: INSTR
   data: DATA
-  addr_widths: [boot_memory, rom, ram]
+  addr_widths: [boot_memory, instr, data]
 
 checks:
   # --- config.yaml ---------------------------------------------------------
