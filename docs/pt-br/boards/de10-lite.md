@@ -26,7 +26,7 @@ A memória de instruções tem 124 KiB porque a loja de blocos ocupa a potência
 
 ## 3. SDRAM
 
-O chip é o ISSI IS42S16320D-7 (512 Mbit, 32M x 16), o mesmo da DE0-CV, no catálogo `Memory/chips/IS42S16320D-7.yaml`. O manual da placa não nomeia o chip, então a identificação nesta placa é uma hipótese da família IS42S16320. A fase do `DRAM_CLK` é de 7000 ps.
+O chip é o ISSI IS42S16320D-7 (512 Mbit, 32M x 16), o mesmo da DE0-CV, no catálogo `Platform/Memory/chips/IS42S16320D-7.yaml`. O manual da placa não nomeia o chip, então a identificação nesta placa é uma hipótese da família IS42S16320. A fase do `DRAM_CLK` é de 7000 ps.
 
 ## 4. Configuração da MAX 10
 

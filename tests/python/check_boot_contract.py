@@ -124,16 +124,20 @@ def build(platform: Path, header: str, ld_text: str, base: str) -> Built:
         shutil.copytree(platform / "runtime", runtime)
         shutil.copytree(ROOT / "Platform/src/boot", tree / "Platform/src/boot")
         for name in FRAGMENTS:
-            shutil.copytree(ROOT / "Core/src" / name, tree / "Core/src" / name)
+            core = Path("Platform/Core/src") / name
+            shutil.copytree(ROOT / core, tree / core)
         (runtime / "boot_config.h").write_text(header)
         (runtime / "boot_memory.ld").write_text(ld_text)
         paths = {
             "boot_memory": f"{relative}/runtime/boot_memory.S",
             "boot_memory_linker_script": f"{relative}/runtime/boot_memory.ld",
         }
-        options = boot_memory.BootMemoryOptions(base=base)
         hex_path = boot_memory.build_boot_memory(
-            TOOLCHAIN, paths, tree, tree / "out", options
+            TOOLCHAIN,
+            paths,
+            tree,
+            tree / "out",
+            boot_memory.BootMemoryOptions(base=base),
         )
         words = [int(line, 16) for line in hex_path.read_text().split()]
         table = subprocess.run(  # noqa: S603

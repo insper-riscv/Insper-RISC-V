@@ -95,7 +95,7 @@ A chave `needs` mora ao lado de `sources` e `requires` no `paths.yaml` do reposi
 
 ## 3. Catálogo de chips
 
-Cada chip de memória é um arquivo `Memory/chips/<chip>.yaml`, e o nome do arquivo é o do chip.
+Cada chip de memória é um arquivo `Platform/Memory/chips/<chip>.yaml`, e o nome do arquivo é o do chip.
 
 | Campo | Significado |
 | :--- | :--- |

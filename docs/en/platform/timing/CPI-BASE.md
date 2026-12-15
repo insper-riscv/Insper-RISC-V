@@ -30,7 +30,7 @@ This document records the cycles per instruction of the measurement programs of 
 | Change | Cost | How it was measured |
 | :--- | :--- | :--- |
 | Registered Zihpm read (F.P6c) | One cycle per CSR instruction that accesses `mcountinhibit`, `mhpmeventK`, `mhpmcounterK` or `mhpmcounterKh` | Core test `test_a_bank_read_costs_one_cycle`: 16 more reads cost 16 cycles |
-| Fetch replay (F.P5) | Zero on instruction-cache hits; on each miss the PC returns to the instruction after one cycle and the fetch confirms only every two cycles | `icache` formula (`Memory/docs/en/cache/icache.md`): a miss of $9 + k$ cycles, before $7 + k$ |
+| Fetch replay (F.P5) | Zero on instruction-cache hits; on each miss the PC returns to the instruction after one cycle and the fetch confirms only every two cycles | `icache` formula (`Platform/Memory/docs/en/cache/icache.md`): a miss of $9 + k$ cycles, before $7 + k$ |
 | Registered interrupt lines | One more cycle between the event (MSIP, MTIP, MEIP) and `mip` | Program `clint-mtip` adjusted to wait for `mip` |
 | Instruction-cache invalidation by sweep (F.P5) | $L + 4$ cache fetch cycles on each `fence.i` and each region invalidation, with $L$ lines (256 in the 4 KiB cache) | `icache` formula |
 | Registered address class (F.P4) | Zero | Same cycle of the exception and the stall |

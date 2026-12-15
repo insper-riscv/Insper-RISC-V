@@ -111,7 +111,7 @@ Manual dispatch also accepts feature branches: select the branch in
 against main without merging it. Both sides use the same adapter, tool image,
 benchmark commit, workload and memory settings. No historical Insper CPU is used.
 
-The default matrix is discovered from the explicit `Core/profiles/rv32*.yaml`
+The default matrix is discovered from the explicit `Platform/Core/profiles/rv32*.yaml`
 files (11 at introduction). Profiles from both comparison sides are included;
 new or removed ones are marked unavailable on the corresponding side. All
 19 programs run on each available profile. Compilation uses that profile's

@@ -116,7 +116,7 @@ O `platform.yaml` é a única fonte do mapa. Nada do mapa se escreve à mão em 
 | :--- | :--- |
 | `platform` | Nome da plataforma |
 | `core` | Bloco do núcleo: `type`, `base` (I ou E) e `extensions` |
-| `profiles` | Caminho de `Core/profiles/matrix.yaml`, a especificação dos perfis |
+| `profiles` | Caminho de `Platform/Core/profiles/matrix.yaml`, a especificação dos perfis |
 | `memory` | O bloco `boot` (`base` e `size`) e os segmentos de `instructions` (a memória de instruções) e de `data` (a memória de dados), cada um com `type`, `base`, `size` (inteiro com sufixo `K`, `M` ou soma, como `1M-4K`) e `on_bus`, e `cache` com `size_bits` quando há cache |
 | `reserved` | As três palavras do topo da memória de dados, `stdout`, `tohost` e `fromhost`, que precisam caber dentro da região de memória de dados |
 | `boot` | `entry`, o endereço do `_start` da memória de instruções, e `wait_restart`, o endereço fixo da rotina de espera |
@@ -267,7 +267,7 @@ make memory-map
 
 ### 5.1. A regra dos perfis
 
-O nome de um perfil é a base seguida das extensões na ordem de `Core/profiles/matrix.yaml`, ligadas por `_`.
+O nome de um perfil é a base seguida das extensões na ordem de `Platform/Core/profiles/matrix.yaml`, ligadas por `_`.
 
 | Parte | Valores |
 | :--- | :--- |
@@ -277,7 +277,7 @@ O nome de um perfil é a base seguida das extensões na ordem de `Core/profiles/
 `zicntr` e `zihpm` implicam `zicsr` e por isso o nome nunca cita `zicsr` junto delas; `m` implica `zmmul`, e `m` e `zmmul` não aparecem juntas. Todas as demais combinações são válidas, o que dá 240 perfis por base e 480 no total. Para listá-los:
 
 ```bash
-riscv-tools profiles --spec Core/profiles/matrix.yaml --format names
+riscv-tools profiles --spec Platform/Core/profiles/matrix.yaml --format names
 ```
 
 ### 5.2. Extensões fora da matriz
@@ -296,7 +296,7 @@ riscv-tools --root . --profile rv32im_zicsr generate-memory-map --platform src/s
 
 ### 5.4. Perfil que não existe
 
-Se nenhum perfil serve, a extensão nova entra em `Core/profiles/matrix.yaml` como pull request no repositório `Core`, com a pasta da extensão em `Core/src/<extensão>/`. O guia de contribuição do `Core` descreve o caminho. Depois disso, o ponteiro do submódulo neste repositório avança e o perfil novo vale em todas as plataformas.
+Se nenhum perfil serve, a extensão nova entra em `Platform/Core/profiles/matrix.yaml` como pull request no repositório `Core`, com a pasta da extensão em `Platform/Core/src/<extensão>/`. O guia de contribuição do `Core` descreve o caminho. Depois disso, o ponteiro do submódulo neste repositório avança e o perfil novo vale em todas as plataformas.
 
 ## 6. Escrever o topo
 
@@ -307,11 +307,11 @@ O topo de simulação da plataforma modelo tem seis blocos, que o exemplo manté
 | Instância | Entidade | Origem |
 | :--- | :--- | :--- |
 | `inst_clock` | `clk_gen_3way` | `Platform/src/simulation/` |
-| `inst_core` | `core` | `Core/src/core/` |
-| `inst_boot_memory` | `rom_simulation` | `Memory/src/ROM/SoC/` |
-| `inst_rom` | `rom_simulation` (duas portas) | `Memory/src/ROM/SoC/` |
-| `inst_ram` | `ram_simulation` | `Memory/src/RAM/SoC/` |
-| `inst_uart` (opcional) | `jtag_uart` | `Peripherals/src/UART/jtag/` |
+| `inst_core` | `core` | `Platform/Core/src/core/` |
+| `inst_boot_memory` | `rom_simulation` | `Platform/Memory/src/ROM/SoC/` |
+| `inst_rom` | `rom_simulation` (duas portas) | `Platform/Memory/src/ROM/SoC/` |
+| `inst_ram` | `ram_simulation` | `Platform/Memory/src/RAM/SoC/` |
+| `inst_uart` (opcional) | `jtag_uart` | `Platform/Peripherals/src/UART/jtag/` |
 
 O núcleo tem três saídas de memória: a busca de instrução (BOOT_MEMORY e memória de instruções), a porta de dados da memória de instruções e da de dados, e o barramento externo, por onde passam os periféricos.
 
@@ -333,7 +333,7 @@ O barramento externo do núcleo entrega ao topo o endereço, o dado de escrita e
 
 ### 6.5. Interrupções
 
-O núcleo recebe as interrupções de máquina por três portas de nível, `i_irq_software`, `i_irq_timer` e `i_irq_external`, todas com valor padrão `'0'`. Elas só têm efeito com as constantes `PRIV_M_INTERRUPTS` e `ISA_ZICSR` verdadeiras, e então o `mip` espelha as três portas e o `mie` as mascara. O CLINT (`Peripherals/src/CLINT/soc/`) entrega `o_irq_timer` e `o_irq_software`, e o PLIC (`Peripherals/src/PLIC/soc/`) reúne as linhas dos periféricos em `o_meip`. Cada um é um periférico comum, com janela própria (passo 6.4), e as suas saídas ligam diretamente às portas do núcleo.
+O núcleo recebe as interrupções de máquina por três portas de nível, `i_irq_software`, `i_irq_timer` e `i_irq_external`, todas com valor padrão `'0'`. Elas só têm efeito com as constantes `PRIV_M_INTERRUPTS` e `ISA_ZICSR` verdadeiras, e então o `mip` espelha as três portas e o `mie` as mascara. O CLINT (`Platform/Peripherals/src/CLINT/soc/`) entrega `o_irq_timer` e `o_irq_software`, e o PLIC (`Platform/Peripherals/src/PLIC/soc/`) reúne as linhas dos periféricos em `o_meip`. Cada um é um periférico comum, com janela própria (passo 6.4), e as suas saídas ligam diretamente às portas do núcleo.
 
 ### 6.6. Convenções do CONTRIBUTING
 
@@ -612,13 +612,13 @@ O exemplo é um registrador de LEDs, `led_register`, com um registrador de 32 bi
 
 ### 11.1. Pasta e entidade
 
-O periférico mora em `Peripherals/src/<PERIFÉRICO>/soc/`. A pasta leva o nome do que o periférico é, em minúsculas com hífen, ou em maiúsculas quando o nome é uma sigla que o `identifier_folders` do `paths.yaml` do repositório lista.
+O periférico mora em `Platform/Peripherals/src/<PERIFÉRICO>/soc/`. A pasta leva o nome do que o periférico é, em minúsculas com hífen, ou em maiúsculas quando o nome é uma sigla que o `identifier_folders` do `paths.yaml` do repositório lista.
 
 ```bash
-mkdir -p Peripherals/src/LED/soc
+mkdir -p Platform/Peripherals/src/LED/soc
 ```
 
-O `Peripherals/src/LED/soc/led_register.vhd` segue o barramento comum dos periféricos (`i_clk`, `i_rst`, `i_data_in`, `i_address`, `i_write`, `i_read`, `o_data_out`) e o guia de estilo do repositório.
+O `Platform/Peripherals/src/LED/soc/led_register.vhd` segue o barramento comum dos periféricos (`i_clk`, `i_rst`, `i_data_in`, `i_address`, `i_write`, `i_read`, `o_data_out`) e o guia de estilo do repositório.
 
 ```vhdl
 -- ============================================================================
@@ -689,11 +689,11 @@ end architecture rtl;
 
 ### 11.2. Teste de entidade
 
-Todo periférico tem um teste cocotb em `Peripherals/tests/python/unittests/<PERIFÉRICO>/`, com um `__init__.py`, e um protocolo que descreve os sinais do periférico em `tests/python/utils/dut.py`.
+Todo periférico tem um teste cocotb em `Platform/Peripherals/tests/python/unittests/<PERIFÉRICO>/`, com um `__init__.py`, e um protocolo que descreve os sinais do periférico em `tests/python/utils/dut.py`.
 
 ```bash
-mkdir -p Peripherals/tests/python/unittests/LED
-echo '"""Package LED of the peripheral tests."""' > Peripherals/tests/python/unittests/LED/__init__.py
+mkdir -p Platform/Peripherals/tests/python/unittests/LED
+echo '"""Package LED of the peripheral tests."""' > Platform/Peripherals/tests/python/unittests/LED/__init__.py
 ```
 
 Acrescente ao fim de `tests/python/utils/dut.py`:
@@ -784,13 +784,13 @@ O caminho é o do capítulo 11, no repositório `Memory`. O exemplo é uma memó
 
 ### 12.1. Pasta e entidade
 
-Uma memória mora em `Memory/src/<tipo>/`, com `SoC/` para o que é independente de família e a pasta da família (`Cyclone-V/`, `FPGA/`) para o que usa megafunções. As pastas `SoC`, `RAM`, `ROM`, `FPGA` e `Cyclone-V` mantêm as maiúsculas porque são identificadores, e o nome de um tipo novo usa minúsculas.
+Uma memória mora em `Platform/Memory/src/<tipo>/`, com `SoC/` para o que é independente de família e a pasta da família (`Cyclone-V/`, `FPGA/`) para o que usa megafunções. As pastas `SoC`, `RAM`, `ROM`, `FPGA` e `Cyclone-V` mantêm as maiúsculas porque são identificadores, e o nome de um tipo novo usa minúsculas.
 
 ```bash
-mkdir -p Memory/src/scratchpad/SoC
+mkdir -p Platform/Memory/src/scratchpad/SoC
 ```
 
-O `Memory/src/scratchpad/SoC/scratchpad_ram.vhd` segue o mesmo guia de estilo.
+O `Platform/Memory/src/scratchpad/SoC/scratchpad_ram.vhd` segue o mesmo guia de estilo.
 
 ```vhdl
 -- ============================================================================
@@ -851,8 +851,8 @@ end architecture rtl;
 Os testes do `Memory` ficam em `tests/python/unittests/<tipo>/` e usam `Dut` e os auxiliares de `tests/python/unittests/checks.py`.
 
 ```bash
-mkdir -p Memory/tests/python/unittests/scratchpad
-echo '"""Package scratchpad of the memory tests."""' > Memory/tests/python/unittests/scratchpad/__init__.py
+mkdir -p Platform/Memory/tests/python/unittests/scratchpad
+echo '"""Package scratchpad of the memory tests."""' > Platform/Memory/tests/python/unittests/scratchpad/__init__.py
 ```
 
 ```python

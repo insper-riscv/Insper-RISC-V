@@ -1,16 +1,14 @@
-# The parent repository: it pins Common-Components, Core, Memory, Peripherals and Platform (the SoC, the
-# external interconnect, the boot code, the board packages and the modular simulation top), and
-# this Makefile runs only what is its own or integrates them (each submodule runs its own checks, tests and proofs in its CI). The first four have their own Makefile and uv project;
+# The parent repository: it pins only Platform (the SoC, the external interconnect, the boot code, the board packages and
+# the modular simulation top), which carries Common-Components, Core, Memory and Peripherals as its own submodules.
+# This Makefile runs only what is its own or integrates them (each module runs its own checks, tests and proofs in its CI).
 # `git submodule update --init --recursive` first. The riscv-tools command comes from
 # the toolchain image of insper-riscv/Infra.
 SHELL := /bin/bash
 
-SUBREPOS := Common-Components Core Memory Peripherals
+SUBREPOS := Platform/Common-Components Platform/Core Platform/Memory Platform/Peripherals
 # Core, Memory and Peripherals carry their own copy of Common-Components as a submodule
-# (Core in src/common since its R.1 layout). Platform records its own copy of the four modules, which no
-# top here reads: the sources come from the submodules of the root.
-NESTED   := ! -path 'Core/src/common/*' ! -path 'Memory/src/common/*' ! -path 'Peripherals/src/common/*' \
-  ! -path 'Platform/Common-Components/*' ! -path 'Platform/Core/*' ! -path 'Platform/Memory/*' ! -path 'Platform/Peripherals/*'
+# (Core in src/common since its R.1 layout); those nested copies are left out of the checks over the tree.
+NESTED   := ! -path 'Platform/Core/src/common/*' ! -path 'Platform/Memory/src/common/*' ! -path 'Platform/Peripherals/src/common/*'
 # The platforms of this repository: the simulation-only ones and the board ones.
 P  := src/simulation/internal-mem
 PF := src/cyclone-v/de0-cv
@@ -39,7 +37,7 @@ SOURCES := riscv-tools --root . sources
 
 # What is not a source of the design: tests, proofs, vendor code, build output and the Quartus IPs.
 NOT_RTL  := ! -path '*/tests/*' ! -path '*/formal/*' ! -path '*/vendor/*' ! -path '*/build/*' ! -path '*/hw/*' ! -path '*/quartus/*' ! -path '*/.git/*' \
-  ! -path 'Peripherals/src/ETH/rgmii/sim/*' ! -path 'Peripherals/src/MIPI/ddr/sim/*' ! -path 'Peripherals/src/HDMI/tmds/sim/*'
+  ! -path 'Platform/Peripherals/src/ETH/rgmii/sim/*' ! -path 'Platform/Peripherals/src/MIPI/ddr/sim/*' ! -path 'Platform/Peripherals/src/HDMI/tmds/sim/*'
 
 .PHONY: all sync paths check variants variants-check check-tops check-generics check-irq-sources check-sdram-split check-unique memory-map generate generate-check generate-sources sources-check test unit-tests formal clean
 
@@ -111,7 +109,7 @@ check-sdram-split:
 # No entity or package is defined in two repositories: they would clash in the library of any design
 # that uses both. The asic/ folders are alternative implementations of the same entity, never listed together with the FPGA one.
 check-unique:
-	@dups=$$(find $(SUBREPOS) Platform -name '*.vhd' $(NESTED) $(NOT_RTL) ! -path '*/asic/*' -print0 \
+	@dups=$$(find Platform -name '*.vhd' $(NESTED) $(NOT_RTL) ! -path '*/asic/*' -print0 \
 	  | xargs -0 grep -HioE '^[[:space:]]*(entity|package)[[:space:]]+[A-Za-z0-9_]+[[:space:]]+is' \
 	  | sed -E 's/^([^:]+):[[:space:]]*(entity|package)[[:space:]]+([A-Za-z0-9_]+).*/\3 \1/I' \
 	  | awk '{n = tolower($$1); c[n]++; f[n] = f[n] " " $$2} END {for (k in c) if (c[k] > 1) print k ":" f[k]}'); \

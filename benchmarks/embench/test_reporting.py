@@ -320,7 +320,7 @@ class ReportingTests(unittest.TestCase):
         """Discover profiles and split full-mode jobs."""
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            folder = root / "Core/profiles"
+            folder = root / "Platform/Core/profiles"
             folder.mkdir(parents=True)
             for name in ("rv32i", "rv32im"):
                 (folder / f"{name}.yaml").write_text("profile: " + name)
@@ -351,7 +351,7 @@ class ReportingTests(unittest.TestCase):
         """Invalidate results when generators or new RTL change."""
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            directory = root / "Core/formal"
+            directory = root / "Platform/Core/formal"
             directory.mkdir(parents=True)
             script = directory / "config_variant.sh"
             script.write_text("original")

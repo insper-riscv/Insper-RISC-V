@@ -121,7 +121,7 @@ def memory_bases(exp: Experiment) -> tuple[int, int]:
 
 def profile_settings(root: Path, profile: str) -> dict[str, Any]:
     """Read profile switches, preserving Core defaults."""
-    path = root / "Core/profiles" / f"{profile}.yaml"
+    path = root / "Platform/Core/profiles" / f"{profile}.yaml"
     if not re.fullmatch(r"rv32[ie][a-z0-9_]*", profile):
         raise ValueError("Invalid profile name")
     if not path.is_file():
@@ -140,7 +140,7 @@ def expanded_settings(root: Path, profile: str) -> dict[str, Any]:
                 "riscv-tools",
                 "profiles",
                 "--spec",
-                str(root / "Core/profiles/matrix.yaml"),
+                str(root / "Platform/Core/profiles/matrix.yaml"),
                 "--format",
                 "json",
             ],
@@ -219,8 +219,9 @@ def build_config(
         ],
         log,
     )
-    # Follow Core/formal/build_profile.sh defaults and overrides.
-    defaults = (exp.root / "Core/src/common/src/config_pkg.vhd").read_text()
+    # Follow the defaults and overrides of Core formal/build_profile.sh.
+    config = exp.root / "Platform/Core/src/common/src/config_pkg.vhd"
+    defaults = config.read_text()
     target = folder / "config_pkg.vhd"
     overrides = " ".join(
         f"{key}={value}"
@@ -233,7 +234,7 @@ def build_config(
             "env",
             "CONFIG_BASE=" + str(base),
             "bash",
-            str(exp.root / "Core/formal/config_variant.sh"),
+            str(exp.root / "Platform/Core/formal/config_variant.sh"),
             "--set",
             overrides,
             str(target),
@@ -247,7 +248,7 @@ def build_config(
 def instrument_sources(exp: Experiment, folder: Path) -> list[str]:
     """Prepare instrumented copies in the build directory."""
     sources = read_yaml(exp.platform / "config.yaml")["sim"]["vhdl_sources"]
-    original = exp.root / "Core/src/core/core.vhd"
+    original = exp.root / "Platform/Core/src/core/core.vhd"
     text = original.read_text()
     ending = "end architecture rtl;"
     if text.count(ending) != 1:
@@ -262,7 +263,8 @@ def instrument_sources(exp: Experiment, folder: Path) -> list[str]:
     files[files.index(str(original))] = str(observed)
     for kind in ("RAM", "ROM"):
         path = (
-            exp.root / f"Memory/src/{kind}/SoC/{kind.lower()}_simulation.vhd"
+            exp.root
+            / f"Platform/Memory/src/{kind}/SoC/{kind.lower()}_simulation.vhd"
         )
         entity = path.read_text().split("architecture rtl of ", 1)[0]
         fast = folder / f"{kind.lower()}_storage.vhd"

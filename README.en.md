@@ -32,7 +32,7 @@ The `core` section of `platform.yaml` chooses the base and the extensions of eac
 
 ## 2. Getting started
 
-The submodules come with the clone.
+The `Platform` submodule, with the modules it carries, comes with the clone.
 
 ```bash
 git clone --recurse-submodules https://github.com/insper-riscv/Insper-RISC-V.git
@@ -76,7 +76,7 @@ The [board guide](docs/en/guide/placa.md) covers the other boards and running te
 
 ## 5. Repositories
 
-The first five in the table are submodules of this repository.
+Only `Platform` is a submodule of this repository; Common-Components, Core, Memory and Peripherals come through it, at `Platform/Common-Components`, `Platform/Core`, `Platform/Memory` and `Platform/Peripherals`.
 
 | Repository | Responsibility |
 | :--- | :--- |

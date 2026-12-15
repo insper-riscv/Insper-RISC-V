@@ -32,7 +32,7 @@ A seção `core` do `platform.yaml` escolhe a base e as extensões de cada plata
 
 ## 2. Começar
 
-Os submódulos vêm junto com o clone.
+O submódulo `Platform`, com os módulos que ele carrega, vem junto com o clone.
 
 ```bash
 git clone --recurse-submodules https://github.com/insper-riscv/Insper-RISC-V.git
@@ -76,7 +76,7 @@ O [guia de placa](docs/pt-br/guide/placa.md) traz as outras placas e a execuçã
 
 ## 5. Repositórios
 
-Os cinco primeiros da tabela são submódulos deste repositório.
+Só o `Platform` é submódulo deste repositório; Common-Components, Core, Memory e Peripherals vêm por ele, em `Platform/Common-Components`, `Platform/Core`, `Platform/Memory` e `Platform/Peripherals`.
 
 | Repositório | Responsabilidade |
 | :--- | :--- |

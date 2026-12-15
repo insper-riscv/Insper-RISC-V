@@ -45,7 +45,7 @@ expose() {
 netlist() {
   local work="$out/work_$2"
   mkdir -p "$work"
-  ghdl_run -a --std=08 --workdir="$work" "$root/Common-Components/src/utils_pkg.vhd" "$root/Common-Components/src/config_pkg.vhd" \
+  ghdl_run -a --std=08 --workdir="$work" "$root/Platform/Common-Components/src/utils_pkg.vhd" "$root/Platform/Common-Components/src/config_pkg.vhd" \
     "$root/Platform/src/interconnect/interconnect_pkg.vhd" "$1"
   ghdl_run --synth --std=08 --workdir="$work" --out=verilog ext_interconnect >"$2.v"
   expose "$2.v" st:1 sel_wb p_rdata_q:31 pending:31 err_q hit_q:7 in_reg_q:7 p_addr_q:13 p_wdata_q:31 p_be_q:3 p_re_q p_we_q

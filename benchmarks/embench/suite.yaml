@@ -4,7 +4,7 @@ schema: 1
 upstream: https://github.com/embench/embench-iot.git
 commit: 09c2ed8c3b7008c95d08b038de4a3f6dc103ed70
 platform: src/simulation/modular
-profiles: Core/profiles/rv32*.yaml
+profiles: Platform/Core/profiles/rv32*.yaml
 programs:
   - aha-mont64
   - crc32

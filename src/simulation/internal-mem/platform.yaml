@@ -4,8 +4,8 @@
 #
 #   uv run riscv-tools --root . check-memory-map --platform src/simulation/internal-mem/platform.yaml
 #
-# Paths in `checks` are relative to the root of this repository; `Core` and
-# `Memory` are the submodules of this repository.
+# Paths in `checks` are relative to the root of this repository; `Platform/Core` and
+# `Platform/Memory` are the modules of this repository, through its Platform submodule.
 # The copies that the project running the tests owns (its config.yaml, the
 # generated rv32_test.h) are not here: its memory section is this platform's
 # config.yaml, extended, and the header is generated from it.
@@ -22,7 +22,7 @@ core:
     - Zihpm
     - Zimop
     - Zicond
-profiles: ../../../Core/profiles/matrix.yaml
+profiles: ../../../Platform/Core/profiles/matrix.yaml
 
 # The memory model: both memories inside the chip, no cache. The package takes INSTR_ON_BUS and DATA_ON_BUS from here.
 memory:

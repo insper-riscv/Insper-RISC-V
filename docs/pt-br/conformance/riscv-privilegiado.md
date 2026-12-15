@@ -2,7 +2,7 @@
 
 🌐 [Português](riscv-privilegiado.md) · [English](../../en/conformance/riscv-privilegiado.md)
 
-Este relatório confronta cada requisito normativo do volume privilegiado do manual do RISC-V (versão 20260120) que se aplica a um hart só com o modo máquina, e às extensões e módulos que o projeto implementa, com a evidência que o cobre. O hart é o do [Core](../../../Core/README.md), com cinco estágios, os modos U, S e H ausentes, sem memória virtual e sem PMP; a plataforma é o SoC deste repositório, com o CLINT e o PLIC. É o irmão do [relatório do volume não privilegiado](riscv-nao-privilegiado.md), com a mesma estrutura.
+Este relatório confronta cada requisito normativo do volume privilegiado do manual do RISC-V (versão 20260120) que se aplica a um hart só com o modo máquina, e às extensões e módulos que o projeto implementa, com a evidência que o cobre. O hart é o do [Core](../../../Platform/Core/README.md), com cinco estágios, os modos U, S e H ausentes, sem memória virtual e sem PMP; a plataforma é o SoC deste repositório, com o CLINT e o PLIC. É o irmão do [relatório do volume não privilegiado](riscv-nao-privilegiado.md), com a mesma estrutura.
 
 ## 1. Escopo
 
@@ -192,7 +192,7 @@ Seção 3.3.3 e o espaço `SYSTEM` personalizado da seção 3.3.4.
 
 ### 11.1. Contadores
 
-Seções 3.1.10 a 3.1.12. A conformidade do Zihpm, linha a linha, também está em [Core/docs/pt-br/ISA/Zihpm/conformance.md](../../../Core/docs/pt-br/ISA/Zihpm/conformance.md).
+Seções 3.1.10 a 3.1.12. A conformidade do Zihpm, linha a linha, também está em [Platform/Core/docs/pt-br/ISA/Zihpm/conformance.md](../../../Platform/Core/docs/pt-br/ISA/Zihpm/conformance.md).
 
 | ID | Requisito | Situação | Evidência |
 | :--- | :--- | :--- | :--- |
@@ -200,7 +200,7 @@ Seções 3.1.10 a 3.1.12. A conformidade do Zihpm, linha a linha, também está 
 | C2 | Os contadores têm valor arbitrário depois do reset | Escolha do EEI | Zeram no reset. cocotb `CsrFileZicntr` |
 | C3 | Uma escrita em CSR vale depois que a instrução termina, e a escrita explícita vence o incremento do ciclo | Conforme | Formal `counter64_props` e `csr_cntr_props`, programas `cntr-write` e `cntr-instret-exact` |
 | C4 | Os 29 contadores `mhpmcounter3` a `mhpmcounter31` (e as metades `h`) existem como WARL, e um contador fixo em zero é legal | Conforme | Os 29 endereços existem, com `hpm_counters` contadores reais e os outros em zero. cocotb `CsrFileZihpm*`, `HpmCounterBank*`, formal `csr_hpm_props`, programas `hpm-full` e `hpm-sweep`, ACT4 `rv32i/Zihpm` (2) |
-| C5 | `mhpmevent3` a `mhpmevent31` são seletores WARL de 64 bits, o evento 0 é nenhum e o significado dos eventos é da plataforma | Escolha do EEI | Código de 4 bits, com a tabela de nove eventos documentada em `Core/docs/pt-br/ISA/Zihpm/description.md`. cocotb `HpmCounterBankAll64`, programas `hpm-inhibit-select` e `hpm-branch-count` |
+| C5 | `mhpmevent3` a `mhpmevent31` são seletores WARL de 64 bits, o evento 0 é nenhum e o significado dos eventos é da plataforma | Escolha do EEI | Código de 4 bits, com a tabela de nove eventos documentada em `Platform/Core/docs/pt-br/ISA/Zihpm/description.md`. cocotb `HpmCounterBankAll64`, programas `hpm-inhibit-select` e `hpm-branch-count` |
 | C6 | `mhpmeventnh` só existe com a Sscofpmf | Conforme | Sem `ISA_SSCOFPMF` os endereços `0x723` a `0x73F` são inexistentes. cocotb `CsrFileSscofpmfOff`, formal `csrh_safety` |
 | C7 | `mcountinhibit` é WARL de 32 bits: `CY` (bit 0), `IR` (bit 2) e `HPMn` inibem o incremento, o bit 1 vale zero, e a acessibilidade não muda | Conforme | cocotb `CsrFileZicntr`, `CsrFileZihpm*`, formal `csr_cntr_props` e `csr_hpm_props`, programas `hpm-inhibit-select` e `hpm-sweep` |
 | C8 | Sem `mcountinhibit` o hart se comporta como se ele valesse zero | Escolha do EEI | O registrador existe com Zicntr ou Zihpm, e sem as duas o endereço é inexistente. cocotb `CsrFileNoZicntr` |
@@ -210,7 +210,7 @@ Seções 3.1.10 a 3.1.12. A conformidade do Zihpm, linha a linha, também está 
 
 ### 11.2. Sscofpmf
 
-Capítulo 14. A extensão é opcional e o projeto a implementa para o Zihpm, atrás da constante `ISA_SSCOFPMF` do `config_pkg` (desligado por padrão; a `de0-cv` a liga com `Sscofpmf` em `core.extensions`). A matriz completa, com 13 linhas, está em [Core/docs/pt-br/ISA/Sscofpmf/conformance.md](../../../Core/docs/pt-br/ISA/Sscofpmf/conformance.md).
+Capítulo 14. A extensão é opcional e o projeto a implementa para o Zihpm, atrás da constante `ISA_SSCOFPMF` do `config_pkg` (desligado por padrão; a `de0-cv` a liga com `Sscofpmf` em `core.extensions`). A matriz completa, com 13 linhas, está em [Platform/Core/docs/pt-br/ISA/Sscofpmf/conformance.md](../../../Platform/Core/docs/pt-br/ISA/Sscofpmf/conformance.md).
 
 | ID | Requisito | Situação | Evidência |
 | :--- | :--- | :--- | :--- |
@@ -234,7 +234,7 @@ Seção 3.4.
 
 ## 13. Temporizador e controladores de interrupção da plataforma
 
-Seção 3.2.1 e as fontes de `MSIP`, `MTIP` e `MEIP` de 3.1.9. O `mtime`, o `mtimecmp` e o `msip` são do CLINT, e o `MEIP` é do PLIC, ambos do repositório Peripherals ([CLINT](../../../Peripherals/docs/pt-br/CLINT/clint.md)); as linhas chegam ao Core sem sincronizador, no domínio de clock dele. O mapa e as fontes estão em [interrupcoes.md](../platform/interrupcoes.md).
+Seção 3.2.1 e as fontes de `MSIP`, `MTIP` e `MEIP` de 3.1.9. O `mtime`, o `mtimecmp` e o `msip` são do CLINT, e o `MEIP` é do PLIC, ambos do repositório Peripherals ([CLINT](../../../Platform/Peripherals/docs/pt-br/CLINT/clint.md)); as linhas chegam ao Core sem sincronizador, no domínio de clock dele. O mapa e as fontes estão em [interrupcoes.md](../platform/interrupcoes.md).
 
 | ID | Requisito | Situação | Evidência |
 | :--- | :--- | :--- | :--- |

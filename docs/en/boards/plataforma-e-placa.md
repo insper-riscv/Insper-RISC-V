@@ -95,7 +95,7 @@ The `needs` key lives beside `sources` and `requires` in the `paths.yaml` of the
 
 ## 3. Chip catalog
 
-Each memory chip is a file `Memory/chips/<chip>.yaml`, and the file name is the chip name.
+Each memory chip is a file `Platform/Memory/chips/<chip>.yaml`, and the file name is the chip name.
 
 | Field | Meaning |
 | :--- | :--- |

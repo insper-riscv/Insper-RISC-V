@@ -39,7 +39,7 @@ def identity(root: Path) -> dict[str, Any]:
 
 def observed_core(root: Path, folder: Path) -> Path:
     """Append an observer to a build-directory source copy."""
-    original = (root / "Core/src/core/core.vhd").read_text()
+    original = (root / "Platform/Core/src/core/core.vhd").read_text()
     ending = "end architecture rtl;"
     if original.count(ending) != 1:
         raise ValueError("Core observer insertion point changed")
@@ -106,7 +106,7 @@ def patch_project(exp: run.Experiment, folder: Path, config: Path) -> None:
     )
     for source, target in (
         (exp.root / PLATFORM / "config_pkg.vhd", config),
-        (exp.root / "Core/src/core/core.vhd", observed),
+        (exp.root / "Platform/Core/src/core/core.vhd", observed),
     ):
         relative = str(source.relative_to(exp.root))
         pattern = (

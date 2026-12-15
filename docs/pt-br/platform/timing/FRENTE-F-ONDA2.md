@@ -4,7 +4,7 @@
 
 ## 1. Escopo
 
-Este documento mede a `de0-cv` com os passos F.P4 (classificação do endereço registrada em EX/MEM) e F.P5 (laço da busca e cache de instruções) e confere o marco M3 (relógio do núcleo entre 80 e 100 MHz). Os passos estão descritos em `Core/docs/pt-br/timing/P4_*.md` e `P5_*.md` e em `Memory/docs/pt-br/cache/icache.md`. A referência é o pior cenário do Quartus: modelo lento a 85 °C no setup, modelo rápido a 0 °C no hold.
+Este documento mede a `de0-cv` com os passos F.P4 (classificação do endereço registrada em EX/MEM) e F.P5 (laço da busca e cache de instruções) e confere o marco M3 (relógio do núcleo entre 80 e 100 MHz). Os passos estão descritos em `Platform/Core/docs/pt-br/timing/P4_*.md` e `P5_*.md` e em `Platform/Memory/docs/pt-br/cache/icache.md`. A referência é o pior cenário do Quartus: modelo lento a 85 °C no setup, modelo rápido a 0 °C no hold.
 
 Os caminhos `de0-cv.qsf`, `de0-cv_synth.tcl` e `pll/sdram_platform_pll.v` citados aqui são os da árvore medida. O projeto Quartus da `de0-cv` é gerado por `riscv-tools board generate`.
 
@@ -67,7 +67,7 @@ O último marco com o núcleo fechado continua sendo o M1 de [MARCOS.md](MARCOS.
 
 ## 7. Leitura registrada do Zihpm (passo F.P6c)
 
-O passo F.P6c (`Core/docs/pt-br/timing/P6_LEITURA_REGISTRADA_DO_ZIHPM.md`) tira o multiplexador dos 29 contadores do laço leitura-escrita de CSR. A tabela dá a semente 1 a 100 MHz e as cinco sementes a 83,333 MHz (fase 6000 ps); a lista de caminhos por número de níveis está em [CAMINHOS-POR-NIVEIS.md](CAMINHOS-POR-NIVEIS.md).
+O passo F.P6c (`Platform/Core/docs/pt-br/timing/P6_LEITURA_REGISTRADA_DO_ZIHPM.md`) tira o multiplexador dos 29 contadores do laço leitura-escrita de CSR. A tabela dá a semente 1 a 100 MHz e as cinco sementes a 83,333 MHz (fase 6000 ps); a lista de caminhos por número de níveis está em [CAMINHOS-POR-NIVEIS.md](CAMINHOS-POR-NIVEIS.md).
 
 | Medida | Antes de F.P6c | Depois |
 | :--- | ---: | ---: |

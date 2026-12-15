@@ -79,7 +79,7 @@ def variant(flash_end: int, ram_size: int) -> dict[str, Any]:
         {"name": "B", "base": middle, "size": flash_end - middle},
     ]
     data["checks"] = []
-    data["profiles"] = str(ROOT / "Core/profiles/matrix.yaml")
+    data["profiles"] = str(ROOT / "Platform/Core/profiles/matrix.yaml")
     data.pop("generate", None)
     data.pop("config", None)
     return data

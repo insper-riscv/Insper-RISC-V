@@ -22,10 +22,6 @@ MEASUREMENT_FILES = (
 )
 SOURCE_DIRS = (
     "src",
-    "Core",
-    "Memory",
-    "Peripherals",
-    "Common-Components",
     "Platform",
 )
 SOURCE_SUFFIXES = {

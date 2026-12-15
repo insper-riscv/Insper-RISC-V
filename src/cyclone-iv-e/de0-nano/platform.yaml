@@ -18,7 +18,7 @@ core:
   extensions:
     - Zicsr
     - Zifencei
-profiles: ../../../Core/profiles/matrix.yaml
+profiles: ../../../Platform/Core/profiles/matrix.yaml
 
 # The instruction memory is emulated in the M9K blocks with the latency of a serial chip and the SDRAM is the device of the board, both behind
 # the instruction and the data caches (8192 bits each).

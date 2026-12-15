@@ -13,7 +13,7 @@ core:
     - Zicclsm
     - Zimop
     - Zicond
-profiles: ../../../Core/profiles/matrix.yaml
+profiles: ../../../Platform/Core/profiles/matrix.yaml
 
 memory:
   boot:
