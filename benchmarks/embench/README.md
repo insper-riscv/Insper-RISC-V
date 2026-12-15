@@ -112,7 +112,7 @@ O disparo manual também aceita branches de funcionalidade: selecione a branch e
 contra main sem fazer o merge. Os dois lados usam o mesmo adaptador, imagem de ferramentas,
 commit de benchmark, carga e configurações de memória. Nenhuma CPU Insper histórica é usada.
 
-A matriz padrão é descoberta a partir dos arquivos explícitos `Core/profiles/rv32*.yaml`
+A matriz padrão é descoberta a partir dos arquivos explícitos `Platform/Core/profiles/rv32*.yaml`
 (11 na introdução). Os perfis dos dois lados da comparação são incluídos;
 os novos ou removidos são marcados como indisponíveis no lado correspondente. Todos os
 19 programas executam em cada perfil disponível. A compilação usa a ISA desse perfil,

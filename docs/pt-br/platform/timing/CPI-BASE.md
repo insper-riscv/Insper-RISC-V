@@ -30,7 +30,7 @@ Este documento registra os ciclos por instrução dos programas de medida do rep
 | Mudança | Custo | Como foi medido |
 | :--- | :--- | :--- |
 | Leitura registrada do Zihpm (F.P6c) | Um ciclo por instrução CSR que acessa `mcountinhibit`, `mhpmeventK`, `mhpmcounterK` ou `mhpmcounterKh` | Teste de núcleo `test_a_bank_read_costs_one_cycle`: 16 leituras a mais custam 16 ciclos |
-| Replay da busca (F.P5) | Zero nos acertos da cache de instruções; em cada falha, o PC volta à instrução depois de um ciclo e a busca só confirma a cada dois ciclos | Fórmula da `icache` (`Memory/docs/pt-br/cache/icache.md`): falha de $9 + k$ ciclos, antes $7 + k$ |
+| Replay da busca (F.P5) | Zero nos acertos da cache de instruções; em cada falha, o PC volta à instrução depois de um ciclo e a busca só confirma a cada dois ciclos | Fórmula da `icache` (`Platform/Memory/docs/pt-br/cache/icache.md`): falha de $9 + k$ ciclos, antes $7 + k$ |
 | Linhas de interrupção registradas | Um ciclo a mais entre o evento (MSIP, MTIP, MEIP) e o `mip` | Programa `clint-mtip` ajustado para esperar o `mip` |
 | Invalidação da cache de instruções por varredura (F.P5) | $L + 4$ ciclos de busca na cache em cada `fence.i` e em cada invalidação por região, com $L$ linhas (256 na cache de 4 KiB) | Fórmula da `icache` |
 | Classificação do endereço registrada (F.P4) | Zero | Mesmo ciclo da exceção e do stall |

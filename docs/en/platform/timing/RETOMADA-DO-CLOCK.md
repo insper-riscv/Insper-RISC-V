@@ -41,7 +41,7 @@ The script `run-sementes.sh` copies the repository per seed, changes the frequen
 
 ## 4. Ideas not yet tried
 
-The forwarding select in stage ID and the registered branch are part of the Core, described in its steps [F.P8](../../../../Core/docs/en/timing/P8_ADIANTAMENTO_RESOLVIDO_EM_ID.md) and F.P13.
+The forwarding select in stage ID and the registered branch are part of the Core, described in its steps [F.P8](../../../../Platform/Core/docs/en/timing/P8_ADIANTAMENTO_RESOLVIDO_EM_ID.md) and F.P13.
 
 1. Forward to the ALU only from registers: the EX result is registered and used in the next cycle. It takes the forwarding select and multiplexer out of the loop, at the cost of one cycle on every immediate data dependency (the CPI of code with short dependency chains goes up). It fits the five stages.
 2. Compute the address class from `rs1` and `imm` in parallel with the sum: the three hypotheses of the carry into the 4 KiB pages, chosen by the carry of the 12-bit adder.

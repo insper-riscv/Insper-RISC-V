@@ -30,7 +30,7 @@ Os quatro `DIP` e o `KEY[1]` ficam em pinos que o Quartus aceita só como entrad
 
 ## 3. SDRAM
 
-O chip é o ISSI IS42S16160B-7 (256 Mbit, 16M x 16, 143 MHz, CL3), no catálogo `Memory/chips/IS42S16160B-7.yaml`. Os tempos são os da coluna `-7` do datasheet da ISSI (tRCD e tRP de 20 ns, tRAS de 45 ns, tRC de 67,5 ns, tDPL de 14 ns). O manual da placa não nomeia o chip, e o nome vem de uma porta VHDL de terceiros, de modo que a identificação continua inferida. A organização (13 bits de linha, 9 de coluna, 4 bancos) dá os 32 MiB, e o controlador é o mesmo da DE0-CV com esses valores nos generics.
+O chip é o ISSI IS42S16160B-7 (256 Mbit, 16M x 16, 143 MHz, CL3), no catálogo `Platform/Memory/chips/IS42S16160B-7.yaml`. Os tempos são os da coluna `-7` do datasheet da ISSI (tRCD e tRP de 20 ns, tRAS de 45 ns, tRC de 67,5 ns, tDPL de 14 ns). O manual da placa não nomeia o chip, e o nome vem de uma porta VHDL de terceiros, de modo que a identificação continua inferida. A organização (13 bits de linha, 9 de coluna, 4 bancos) dá os 32 MiB, e o controlador é o mesmo da DE0-CV com esses valores nos generics.
 
 A fase do `DRAM_CLK` é de 7000 ps (a defasagem de -3 ns da demonstração da Terasic para 100 MHz), e o teste de memória da placa passou com ela.
 

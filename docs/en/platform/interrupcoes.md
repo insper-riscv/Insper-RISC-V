@@ -12,7 +12,7 @@ The core receives three machine interrupt lines, as levels, in the core clock do
 | `MTIP` | `o_irq_timer` of the CLINT | 7 |
 | `MEIP` | `o_meip` of the PLIC | 11 |
 
-Every peripheral with events the software cares about exposes a level output `o_irq`. The outputs are the sources of the PLIC, and the PLIC (`riscv-plic-1.0.0`, one hart, the machine-mode context) hands the core a single `MEIP`. The handler reads the claim register, services the source and writes the identifier back to the same register (complete). The PLIC is documented in `Peripherals/docs/en/PLIC/plic.md`.
+Every peripheral with events the software cares about exposes a level output `o_irq`. The outputs are the sources of the PLIC, and the PLIC (`riscv-plic-1.0.0`, one hart, the machine-mode context) hands the core a single `MEIP`. The handler reads the claim register, services the source and writes the identifier back to the same register (complete). The PLIC is documented in `Platform/Peripherals/docs/en/PLIC/plic.md`.
 
 ## 2. Sources
 

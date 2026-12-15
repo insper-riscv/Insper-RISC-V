@@ -24,7 +24,7 @@ def main() -> None:
         workload=args.workload,
         programs=None,
     )
-    if not (target / "Core/profiles" / f"{args.profile}.yaml").is_file():
+    if not (target / "Platform/Core/profiles" / f"{args.profile}.yaml").is_file():
         write_absent(options)
         return
     previous = Path("/previous/hardware-manifest.json")

@@ -19,7 +19,7 @@ Cada dado tem um dono e existe uma só vez.
 | `platform.yaml` | O que o SoC pede: mapa, perfil, backends, relógios, E/S, console | `src/<grupo>/<plataforma>/` |
 | `board.yaml` e `pins.yaml` | O que a placa oferece e onde estão os pinos | `Platform/boards/<placa>/` |
 | Família | O que vale para todo dispositivo de uma família | `Platform/boards/families/` |
-| Chip | Tempos e organização de um chip de memória | `Memory/chips/` |
+| Chip | Tempos e organização de um chip de memória | `Platform/Memory/chips/` |
 | Calibração | Custo medido de cada bloco do SoC na família | `Platform/boards/calibration/` |
 
 Os esquemas estão em [formato.md](formato.md), [familias.md](familias.md) e [plataforma-e-placa.md](plataforma-e-placa.md).
@@ -69,15 +69,15 @@ Os contratos K1 a K9 são a única superfície entre as camadas, e cada um mora 
 
 | Contrato | Assunto | Documento |
 | :--- | :--- | :--- |
-| K1 | Porta externa do núcleo (`o_ext_*` e `i_ext_*`) | [Core, barramento e memória](../../../Core/docs/pt-br/contracts/02-barramento-e-memoria.md) |
-| K2 | Região de memória (avanço `i_advance`, latência, endereço fora da janela lê zero) | [Memory, contrato de memória](../../../Memory/docs/pt-br/contracts/contrato-de-memoria.md), [ram_chip](../../../Memory/docs/pt-br/ram/ram_chip.md) e [flash_chip](../../../Memory/docs/pt-br/rom/flash_chip.md) |
-| K3 | Bloco de armazenamento | [Memory, contrato de memória](../../../Memory/docs/pt-br/contracts/contrato-de-memoria.md) |
-| K4 | Comandos de FLASH (apagar, gravar, proteger) | [flash_cmd_port](../../../Memory/docs/pt-br/rom/flash_cmd_port.md) e [nor_flash_ctrl](../../../Memory/docs/pt-br/rom/nor_flash_ctrl.md) |
-| K5 | Acesso do hospedeiro às memórias | [sdram_debug](../../../Memory/docs/pt-br/ram/sdram_debug.md) e [flash_loader](../../../Memory/docs/pt-br/rom/flash_loader.md) |
+| K1 | Porta externa do núcleo (`o_ext_*` e `i_ext_*`) | [Core, barramento e memória](../../../Platform/Core/docs/pt-br/contracts/02-barramento-e-memoria.md) |
+| K2 | Região de memória (avanço `i_advance`, latência, endereço fora da janela lê zero) | [Memory, contrato de memória](../../../Platform/Memory/docs/pt-br/contracts/contrato-de-memoria.md), [ram_chip](../../../Platform/Memory/docs/pt-br/ram/ram_chip.md) e [flash_chip](../../../Platform/Memory/docs/pt-br/rom/flash_chip.md) |
+| K3 | Bloco de armazenamento | [Memory, contrato de memória](../../../Platform/Memory/docs/pt-br/contracts/contrato-de-memoria.md) |
+| K4 | Comandos de FLASH (apagar, gravar, proteger) | [flash_cmd_port](../../../Platform/Memory/docs/pt-br/rom/flash_cmd_port.md) e [nor_flash_ctrl](../../../Platform/Memory/docs/pt-br/rom/nor_flash_ctrl.md) |
+| K5 | Acesso do hospedeiro às memórias | [sdram_debug](../../../Platform/Memory/docs/pt-br/ram/sdram_debug.md) e [flash_loader](../../../Platform/Memory/docs/pt-br/rom/flash_loader.md) |
 | K6 | Periférico no interconector externo | [ext_interconnect](../interconnect/ext_interconnect.md) |
-| K7 | Relógios por papel (`core`, `fetch`, `mem`, `mem_pin`, `rst`) e reset | [Core, relógios e reset](../../../Core/docs/pt-br/contracts/03-relogios-e-reset.md) |
-| K8 | Vetores de E/S por papel, com largura por generic e polaridade normalizada | [Peripherals, E/S de placa](../../../Peripherals/docs/pt-br/contracts/01-es-de-placa.md) e [soc](../soc/soc.md) |
-| K9 | Console `jtag` (padrão) ou `pinos` | [Peripherals, console](../../../Peripherals/docs/pt-br/contracts/02-console.md) |
+| K7 | Relógios por papel (`core`, `fetch`, `mem`, `mem_pin`, `rst`) e reset | [Core, relógios e reset](../../../Platform/Core/docs/pt-br/contracts/03-relogios-e-reset.md) |
+| K8 | Vetores de E/S por papel, com largura por generic e polaridade normalizada | [Peripherals, E/S de placa](../../../Platform/Peripherals/docs/pt-br/contracts/01-es-de-placa.md) e [soc](../soc/soc.md) |
+| K9 | Console `jtag` (padrão) ou `pinos` | [Peripherals, console](../../../Platform/Peripherals/docs/pt-br/contracts/02-console.md) |
 
 A porta de depuração do contrato K5 existe em todo backend de memória.
 

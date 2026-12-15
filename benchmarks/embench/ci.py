@@ -19,7 +19,7 @@ SUMMARY_BYTES = 900000
 
 def profiles(root: Path, scope: str) -> list[str]:
     """Read named profiles or expand the Core matrix."""
-    names = {p.stem for p in (root / "Core/profiles").glob("rv32*.yaml")}
+    names = {p.stem for p in (root / "Platform/Core/profiles").glob("rv32*.yaml")}
     if scope == "all":
         names.update(
             capture(
@@ -27,7 +27,7 @@ def profiles(root: Path, scope: str) -> list[str]:
                     "riscv-tools",
                     "profiles",
                     "--spec",
-                    str(root / "Core/profiles/matrix.yaml"),
+                    str(root / "Platform/Core/profiles/matrix.yaml"),
                     "--format",
                     "names",
                 ],

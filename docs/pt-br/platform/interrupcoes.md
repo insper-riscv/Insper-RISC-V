@@ -12,7 +12,7 @@ O núcleo recebe três linhas de interrupção de máquina, em nível, no domín
 | `MTIP` | `o_irq_timer` do CLINT | 7 |
 | `MEIP` | `o_meip` do PLIC | 11 |
 
-Cada periférico que tem eventos de interesse do software expõe uma saída `o_irq` de nível. As saídas são as fontes do PLIC, e o PLIC (`riscv-plic-1.0.0`, um hart, o contexto de modo máquina) entrega ao núcleo um único `MEIP`. O handler lê o registrador de claim, atende e escreve o identificador de volta no mesmo registrador (complete). O PLIC está documentado em `Peripherals/docs/pt-br/PLIC/plic.md`.
+Cada periférico que tem eventos de interesse do software expõe uma saída `o_irq` de nível. As saídas são as fontes do PLIC, e o PLIC (`riscv-plic-1.0.0`, um hart, o contexto de modo máquina) entrega ao núcleo um único `MEIP`. O handler lê o registrador de claim, atende e escreve o identificador de volta no mesmo registrador (complete). O PLIC está documentado em `Platform/Peripherals/docs/pt-br/PLIC/plic.md`.
 
 ## 2. Fontes
 

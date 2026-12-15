@@ -4,8 +4,8 @@
 #
 #   uv run riscv-tools --root . check-memory-map --platform src/cyclone-v/de0-cv-emulated/platform.yaml
 #
-# Paths in `checks` are relative to the root of this repository; `Core` and
-# `Memory` are the submodules of this repository.
+# Paths in `checks` are relative to the root of this repository; `Platform/Core` and
+# `Platform/Memory` are the modules of this repository, through its Platform submodule.
 # The copies that the project running the tests owns (its config.yaml, the
 # generated rv32_test.h) are not here: its memory section is this platform's
 # config.yaml, extended, and the header is generated from it.
@@ -28,7 +28,7 @@ core:
     - Interrupts
     - Sscofpmf
     - AccessFaults
-profiles: ../../../Core/profiles/matrix.yaml
+profiles: ../../../Platform/Core/profiles/matrix.yaml
 
 # The memory model: the instruction memory is emulated in the M10K blocks with the latency of a serial chip (24 cycles for the first
 # word of a burst, 4 for each following) and the SDRAM is the device of the board, both outside the core behind the

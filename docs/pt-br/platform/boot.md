@@ -14,7 +14,7 @@ Toda plataforma monta a mesma BOOT, o `boot_core.S` comum (`Platform/src/boot/bo
 | `runtime/memory_map.h` | Os endereços de `tohost`, `fromhost`, `stdout` e `RV32_BOOT_ENTRY` |
 | `runtime/instr_banks.h` | As duas bancas da memória de instruções e o formato da imagem (só nas plataformas com bancas) |
 | `runtime/boot_config.h` | Um `RV_ISA_<EXTENSÃO>` por extensão do bloco `core`, `RV_RVE` e `RV32_TEST_WAIT`, pela chave `generate.boot_config_h` |
-| `Core/src/<Extensão>/boot.inc` | O fragmento de cada extensão, que o `boot_core.S` inclui e que se desliga sozinho com `#if RV_ISA_<EXTENSÃO>` |
+| `Platform/Core/src/<Extensão>/boot.inc` | O fragmento de cada extensão, que o `boot_core.S` inclui e que se desliga sozinho com `#if RV_ISA_<EXTENSÃO>` |
 
 ### 1.1. As duas chaves
 

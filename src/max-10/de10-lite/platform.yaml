@@ -27,7 +27,7 @@ core:
     - Interrupts
     - Sscofpmf
     - AccessFaults
-profiles: ../../../Core/profiles/matrix.yaml
+profiles: ../../../Platform/Core/profiles/matrix.yaml
 
 # The instruction memory is emulated in the M9K blocks with the latency of a serial chip and the SDRAM is the device of the board.
 memory:

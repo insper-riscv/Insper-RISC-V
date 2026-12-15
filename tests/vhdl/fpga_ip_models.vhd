@@ -5,7 +5,7 @@
 -- Virtual JTAG da memória de instruções, que são IPs da Intel (altsyncram e sld_virtual_jtag)
 -- e só analisam com a biblioteca altera_mf do Quartus, que a imagem de
 -- ferramentas não tem. Estas quatro entidades têm os mesmos nomes, genéricos e
--- portas dos invólucros de Memory/src/*/Cyclone-V, em VHDL puro, para o
+-- portas dos invólucros de Platform/Memory/src/*/Cyclone-V, em VHDL puro, para o
 -- GHDL elaborar e simular o topo de hardware real, sem alterá-lo.
 --
 -- A BOOT_MEMORY guarda o salto para a entrada da memória de instruções (0x1000) e a memória de instruções guarda

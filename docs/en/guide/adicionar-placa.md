@@ -85,7 +85,7 @@ If the family of the device is already in `Platform/boards/families/`, the board
 
 ### 5.2. Chips
 
-Each external memory cites a chip of `Memory/chips/<chip>.yaml`, in the format of [../boards/plataforma-e-placa.md](../boards/plataforma-e-placa.md). The file carries organization, datasheet timing and `max_mhz`, with `source: datasheet` or `source: inferido`. A chip of the same series inherits from another with `extends` and writes only what changes: the `IS42S16320B-7` of the `de2-115` inherits everything from the `IS42S16320D-7` of the `de0-cv`.
+Each external memory cites a chip of `Platform/Memory/chips/<chip>.yaml`, in the format of [../boards/plataforma-e-placa.md](../boards/plataforma-e-placa.md). The file carries organization, datasheet timing and `max_mhz`, with `source: datasheet` or `source: inferido`. A chip of the same series inherits from another with `extends` and writes only what changes: the `IS42S16320B-7` of the `de2-115` inherits everything from the `IS42S16320D-7` of the `de0-cv`.
 
 The SDRAM controller reads width and row, column and bank bits from the chip, and two chips side by side form the 32-bit bus of the `de2-115`. The 8-bit NOR FLASH has its own controller. The SRAM has the `sram_ctrl` controller, with an arbiter and host access.
 

@@ -2,7 +2,7 @@
 
 🌐 [Português](../../pt-br/conformance/riscv-nao-privilegiado.md) · [English](riscv-nao-privilegiado.md)
 
-This report matches every normative requirement of chapters 1, 2 and 4 to 11 of the RISC-V unprivileged manual (version 20260120) with the evidence that covers it. The implementation is in the [Core](../../../Core/README.en.md), and each requirement points to at least one test, proof or program.
+This report matches every normative requirement of chapters 1, 2 and 4 to 11 of the RISC-V unprivileged manual (version 20260120) with the evidence that covers it. The implementation is in the [Core](../../../Platform/Core/README.en.md), and each requirement points to at least one test, proof or program.
 
 ## 1. Scope
 
@@ -146,7 +146,7 @@ ACT4 covers the whole folder named, and the count in parentheses is the number o
 | K3 | The counters are read-only at addresses `0xC00` to `0xC02` and `0xC80` to `0xC82`, and the read uses `CSRRS` with `rs1 = x0` | Conforming | Program `cntr-readonly-illegal`, cocotb `CsrFileZicntr`, ACT4 `rv32i/Zicntr` (2) |
 | K4 | `cycle` counts core clock cycles and never goes backwards | Conforming | Programs `cntr-cycle-monotonic` and `cntr-muldiv-cost`, formal `counter64_props` (monotonic without a write) and `csr_cntr_props` (64-bit model) |
 | K5 | `time` adds one per tick of the real-time clock, with a constant period | Conforming | The `tick_divider` produces a tick every `tick_cycles` cycles. cocotb `TickDivider`, program `cntr-time-rate` |
-| K6 | The environment reports the tick period of `time` | EEI choice | The period is $tick\_cycles / f_{clock}$, set by a generic and documented in `Core/docs/en/ISA/Zicntr/description.md` |
+| K6 | The environment reports the tick period of `time` | EEI choice | The period is $tick\_cycles / f_{clock}$, set by a generic and documented in `Platform/Core/docs/en/ISA/Zicntr/description.md` |
 | K7 | `instret` counts retired instructions, and those that raise an exception do not count | Conforming | Programs `cntr-instret-exact`, `cntr-trap-no-retire` and `trap-mem-squash`, formal `csr_cntr_props` |
 | K8 | A high, low, high read recovers a valid 64-bit value | Conforming | Program `cntr-rollover`, formal `counter64_props` (registered carry) |
 | K9 | A counter may be inhibited, and a write to `mcycle` and `minstret` takes effect | Conforming | Program `cntr-write`, cocotb `CsrFileZicntr`, formal `csr_cntr_props` |
@@ -154,7 +154,7 @@ ACT4 covers the whole folder named, and the count in parentheses is the number o
 
 ### 7.2. Zihpm
 
-Zihpm conformance has its own document, with the matrix of the requirements of the chapter and of the privileged volume, in [Core/docs/en/ISA/Zihpm/conformance.md](../../../Core/docs/en/ISA/Zihpm/conformance.md). The table below gathers the lines of that document next to the others.
+Zihpm conformance has its own document, with the matrix of the requirements of the chapter and of the privileged volume, in [Platform/Core/docs/en/ISA/Zihpm/conformance.md](../../../Platform/Core/docs/en/ISA/Zihpm/conformance.md). The table below gathers the lines of that document next to the others.
 
 | ID | Requirement | Status | Evidence |
 | :--- | :--- | :--- | :--- |

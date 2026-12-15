@@ -41,7 +41,7 @@ O roteiro `run-sementes.sh` copia o repositório por semente, troca a frequênci
 
 ## 4. Ideias ainda não tentadas
 
-A seleção do adiantamento no estágio ID e o desvio registrado fazem parte do Core, descritos nos passos [F.P8](../../../../Core/docs/pt-br/timing/P8_ADIANTAMENTO_RESOLVIDO_EM_ID.md) e F.P13 dele.
+A seleção do adiantamento no estágio ID e o desvio registrado fazem parte do Core, descritos nos passos [F.P8](../../../../Platform/Core/docs/pt-br/timing/P8_ADIANTAMENTO_RESOLVIDO_EM_ID.md) e F.P13 dele.
 
 1. Adiantar para a ULA só a partir de registradores: o resultado de EX é registrado e usado no ciclo seguinte. Tira a seleção e o multiplexador do adiantamento do laço, ao custo de um ciclo em cada dependência de dado imediata (CPI de código com cadeias curtas de dependência sobe). Cabe nos cinco estágios.
 2. Calcular a classificação do endereço a partir de `rs1` e `imm` em paralelo com a soma: as três hipóteses do vai-um das páginas de 4 KiB, escolhidas pelo transporte do somador de 12 bits.

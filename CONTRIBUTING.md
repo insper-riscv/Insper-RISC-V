@@ -25,7 +25,7 @@ Os guias estão na pasta `contributing/pt-br/` do repositório [insper-riscv/.gi
 | PLL gerado | Um PLL gerado e documentado entra em `tree.vhdl_style.exclude` do `paths.yaml` |
 | O topo só conecta | Cada plataforma em `src/<família>/<plataforma>/` instancia Core, Memory e Peripherals, e a lógica de um bloco mora no repositório dono dele; nenhum bloco reutilizável é definido numa plataforma, ele vai para o repositório dono e entra como submódulo |
 
-O SoC, o interconector externo, o código de boot, os pacotes de placa e a calibração, o gerador de relógios de três fases, o topo de simulação modular e o testbench dele têm uma fonte única, o repositório `Platform`, montado aqui como o submódulo `Platform/`. Uma mudança neles é um pull request lá; aqui só muda o ponteiro do submódulo, e nenhuma cópia desses arquivos é versionada neste repositório.
+O SoC, o interconector externo, o código de boot, os pacotes de placa e a calibração, o gerador de relógios de três fases, o topo de simulação modular e o testbench dele têm uma fonte única, o repositório `Platform`, montado aqui como o submódulo `Platform/`. Common-Components, Core, Memory e Peripherals são submódulos do `Platform` e se leem por ele (`Platform/Core/...`), sem ponteiro próprio aqui, para que os quatro não se afastem do que o `Platform` fixa. Uma mudança neles é um pull request lá; aqui só muda o ponteiro do submódulo, e nenhuma cópia desses arquivos é versionada neste repositório.
 
 A norma de referência é a [IEEE Std 1076-2008](https://standards.ieee.org/ieee/1076/3666/). Em trabalhos acadêmicos, cite-a com a entrada BibTeX abaixo.
 

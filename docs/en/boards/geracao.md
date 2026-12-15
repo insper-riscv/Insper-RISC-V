@@ -7,7 +7,7 @@ Each concept has one generator, and the generator reads the data from the single
 | Concept | Single source | Output |
 | :--- | :--- | :--- |
 | Memory map | `platform.yaml` | VHDL package, linker scripts, `.specs` and headers (`generate-memory-map`) |
-| Chip timing | `Memory/chips/<chip>.yaml` | VHDL package `chip_<chip>_pkg` and I/O delays of the `.sdc` |
+| Chip timing | `Platform/Memory/chips/<chip>.yaml` | VHDL package `chip_<chip>_pkg` and I/O delays of the `.sdc` |
 | Pins | `board.yaml` and `pins.yaml` | Pin and I/O standard assignments of the `.qsf` |
 | Clocks and PLL | `clocks` of the `platform.yaml`, `clocks` of the `board.yaml` and the family | PLL module (`altera_pll` or `altpll`) |
 | Timing constraints | Clocks, chips and SoC domains | `.sdc` |

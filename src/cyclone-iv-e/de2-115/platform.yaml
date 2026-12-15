@@ -26,7 +26,7 @@ core:
     - Interrupts
     - Sscofpmf
     - AccessFaults
-profiles: ../../../Core/profiles/matrix.yaml
+profiles: ../../../Platform/Core/profiles/matrix.yaml
 
 # The memory model: the instruction memory is the NOR chip of the board and the data memory is the 128 MB SDRAM, both outside the core behind the
 # instruction and the data caches (32768 bits, 4 KiB, the size of the cache entities).

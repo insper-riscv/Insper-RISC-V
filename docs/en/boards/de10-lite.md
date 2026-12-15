@@ -26,7 +26,7 @@ The instruction memory is 124 KiB because the block store takes the power of two
 
 ## 3. SDRAM
 
-The chip is the ISSI IS42S16320D-7 (512 Mbit, 32M x 16), the same as the DE0-CV, in the catalog `Memory/chips/IS42S16320D-7.yaml`. The manual of the board does not name the chip, so the identification on this board is a hypothesis of the IS42S16320 family. The phase of `DRAM_CLK` is 7000 ps.
+The chip is the ISSI IS42S16320D-7 (512 Mbit, 32M x 16), the same as the DE0-CV, in the catalog `Platform/Memory/chips/IS42S16320D-7.yaml`. The manual of the board does not name the chip, so the identification on this board is a hypothesis of the IS42S16320 family. The phase of `DRAM_CLK` is 7000 ps.
 
 ## 4. MAX 10 configuration
 

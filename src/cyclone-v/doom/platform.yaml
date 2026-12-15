@@ -8,8 +8,8 @@
 #
 #   uv run riscv-tools --root . check-memory-map --platform src/cyclone-v/doom/platform.yaml
 #
-# Paths in `checks` are relative to the root of this repository; `Core` and
-# `Memory` are the submodules of this repository.
+# Paths in `checks` are relative to the root of this repository; `Platform/Core` and
+# `Platform/Memory` are the modules of this repository, through its Platform submodule.
 # The copies that the project running the tests owns (its config.yaml, the
 # generated rv32_test.h) are not here: its memory section is this platform's
 # config.yaml, extended, and the header is generated from it.
@@ -37,7 +37,7 @@ core:
     - Interrupts
     - Sscofpmf
     - AccessFaults
-profiles: ../../../Core/profiles/matrix.yaml
+profiles: ../../../Platform/Core/profiles/matrix.yaml
 
 # The memory model: the BOOT_MEMORY inside the core, the instruction memory (the instructions) and the data memory (the data), the last two in the
 # one SDRAM chip of the board behind the instruction cache (262144 bits, 32 KiB) and the data cache (262144 bits, 32 KiB, with a

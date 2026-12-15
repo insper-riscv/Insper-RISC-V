@@ -85,7 +85,7 @@ Se a família do dispositivo já está em `Platform/boards/families/`, a placa s
 
 ### 5.2. Chips
 
-Cada memória externa cita um chip de `Memory/chips/<chip>.yaml`, no formato de [../boards/plataforma-e-placa.md](../boards/plataforma-e-placa.md). O arquivo traz organização, tempos do datasheet e `max_mhz`, com `source: datasheet` ou `source: inferido`. Um chip da mesma série herda de outro com `extends` e escreve só o que muda: o `IS42S16320B-7` da `de2-115` herda tudo do `IS42S16320D-7` da `de0-cv`.
+Cada memória externa cita um chip de `Platform/Memory/chips/<chip>.yaml`, no formato de [../boards/plataforma-e-placa.md](../boards/plataforma-e-placa.md). O arquivo traz organização, tempos do datasheet e `max_mhz`, com `source: datasheet` ou `source: inferido`. Um chip da mesma série herda de outro com `extends` e escreve só o que muda: o `IS42S16320B-7` da `de2-115` herda tudo do `IS42S16320D-7` da `de0-cv`.
 
 O controlador de SDRAM lê largura, bits de linha, de coluna e de banco do chip, e dois chips lado a lado formam o barramento de 32 bits da `de2-115`. A FLASH NOR de 8 bits tem controlador próprio. A SRAM tem o controlador `sram_ctrl`, com árbitro e acesso do hospedeiro.
 

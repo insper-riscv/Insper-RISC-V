@@ -27,7 +27,7 @@ core:
     - Interrupts
     - Sscofpmf
     - AccessFaults
-profiles: ../../../Core/profiles/matrix.yaml
+profiles: ../../../Platform/Core/profiles/matrix.yaml
 
 # The memory model: the instruction memory is emulated with the latency of a serial chip and the data memory with a latency of two cycles,
 # both outside the core behind the caches (32768 bits, 4 KiB).

@@ -7,7 +7,7 @@ Cada conceito tem um gerador, e o gerador lê o dado da fonte única. Nenhum arq
 | Conceito | Fonte única | Saída |
 | :--- | :--- | :--- |
 | Mapa de memória | `platform.yaml` | Pacote VHDL, scripts de ligação, `.specs` e cabeçalhos (`generate-memory-map`) |
-| Tempos de chip | `Memory/chips/<chip>.yaml` | Pacote VHDL `chip_<chip>_pkg` e atrasos de E/S do `.sdc` |
+| Tempos de chip | `Platform/Memory/chips/<chip>.yaml` | Pacote VHDL `chip_<chip>_pkg` e atrasos de E/S do `.sdc` |
 | Pinos | `board.yaml` e `pins.yaml` | Atribuições de pino e de padrão de E/S do `.qsf` |
 | Relógios e PLL | `clocks` do `platform.yaml`, `clocks` do `board.yaml` e a família | Módulo de PLL (`altera_pll` ou `altpll`) |
 | Restrições de tempo | Relógios, chips e domínios do SoC | `.sdc` |

@@ -22,7 +22,7 @@ core:
     - Zihintpause
     - Interrupts
     - Sscofpmf
-profiles: ../../../Core/profiles/matrix.yaml
+profiles: ../../../Platform/Core/profiles/matrix.yaml
 memory:
   boot:
     base: 0x00000000

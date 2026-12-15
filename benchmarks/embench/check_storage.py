@@ -12,10 +12,10 @@ def check(root: Path, output: Path) -> None:
     (output / "image.hex").write_text(
         "".join(f"{(n * 0x1020304) & 0xFFFFFFFF:08x}\n" for n in range(64))
     )
-    sources = [root / "Common-Components/src/utils_pkg.vhd"]
+    sources = [root / "Platform/Common-Components/src/utils_pkg.vhd"]
     for kind in ("RAM", "ROM"):
         name = kind.lower()
-        path = root / f"Memory/src/{kind}/SoC/{name}_simulation.vhd"
+        path = root / f"Platform/Memory/src/{kind}/SoC/{name}_simulation.vhd"
         text = path.read_text()
         reference = output / f"{name}_reference.vhd"
         reference.write_text(

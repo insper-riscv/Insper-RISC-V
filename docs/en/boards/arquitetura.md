@@ -19,7 +19,7 @@ Each piece of data has one owner and exists once.
 | `platform.yaml` | What the SoC asks for: map, profile, backends, clocks, I/O, console | `src/<group>/<platform>/` |
 | `board.yaml` and `pins.yaml` | What the board offers and where the pins are | `Platform/boards/<board>/` |
 | Family | What holds for every device of a family | `Platform/boards/families/` |
-| Chip | Timing and organization of a memory chip | `Memory/chips/` |
+| Chip | Timing and organization of a memory chip | `Platform/Memory/chips/` |
 | Calibration | Measured cost of each SoC block in the family | `Platform/boards/calibration/` |
 
 The schemas are in [formato.md](formato.md), [familias.md](familias.md) and [plataforma-e-placa.md](plataforma-e-placa.md).
@@ -69,15 +69,15 @@ Contracts K1 to K9 are the only surface between layers, and each lives in the ow
 
 | Contract | Subject | Document |
 | :--- | :--- | :--- |
-| K1 | External port of the core (`o_ext_*` and `i_ext_*`) | [Core, bus and memory](../../../Core/docs/en/contracts/02-barramento-e-memoria.md) |
-| K2 | Memory region (advance `i_advance`, latency, address outside the window reads zero) | [Memory, memory contract](../../../Memory/docs/en/contracts/contrato-de-memoria.md), [ram_chip](../../../Memory/docs/en/ram/ram_chip.md) and [flash_chip](../../../Memory/docs/en/rom/flash_chip.md) |
-| K3 | Storage block | [Memory, memory contract](../../../Memory/docs/en/contracts/contrato-de-memoria.md) |
-| K4 | FLASH commands (erase, program, protect) | [flash_cmd_port](../../../Memory/docs/en/rom/flash_cmd_port.md) and [nor_flash_ctrl](../../../Memory/docs/en/rom/nor_flash_ctrl.md) |
-| K5 | Host access to the memories | [sdram_debug](../../../Memory/docs/en/ram/sdram_debug.md) and [flash_loader](../../../Memory/docs/en/rom/flash_loader.md) |
+| K1 | External port of the core (`o_ext_*` and `i_ext_*`) | [Core, bus and memory](../../../Platform/Core/docs/en/contracts/02-barramento-e-memoria.md) |
+| K2 | Memory region (advance `i_advance`, latency, address outside the window reads zero) | [Memory, memory contract](../../../Platform/Memory/docs/en/contracts/contrato-de-memoria.md), [ram_chip](../../../Platform/Memory/docs/en/ram/ram_chip.md) and [flash_chip](../../../Platform/Memory/docs/en/rom/flash_chip.md) |
+| K3 | Storage block | [Memory, memory contract](../../../Platform/Memory/docs/en/contracts/contrato-de-memoria.md) |
+| K4 | FLASH commands (erase, program, protect) | [flash_cmd_port](../../../Platform/Memory/docs/en/rom/flash_cmd_port.md) and [nor_flash_ctrl](../../../Platform/Memory/docs/en/rom/nor_flash_ctrl.md) |
+| K5 | Host access to the memories | [sdram_debug](../../../Platform/Memory/docs/en/ram/sdram_debug.md) and [flash_loader](../../../Platform/Memory/docs/en/rom/flash_loader.md) |
 | K6 | Peripheral on the external interconnect | [ext_interconnect](../interconnect/ext_interconnect.md) |
-| K7 | Clocks by role (`core`, `fetch`, `mem`, `mem_pin`, `rst`) and reset | [Core, clocks and reset](../../../Core/docs/en/contracts/03-relogios-e-reset.md) |
-| K8 | I/O vectors by role, with width by generic and normalized polarity | [Peripherals, board I/O](../../../Peripherals/docs/en/contracts/01-es-de-placa.md) and [soc](../soc/soc.md) |
-| K9 | `jtag` console (default) or `pinos` | [Peripherals, console](../../../Peripherals/docs/en/contracts/02-console.md) |
+| K7 | Clocks by role (`core`, `fetch`, `mem`, `mem_pin`, `rst`) and reset | [Core, clocks and reset](../../../Platform/Core/docs/en/contracts/03-relogios-e-reset.md) |
+| K8 | I/O vectors by role, with width by generic and normalized polarity | [Peripherals, board I/O](../../../Platform/Peripherals/docs/en/contracts/01-es-de-placa.md) and [soc](../soc/soc.md) |
+| K9 | `jtag` console (default) or `pinos` | [Peripherals, console](../../../Platform/Peripherals/docs/en/contracts/02-console.md) |
 
 The debug port of contract K5 exists in every memory backend.
 
