@@ -52,9 +52,9 @@ begin
     inst_soc : entity work.soc
         generic map (
             boot_memory_size_bytes => 4096,
-            rom_end_kib            => 1024,
+            instr_end_kib            => 1024,
             data_base_kib          => 1024,
-            ram_end_kib            => 2048,
+            data_end_kib            => 2048,
             plic_n_sources         => 8,
             timer_indices          => ALL_INDICES(0 to timers - 1),
             timer_irq_ids          => ALL_LINES(0 to timers - 1)

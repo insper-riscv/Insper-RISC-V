@@ -40,7 +40,7 @@ from tests.python.utils.checks import check
 TIMEOUT_CYCLES = 600_000
 # A memória de dados começa dentro do chip logo depois da memória de
 # instruções (INSTR_END do mapa).
-RAM_CHIP_OFFSET = INSTR_END
+DATA_CHIP_OFFSET = INSTR_END
 # A palavra da memória de instruções que o programa tenta gravar.
 PROTECTED_ADDRESS = INSTR_BASE + PROTECTED_OFFSET
 
@@ -58,7 +58,7 @@ def ram_word(address: int) -> int:
     int
         The index of the 32-bit word in the SDRAM chip.
     """
-    return (RAM_CHIP_OFFSET + address - DATA_BASE) // WORD
+    return (DATA_CHIP_OFFSET + address - DATA_BASE) // WORD
 
 
 TOHOST_WORD = ram_word(TOHOST)

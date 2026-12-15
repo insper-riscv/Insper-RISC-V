@@ -26,7 +26,7 @@ It is generic on purpose and knows nothing about a test. The picolibc `crt0`, in
 
 The real program of each test (`.init`, `.text` and `.rodata`, plus the initial image of `.data`), rewritten by the JTAG loader (`flash_loader`, from Memory) every time a test changes. Physically it is a true dual-port `altsyncram` (not a real flash), **a single copy**, but architecturally it represents the non-volatile storage. It is only rewritten explicitly between runs, never by the CPU at run time.
 
-Port A is the instruction fetch (IF) and port B is the data read of the MEM stage, which the `.data` copy loop of `crt0` uses (`lw a0, 0(t1)`, where `t1` points into the instruction memory, the LMA of `.data`). The loader halts the core (its halt output feeds `core_reset`), writes the image through port B and releases the core, which restarts from the BOOT_MEMORY. With the core running the write enable is forced to `'0'` in hardware, and the core only reads. The protocol is in the Memory documentation (`flash_loader`), and the host picks this path with `quartus.rom_write_method: jtag_loader`.
+Port A is the instruction fetch (IF) and port B is the data read of the MEM stage, which the `.data` copy loop of `crt0` uses (`lw a0, 0(t1)`, where `t1` points into the instruction memory, the LMA of `.data`). The loader halts the core (its halt output feeds `core_reset`), writes the image through port B and releases the core, which restarts from the BOOT_MEMORY. With the core running the write enable is forced to `'0'` in hardware, and the core only reads. The protocol is in the Memory documentation (`flash_loader`), and the host picks this path with `quartus.instr_write_method: jtag_loader`.
 
 ### 2.3. Data memory: the real data
 
@@ -61,7 +61,7 @@ The Cyclone V 5CEBA4F23 has 308 M10K blocks of 10 Kbit, a limit on the number of
 
 ## 4. JTAG indexes (`config.yaml: quartus:`)
 
-Only the `RAM` declares `ENABLE_RUNTIME_MOD`, so it is the only In-System Memory Content Editor instance and has index 0 (`quartus.ram_mem_instance`; `tohost` and `fromhost` live inside the data memory, so they share its index). The `BOOT_MEMORY` is written only at the initial compile, and the `FLASH`, rewritten by the loader, has no index (`quartus.rom_mem_instances: []`).
+Only the `RAM` declares `ENABLE_RUNTIME_MOD`, so it is the only In-System Memory Content Editor instance and has index 0 (`quartus.data_mem_instance`; `tohost` and `fromhost` live inside the data memory, so they share its index). The `BOOT_MEMORY` is written only at the initial compile, and the `FLASH`, rewritten by the loader, has no index (`quartus.instr_mem_instances: []`).
 
 ## 5. LEDs (`core_fpga_test.vhd`)
 

@@ -35,7 +35,7 @@ The window is the smallest power of two that holds the registers, with at least 
 
 | The address | Slave | Answer |
 | :--- | :--- | :--- |
-| Falls in the instruction memory (with `flash_on_bus`) or in the data memory (with `ram_on_bus`) | The bus memory | The `ready` and the data of the memory |
+| Falls in the instruction memory (with `instr_on_bus`) or in the data memory (with `data_on_bus`) | The bus memory | The `ready` and the data of the memory |
 | Hits a window, inside the registers | The peripheral of the window | A pulse and the `ready` of the interconnect |
 | Hits a window, in the padding, with `strict_periph` | None | `ready` and `error`, read gives 0 |
 | Hits no window and no memory | None | `ready` and `error`, read gives 0 |
@@ -50,8 +50,8 @@ The `error` rises together with the `ready` and stays until `mem_advance`. The c
 | `periph_bases`, `periph_masks`, `periph_sizes` | The window tables; the SoC derives `periph_sizes` from the masks (the whole window, no padding) |
 | `strict_periph` | The padding ends in an error |
 | `periph_addr_width` | Width of the word offset handed to the peripheral |
-| `flash_on_bus`, `flash_base`, `flash_last` | The instruction memory is on the bus, and its first and last address |
-| `ram_on_bus`, `ram_base`, `ram_last` | The same for the data memory |
+| `instr_on_bus`, `instr_base`, `instr_last` | The instruction memory is on the bus, and its first and last address |
+| `data_on_bus`, `data_base`, `data_last` | The same for the data memory |
 | `mem_flag` | The classification of the address as a bus memory comes from the `i_is_mem` port, which the core decides in EX and registers, instead of from comparing the address with the instruction memory and data memory windows; the map is the same, and the simulation checks on every access that the port and the comparison agree. The SoC uses the port |
 
 The default value of the generics is the table of eight windows at `0x80000000 | i << 28`, mask `0xF0000000` and 64 KiB of registers, with only the data memory at `0x40000000` to `0x43FFFFFF` on the bus: the entity tests use it. The `p_we` and `p_re` ports are one-hot by table index, and `p_rdata` holds one word of `XLEN` bits per index.

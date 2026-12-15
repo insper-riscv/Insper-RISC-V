@@ -28,16 +28,16 @@ quartus:
   project_dir: build/doom-de2-115-de2-115
   project_name: doom_de2_115_de2_115
   sof_file: output_files/doom_de2_115_de2_115.sof
-  rom_mif_target: init.mif
+  instr_mif_target: init.mif
   boot_memory_mif_target: boot_memory_init.mif
   # The device of the chain of the board, which the cable check compares with the IDCODE it reads.
   jtag_device: '@1: 10CL120(Y|Z)/EP3C120/.. (0x020F70DD)'
   # the host reaches the data memory (the SDRAM) through the debug port, not the memory editor
-  ram_backend: sdram_debug
+  data_backend: sdram_debug
   # The instruction memory is a window of the SDRAM with no memory editor instance: the host writes it through the debug port; the
   # BOOT_MEMORY is written once by the full compile and the SDRAM is reached through the debug port (Virtual JTAG
   # instance 3: the JTAG UART is 1, the display 2).
-  rom_mem_instances: []
-  rom_write_method: jtag_loader
+  instr_mem_instances: []
+  instr_write_method: jtag_loader
   sdram_debug_instance: 3
   display_digits: 8

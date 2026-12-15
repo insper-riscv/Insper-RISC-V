@@ -12,11 +12,11 @@ do `riscv-tools`: ela salta para a memória de instruções, em
 `boot.entry`. A memória de instruções e a memória de dados estão no
 mesmo chip de SDRAM, e a imagem de cada teste é a do chip inteiro, uma
 palavra por linha desde a palavra 0: o programa de teste começa na base
-da memória de instruções (`FLASH_CHIP_OFFSET` dentro do chip) e a
-memória de dados começa em `RAM_CHIP_OFFSET`. Na placa a memória de
+da memória de instruções (`INSTR_CHIP_OFFSET` dentro do chip) e a
+memória de dados começa em `DATA_CHIP_OFFSET`. Na placa a memória de
 instruções fica no fim do chip e a memória de dados no começo; o teste
-aproxima as duas (generics do topo `flash_chip_offset_bytes` e
-`ram_chip_offset_bytes`) para a imagem ser pequena.
+aproxima as duas (generics do topo `instr_chip_offset_bytes` e
+`data_chip_offset_bytes`) para a imagem ser pequena.
 
 O programa de `sdram_go.hex` guarda uma marca na memória de dados e
 escreve `tohost`;
@@ -65,8 +65,8 @@ WORD = 4
 # teste (os generics do topo): a memória de instruções na identidade do
 # endereço do SoC e a memória de dados logo acima do espaço do programa,
 # para a imagem do chip ficar pequena.
-FLASH_CHIP_OFFSET = 0x1000
-RAM_CHIP_OFFSET = 0x10000
+INSTR_CHIP_OFFSET = 0x1000
+DATA_CHIP_OFFSET = 0x10000
 # Período do clock da SDRAM do teste, em nanossegundos: o `clocks.mem`
 # do platform.yaml (133,33 MHz), que o topo usa nos tempos de refresh.
 CLK_MEM_NS = 7.5
@@ -112,7 +112,7 @@ def ram_word(address: int) -> int:
     int
         The index of the 32-bit word in the SDRAM chip.
     """
-    return (RAM_CHIP_OFFSET + address - DATA_BASE) // WORD
+    return (DATA_CHIP_OFFSET + address - DATA_BASE) // WORD
 
 
 def sdram_program() -> list[int]:
@@ -276,8 +276,8 @@ def chip_image(program: list[int]) -> list[int]:
     ValueError
         If the program runs into the data memory in the chip.
     """
-    words = [0] * (FLASH_CHIP_OFFSET // WORD) + program
-    if len(words) * WORD > RAM_CHIP_OFFSET:
+    words = [0] * (INSTR_CHIP_OFFSET // WORD) + program
+    if len(words) * WORD > DATA_CHIP_OFFSET:
         message = (
             f"the program of {len(program)} words reaches the data memory"
         )

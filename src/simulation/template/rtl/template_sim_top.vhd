@@ -30,9 +30,9 @@ entity template_sim_top is
         -- Tamanho da BOOT_MEMORY em bytes, uma potência de dois
         boot_memory_size_bytes : positive := BOOT_MEMORY_SIZE_BYTES;
         -- Tamanho do armazenamento da memória de instruções em bytes, uma potência de dois
-        rom_size_bytes         : positive := INSTR_STORAGE_BYTES;
+        instr_size_bytes         : positive := INSTR_STORAGE_BYTES;
         -- Tamanho da memória de dados em bytes, uma potência de dois
-        ram_size_bytes         : positive := DATA_STORAGE_BYTES;
+        data_size_bytes         : positive := DATA_STORAGE_BYTES;
         -- Instancia a UART sobre JTAG na janela de periféricos
         soc_uart               : boolean  := false
     );
@@ -186,7 +186,7 @@ begin
     -- A memória de instruções tem duas portas: instruções e dados de somente leitura
     inst_rom : entity work.rom_simulation
         generic map (
-            rom_file => instr_file, size_bytes => rom_size_bytes
+            rom_file => instr_file, size_bytes => instr_size_bytes
         )
         port map (
             i_addr  => if_addr(31 downto 2),
@@ -201,7 +201,7 @@ begin
 
     inst_ram : entity work.ram_simulation
         generic map (
-            size_bytes => ram_size_bytes, ram_file => data_file
+            size_bytes => data_size_bytes, ram_file => data_file
         )
         port map (
             i_addr     => ram_addr(31 downto 2),

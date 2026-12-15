@@ -65,13 +65,13 @@ The switches and keys are GPIO blocks, and the display is the `seg_display` regi
 
 ## 5. Map and generics
 
-The memory map arrives by generics with no default: `boot_memory_size_bytes`, `rom_end_kib`, `data_base_kib` and `ram_end_kib`. The values come from `platform.yaml`, through the package that the top reads. The core reads the same map from the `config_pkg` that `platform.yaml` generates for the platform (`generate.config_pkg`), and the SoC checks in assertions that these generics agree with it. The base, the core extensions, the interrupts and the data cache (`RVE`, `ISA_*`, `PRIV_*`) are not generics: the core and the SoC read them from the `config_pkg`. The instruction cache (`mem_l1i` and the sizes), the PLIC and CLINT parameters (`plic_*`, `clint_*`) and the table indices of the peripherals are generics. The window table (`periph_count`, `periph_bases`, `periph_masks` and `strict_periph`) comes from the map package of the platform, and the SoC connects each peripheral by its index.
+The memory map arrives by generics with no default: `boot_memory_size_bytes`, `instr_end_kib`, `data_base_kib` and `data_end_kib`. The values come from `platform.yaml`, through the package that the top reads. The core reads the same map from the `config_pkg` that `platform.yaml` generates for the platform (`generate.config_pkg`), and the SoC checks in assertions that these generics agree with it. The base, the core extensions, the interrupts and the data cache (`RVE`, `ISA_*`, `PRIV_*`) are not generics: the core and the SoC read them from the `config_pkg`. The instruction cache (`mem_l1i` and the sizes), the PLIC and CLINT parameters (`plic_*`, `clint_*`) and the table indices of the peripherals are generics. The window table (`periph_count`, `periph_bases`, `periph_masks` and `strict_periph`) comes from the map package of the platform, and the SoC connects each peripheral by its index.
 
 ### 5.1. Map and cache generics
 
 | Group | Generics | Default |
 | :--- | :--- | :--- |
-| Map | `boot_memory_size_bytes`, `rom_end_kib`, `data_base_kib`, `ram_end_kib` | none |
+| Map | `boot_memory_size_bytes`, `instr_end_kib`, `data_base_kib`, `data_end_kib` | none |
 | Regions on the bus | `instr_external`, `data_external` | `false` |
 | Window table | `periph_count`, `periph_bases`, `periph_masks`, `strict_periph` | the default table of eight 256 MiB windows, 64 KiB of registers and `true` |
 | Instruction cache | `mem_l1i` | `false` |
@@ -109,10 +109,10 @@ Elaboration of the SoC stops with `severity failure` when a combination of gener
 | Rule | Generics |
 | :--- | :--- |
 | The BOOT_MEMORY is a power of two and a multiple of 1 KiB | `boot_memory_size_bytes` |
-| The map is ordered with no overlap: BOOT_MEMORY, instruction memory and data memory | `rom_end_kib`, `data_base_kib`, `ram_end_kib` |
+| The map is ordered with no overlap: BOOT_MEMORY, instruction memory and data memory | `instr_end_kib`, `data_base_kib`, `data_end_kib` |
 | The regions and the caches agree with the `config_pkg`, and a cache requires its memory on the bus | `instr_external`, `data_external`, `mem_l1i` |
 | The window table is aligned, has contiguous masks and no overlap | `periph_bases`, `periph_masks`, `periph_count` |
-| The instruction memory and the data memory on the bus fit the cache windows | `cache_window_bits`, `rom_end_kib`, `data_base_kib`, `ram_end_kib` |
+| The instruction memory and the data memory on the bus fit the cache windows | `cache_window_bits`, `instr_end_kib`, `data_base_kib`, `data_end_kib` |
 | Each existing cache has a power-of-two size of at least 256 bits | `icache_size_bits`, `dcache_size_bits` |
 | The options of a cache only apply with it | `mem_l1d_bypass` requires `MEM_L1D` of the `config_pkg`, `fast_icache_select` requires `mem_l1i`, `early_fetch_addr` with an instruction cache requires `fast_icache_select` |
 | The polarity of the UART pins only applies to the pins role | `uart_tx_invert` and `uart_rx_invert` require `soc_uart_pins` |

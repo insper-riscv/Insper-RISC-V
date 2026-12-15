@@ -7,7 +7,7 @@
 -- controlador. A memória de instruções (as instruções, de INSTR_BASE_KIB a INSTR_END_KIB do
 -- platform.yaml) ocupa o começo do chip com o endereço do SoC, sem conversão, e
 -- chega ao controlador pela porta de instruções do sdram_system. A memória de dados (os
--- dados, a partir de 0x40000000) começa em ram_chip_offset_bytes dentro do
+-- dados, a partir de 0x40000000) começa em data_chip_offset_bytes dentro do
 -- chip, e chega pela porta de dados. As duas só são alcançadas pelas caches,
 -- cujos pedidos de linha um roteador de região envia à memória de instruções ou à memória de dados.
 --
@@ -74,7 +74,7 @@ entity rv32im_sdram_flash_sim_test is
         sdram_file             : string                := "";
         -- Deslocamento, em bytes, em que a memória de dados começa dentro do chip de SDRAM: o padrão é o fim da memória de instruções, que ocupa o
         -- começo do chip com o endereço do SoC (a memória de instruções e a de dados empacotadas na ordem do platform.yaml).
-        ram_chip_offset_bytes  : natural               := INSTR_END_KIB * 1024;
+        data_chip_offset_bytes  : natural               := INSTR_END_KIB * 1024;
         -- Periodo, em picossegundos, do clock CLK_MEM do controlador da SDRAM (o do platform.yaml): base da conversao
         -- dos tempos do chip em ciclos.
         sdram_tck_ps           : natural               := work.de0_cv_map_pkg.SDRAM_TCK_PS
@@ -126,7 +126,7 @@ architecture behaviour of rv32im_sdram_flash_sim_test is
         constant BASE : unsigned(ADDR_BITS - 1 downto 0) := shift_left(to_unsigned(DATA_BASE_KIB, ADDR_BITS), 10);
     begin
 
-        return std_logic_vector(unsigned(a) - BASE + to_unsigned(ram_chip_offset_bytes, ADDR_BITS));
+        return std_logic_vector(unsigned(a) - BASE + to_unsigned(data_chip_offset_bytes, ADDR_BITS));
 
     end function ram_chip_addr;
 
@@ -429,10 +429,10 @@ architecture behaviour of rv32im_sdram_flash_sim_test is
 begin
 
     -- A memória de instruções ocupa o começo do chip com o endereço do SoC, a memória de dados vem depois dela, e as duas cabem no chip.
-    assert ram_chip_offset_bytes >= INSTR_END_KIB * 1024
+    assert data_chip_offset_bytes >= INSTR_END_KIB * 1024
         report "a memória de dados começa dentro da memória de instruções no chip de SDRAM"
         severity failure;
-    assert ram_chip_offset_bytes + RAM_BYTES <= CHIP_BYTES
+    assert data_chip_offset_bytes + RAM_BYTES <= CHIP_BYTES
         report "a memória de instruções e a de dados não cabem no chip de SDRAM"
         severity failure;
 
@@ -564,7 +564,7 @@ begin
 
     -- Os últimos 4 KB da SDRAM guardam as palavras que o hospedeiro compartilha com o programa (tohost, fromhost,
     -- stdout): o hospedeiro as escreve atrás da cache, então nunca ficam guardadas nela
-    dc_bypass <= '1' when m_addr(31 downto 12) = RAM_LAST_PAGE else '0';
+    dc_bypass <= '1' when m_addr(31 downto 12) = DATA_LAST_PAGE else '0';
 
     inst_dcache : entity work.dcache
         generic map (
@@ -646,7 +646,7 @@ begin
     flash_busy     <= fc_rden and not fc_ready;
     hpm_ext_events <= flash_busy & dc_miss & ic_miss;
 
-    -- Os endereços do núcleo para o chip: a memória de dados começa em ram_chip_offset_bytes dentro dele, e a memória de instruções ocupa o começo
+    -- Os endereços do núcleo para o chip: a memória de dados começa em data_chip_offset_bytes dentro dele, e a memória de instruções ocupa o começo
     -- do chip com o endereço do SoC (identidade), sem conversão.
     sd_chip_addr <= ram_chip_addr(sd_addr);
     si_chip_addr <= ram_chip_addr(si_addr);

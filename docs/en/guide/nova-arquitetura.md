@@ -323,7 +323,7 @@ The memory sizes are power-of-two generics whose default value comes from the ge
 
 The core has no extension or map generic. It reads the base, the extensions and the map from the generated `config_pkg` of the platform, which the top compiles in place of the default package of Common-Components. The `generic map` of the `core` carries only what does not come from the package (`time_external`, `tick_cycles`, `hpm_counters`, `hpm_width` and `early_addr`). The top declares no extension generic either.
 
-The region limits (`rom_end_kib`, `data_base_kib` and `ram_end_kib`) and the window table (`periph_count`, `periph_bases`, `periph_masks` and `strict_periph`) are generics of the `soc` entity, for the top that instantiates it. If the profile of step 4.2 turns on `M`, the `ISA_M` constant is already true, and nothing else changes in the top.
+The region limits (`instr_end_kib`, `data_base_kib` and `data_end_kib`) and the window table (`periph_count`, `periph_bases`, `periph_masks` and `strict_periph`) are generics of the `soc` entity, for the top that instantiates it. If the profile of step 4.2 turns on `M`, the `ISA_M` constant is already true, and nothing else changes in the top.
 
 A simulation parameter that names a generic the top does not declare fails at elaboration with `cannot find in top entity generic`; the top that does not instantiate the SoC declares no extension generic, and the extension of a test changes by swapping the `config_pkg` of the source list.
 

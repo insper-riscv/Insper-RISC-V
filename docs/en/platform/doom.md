@@ -96,7 +96,7 @@ The Spike of `spike-run` runs without a CLINT, and in it `time` stays at zero; t
 
 ## 6. Simulation top test
 
-The catalog `tests/python/tests.json` has the entries `DoomSimTop` and `DoomSimTopStaggered`, which run the `doom_sim_test` top with the real BOOT_MEMORY (`boot_memory.S`), the same one the board uses. The top has the instruction memory and data memory windows in the same SDRAM chip model, at the offsets given by the generics `flash_chip_offset_bytes` and `ram_chip_offset_bytes` (those of the `platform.yaml` by default). The `DoomSimTop` entry turns `early_fetch` on, which is what the generated top of the board does, and `DoomSimTopStaggered` runs the fetch clock ahead.
+The catalog `tests/python/tests.json` has the entries `DoomSimTop` and `DoomSimTopStaggered`, which run the `doom_sim_test` top with the real BOOT_MEMORY (`boot_memory.S`), the same one the board uses. The top has the instruction memory and data memory windows in the same SDRAM chip model, at the offsets given by the generics `instr_chip_offset_bytes` and `data_chip_offset_bytes` (those of the `platform.yaml` by default). The `DoomSimTop` entry turns `early_fetch` on, which is what the generated top of the board does, and `DoomSimTopStaggered` runs the fetch clock ahead.
 
 | Entry | Chip image at time zero | Result checked |
 | :--- | :--- | :--- |

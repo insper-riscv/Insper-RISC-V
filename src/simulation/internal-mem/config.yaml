@@ -39,7 +39,7 @@ paths:
     - src/simulation/internal-mem/runtime/stdio.c
   # The fixed, shared bootloader (see boot_memory.S's own header comment)
   # — built ONCE (not per test) into boot_memory.elf/.hex/.mif. It only
-  # clears the fixed words and jumps to FLASH_BASE, where the crt0 is,
+  # clears the fixed words and jumps to INSTR_BASE, where the crt0 is,
   # and holds rv32_wait_restart.
   boot_memory: src/simulation/internal-mem/runtime/boot_memory.S
   boot_memory_linker_script: src/simulation/internal-mem/runtime/boot_memory.ld
@@ -65,11 +65,11 @@ quartus:
   # running an unrelated stale program (word9 == 0xDEAD0137, a
   # leftover from some earlier experiment) until this was pointed at
   # the right file.
-  rom_mif_target: init.mif
+  instr_mif_target: init.mif
   # BOOT_MEMORY's own init file — written ONCE as part of the initial
   # full compile (see paths.boot_memory/boot_memory_linker_script above),
   # never touched by the per-test JTAG rewrite flow build_fpga.py
-  # normally uses (that flow only ever targets rom_mif_target/FLASH's
+  # normally uses (that flow only ever targets instr_mif_target/FLASH's
   # JTAG instance below).
   boot_memory_mif_target: boot_memory_init.mif
   # jtag_hardware isn't configured here: the "USB-Blaster [<bus>-<port>]"
@@ -89,14 +89,14 @@ quartus:
   # single true dual-port copy that the JTAG loader rewrites per test.
   # Verify against the real quartus_map/fitter report if this
   # project's instantiation in core_fpga_test.vhd ever changes.
-  ram_mem_instance: 0
+  data_mem_instance: 0
   # How the host rewrites instruction memory per test: the JTAG loader of the Memory
   # repository (flash_loader) holds the core in reset, writes the single
   # Instruction memory copy through the second port, checks the count and the checksum
   # and releases the core, which restarts from the BOOT_MEMORY by itself.
   # There is no In-System Memory Content Editor instance for the instruction memory.
-  rom_write_method: jtag_loader
-  rom_mem_instances: []
+  instr_write_method: jtag_loader
+  instr_mem_instances: []
   # Fallback only: build_fpga.py compiles + quartus_pgm's ONCE, then
   # per test just JTAG-writes the new instruction memory image + writes fromhost_addr
   # (crt0.S jumps back to _start on its own — no recompile, no
@@ -261,9 +261,9 @@ sim:
   # substituted from sim_runner.run_suite's boot_memory_hex_path (built
   # ONCE, see riscv_tools.boot_memory) — ROM_FILE (memória de instruções) still comes
   # from each test's own {hex_path} like before. The
-  # boot_memory_addr_width/rom_addr_width/ram_addr_width generics size
-  # each memory array to match memory.boot_memory_words/rom_words/
-  # ram_words above — all three default to 2**9 (512 words) inside
+  # boot_memory_addr_width/instr_addr_width/data_addr_width generics size
+  # each memory array to match memory.boot_memory_words/instr_words/
+  # data_words above — all three default to 2**9 (512 words) inside
   # rv32i3stage_core_sim_test.vhd, too small for this project's real
   # sizes.
   parameters:

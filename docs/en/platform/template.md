@@ -33,7 +33,7 @@ The 1032 bytes of `stdout`, `tohost` and `fromhost` take the top of the data mem
 
 ## 4. The top
 
-`template_sim_top` has the file generics (`boot_memory_file`, `rom_file`, `ram_file`), the size generics (`boot_memory_size_bytes`, `rom_size_bytes`, `ram_size_bytes`, powers of two whose default comes from the map package) and `soc_uart`. The core reads the extensions from the generated `config_pkg` of the platform, so the top declares no extension generic.
+`template_sim_top` has the file generics (`boot_memory_file`, `instr_file`, `data_file`), the size generics (`boot_memory_size_bytes`, `instr_size_bytes`, `data_size_bytes`, powers of two whose default comes from the map package) and `soc_uart`. The core reads the extensions from the generated `config_pkg` of the platform, so the top declares no extension generic.
 
 | Port | Use |
 | :--- | :--- |

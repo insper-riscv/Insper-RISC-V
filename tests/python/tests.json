@@ -1418,9 +1418,9 @@
         "test_module": "tests.python.unittests.rtl.soc_roles",
         "parameters": {
             "boot_memory_size_bytes": 4096,
-            "rom_end_kib": 1024,
+            "instr_end_kib": 1024,
             "data_base_kib": 1024,
-            "ram_end_kib": 2048,
+            "data_end_kib": 2048,
             "soc_switches": true,
             "switches_width": 4,
             "switches_active_low": true
@@ -2793,8 +2793,8 @@
             "BOOT_MEMORY_FILE": "tests/python/unittests/rtl/data/doom/boot_memory.hex",
             "SDRAM_FILE": "tests/python/unittests/rtl/data/doom/sdram_go.hex",
             "BOOT_MEMORY_ADDR_WIDTH": 10,
-            "FLASH_CHIP_OFFSET_BYTES": 4096,
-            "RAM_CHIP_OFFSET_BYTES": 65536,
+            "INSTR_CHIP_OFFSET_BYTES": 4096,
+            "DATA_CHIP_OFFSET_BYTES": 65536,
             "EARLY_FETCH": true
         },
         "build_args": [
@@ -2812,8 +2812,8 @@
             "BOOT_MEMORY_FILE": "tests/python/unittests/rtl/data/doom/boot_memory.hex",
             "SDRAM_FILE": "tests/python/unittests/rtl/data/doom/sdram_go.hex",
             "BOOT_MEMORY_ADDR_WIDTH": 10,
-            "FLASH_CHIP_OFFSET_BYTES": 4096,
-            "RAM_CHIP_OFFSET_BYTES": 65536,
+            "INSTR_CHIP_OFFSET_BYTES": 4096,
+            "DATA_CHIP_OFFSET_BYTES": 65536,
             "EARLY_FETCH": false
         }
     },

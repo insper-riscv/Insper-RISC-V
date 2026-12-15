@@ -35,7 +35,7 @@ A janela é a menor potência de dois que contém os registradores, com no míni
 
 | O endereço | Escravo | Resposta |
 | :--- | :--- | :--- |
-| Cai na memória de instruções (com `flash_on_bus`) ou na memória de dados (com `ram_on_bus`) | A memória do barramento | O `ready` e o dado da memória |
+| Cai na memória de instruções (com `instr_on_bus`) ou na memória de dados (com `data_on_bus`) | A memória do barramento | O `ready` e o dado da memória |
 | Acerta uma janela, dentro dos registradores | O periférico da janela | Um pulso e o `ready` do interconector |
 | Acerta uma janela, no padding, com `strict_periph` | Nenhum | `ready` e `error`, leitura 0 |
 | Não acerta janela nem memória | Nenhum | `ready` e `error`, leitura 0 |
@@ -50,8 +50,8 @@ O `error` sobe junto com o `ready` e fica até `mem_advance`. O núcleo o recebe
 | `periph_bases`, `periph_masks`, `periph_sizes` | As tabelas de janelas; o SoC deriva `periph_sizes` das máscaras (janela inteira, sem padding) |
 | `strict_periph` | O padding termina em erro |
 | `periph_addr_width` | Largura do deslocamento de palavra entregue ao periférico |
-| `flash_on_bus`, `flash_base`, `flash_last` | A memória de instruções está no barramento, e o primeiro e o último endereço dela |
-| `ram_on_bus`, `ram_base`, `ram_last` | O mesmo para a memória de dados |
+| `instr_on_bus`, `instr_base`, `instr_last` | A memória de instruções está no barramento, e o primeiro e o último endereço dela |
+| `data_on_bus`, `data_base`, `data_last` | O mesmo para a memória de dados |
 | `mem_flag` | A classificação do endereço como memória do barramento vem da porta `i_is_mem`, que o núcleo decide em EX e registra, e não da comparação do endereço com as janelas da memória de instruções e da de dados; o mapa é o mesmo, e a simulação confere a cada acesso que a porta e a comparação coincidem. O SoC usa a porta |
 
 O valor padrão dos generics é a tabela de oito janelas de `0x80000000 | i << 28`, máscara `0xF0000000` e 64 KiB de registradores, e só a memória de dados em `0x40000000` a `0x43FFFFFF` no barramento: é o que os testes de entidade usam. As portas `p_we` e `p_re` são one-hot pelo índice da tabela, e `p_rdata` guarda uma palavra de `XLEN` bits por índice.

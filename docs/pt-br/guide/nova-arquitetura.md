@@ -323,7 +323,7 @@ Os tamanhos das memórias são genéricos em potência de dois, cujo valor padr�
 
 O núcleo não tem genérico de extensão nem de mapa. Ele lê a base, as extensões e o mapa do `config_pkg` gerado da plataforma, que o topo compila no lugar do pacote padrão do Common-Components. O `generic map` do `core` leva só o que não vem do pacote (`time_external`, `tick_cycles`, `hpm_counters`, `hpm_width` e `early_addr`). O topo também não declara genérico de extensão.
 
-Os limites das regiões (`rom_end_kib`, `data_base_kib` e `ram_end_kib`) e a tabela de janelas (`periph_count`, `periph_bases`, `periph_masks` e `strict_periph`) são generics da entidade `soc`, para o topo que a instancia. Se o perfil do passo 4.2 liga o `M`, a constante `ISA_M` já chega verdadeira, e nada mais muda no topo.
+Os limites das regiões (`instr_end_kib`, `data_base_kib` e `data_end_kib`) e a tabela de janelas (`periph_count`, `periph_bases`, `periph_masks` e `strict_periph`) são generics da entidade `soc`, para o topo que a instancia. Se o perfil do passo 4.2 liga o `M`, a constante `ISA_M` já chega verdadeira, e nada mais muda no topo.
 
 Um parâmetro de simulação que nomeia um genérico que o topo não declara falha na elaboração com `cannot find in top entity generic`; o topo que não instancia o SoC não declara os genéricos de extensão, e a extensão de um teste muda trocando o `config_pkg` da lista de fontes.
 
