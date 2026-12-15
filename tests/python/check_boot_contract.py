@@ -132,9 +132,12 @@ def build(platform: Path, header: str, ld_text: str, base: str) -> Built:
             "boot_memory": f"{relative}/runtime/boot_memory.S",
             "boot_memory_linker_script": f"{relative}/runtime/boot_memory.ld",
         }
-        options = boot_memory.BootMemoryOptions(base=base)
         hex_path = boot_memory.build_boot_memory(
-            TOOLCHAIN, paths, tree, tree / "out", options
+            TOOLCHAIN,
+            paths,
+            tree,
+            tree / "out",
+            boot_memory.BootMemoryOptions(base=base),
         )
         words = [int(line, 16) for line in hex_path.read_text().split()]
         table = subprocess.run(  # noqa: S603
