@@ -8,6 +8,19 @@ The `soc` entity (`Platform/src/soc/soc.vhd`) is the board-independent system on
 
 The simulation top `modular_sim_top` instantiates it and adds the three-phase clock generator and the chip models. A board top instantiates the same `soc` and adds the PLL, the pin ring and the controllers of the real chips. All the SoC logic exists once, and the choice between simulation and board stays outside it.
 
+### 1.1. Blocks
+
+The `soc` entity validates the generics and connects four blocks, which exchange signals through records. The records, the default PLIC lines and the peripheral table live in the `soc_pkg` package, which every block reads. Each entity and the package have their own file in `Platform/src/soc/`.
+
+| Block | Content | Instances |
+| :--- | :--- | :--- |
+| `soc_tile` | Core, data interconnect, instruction cache and data cache | One per hart |
+| `soc_memory` | Routers, arbiter and fetch bridge up to the chip faces | One |
+| `soc_interrupts` | CLINT and PLIC | One |
+| `soc_peripherals` | GPIO, display, consoles, FLASH controller, timers and external peripherals | One |
+
+In the elaborated hierarchy, the core is `inst_soc.inst_tile.inst_core`.
+
 ## 2. Clocks and reset
 
 | Port | Role |
@@ -71,6 +84,7 @@ The memory map arrives by generics with no default: `boot_memory_size_bytes`, `r
 | Peripheral presence | `soc_switches`, `soc_keys`, `soc_display`, `soc_uart_jtag`, `soc_uart_pins` | `false` |
 | Role widths | `switches_width`, `keys_width`, `display_digits` | 10, 4 and 6 |
 | Pin polarity | `switches_active_low`, `keys_active_low`, `display_active_low`, `uart_tx_invert`, `uart_rx_invert` | `false`, except the display (`true`) |
+| PLIC lines of the single peripherals | `switches_irq_id`, `keys_irq_id`, `uart_pins_irq_id`, `uart_jtag_irq_id`, `flash_irq_id` (0 means no line) | 3, 4, 1, 2 and 6 |
 | External peripherals | `ext_indices`, `ext_irq_ids`, `ext_addr_width` (the SoC takes their window to the `o_ext_*`, `i_ext_rdata` and `i_ext_irq` ports) | none, none and 16 |
 
 ### 5.2. Critical path cuts and program update
@@ -84,7 +98,7 @@ The generics below turn on what boards with a high clock need, all off by defaul
 | `dcache_write_buffer`, `dcache_scratch_kib`, `dcache_scratch_base_kib` | Write queue and internal memory of the data cache (0 means none) |
 | `early_fetch_addr` | The instruction memories read the address of the next-cycle PC; with an instruction cache it requires `fast_icache_select` |
 | `mem_l1d_bypass` and `bypass_page` | The 4 KiB page given (the one at the top of the data memory) is never kept in the data cache, because the words the host shares with the program live there |
-| `soc_flash_ctrl` and `flash_ctrl_index` | The program update FLASH controller sits in the window of the given index, with the interrupt on line 6 and the chip commands on `o_flash_cmd_*` and `i_flash_cmd_*` |
+| `soc_flash_ctrl` and `flash_ctrl_index` | The program update FLASH controller sits in the window of the given index, with the interrupt on line `flash_irq_id` (6 by default) and the chip commands on `o_flash_cmd_*` and `i_flash_cmd_*` |
 | `i_inval_valid`, `i_inval_first` and `i_inval_last` (ports) | The rewritten instruction memory region, which drops the lines of both caches |
 | `i_display_*`, `o_display_tdo` and `o_display_fail` (ports) | The Virtual JTAG through which the host reads and writes the display register and the failure flag; the board top wires the node of index 2 |
 
@@ -103,14 +117,15 @@ Elaboration of the SoC stops with `severity failure` when a combination of gener
 | The options of a cache only apply with it | `mem_l1d_bypass` requires `MEM_L1D` of the `config_pkg`, `fast_icache_select` requires `mem_l1i`, `early_fetch_addr` with an instruction cache requires `fast_icache_select` |
 | The polarity of the UART pins only applies to the pins role | `uart_tx_invert` and `uart_rx_invert` require `soc_uart_pins` |
 | A present peripheral has an index inside the table, and two do not share one | `clint_index`, `plic_index`, `switches_index`, `keys_index`, `display_index`, `uart_jtag_index`, `uart_pins_index`, `flash_ctrl_index` |
+| A present peripheral has a line up to `plic_n_sources`, and two do not share one | `switches_irq_id`, `keys_irq_id`, `uart_jtag_irq_id`, `uart_pins_irq_id`, `flash_irq_id`, `timer_irq_ids`, `ext_irq_ids` |
 
 The coherence among the extensions (the counters require Zicsr, the interrupts and Sscofpmf require Zicsr) is checked by the `config_pkg`, which `riscv-tools generate-config-pkg` generates from `platform.yaml`.
 
 ## 6. PLIC lines
 
-Each single-instance peripheral connects its interrupt to a fixed PLIC line, the same on every platform. The timers have no fixed line: each one uses its own, from `timer_irq_ids`, which the generator picks from 5 up, skipping the fixed ones.
+Each single-instance peripheral connects its interrupt to the PLIC line of its `*_irq_id` generic, whose default is the `LINE_*` constant of `soc_pkg`. The timers have no default line. Each one uses its own, from `timer_irq_ids`, which the generator picks from 5 up, skipping the default lines.
 
-| Line | Source |
+| Default line | Source |
 | ---: | :--- |
 | 1 | Console in pins mode |
 | 2 | Console over JTAG |
@@ -119,7 +134,7 @@ Each single-instance peripheral connects its interrupt to a fixed PLIC line, the
 | 5, 7, 8 and on | One timer per line, in the order of `peripherals` (5 is the first free one) |
 | 6 | FLASH controller |
 
-The number of sources (`plic_n_sources`) covers the highest timer line. `make check-irq-sources` checks the fixed lines against the `interrupts.sources` list of the `platform.yaml` of `modular` and `de0-cv` and refuses a timer pinned to one of them.
+The number of sources (`plic_n_sources`) covers the highest timer line. `make check-irq-sources` checks the default lines against the `interrupts.sources` list of the `platform.yaml` of `modular` and `de0-cv` and refuses a timer pinned to one of them.
 
 ### 6.1. N timers
 
@@ -128,7 +143,7 @@ The `soc` generates, with a `for generate` over `timer_indices`, one timer insta
 | Elaboration refuses | Condition |
 | :--- | :--- |
 | Index | Outside the table or shared with another peripheral |
-| Line | Repeated, above `plic_n_sources` or on a fixed line |
+| Line | Repeated, above `plic_n_sources` or on the line of another present peripheral |
 
 ## 7. Verification
 

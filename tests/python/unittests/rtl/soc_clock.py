@@ -22,6 +22,9 @@ async def three_phase_clock(dut: Any) -> None:
     """Drive the fetch and core clocks, one third of the period each."""
     dut.i_clk_fetch.value = 0
     dut.i_clk_core.value = 0
+    # One phase before the first edge: at time zero the SoC outputs
+    # have not settled through the delta cycles of its blocks.
+    await Timer(PHASE_NS, unit="ns")
     while True:
         dut.i_clk_fetch.value = 1
         await Timer(PHASE_NS, unit="ns")

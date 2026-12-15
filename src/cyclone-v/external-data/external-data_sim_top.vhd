@@ -434,8 +434,8 @@ begin
 
     inst_dcache : entity work.dcache
         generic map (
-            size_bits   => dcache_size_bits, write_through => true, flash_base_kib => INSTR_BASE_KIB,
-            flash_end_kib => INSTR_END_KIB
+            size_bits   => dcache_size_bits, write_through => true, instr_base_kib => INSTR_BASE_KIB,
+            instr_end_kib => INSTR_END_KIB
         )
         port map (
             i_clk         => pll_clk_idexmem,

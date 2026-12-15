@@ -156,6 +156,11 @@ sim:
     - Peripherals/src/UART/jtag/jtag_uart.vhd
     - Peripherals/src/UART/console/console.vhd
     - Peripherals/src/flash-controller/soc/flash_controller.vhd
+    - Platform/src/soc/soc_pkg.vhd
+    - Platform/src/soc/soc_tile.vhd
+    - Platform/src/soc/soc_memory.vhd
+    - Platform/src/soc/soc_interrupts.vhd
+    - Platform/src/soc/soc_peripherals.vhd
     - Platform/src/soc/soc.vhd
     - Platform/src/simulation/clk_gen_3way.vhd
     - Memory/src/latency/SoC/latency_counter.vhd

@@ -63,7 +63,7 @@ mutant "$ic" "$props" ext_interconnect '' ready_always "s/'1' when st = ST_DONE 
 mutant "$ic" "$props" ext_interconnect '' slot_zero_data "s/pending <= i_p_rdata(XLEN \* idx + XLEN - 1 downto XLEN \* idx);/pending <= i_p_rdata(31 downto 0);/"
 mutant "$ic" "$props" ext_interconnect '' select_kept "s/sel_wb <= '0';/null;/"
 mutant "$ic" "$props" ext_interconnect '' write_reads "s/o_p_we(idx) <= p_we_q;/o_p_we(idx) <= p_re_q;/"
-mutant "$ic" "$props" ext_interconnect '' address_dropped "s/p_addr_q  <= i_addr(periph_addr_width + 1 downto 2);/p_addr_q  <= i_addr(periph_addr_width + 2 downto 3);/"
+mutant "$ic" "$props" ext_interconnect '' address_dropped "s/p_addr_q  <= std_logic_vector(resize(unsigned(i_addr(ADDR_BITS - 1 downto 2)), periph_addr_width));/p_addr_q  <= std_logic_vector(resize(unsigned(i_addr(ADDR_BITS - 1 downto 3)), periph_addr_width));/"
 mutant "$ic" "$props" ext_interconnect '' hole_without_error "s/err_q   <= '1';/err_q   <= '0';/"
 mutant "$ic" "$props" ext_interconnect '' padding_is_a_slave "s/(not strict_periph or in_reg_q(idx) = '1')/(true)/"
 mutant "$ic" "$props" ext_interconnect '' hole_is_memory "s/(data_on_bus and in_range(i_addr, data_base, data_last))/(data_on_bus)/"

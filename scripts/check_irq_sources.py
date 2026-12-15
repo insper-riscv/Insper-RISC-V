@@ -1,7 +1,8 @@
 """Confere os números das fontes do PLIC contra o SoC.
 
-O SoC (``soc.vhd``), que o topo modular instancia, liga cada periférico
-a uma linha do PLIC pelas constantes ``LINE_<NOME>``. As plataformas com
+O SoC, que o topo modular instancia, liga cada periférico a uma linha
+do PLIC, por padrão a das constantes ``LINE_<NOME>`` do pacote
+``soc_pkg.vhd``. As plataformas com
 PLIC listam as mesmas fontes em ``interrupts.sources`` do
 ``platform.yaml`` (de onde o ``generate-memory-map`` escreve
 ``IRQ_<NOME>`` e ``RV32_IRQ_<NOME>``). Este script falha quando um
@@ -17,7 +18,7 @@ from typing import Any, cast
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-TOP = ROOT / "Platform/src/soc/soc.vhd"
+TOP = ROOT / "Platform/src/soc/soc_pkg.vhd"
 PLATFORMS = [
     ROOT / "src/simulation/modular/platform.yaml",
     ROOT / "src/cyclone-v/de0-cv/platform.yaml",

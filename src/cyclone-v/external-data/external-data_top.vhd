@@ -514,8 +514,8 @@ begin
         generic map (
             size_bits     => DCACHE_SIZE_BITS,
             write_through => true,
-            flash_base_kib  => INSTR_BASE_KIB,
-            flash_end_kib   => INSTR_END_KIB
+            instr_base_kib  => INSTR_BASE_KIB,
+            instr_end_kib   => INSTR_END_KIB
         )
         port map (
             i_clk         => pll_clk_idexmem,
