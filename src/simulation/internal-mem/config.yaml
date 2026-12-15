@@ -69,7 +69,7 @@ quartus:
   # BOOT_MEMORY's own init file — written ONCE as part of the initial
   # full compile (see paths.boot_memory/boot_memory_linker_script above),
   # never touched by the per-test JTAG rewrite flow build_fpga.py
-  # normally uses (that flow only ever targets instr_mif_target/FLASH's
+  # normally uses (that flow only ever targets instr_mif_target, the instruction memory's
   # JTAG instance below).
   boot_memory_mif_target: boot_memory_init.mif
   # jtag_hardware isn't configured here: the "USB-Blaster [<bus>-<port>]"
@@ -256,10 +256,10 @@ sim:
   ghdl_std: "08"
   # ROM_simulation reads its program image via a VHDL generic (a
   # file-open process inside the VHDL itself), not sim_runner's own
-  # ROM_HEX env var — see rv32i3stage_core_sim_test.vhd (two separate
+  # INSTR_HEX env var — see rv32i3stage_core_sim_test.vhd (two separate
   # ROM_simulation instances now, BOOT_MEMORY + instruction memory). BOOT_MEMORY_FILE is
   # substituted from sim_runner.run_suite's boot_memory_hex_path (built
-  # ONCE, see riscv_tools.boot_memory) — ROM_FILE (memória de instruções) still comes
+  # ONCE, see riscv_tools.boot_memory) — INSTR_FILE (memória de instruções) still comes
   # from each test's own {hex_path} like before. The
   # boot_memory_addr_width/instr_addr_width/data_addr_width generics size
   # each memory array to match memory.boot_memory_words/instr_words/
@@ -268,7 +268,7 @@ sim:
   # sizes.
   parameters:
     BOOT_MEMORY_FILE: "{boot_memory_hex_path}"
-    ROM_FILE: "{hex_path}"
+    INSTR_FILE: "{hex_path}"
 
 # Spike runs each test's own image, which starts at the crt0's _start.
 # On the hardware that image ends in rv32_wait_restart, a routine of the

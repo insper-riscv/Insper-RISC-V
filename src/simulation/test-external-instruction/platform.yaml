@@ -51,28 +51,28 @@ strict_periph: true
 peripherals:
 
 generate:
-  specs: {path: src/simulation/test-external-instruction/runtime/rv32im-fpga.specs, rom: FLASH, ram: RAM, ram_limit: stdout}
+  specs: {path: src/simulation/test-external-instruction/runtime/rv32im-fpga.specs, instr: INSTR, data: DATA, data_limit: stdout}
   boot_ld: {path: src/simulation/test-external-instruction/runtime/boot_memory.ld}
   boot_config_h: {path: src/simulation/test-external-instruction/runtime/boot_config.h}
-  runtime: {path: src/simulation/test-external-instruction/runtime/memory_map.h, ram: RAM}
+  runtime: {path: src/simulation/test-external-instruction/runtime/memory_map.h, data: DATA}
   vhdl:
     path: src/simulation/test-external-instruction/modular_map_pkg.vhd
     package: modular_map_pkg
-    rom: FLASH
-    ram: RAM
+    instr: INSTR
+    data: DATA
   # The constants of the platform for the whole design (ISA, address width, memory map in bytes, peripherals):
   # this file takes the place of the default config_pkg of the Common-Components in the source lists.
   config_pkg: {path: src/simulation/test-external-instruction/config_pkg.vhd}
 
 # What the config.yaml of the platform reads from this map (`memory_map: platform.yaml`).
 config:
-  rom: FLASH
-  ram: RAM
+  instr: INSTR
+  data: DATA
   addr_widths: []
 
 checks:
-  - {name: modular_common DATA_BASE, file: tests/python/unittests/rtl/modular_common.py, pattern: '^DATA_BASE = (0x[0-9A-Fa-f]+)', expect: RAM.base}
-  - {name: Tests header RV32_RAM_BASE, file: ../Tests/tools/riscv_build/include-modular/rv32_platform.h, optional: true, pattern: '#define RV32_RAM_BASE\s+(0x[0-9A-Fa-f]+)', expect: RAM.base}
-  - {name: Tests header RV32_RAM_END, file: ../Tests/tools/riscv_build/include-modular/rv32_platform.h, optional: true, pattern: '#define RV32_RAM_END\s+(0x[0-9A-Fa-f]+)', expect: RAM.end}
+  - {name: modular_common DATA_BASE, file: tests/python/unittests/rtl/modular_common.py, pattern: '^DATA_BASE = (0x[0-9A-Fa-f]+)', expect: DATA.base}
+  - {name: Tests header RV_DATA_BASE, file: ../Tests/tools/riscv_build/include-modular/rv32_platform.h, optional: true, pattern: '#define RV_DATA_BASE\s+(0x[0-9A-Fa-f]+)', expect: DATA.base}
+  - {name: Tests header RV_DATA_END, file: ../Tests/tools/riscv_build/include-modular/rv32_platform.h, optional: true, pattern: '#define RV_DATA_END\s+(0x[0-9A-Fa-f]+)', expect: DATA.end}
   - {name: Tests header RV32_STDOUT_BASE, file: ../Tests/tools/riscv_build/include-modular/rv32_platform.h, optional: true, pattern: '#define RV32_STDOUT_BASE\s+(0x[0-9A-Fa-f]+)', expect: stdout.base}
   - {name: Tests header RV32_TOHOST, file: ../Tests/tools/riscv_build/include-modular/rv32_platform.h, optional: true, pattern: '#define RV32_TOHOST\s+(0x[0-9A-Fa-f]+)', expect: tohost.base}

@@ -89,7 +89,7 @@ On `internal-mem`, `stdout` (and `stderr`) goes to the serial UART and is mirror
 | `0x0002FBE4` | `truncated`, 1 when some byte did not fit |
 | `0x0002FBE8` | `data`, 1024 bytes |
 
-The buffer is linear. When it fills, writing stops and `truncated` stays at 1. The BOOT_MEMORY zeroes the header at every start. The `stdin` of `internal-mem` reads the UART; on Spike it returns end of file. `printf`, `puts` and `putchar` work with no change in the C code. The `c/stdout-printf` test checks the content and `c/stdout-truncate` checks the overflow. The host reads this region with `dump-ram`, at address `0x27BE0` relative to the start of the data memory.
+The buffer is linear. When it fills, writing stops and `truncated` stays at 1. The BOOT_MEMORY zeroes the header at every start. The `stdin` of `internal-mem` reads the UART; on Spike it returns end of file. `printf`, `puts` and `putchar` work with no change in the C code. The `c/stdout-printf` test checks the content and `c/stdout-truncate` checks the overflow. The host reads this region with `dump-data`, at address `0x27BE0` relative to the start of the data memory.
 
 The full `printf` (with `double` support) costs about 12 KB of the 28 KB of the instruction memory.
 

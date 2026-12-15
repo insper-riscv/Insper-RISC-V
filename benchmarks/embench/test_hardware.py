@@ -73,16 +73,16 @@ class HardwareTests(unittest.TestCase):
             config = Path(directory) / "config_pkg.vhd"
             text = "\n".join(
                 f"constant {name} : boolean := false;"
-                for name in ("HAS_DCACHE", "HAS_UART", "HAS_ZICSR")
+                for name in ("MEM_L1D", "SOC_UART", "ISA_ZICSR")
             )
             config.write_text(text)
             (config.parent / "platform_config.vhd").write_text(
                 text.replace("false", "true")
             )
             restored = hardware_build.restore_platform(config)
-            self.assertIn("HAS_DCACHE : boolean := true", restored)
-            self.assertIn("HAS_UART : boolean := true", restored)
-            self.assertIn("HAS_ZICSR : boolean := false", restored)
+            self.assertIn("MEM_L1D : boolean := true", restored)
+            self.assertIn("SOC_UART : boolean := true", restored)
+            self.assertIn("ISA_ZICSR : boolean := false", restored)
 
     def test_compiler_has_no_host_access(self) -> None:
         """Require bounded, offline compiler containers."""

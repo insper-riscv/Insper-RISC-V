@@ -47,15 +47,15 @@ peripherals:
     size: 1K
 
 generate:
-  specs: {path: src/simulation/template/runtime/rv32im-fpga.specs, rom: FLASH, ram: RAM, ram_limit: stdout}
+  specs: {path: src/simulation/template/runtime/rv32im-fpga.specs, instr: INSTR, data: DATA, data_limit: stdout}
   boot_ld: {path: src/simulation/template/runtime/boot_memory.ld}
   boot_config_h: {path: src/simulation/template/runtime/boot_config.h}
-  runtime: {path: src/simulation/template/runtime/memory_map.h, ram: RAM}
+  runtime: {path: src/simulation/template/runtime/memory_map.h, data: DATA}
   vhdl:
     path: src/simulation/template/rtl/template_map_pkg.vhd
     package: template_map_pkg
-    rom: FLASH
-    ram: RAM
+    instr: INSTR
+    data: DATA
     instr_external: false
     data_external: false
   # The constants of the platform for the whole design (ISA, address width, memory map in bytes, peripherals):
@@ -66,7 +66,7 @@ generate:
 # das memórias, tohost e fromhost. Os tamanhos das memórias de simulação são os genéricos do topo, cujo
 # padrão vem de template_map_pkg.
 config:
-  rom: FLASH
-  ram: RAM
+  instr: INSTR
+  data: DATA
 
 checks: []

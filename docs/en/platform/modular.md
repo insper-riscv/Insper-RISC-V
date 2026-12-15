@@ -44,10 +44,10 @@ The four architectures that the test repositories and ACT4 use are the following
 
 | Architecture | `--memory` | Instruction memory | Data memory | Caches |
 | :--- | :--- | :--- | :--- | :--- |
-| A | `rom=int,ram=int,icache=off,dcache=off` | internal | internal | none |
-| B | `rom=int,ram=ext,icache=off,dcache=on` | internal | external | data |
-| C | `rom=ext,ram=int,icache=on,dcache=off` | external | internal | instruction |
-| D | `rom=ext,ram=ext,icache=on,dcache=on` | external | external | both |
+| A | `instr=int,data=int,icache=off,dcache=off` | internal | internal | none |
+| B | `instr=int,data=ext,icache=off,dcache=on` | internal | external | data |
+| C | `instr=ext,data=int,icache=on,dcache=off` | external | internal | instruction |
+| D | `instr=ext,data=ext,icache=on,dcache=on` | external | external | both |
 
 When not given, the `mem_l1i` and `mem_l1d` generics are `instr_external` or `MEM_L1I` of the package, and `data_external` or `MEM_L1D` of the package. The names `integrated`, `external-data`, `external-instruction` and `external` stand for the architectures A, B, C and D, chosen by `instr_external` and `data_external`.
 
@@ -133,13 +133,13 @@ GHDL allocates the memory arrays on the stack, so simulating 1 MB memories needs
 ```bash
 ulimit -s unlimited
 riscv-tools --profile rv32im_zicclsm_zicntr_zihpm_zifencei_zimop_zicond \
-  --memory rom=ext,ram=int,icache=on,dcache=off \
+  --memory instr=ext,data=int,icache=on,dcache=off \
   platform sync --prefix Insper-RISC-V \
   --source Insper-RISC-V/src/simulation/modular/config.yaml \
   --output tools/riscv_build/config.generated.yaml
 ```
 
-The command writes, in the test repository, `config.generated.yaml` with the `ROM_EXTERNAL`, `RAM_EXTERNAL`, `MEM_L1I`, `MEM_L1D`, `ICACHE_SIZE_BITS` and `DCACHE_SIZE_BITS` generics and the text of the `config_pkg` of the profile in `sim.config_pkg`, which the simulation compiles in place of the `config_pkg.vhd` of the platform (the base and the extensions of the profile are not generics of the top). A file that extends it and points `paths.include_dir` to the header directory of the modular platform (`tools/riscv_build/include-modular` of the test repository, with the map of section 4) compiles and simulates the programs of `c/` and `asm/` with `compile --emit hex` and `sim`.
+The command writes, in the test repository, `config.generated.yaml` with the `INSTR_EXTERNAL`, `DATA_EXTERNAL`, `MEM_L1I`, `MEM_L1D`, `ICACHE_SIZE_BITS` and `DCACHE_SIZE_BITS` generics and the text of the `config_pkg` of the profile in `sim.config_pkg`, which the simulation compiles in place of the `config_pkg.vhd` of the platform (the base and the extensions of the profile are not generics of the top). A file that extends it and points `paths.include_dir` to the header directory of the modular platform (`tools/riscv_build/include-modular` of the test repository, with the map of section 4) compiles and simulates the programs of `c/` and `asm/` with `compile --emit hex` and `sim`.
 
 | Item | Behavior on the modular platform |
 | :--- | :--- |

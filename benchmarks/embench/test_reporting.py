@@ -28,8 +28,8 @@ class BootProfileTests(unittest.TestCase):
             runtime.mkdir()
             original = (
                 "#ifndef RV32_BOOT_CONFIG_H\n#define RV32_BOOT_CONFIG_H\n"
-                "#define RV32_HAS_ZICSR 1\n#define RV32_HAS_M 1\n"
-                "#define RV32_IS_E 0\n#define RV32_TEST_WAIT 1\n#endif\n"
+                "#define RV_ISA_ZICSR 1\n#define RV_ISA_M 1\n"
+                "#define RV_RVE 0\n#define RV32_TEST_WAIT 1\n#endif\n"
             )
             header = runtime / "boot_config.h"
             header.write_text(original)
@@ -38,9 +38,9 @@ class BootProfileTests(unittest.TestCase):
                 with self.subTest(csr=csr):
                     flag = str(csr).lower()
                     (root / "config_pkg.vhd").write_text(
-                        "constant HAS_M : boolean := false;\n"
-                        f"constant HAS_ZICSR : boolean := {flag};\n"
-                        "constant IS_E : boolean := true;\n"
+                        "constant ISA_M : boolean := false;\n"
+                        f"constant ISA_ZICSR : boolean := {flag};\n"
+                        "constant RVE : boolean := true;\n"
                     )
                     options = run.boot_defines(exp, root)
                     self.assertEqual(
@@ -48,36 +48,25 @@ class BootProfileTests(unittest.TestCase):
                     )
                     generated = (root / "boot_config.h").read_text()
                     self.assertIn(
-                        f"#define RV32_HAS_ZICSR {int(csr)}", generated
+                        f"#define RV_ISA_ZICSR {int(csr)}", generated
                     )
-                    self.assertIn("#define RV32_HAS_M 0", generated)
-                    self.assertIn("#define RV32_IS_E 1", generated)
+                    self.assertIn("#define RV_ISA_M 0", generated)
+                    self.assertIn("#define RV_RVE 1", generated)
                     self.assertIn("#define RV32_TEST_WAIT 1", generated)
                     self.assertIn("#define RV32_BOOT_CONFIG_H", generated)
                     self.assertEqual(header.read_text(), original)
 
-    def test_new_names_override_the_constant_with_the_value(self) -> None:
-        """Follow aliases, so both names of a switch stay equal."""
-        generated = (
-            "    constant HAS_M : boolean := false;\n"
-            "    constant ISA_M : boolean := HAS_M;\n"
-        )
-        handwritten = (
-            "    constant ISA_M : boolean := true;\n"
-            "    alias HAS_M : boolean is ISA_M;\n"
-        )
+    def test_a_switch_must_be_declared(self) -> None:
+        """Fail when a name is missing instead of building anyway."""
+        package = "    constant ISA_M : boolean := true;\n"
         self.assertEqual(
-            run.variant_switches(handwritten, {"ISA_M": True}, generated),
-            {"HAS_M": "true"},
-        )
-        self.assertEqual(
-            run.variant_switches(handwritten, {"HAS_M": False}, handwritten),
+            run.variant_switches(package, {"ISA_M": False}, package),
             {"ISA_M": "false"},
         )
         with self.assertRaisesRegex(ValueError, "not declared"):
-            run.variant_switches(handwritten, {"ISA_A": True}, generated)
+            run.variant_switches(package, {"ISA_A": True}, package)
         with self.assertRaisesRegex(ValueError, "No switch"):
-            run.variant_switches("", {}, generated)
+            run.variant_switches("", {}, package)
 
     def test_legacy_boot_needs_no_generated_header(self) -> None:
         """Keep pre-fragment boot sources usable on older revisions."""

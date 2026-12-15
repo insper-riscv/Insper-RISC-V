@@ -14,8 +14,8 @@ begin
         constant bits : natural := log2_exact(size_bytes) - 2;
     begin
         o_data_out <= (others => '0');
-        if ram_file'length > 0 then
-            file_open(image, ram_file, read_mode);
+        if data_file'length > 0 then
+            file_open(image, data_file, read_mode);
             while not std.textio.endfile(image) loop
                 std.textio.readline(image, row);
                 if row'length >= 8 then

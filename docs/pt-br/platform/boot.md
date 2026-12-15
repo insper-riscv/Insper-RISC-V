@@ -12,7 +12,7 @@ Toda plataforma monta a mesma BOOT, o `boot_core.S` comum (`Platform/src/boot/bo
 | Peça | Papel |
 | :--- | :--- |
 | `runtime/memory_map.h` | Os endereços de `tohost`, `fromhost`, `stdout` e `RV32_BOOT_ENTRY` |
-| `runtime/flash_banks.h` | As duas bancas da memória de instruções e o formato da imagem (só nas plataformas com bancas) |
+| `runtime/instr_banks.h` | As duas bancas da memória de instruções e o formato da imagem (só nas plataformas com bancas) |
 | `runtime/boot_config.h` | Um `RV_ISA_<EXTENSÃO>` por extensão do bloco `core`, `RV_RVE` e `RV32_TEST_WAIT`, pela chave `generate.boot_config_h` |
 | `Core/src/<Extensão>/boot.inc` | O fragmento de cada extensão, que o `boot_core.S` inclui e que se desliga sozinho com `#if RV_ISA_<EXTENSÃO>` |
 
@@ -21,7 +21,7 @@ Toda plataforma monta a mesma BOOT, o `boot_core.S` comum (`Platform/src/boot/bo
 | Chave | Origem | Efeito |
 | :--- | :--- | :--- |
 | `RV32_TEST_WAIT` | A chave `boot.wait_restart` do `platform.yaml` | Presente, a BOOT é a de teste, e o `_reset` limpa `tohost`, `fromhost` e o cabeçalho do `stdout`, e `rv32_wait_restart` fica fixo em `0x100`. Ausente, a BOOT é a de aplicação, em que nada disso existe e o símbolo não é exportado |
-| `RV32_BANK_A_BASE` | `flash_banks.h` | Presente, a BOOT escolhe entre as bancas A e B da memória de instruções. Ausente, ela salta direto para `RV32_BOOT_ENTRY` |
+| `RV32_BANK_A_BASE` | `instr_banks.h` | Presente, a BOOT escolhe entre as bancas A e B da memória de instruções. Ausente, ela salta direto para `RV32_BOOT_ENTRY` |
 
 A plataforma `de2-115` define ainda `RV32_BOOT_DATA_SIGNATURE` no invólucro, e aceita assim um programa deixado na memória de dados pelo hospedeiro.
 

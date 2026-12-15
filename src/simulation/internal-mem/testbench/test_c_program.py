@@ -29,9 +29,9 @@ RAM_simulation's port map) sidesteps that entirely — no different from
 how the real hardware path only ever observes memory through a bus
 (JTAG's In-System Memory Editor), never a raw internal array either.
 
-Unlike sim_runner's own ROM_HEX/TEST_NAME convention, this project's
+Unlike sim_runner's own INSTR_HEX/TEST_NAME convention, this project's
 ROM_simulation entity loads the program image itself, via a VHDL
-generic (config.yaml's sim.parameters: ROM_FILE) read by a file-open
+generic (config.yaml's sim.parameters: INSTR_FILE) read by a file-open
 process inside rom_simulation.vhd at elaboration — so there's no
 Python-side instruction memory poking here at all.
 
@@ -405,26 +405,26 @@ async def finish_motor(
 class RamBus:
     """Rebuild the data memory content from the writes seen on its bus.
 
-    ``ram_bytes`` maps a byte address relative to the data memory to its
-    value. It is updated on every data memory write seen on the bus,
+    ``data_bytes`` maps a byte address relative to the data memory to
+    its value. It is updated on every data memory write seen on the bus,
     honoring ram_byteena the same way ram_simulation.vhd itself does
     (mask bit i gates byte lane i of the 32-bit word at the write's own
     word-aligned address), so it ends up an exact reconstruction of
-    whatever RAM_simulation actually stored, not just a record of the
+    whatever ram_simulation actually stored, not just a record of the
     tohost/results writes a test happens to make.
     """
 
     def __init__(self, dut: Any) -> None:
         """Watch the data memory bus of the given top-level."""
         self.dut = dut
-        self.ram_bytes: dict[int, int] = {}
+        self.data_bytes: dict[int, int] = {}
 
     def _record(self, addr: int, wdata: int, byteena: int) -> None:
         """Store the bytes that the write enables."""
         word_base = addr - (addr % 4)
         for i in range(4):
             if byteena & (1 << i):
-                self.ram_bytes[word_base + i - DATA_BASE] = (
+                self.data_bytes[word_base + i - DATA_BASE] = (
                     wdata >> (8 * i)
                 ) & 0xFF
 
@@ -449,7 +449,7 @@ class RamBus:
 
         # A write whose DATA (not address) is undefined means some
         # earlier read came back 'U' and propagated through the ALU
-        # into this store. Leave these bytes out of ram_bytes rather
+        # into this store. Leave these bytes out of data_bytes rather
         # than crashing the whole test on a raw int() conversion:
         # compare_bytes reports them "missing" if golden.json expects
         # a value here, a clearer diagnostic than an uncaught error.
@@ -502,7 +502,7 @@ async def finish_pass(
     if GOLDEN_PATH is None:
         return
     matches = compare_bytes(
-        bus.ram_bytes,
+        bus.data_bytes,
         load_golden(GOLDEN_PATH),
         actual_label=test_name,
         golden_label=GOLDEN_PATH.name,

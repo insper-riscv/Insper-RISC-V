@@ -72,7 +72,7 @@ C is the language of the programs that exercise the processor, and it is through
 | :--- | :--- |
 | Build | `riscv-tools` passes the flags of the guide on every compilation, and the runtime adds `-Wmissing-prototypes` |
 | Execution environment | Hosted, with the picolibc of the Infra toolchain image: the runtime and the programs compile with the `--specs` of the platform, without `-ffreestanding`; `<stdio.h>` and `<sys/cdefs.h>` come from picolibc |
-| Generated constants | `memory_map.h` and `flash_banks.h` are generated and read by `.S` files, so they stay as `#define` |
+| Generated constants | `memory_map.h` and `instr_banks.h` are generated and read by `.S` files, so they stay as `#define` |
 | Reserved identifiers | The runtime defines `stdin`, `stdout`, `stderr` and `_exit`, which the standard reserves to the library (clauses 7.1.3 and 6.4.3); this only holds in the runtime's own libc code, and the file says it is an implementation |
 | Unused parameter | An unnamed parameter in the definition (clause 6.9.2), not `(void)name;` |
 | MMIO, shifts, aliasing and assembly | The rules of section 1.1 of the `CONTRIBUTING.md` of the `Tests` repository apply to all C in this repository |

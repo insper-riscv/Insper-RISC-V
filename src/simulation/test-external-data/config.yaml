@@ -184,7 +184,7 @@ sim:
   # memórias são os genéricos do topo, cujo padrão vem de modular_map_pkg.
   parameters:
     BOOT_MEMORY_FILE: "{boot_memory_hex_path}"
-    ROM_FILE: "{hex_path}"
+    INSTR_FILE: "{hex_path}"
 
 # O Spike executa a imagem de cada programa, que termina no rv32_wait_restart de spike_exit.S.
 emulator:

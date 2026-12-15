@@ -1,7 +1,7 @@
 # A configuração do pipeline de compilação e simulação da plataforma modular, que roda os programas dos
 # repositórios de teste (Tests) em qualquer combinação de memórias e caches:
 #
-#   riscv-tools --profile PERFIL --memory rom=ext,ram=int,icache=on,dcache=off --config src/simulation/modular/config.yaml ...
+#   riscv-tools --profile PERFIL --memory instr=ext,data=int,icache=on,dcache=off --config src/simulation/modular/config.yaml ...
 #
 # Os endereços e os tamanhos vêm do mapa da plataforma (platform.yaml), a escolha das memórias e das caches vem
 # da seção `memory` dele (ou de `--memory`), e o topo recebe tudo como genéricos. Nada do mapa é escrito aqui.
@@ -187,7 +187,7 @@ sim:
   # memórias são os genéricos do topo, cujo padrão vem de modular_map_pkg.
   parameters:
     BOOT_MEMORY_FILE: "{boot_memory_hex_path}"
-    ROM_FILE: "{hex_path}"
+    INSTR_FILE: "{hex_path}"
     # Os periféricos da janela (o PLIC e o CLINT sempre estão): os programas de asm-plic/ do repositório Tests
     # levantam a interrupção de cada um.
     SOC_TIMER: "true"

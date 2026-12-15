@@ -4,7 +4,7 @@
  * ligadas no núcleo (Core/src/<Extensão>/boot.inc). */
 
 #include "memory_map.h"
-#include "flash_banks.h"
+#include "instr_banks.h"
 #include "boot_config.h"
 
 /* Esta plataforma aceita um programa deixado na memória de dados pelo hospedeiro pela porta de depuração: é assim que o

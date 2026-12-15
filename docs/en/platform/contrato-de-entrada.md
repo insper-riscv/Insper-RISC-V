@@ -57,7 +57,7 @@ There is no description table in the BOOT_MEMORY, because the memory map is fixe
 
 ## 5. Shared entry point
 
-`boot.entry` is the only value that the BOOT_MEMORY and the firmware linker both repeat. The BOOT_MEMORY reads it from `RV32_BOOT_ENTRY` and the linker receives it from `rv32im-fpga.specs`, both generated from the same `platform.yaml`, and `riscv-tools check-memory-map` checks that the hand-written copies match it. On platforms with banks (such as `de0-cv`) the BOOT_MEMORY reads instead the base, the size and the program start of each bank in `flash_banks.h`, and the linker of each bank receives `rv32im-fpga-bank-a.specs` or `rv32im-fpga-bank-b.specs`, all generated from the same `flash.banks`.
+`boot.entry` is the only value that the BOOT_MEMORY and the firmware linker both repeat. The BOOT_MEMORY reads it from `RV32_BOOT_ENTRY` and the linker receives it from `rv32im-fpga.specs`, both generated from the same `platform.yaml`, and `riscv-tools check-memory-map` checks that the hand-written copies match it. On platforms with banks (such as `de0-cv`) the BOOT_MEMORY reads instead the base, the size and the program start of each bank in `instr_banks.h`, and the linker of each bank receives `rv32im-fpga-bank-a.specs` or `rv32im-fpga-bank-b.specs`, all generated from the same `flash.banks`.
 
 ## 6. How the core reaches the instruction memory
 

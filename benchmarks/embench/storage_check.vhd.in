@@ -15,16 +15,16 @@ begin
     clk <= not clk after 5 ns;
     second_clk <= not second_clk after 7 ns;
     ram_reference : entity work.ram_reference
-        generic map (size_bytes => 256, ram_file => "image.hex")
+        generic map (size_bytes => 256, data_file => "image.hex")
         port map (clk, address, data, ram_old, writing, reading, enabled, mask);
     ram_optimized : entity work.ram_simulation
-        generic map (size_bytes => 256, ram_file => "image.hex")
+        generic map (size_bytes => 256, data_file => "image.hex")
         port map (clk, address, data, ram_new, writing, reading, enabled, mask);
     rom_reference : entity work.rom_reference
-        generic map (size_bytes => 256, rom_file => "image.hex")
+        generic map (size_bytes => 256, instr_file => "image.hex")
         port map (address, clk, reading, rom_old, second_address, second_clk, enabled, rom_old2);
     rom_optimized : entity work.rom_simulation
-        generic map (size_bytes => 256, rom_file => "image.hex")
+        generic map (size_bytes => 256, instr_file => "image.hex")
         port map (address, clk, reading, rom_new, second_address, second_clk, enabled, rom_new2);
     stimulus : process
         variable random : unsigned(31 downto 0) := x"CAFE1234";

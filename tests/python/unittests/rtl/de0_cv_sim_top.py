@@ -63,8 +63,8 @@ def ram_word(address: int) -> int:
 
 TOHOST_WORD = ram_word(TOHOST)
 BOOT_WORD = ram_word(DATA_BASE + WORD * MARK_WORD["boot"])
-SDRAM_WORD = ram_word(DATA_BASE + WORD * MARK_WORD["ram"])
-FLASH_WORD = ram_word(DATA_BASE + WORD * MARK_WORD["flash"])
+SDRAM_WORD = ram_word(DATA_BASE + WORD * MARK_WORD["data"])
+FLASH_WORD = ram_word(DATA_BASE + WORD * MARK_WORD["instr"])
 READBACK_WORD = ram_word(DATA_BASE + WORD * MARK_WORD["readback"])
 CAUSE_WORD = ram_word(DATA_BASE + WORD * MARK_WORD["cause"])
 TVAL_WORD = ram_word(DATA_BASE + WORD * MARK_WORD["tval"])

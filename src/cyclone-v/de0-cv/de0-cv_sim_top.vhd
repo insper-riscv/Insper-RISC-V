@@ -118,7 +118,7 @@ architecture behaviour of rv32im_sdram_flash_sim_test is
     -- Tamanho do chip de SDRAM do modelo, em bytes (13 bits de linha, 2 de banco, 10 de coluna, 16 bits de dados).
     constant CHIP_BYTES : natural := 4 * 2 ** work.sdram_pkg.dram_word_addr_bits(13, 2, 10, 16);
     -- Tamanho da memória de dados, em bytes, do mapa do platform.yaml.
-    constant RAM_BYTES  : natural := (DATA_END_KIB - DATA_BASE_KIB) * 1024;
+    constant DATA_BYTES  : natural := (DATA_END_KIB - DATA_BASE_KIB) * 1024;
 
     -- Endereço do chip de SDRAM de um endereço da memória de dados do SoC: o deslocamento da memória de dados no chip mais o endereço na memória de dados.
     function ram_chip_addr (a : addr_st) return addr_st is
@@ -432,7 +432,7 @@ begin
     assert data_chip_offset_bytes >= INSTR_END_KIB * 1024
         report "a memória de dados começa dentro da memória de instruções no chip de SDRAM"
         severity failure;
-    assert data_chip_offset_bytes + RAM_BYTES <= CHIP_BYTES
+    assert data_chip_offset_bytes + DATA_BYTES <= CHIP_BYTES
         report "a memória de instruções e a de dados não cabem no chip de SDRAM"
         severity failure;
 
@@ -884,7 +884,7 @@ begin
 
     inst_boot_memory : entity work.rom_simulation
         generic map (
-            rom_file => boot_memory_file, size_bytes => 4 * 2 ** boot_memory_addr_width
+            instr_file => boot_memory_file, size_bytes => 4 * 2 ** boot_memory_addr_width
         )
         port map (
             i_addr => if_addr(31 downto 2),

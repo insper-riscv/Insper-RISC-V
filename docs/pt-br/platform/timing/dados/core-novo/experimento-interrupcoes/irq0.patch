@@ -1,12 +1,12 @@
 --- a/src/cyclone-v/de0-cv/de0-cv_top.vhd
 +++ a/src/cyclone-v/de0-cv/de0-cv_top.vhd
 @@ -265,7 +265,8 @@
- 			has_zimop    => HAS_ZIMOP,
- 			has_zicond   => HAS_ZICOND,
- 			has_zihintntl   => HAS_ZIHINTNTL,
--			has_zihintpause => HAS_ZIHINTPAUSE
-+			has_zihintpause => HAS_ZIHINTPAUSE,
-+			has_interrupts => true
+ 			isa_zimop    => ISA_ZIMOP,
+ 			isa_zicond   => ISA_ZICOND,
+ 			isa_zihintntl   => ISA_ZIHINTNTL,
+-			isa_zihintpause => ISA_ZIHINTPAUSE
++			isa_zihintpause => ISA_ZIHINTPAUSE,
++			priv_m_interrupts => true
  		)
  		port map (
  			i_clk          => pll_clk_idexmem,

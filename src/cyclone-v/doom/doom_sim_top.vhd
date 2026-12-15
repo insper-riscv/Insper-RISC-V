@@ -181,7 +181,7 @@ architecture behaviour of doom_sim_test is
     -- Tamanho do chip de SDRAM do modelo, em bytes (13 bits de linha, 2 de banco, 10 de coluna, 16 bits de dados).
     constant CHIP_BYTES : natural := 4 * 2 ** work.sdram_pkg.dram_word_addr_bits(13, 2, 10, 16);
     -- Tamanho da memória de dados, em bytes, do mapa do platform.yaml.
-    constant RAM_BYTES  : natural := (DATA_END_KIB - DATA_BASE_KIB) * 1024;
+    constant DATA_BYTES  : natural := (DATA_END_KIB - DATA_BASE_KIB) * 1024;
     -- Tamanho da janela da memória de instruções, em bytes, do mapa do platform.yaml (da base ao fim da memória de instruções).
     constant FLASH_BYTES : natural := (INSTR_END_KIB - INSTR_BASE_KIB) * 1024;
 
@@ -520,7 +520,7 @@ begin
     assert instr_chip_offset_bytes + FLASH_BYTES <= CHIP_BYTES
         report "a memória de instruções não cabe no chip de SDRAM"
         severity failure;
-    assert data_chip_offset_bytes + RAM_BYTES <= CHIP_BYTES
+    assert data_chip_offset_bytes + DATA_BYTES <= CHIP_BYTES
         report "a memória de dados não cabe no chip de SDRAM"
         severity failure;
 
@@ -1081,7 +1081,7 @@ begin
 
         inst_boot_memory : entity work.rom_simulation
             generic map (
-                rom_file => boot_memory_file, size_bytes => 4 * 2 ** boot_memory_addr_width
+                instr_file => boot_memory_file, size_bytes => 4 * 2 ** boot_memory_addr_width
             )
             port map (
                 i_addr => if_addr_mem(31 downto 2),
@@ -1097,7 +1097,7 @@ begin
 
         inst_boot_memory_early : entity work.rom_simulation
             generic map (
-                rom_file => boot_memory_file, size_bytes => 4 * 2 ** boot_memory_addr_width
+                instr_file => boot_memory_file, size_bytes => 4 * 2 ** boot_memory_addr_width
             )
             port map (
                 i_addr => if_addr_mem(31 downto 2),

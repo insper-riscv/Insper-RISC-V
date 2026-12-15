@@ -44,10 +44,10 @@ As quatro arquiteturas que os repositórios de teste e o ACT4 usam são as segui
 
 | Arquitetura | `--memory` | Memória de instruções | Memória de dados | Caches |
 | :--- | :--- | :--- | :--- | :--- |
-| A | `rom=int,ram=int,icache=off,dcache=off` | interna | interna | nenhuma |
-| B | `rom=int,ram=ext,icache=off,dcache=on` | interna | externa | de dados |
-| C | `rom=ext,ram=int,icache=on,dcache=off` | externa | interna | de instruções |
-| D | `rom=ext,ram=ext,icache=on,dcache=on` | externa | externa | as duas |
+| A | `instr=int,data=int,icache=off,dcache=off` | interna | interna | nenhuma |
+| B | `instr=int,data=ext,icache=off,dcache=on` | interna | externa | de dados |
+| C | `instr=ext,data=int,icache=on,dcache=off` | externa | interna | de instruções |
+| D | `instr=ext,data=ext,icache=on,dcache=on` | externa | externa | as duas |
 
 Os genéricos `mem_l1i` e `mem_l1d` valem, quando não informados, `instr_external` ou `MEM_L1I` do pacote e `data_external` ou `MEM_L1D` do pacote. Os nomes `integrated`, `external-data`, `external-instruction` e `external` designam as arquiteturas A, B, C e D, escolhidas por `instr_external` e `data_external`.
 
@@ -133,13 +133,13 @@ O `src/simulation/modular/config.yaml` leva a plataforma ao `riscv-tools`: o run
 ```bash
 ulimit -s unlimited
 riscv-tools --profile rv32im_zicclsm_zicntr_zihpm_zifencei_zimop_zicond \
-  --memory rom=ext,ram=int,icache=on,dcache=off \
+  --memory instr=ext,data=int,icache=on,dcache=off \
   platform sync --prefix Insper-RISC-V \
   --source Insper-RISC-V/src/simulation/modular/config.yaml \
   --output tools/riscv_build/config.generated.yaml
 ```
 
-O comando escreve, no repositório de teste, o `config.generated.yaml` com os genéricos `ROM_EXTERNAL`, `RAM_EXTERNAL`, `MEM_L1I`, `MEM_L1D`, `ICACHE_SIZE_BITS` e `DCACHE_SIZE_BITS`, e o texto do `config_pkg` do perfil em `sim.config_pkg`, que a simulação compila no lugar do `config_pkg.vhd` da plataforma (a base e as extensões do perfil não são genéricos do topo). Um arquivo que o estenda e aponte `paths.include_dir` para o diretório de cabeçalhos da plataforma modular (`tools/riscv_build/include-modular` do repositório de teste, com o mapa da seção 4) compila e simula os programas de `c/` e `asm/` com `compile --emit hex` e `sim`.
+O comando escreve, no repositório de teste, o `config.generated.yaml` com os genéricos `INSTR_EXTERNAL`, `DATA_EXTERNAL`, `MEM_L1I`, `MEM_L1D`, `ICACHE_SIZE_BITS` e `DCACHE_SIZE_BITS`, e o texto do `config_pkg` do perfil em `sim.config_pkg`, que a simulação compila no lugar do `config_pkg.vhd` da plataforma (a base e as extensões do perfil não são genéricos do topo). Um arquivo que o estenda e aponte `paths.include_dir` para o diretório de cabeçalhos da plataforma modular (`tools/riscv_build/include-modular` do repositório de teste, com o mapa da seção 4) compila e simula os programas de `c/` e `asm/` com `compile --emit hex` e `sim`.
 
 | Item | Comportamento na plataforma modular |
 | :--- | :--- |

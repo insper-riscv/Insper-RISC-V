@@ -57,7 +57,7 @@ Não há tabela de descrição na BOOT_MEMORY: o mapa de memória é fixo por pl
 
 ## 5. Ponto de entrada compartilhado
 
-`boot.entry` é o único valor que a BOOT_MEMORY e o linker do firmware repetem. A BOOT_MEMORY o lê de `RV32_BOOT_ENTRY` e o linker o recebe do `rv32im-fpga.specs`, ambos gerados do mesmo `platform.yaml`, e o `riscv-tools check-memory-map` confere que as cópias escritas à mão coincidem com ele. Nas plataformas com bancas (como a `de0-cv`) a BOOT_MEMORY lê, no lugar dele, a base, o tamanho e o início do programa de cada banca em `flash_banks.h`, e o linker de cada banca recebe o `rv32im-fpga-bank-a.specs` ou o `rv32im-fpga-bank-b.specs`, todos gerados das mesmas `flash.banks`.
+`boot.entry` é o único valor que a BOOT_MEMORY e o linker do firmware repetem. A BOOT_MEMORY o lê de `RV32_BOOT_ENTRY` e o linker o recebe do `rv32im-fpga.specs`, ambos gerados do mesmo `platform.yaml`, e o `riscv-tools check-memory-map` confere que as cópias escritas à mão coincidem com ele. Nas plataformas com bancas (como a `de0-cv`) a BOOT_MEMORY lê, no lugar dele, a base, o tamanho e o início do programa de cada banca em `instr_banks.h`, e o linker de cada banca recebe o `rv32im-fpga-bank-a.specs` ou o `rv32im-fpga-bank-b.specs`, todos gerados das mesmas `flash.banks`.
 
 ## 6. Como o núcleo chega à memória de instruções
 

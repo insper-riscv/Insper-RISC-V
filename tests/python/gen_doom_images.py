@@ -58,7 +58,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA = Path(__file__).resolve().parent / "unittests/rtl/data/doom"
 PLATFORM = ROOT / "src/cyclone-v/doom/platform.yaml"
 MAP = symbols(load_platform(PLATFORM))
-DATA_BASE = MAP["RAM.base"]
+DATA_BASE = MAP["DATA.base"]
 TOHOST = MAP["tohost.base"]
 WORD = 4
 # Onde a memória de instruções e a de dados ficam dentro do chip no

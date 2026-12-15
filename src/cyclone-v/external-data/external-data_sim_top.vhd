@@ -124,7 +124,7 @@ end entity rv32im_external_data_sim_test;
 architecture behaviour of rv32im_external_data_sim_test is
 
     -- Bytes da memória de instruções, uma potência de dois.
-    constant ROM_BYTES  : positive := 4 * 2 ** instr_addr_width;
+    constant INSTR_BYTES  : positive := 4 * 2 ** instr_addr_width;
     -- Bytes da BOOT_MEMORY, uma potência de dois.
     constant BOOT_BYTES : positive := 4 * 2 ** boot_memory_addr_width;
 
@@ -353,7 +353,7 @@ begin
 
     inst_boot_memory : entity work.rom_simulation
         generic map (
-            rom_file => boot_memory_file, size_bytes => BOOT_BYTES
+            instr_file => boot_memory_file, size_bytes => BOOT_BYTES
         )
         port map (
             i_addr => if_addr(31 downto 2),
@@ -365,7 +365,7 @@ begin
     -- A memória de instruções, uma só cópia de duas portas: A para a busca, B para o dado do estágio MEM e para o carregador.
     inst_flash : entity work.flash_simulation
         generic map (
-            size_bytes => ROM_BYTES, rom_file => instr_file
+            size_bytes => INSTR_BYTES, instr_file => instr_file
         )
         port map (
             i_clk_a     => pll_clk_if,

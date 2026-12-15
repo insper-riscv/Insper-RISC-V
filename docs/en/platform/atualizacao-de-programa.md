@@ -58,7 +58,7 @@ Each bank starts with a 256-byte header page (magic, size, CRC-32 of the payload
 | File | Content |
 | :--- | :--- |
 | `runtime/rv32im-fpga-bank-a.specs` and `runtime/rv32im-fpga-bank-b.specs` | Linker flags of a program for each bank, with `__flash` at the start of the program and `__flash_size` without the header page |
-| `runtime/flash_banks.h` | Image magic, size of the header page and, for each bank, `RV32_BANK_<NAME>_BASE`, `_SIZE` and `_ENTRY`, for the boot memory and the update routine |
+| `runtime/instr_banks.h` | Image magic, size of the header page and, for each bank, `RV32_BANK_<NAME>_BASE`, `_SIZE` and `_ENTRY`, for the boot memory and the update routine |
 
 A program for bank B is compiled with `--specs` pointing at its specs file, and `riscv-tools flash-image pack program.bin --output image.bin --version N --platform src/cyclone-v/de0-cv/platform.yaml --bank B` builds the image and checks that it fits. `riscv-tools check-memory-map` validates the banks (aligned to the 4 KiB sector, inside the instruction memory, not overlapping).
 
