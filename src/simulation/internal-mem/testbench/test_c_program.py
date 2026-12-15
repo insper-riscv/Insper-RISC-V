@@ -405,12 +405,12 @@ async def finish_motor(
 class RamBus:
     """Rebuild the data memory content from the writes seen on its bus.
 
-    ``data_bytes`` maps a byte address relative to the data memory to its
-    value. It is updated on every data memory write seen on the bus,
+    ``data_bytes`` maps a byte address relative to the data memory to
+    its value. It is updated on every data memory write seen on the bus,
     honoring ram_byteena the same way ram_simulation.vhd itself does
     (mask bit i gates byte lane i of the 32-bit word at the write's own
     word-aligned address), so it ends up an exact reconstruction of
-    whatever RAM_simulation actually stored, not just a record of the
+    whatever ram_simulation actually stored, not just a record of the
     tohost/results writes a test happens to make.
     """
 

@@ -240,9 +240,7 @@ def main() -> None:
     """Write the images of the ten platforms."""
     for name in (*TEST, *BOARD, *UART):
         table = symbols(load_platform(platform_dir(name) / "platform.yaml"))
-        instr_words = (
-            table["INSTR.base"] // 4
-        )
+        instr_words = table["INSTR.base"] // 4
         ram_hi20 = table["DATA.base"] >> 12
         folder = DATA / name
         write(folder, "boot_to_rom.hex", [jal(X0, instr_words * 4)])

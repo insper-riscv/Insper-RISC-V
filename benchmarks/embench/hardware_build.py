@@ -146,9 +146,7 @@ def restore_platform(config: Path) -> str:
     """Preserve hardware memory and peripherals with Core defaults."""
     text = config.read_text()
     # Só memória e periféricos vêm da plataforma; o resto é do perfil.
-    pattern = (
-        r"constant ((?:MEM|SOC)_\w+)\s*:\s*boolean\s*:=\s*(true|false)"
-    )
+    pattern = r"constant ((?:MEM|SOC)_\w+)\s*:\s*boolean\s*:=\s*(true|false)"
     platform = (config.parent / "platform_config.vhd").read_text()
     found = re.findall(pattern, platform)
     if not found:

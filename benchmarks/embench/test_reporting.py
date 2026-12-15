@@ -57,7 +57,7 @@ class BootProfileTests(unittest.TestCase):
                     self.assertEqual(header.read_text(), original)
 
     def test_a_switch_must_be_declared(self) -> None:
-        """Fail instead of building with nothing when a name is missing."""
+        """Fail when a name is missing instead of building anyway."""
         package = "    constant ISA_M : boolean := true;\n"
         self.assertEqual(
             run.variant_switches(package, {"ISA_M": False}, package),
