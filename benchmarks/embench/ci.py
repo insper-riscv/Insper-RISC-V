@@ -19,7 +19,8 @@ SUMMARY_BYTES = 900000
 
 def profiles(root: Path, scope: str) -> list[str]:
     """Read named profiles or expand the Core matrix."""
-    names = {p.stem for p in (root / "Platform/Core/profiles").glob("rv32*.yaml")}
+    folder = root / "Platform/Core/profiles"
+    names = {p.stem for p in folder.glob("rv32*.yaml")}
     if scope == "all":
         names.update(
             capture(

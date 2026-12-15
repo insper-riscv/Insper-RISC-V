@@ -219,8 +219,9 @@ def build_config(
         ],
         log,
     )
-    # Follow Platform/Core/formal/build_profile.sh defaults and overrides.
-    defaults = (exp.root / "Platform/Core/src/common/src/config_pkg.vhd").read_text()
+    # Follow the defaults and overrides of Core formal/build_profile.sh.
+    config = exp.root / "Platform/Core/src/common/src/config_pkg.vhd"
+    defaults = config.read_text()
     target = folder / "config_pkg.vhd"
     overrides = " ".join(
         f"{key}={value}"
@@ -262,7 +263,8 @@ def instrument_sources(exp: Experiment, folder: Path) -> list[str]:
     files[files.index(str(original))] = str(observed)
     for kind in ("RAM", "ROM"):
         path = (
-            exp.root / f"Platform/Memory/src/{kind}/SoC/{kind.lower()}_simulation.vhd"
+            exp.root
+            / f"Platform/Memory/src/{kind}/SoC/{kind.lower()}_simulation.vhd"
         )
         entity = path.read_text().split("architecture rtl of ", 1)[0]
         fast = folder / f"{kind.lower()}_storage.vhd"

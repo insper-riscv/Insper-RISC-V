@@ -124,7 +124,8 @@ def build(platform: Path, header: str, ld_text: str, base: str) -> Built:
         shutil.copytree(platform / "runtime", runtime)
         shutil.copytree(ROOT / "Platform/src/boot", tree / "Platform/src/boot")
         for name in FRAGMENTS:
-            shutil.copytree(ROOT / "Platform/Core/src" / name, tree / "Platform/Core/src" / name)
+            core = Path("Platform/Core/src") / name
+            shutil.copytree(ROOT / core, tree / core)
         (runtime / "boot_config.h").write_text(header)
         (runtime / "boot_memory.ld").write_text(ld_text)
         paths = {
