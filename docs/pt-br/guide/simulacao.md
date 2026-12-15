@@ -9,7 +9,7 @@ O `riscv-tools sim` tem dois perfis. O padrão (`config.yaml`) simula um topo fe
 | Topo | `rv32i3stage_core_sim_test` | `core_fpga_test`, o mesmo arquivo do projeto Quartus, sem alteração |
 | Memórias | `ROM_simulation` e `RAM_simulation` (arrays VHDL) | `boot_memory`, `flash` e `ram`, os wrappers do Quartus sobre o modelo `altsyncram`, mais o carregador da memória de instruções |
 | Imagem carregada | `.hex`, por um generic VHDL | `.mif`, pelo `init_file` da IP (`init.mif` e `boot_memory_init.mif`), as mesmas imagens do hardware |
-| Endereço da memória de dados | Endereço absoluto do barramento | Endereço relativo a `ram_base`, como no hardware (veja `core_fpga_test.vhd`) |
+| Endereço da memória de dados | Endereço absoluto do barramento | Endereço relativo a `data_base`, como no hardware (veja `core_fpga_test.vhd`) |
 | Clock | `clk_gen_3way`: pulsos de um clock base três vezes mais rápido | `pll_sim.vhd`: três clocks de 50 MHz, ciclo de trabalho de 50%, defasados 0, 6667 e 13333 ps, como o PLL real |
 | Reset | Ativo em nível alto (`i_rst`) | `i_fpga_reset_n`, ativo em nível baixo, mais a espera pelo `locked` do PLL |
 

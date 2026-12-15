@@ -9,7 +9,7 @@
 | Top | `rv32i3stage_core_sim_test` | `core_fpga_test`, the same file as the Quartus project, unchanged |
 | Memories | `ROM_simulation` and `RAM_simulation` (VHDL arrays) | `boot_memory`, `flash` and `ram`, the Quartus wrappers over the `altsyncram` model, plus the instruction memory loader |
 | Loaded image | `.hex`, through a VHDL generic | `.mif`, through the IP `init_file` (`init.mif` and `boot_memory_init.mif`), the same images as the hardware |
-| Data memory address | Absolute bus address | Address relative to `ram_base`, as on the hardware (see `core_fpga_test.vhd`) |
+| Data memory address | Absolute bus address | Address relative to `data_base`, as on the hardware (see `core_fpga_test.vhd`) |
 | Clock | `clk_gen_3way`, pulses of a base clock three times faster | `pll_sim.vhd`, three 50 MHz clocks, 50 % duty cycle, shifted 0, 6667 and 13333 ps, like the real PLL |
 | Reset | Active high (`i_rst`) | `i_fpga_reset_n`, active low, plus the wait for the PLL `locked` |
 

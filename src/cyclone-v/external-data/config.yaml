@@ -166,13 +166,13 @@ quartus:
   project_name: external-data
   sof_file: output_files/external-data.sof
   # The path (relative to project_dir) the instruction memory IP reads its initial contents from at synthesis time.
-  rom_mif_target: init.mif
+  instr_mif_target: init.mif
   boot_memory_mif_target: boot_memory_init.mif
   # The host reaches the data memory (the SDRAM) through the debug port, not the memory editor. The top gives the port the
   # Virtual JTAG instance 3 (the instruction memory loader has the 0, the JTAG UART the 1 and the display the 2).
-  ram_backend: sdram_debug
+  data_backend: sdram_debug
   sdram_debug_instance: 3
   # The instruction memory is a single true dual-port copy that the JTAG loader of the Memory repository rewrites per test with the
   # core halted: it has no In-System Memory Content Editor instance, and neither has the BOOT_MEMORY.
-  rom_write_method: jtag_loader
-  rom_mem_instances: []
+  instr_write_method: jtag_loader
+  instr_mem_instances: []

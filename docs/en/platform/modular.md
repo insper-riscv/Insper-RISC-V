@@ -94,8 +94,8 @@ The map comes from generics and holds for the core and for the top. Its source i
 | Region | Start | End | Generics |
 | :--- | :--- | :--- | :--- |
 | BOOT_MEMORY | `0x00000000` | `0x00001000` | `boot_memory_size_bytes` |
-| Instruction memory | right after the BOOT_MEMORY, `0x00001000` | `0x00100000` | `rom_end_kib` |
-| Data memory | `0x00100000` | `0x00200000` | `data_base_kib`, `ram_end_kib` |
+| Instruction memory | right after the BOOT_MEMORY, `0x00001000` | `0x00100000` | `instr_end_kib` |
+| Data memory | `0x00100000` | `0x00200000` | `data_base_kib`, `data_end_kib` |
 | Peripherals | the windows of the table of the map package, from `0x80000000` | | `periph_count`, `periph_bases`, `periph_masks` |
 
 The limits are in KiB. The words that the host and the program share (the standard output, `tohost` and `fromhost`) sit at the top of the data memory, in the last 4 KiB page, which the caches bypass. The BOOT_MEMORY clears those words and jumps to the start of the instruction memory.
@@ -107,8 +107,8 @@ Every size is a power of two, checked at elaboration time by the `log2_exact` of
 | Generic | Unit | Default |
 | :--- | :--- | :--- |
 | `boot_memory_size_bytes` | bytes | 4096, power of two of at least 1 KiB |
-| `rom_size_bytes` | bytes | 1048576 (1 MB) |
-| `ram_size_bytes` | bytes | 1048576 (1 MB) |
+| `instr_size_bytes` | bytes | 1048576 (1 MB) |
+| `data_size_bytes` | bytes | 1048576 (1 MB) |
 | `icache_size_bits` | bits | 4096 (4 kbit) |
 | `dcache_size_bits` | bits | 4096 (4 kbit) |
 
@@ -116,7 +116,7 @@ The `flash_first_latency`, `flash_next_latency` and `ext_ram_latency` generics g
 
 ## 6. How to use
 
-The images enter through the `boot_memory_file`, `rom_file` and `ram_file` generics, one 32-bit word per line in hexadecimal.
+The images enter through the `boot_memory_file`, `instr_file` and `data_file` generics, one 32-bit word per line in hexadecimal.
 
 | Port | Use |
 | :--- | :--- |

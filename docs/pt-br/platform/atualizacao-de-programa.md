@@ -17,7 +17,7 @@ concordar de antemão sobre onde tudo mora.
    inicial de BOOT_MEMORY (`src/simulation/internal-mem/runtime/boot_memory.S`) e da primeira memória de instruções e de dados.
    BOOT_MEMORY nunca mais é tocada depois disso.
 2. **Troca de teste (caminho rápido)**: `riscv-tools run` reescreve
-   a memória de instruções, que tem uma só cópia, pelo carregador JTAG (`quartus.rom_write_method:
+   a memória de instruções, que tem uma só cópia, pelo carregador JTAG (`quartus.instr_write_method:
    jtag_loader`): para o core, grava a imagem, confere a contagem e a soma de
    verificação e solta o core, que reinicia pela BOOT_MEMORY no passo 5, sem
    recompilar nem reprogramar a FPGA e sem escrever `fromhost`.

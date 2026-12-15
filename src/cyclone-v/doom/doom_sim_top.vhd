@@ -5,10 +5,10 @@
 -- SDRAM (ponte, árbitro, controlador e modelo de chip do repositório Memory) em
 -- clock próprio. O chip é um só e tem duas janelas do mesmo
 -- controlador. A memória de instruções (as instruções, de INSTR_BASE_KIB a INSTR_END_KIB do
--- platform.yaml) começa em flash_chip_offset_bytes dentro do chip (o `offset` do
+-- platform.yaml) começa em instr_chip_offset_bytes dentro do chip (o `offset` do
 -- platform.yaml: no fim do chip na placa) e chega ao controlador pela porta de
 -- instruções do sdram_system. A memória de dados (os dados, a partir de 0x40000000) começa em
--- ram_chip_offset_bytes dentro do chip, e chega pela porta de dados. As duas só
+-- data_chip_offset_bytes dentro do chip, e chega pela porta de dados. As duas só
 -- são alcançadas pelas caches, cujos pedidos de linha um roteador de região
 -- envia à memória de instruções ou à memória de dados.
 --
@@ -87,9 +87,9 @@ entity doom_sim_test is
         sdram_file              : string                := "";
         -- Deslocamento, em bytes, em que a base da memória de instruções fica dentro do chip de SDRAM (o `offset` da memória de instruções do
         -- platform.yaml): o padrão é o da placa, no fim do chip.
-        flash_chip_offset_bytes : natural              := work.config_pkg.FLASH_CHIP_OFFSET;
+        instr_chip_offset_bytes : natural              := work.config_pkg.INSTR_CHIP_OFFSET;
         -- Deslocamento, em bytes, em que a memória de dados começa dentro do chip de SDRAM (o `offset` da memória de dados do platform.yaml).
-        ram_chip_offset_bytes   : natural               := work.config_pkg.RAM_CHIP_OFFSET;
+        data_chip_offset_bytes   : natural               := work.config_pkg.DATA_CHIP_OFFSET;
         -- Periodo, em picossegundos, do clock CLK_MEM do controlador da SDRAM (o do platform.yaml): base da conversao
         -- dos tempos do chip em ciclos.
         sdram_tck_ps            : natural               := work.doom_map_pkg.SDRAM_TCK_PS;
@@ -191,7 +191,7 @@ architecture behaviour of doom_sim_test is
         constant BASE : unsigned(ADDR_BITS - 1 downto 0) := shift_left(to_unsigned(INSTR_BASE_KIB, ADDR_BITS), 10);
     begin
 
-        return std_logic_vector(unsigned(a) - BASE + to_unsigned(flash_chip_offset_bytes, ADDR_BITS));
+        return std_logic_vector(unsigned(a) - BASE + to_unsigned(instr_chip_offset_bytes, ADDR_BITS));
 
     end function flash_chip_addr;
 
@@ -201,7 +201,7 @@ architecture behaviour of doom_sim_test is
         constant BASE : unsigned(ADDR_BITS - 1 downto 0) := shift_left(to_unsigned(DATA_BASE_KIB, ADDR_BITS), 10);
     begin
 
-        return std_logic_vector(unsigned(a) - BASE + to_unsigned(ram_chip_offset_bytes, ADDR_BITS));
+        return std_logic_vector(unsigned(a) - BASE + to_unsigned(data_chip_offset_bytes, ADDR_BITS));
 
     end function ram_chip_addr;
 
@@ -517,10 +517,10 @@ begin
 
     -- A memória de instruções e a de dados cabem no chip. Elas só não se sobrepõem de verdade nos deslocamentos da placa; um teste com a imagem
     -- pequena aproxima a memória de dados da memória de instruções e usa só o começo das duas janelas.
-    assert flash_chip_offset_bytes + FLASH_BYTES <= CHIP_BYTES
+    assert instr_chip_offset_bytes + FLASH_BYTES <= CHIP_BYTES
         report "a memória de instruções não cabe no chip de SDRAM"
         severity failure;
-    assert ram_chip_offset_bytes + RAM_BYTES <= CHIP_BYTES
+    assert data_chip_offset_bytes + RAM_BYTES <= CHIP_BYTES
         report "a memória de dados não cabe no chip de SDRAM"
         severity failure;
 
@@ -691,7 +691,7 @@ begin
 
     -- Os últimos 4 KB da SDRAM guardam as palavras que o hospedeiro compartilha com o programa (tohost, fromhost,
     -- stdout): o hospedeiro as escreve atrás da cache, então nunca ficam guardadas nela
-    dc_bypass <= '1' when m_addr(31 downto 12) = RAM_LAST_PAGE else '0';
+    dc_bypass <= '1' when m_addr(31 downto 12) = DATA_LAST_PAGE else '0';
 
     inst_dcache : entity work.dcache
         generic map (
@@ -773,8 +773,8 @@ begin
     flash_busy     <= fc_rden and not fc_ready;
     hpm_ext_events <= flash_busy & dc_miss & ic_miss;
 
-    -- Os endereços do núcleo para o chip: a memória de dados começa em ram_chip_offset_bytes dentro dele, e a memória de instruções em
-    -- flash_chip_offset_bytes.
+    -- Os endereços do núcleo para o chip: a memória de dados começa em data_chip_offset_bytes dentro dele, e a memória de instruções em
+    -- instr_chip_offset_bytes.
     sd_chip_addr <= ram_chip_addr(sd_addr);
     si_chip_addr <= ram_chip_addr(si_addr);
     fl_chip_addr <= flash_chip_addr(fc_addr);

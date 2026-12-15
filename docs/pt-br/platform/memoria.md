@@ -60,7 +60,7 @@ aponta pra dentro de memória de instruções, o LMA de `.data`). O carregador p
 de parada dele entra no `core_reset`), escreve a imagem pela porta B e solta o core,
 que reinicia pela BOOT_MEMORY; com o core em execução a escrita é forçada a `'0'` em
 hardware, e o core só lê. O protocolo está na documentação do Memory (`flash_loader`),
-e o host escolhe esse caminho com `quartus.rom_write_method: jtag_loader`.
+e o host escolhe esse caminho com `quartus.instr_write_method: jtag_loader`.
 
 ### 2.3. Memória de dados: dado de verdade
 
@@ -103,10 +103,10 @@ A Cyclone V 5CEBA4F23 tem 308 blocos M10K de 10 Kbit, um limite de quantidade de
 ## 4. Índices JTAG (`config.yaml: quartus:`)
 
 Só a `RAM` declara `ENABLE_RUNTIME_MOD`, então ela é a única instância do In-System
-Memory Content Editor e tem o índice 0 (`quartus.ram_mem_instance`; `tohost` e
+Memory Content Editor e tem o índice 0 (`quartus.data_mem_instance`; `tohost` e
 `fromhost` moram dentro da memória de dados, então compartilham o índice dela). A `BOOT_MEMORY` é
 gravada só no compile inicial, e a `FLASH`, regravada pelo carregador, não tem índice
-(`quartus.rom_mem_instances: []`).
+(`quartus.instr_mem_instances: []`).
 
 ## 5. LEDs (`core_fpga_test.vhd`)
 

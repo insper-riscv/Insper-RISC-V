@@ -94,8 +94,8 @@ O mapa vem de genéricos e vale para o núcleo e para o topo. A fonte dele é `s
 | Região | Início | Fim | Genéricos |
 | :--- | :--- | :--- | :--- |
 | BOOT_MEMORY | `0x00000000` | `0x00001000` | `boot_memory_size_bytes` |
-| Memória de instruções | logo depois da BOOT_MEMORY, `0x00001000` | `0x00100000` | `rom_end_kib` |
-| Memória de dados | `0x00100000` | `0x00200000` | `data_base_kib`, `ram_end_kib` |
+| Memória de instruções | logo depois da BOOT_MEMORY, `0x00001000` | `0x00100000` | `instr_end_kib` |
+| Memória de dados | `0x00100000` | `0x00200000` | `data_base_kib`, `data_end_kib` |
 | Periféricos | as janelas da tabela do pacote de mapa, a partir de `0x80000000` | | `periph_count`, `periph_bases`, `periph_masks` |
 
 Os limites estão em KiB. As palavras que o hospedeiro e o programa compartilham (a saída padrão, `tohost` e `fromhost`) ficam no topo da memória de dados, na última página de 4 KiB, que as caches contornam. A BOOT_MEMORY zera essas palavras e salta para o início da memória de instruções.
@@ -107,8 +107,8 @@ Todo tamanho é uma potência de dois, verificada em tempo de elaboração pelo 
 | Genérico | Unidade | Padrão |
 | :--- | :--- | :--- |
 | `boot_memory_size_bytes` | bytes | 4096, potência de dois de pelo menos 1 KiB |
-| `rom_size_bytes` | bytes | 1048576 (1 MB) |
-| `ram_size_bytes` | bytes | 1048576 (1 MB) |
+| `instr_size_bytes` | bytes | 1048576 (1 MB) |
+| `data_size_bytes` | bytes | 1048576 (1 MB) |
 | `icache_size_bits` | bits | 4096 (4 kbit) |
 | `dcache_size_bits` | bits | 4096 (4 kbit) |
 
@@ -116,7 +116,7 @@ Os genéricos `flash_first_latency`, `flash_next_latency` e `ext_ram_latency` d�
 
 ## 6. Como usar
 
-As imagens entram pelos genéricos `boot_memory_file`, `rom_file` e `ram_file`, uma palavra de 32 bits por linha em hexadecimal.
+As imagens entram pelos genéricos `boot_memory_file`, `instr_file` e `data_file`, uma palavra de 32 bits por linha em hexadecimal.
 
 | Porta | Uso |
 | :--- | :--- |

@@ -29,13 +29,13 @@ quartus:
   project_dir: build/de2-115-n2-de2-115
   project_name: de2_115_n2_de2_115
   sof_file: output_files/de2_115_n2_de2_115.sof
-  rom_mif_target: init.mif
+  instr_mif_target: init.mif
   boot_memory_mif_target: boot_memory_init.mif
   # The data memory is a block of the FPGA with an In-System Memory Content Editor node (the only one of the project), so it is
   # instance 0; the instruction memory is rewritten through the instruction memory loader (Virtual JTAG instance 0 halts the core while it writes
   # port B), and the JTAG UART is Virtual JTAG instance 1.
-  ram_backend: ismce
-  ram_mem_instance: 0
-  rom_mem_instances: []
-  rom_write_method: jtag_loader
+  data_backend: ismce
+  data_mem_instance: 0
+  instr_mem_instances: []
+  instr_write_method: jtag_loader
   display_digits: 8

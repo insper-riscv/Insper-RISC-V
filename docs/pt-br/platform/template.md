@@ -33,7 +33,7 @@ Os 1032 bytes do `stdout`, o `tohost` e o `fromhost` ocupam o topo da memória d
 
 ## 4. O topo
 
-`template_sim_top` tem os genéricos de arquivo (`boot_memory_file`, `rom_file`, `ram_file`), os de tamanho (`boot_memory_size_bytes`, `rom_size_bytes`, `ram_size_bytes`, potências de dois cujo padrão vem do pacote do mapa) e `soc_uart`. O núcleo lê as extensões do `config_pkg` gerado da plataforma, então o topo não declara genérico de extensão.
+`template_sim_top` tem os genéricos de arquivo (`boot_memory_file`, `instr_file`, `data_file`), os de tamanho (`boot_memory_size_bytes`, `instr_size_bytes`, `data_size_bytes`, potências de dois cujo padrão vem do pacote do mapa) e `soc_uart`. O núcleo lê as extensões do `config_pkg` gerado da plataforma, então o topo não declara genérico de extensão.
 
 | Porta | Uso |
 | :--- | :--- |

@@ -376,7 +376,7 @@ begin
         );
 
     -- Memória de instruções: "firmware" desse teste, uma so' copia de duas portas, reescrita
-    -- por teste pelo carregador JTAG (ver config.yaml quartus.rom_write_method)
+    -- por teste pelo carregador JTAG (ver config.yaml quartus.instr_write_method)
     -- com o core parado. Porta A: busca de instrucao. Porta B: dado do
     -- estagio MEM (mesmo clock que a memória de dados) ou escrita do carregador.
     -- BOOT_MEMORY continua so' de porta unica.

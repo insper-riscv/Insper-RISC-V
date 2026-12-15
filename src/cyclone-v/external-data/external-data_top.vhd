@@ -508,7 +508,7 @@ begin
         );
 
     -- As últimas 4 KB da SDRAM guardam as palavras que o hospedeiro divide com o programa: nunca ficam na cache.
-    dc_bypass <= '1' when m_addr(31 downto 12) = RAM_LAST_PAGE else '0';
+    dc_bypass <= '1' when m_addr(31 downto 12) = DATA_LAST_PAGE else '0';
 
     inst_dcache : entity work.dcache
         generic map (
