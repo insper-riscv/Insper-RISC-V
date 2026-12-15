@@ -240,13 +240,13 @@ def main() -> None:
     """Write the images of the ten platforms."""
     for name in (*TEST, *BOARD, *UART):
         table = symbols(load_platform(platform_dir(name) / "platform.yaml"))
-        rom_words = (
-            table["ROM.base" if "ROM.base" in table else "FLASH.base"] // 4
+        instr_words = (
+            table["INSTR.base"] // 4
         )
-        ram_hi20 = table["RAM.base"] >> 12
+        ram_hi20 = table["DATA.base"] >> 12
         folder = DATA / name
-        write(folder, "boot_to_rom.hex", [jal(X0, rom_words * 4)])
-        write(folder, "rom_program.hex", [0] * rom_words + body(ram_hi20))
+        write(folder, "boot_to_rom.hex", [jal(X0, instr_words * 4)])
+        write(folder, "rom_program.hex", [0] * instr_words + body(ram_hi20))
         if name in BOARD:
             program = board_body(
                 ram_hi20,
@@ -254,13 +254,13 @@ def main() -> None:
                 table["KEYS.base"],
                 table["DISPLAY.base"],
             )
-            write(folder, "board_program.hex", [0] * rom_words + program)
+            write(folder, "board_program.hex", [0] * instr_words + program)
         if name == "fpga-uart-pins":
             program = uart_pins_body(ram_hi20, table["UART.base"])
-            write(folder, "uart_program.hex", [0] * rom_words + program)
+            write(folder, "uart_program.hex", [0] * instr_words + program)
         if name == "fpga-uart-jtag":
             program = uart_jtag_body(ram_hi20, table["UART.base"])
-            write(folder, "uart_program.hex", [0] * rom_words + program)
+            write(folder, "uart_program.hex", [0] * instr_words + program)
 
 
 if __name__ == "__main__":

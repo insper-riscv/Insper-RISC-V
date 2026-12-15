@@ -53,7 +53,7 @@ PLATFORM = ROOT / "src/cyclone-v/de0-cv/platform.yaml"
 MAP = symbols(load_platform(PLATFORM)) | bank_map.symbols(
     load_platform(PLATFORM)
 )
-DATA_BASE = MAP["RAM.base"]
+DATA_BASE = MAP["DATA.base"]
 TOHOST = MAP["tohost.base"]
 BANK = {
     "A": (MAP["BANK_A.base"], MAP["BANK_A.size"]),
@@ -330,7 +330,7 @@ def build() -> dict[str, Any]:
         hex_path = boot_memory.build_boot_memory(
             TOOLCHAIN, PATHS, ROOT, Path(directory)
         )
-        rom_words = [int(line, 16) for line in hex_path.read_text().split()]
+        instr_words = [int(line, 16) for line in hex_path.read_text().split()]
     out_cases: list[dict[str, Any]] = []
     for number, case in enumerate(cases()):
         banks = {
@@ -349,7 +349,7 @@ def build() -> dict[str, Any]:
                 "mark": mark,
             }
         )
-    return {"boot_memory": rom_words, "cases": out_cases}
+    return {"boot_memory": instr_words, "cases": out_cases}
 
 
 def render(content: dict[str, Any]) -> str:

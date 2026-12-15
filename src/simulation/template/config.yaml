@@ -133,7 +133,7 @@ sim:
   ghdl_std: "08"
   parameters:
     BOOT_MEMORY_FILE: "{boot_memory_hex_path}"
-    ROM_FILE: "{hex_path}"
+    INSTR_FILE: "{hex_path}"
 
 # O Spike executa a imagem de cada programa, que termina no rv32_wait_restart de spike_exit.S.
 emulator:

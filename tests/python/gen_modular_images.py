@@ -40,9 +40,9 @@ from tests.python.utils.rv32_asm import (
 DATA = Path(__file__).resolve().parent / "unittests/rtl/data/modular"
 ROOT = Path(__file__).resolve().parents[2]
 MAP = symbols(load_platform(ROOT / "src/simulation/modular/platform.yaml"))
-ROM_BASE = MAP["FLASH.base"]  # logo depois da BOOT_MEMORY
-DATA_BASE = MAP["RAM.base"]
-ROM_BASE_WORDS = ROM_BASE // 4
+INSTR_BASE = MAP["INSTR.base"]  # logo depois da BOOT_MEMORY
+DATA_BASE = MAP["DATA.base"]
+ROM_BASE_WORDS = INSTR_BASE // 4
 RAM_HI20 = DATA_BASE >> 12
 FIRST = 0x5A
 CLINT_BASE = MAP["CLINT.base"]

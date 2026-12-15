@@ -74,7 +74,7 @@ def variant(flash_end: int, ram_size: int) -> dict[str, Any]:
         "fromhost": {"base": ram_end - FROMHOST_BELOW, "size": 8},
     }
     middle = (flash_end + INSTR_BASE) // 2 // 4096 * 4096
-    data["flash"]["banks"] = [
+    data["instr_banks"]["banks"] = [
         {"name": "A", "base": INSTR_BASE, "size": middle - INSTR_BASE},
         {"name": "B", "base": middle, "size": flash_end - middle},
     ]

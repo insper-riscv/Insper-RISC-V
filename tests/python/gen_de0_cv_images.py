@@ -63,9 +63,9 @@ from tests.python.utils.rv32_asm import (  # noqa: E402  # pylint: disable=C0413
 DATA = Path(__file__).resolve().parent / "unittests/rtl/data/de0_cv"
 ROOT = Path(__file__).resolve().parents[2]
 MAP = symbols(load_platform(ROOT / "src/cyclone-v/de0-cv/platform.yaml"))
-INSTR_BASE = MAP["FLASH.base"]
-INSTR_END = MAP["FLASH.end"]
-DATA_BASE = MAP["RAM.base"]
+INSTR_BASE = MAP["INSTR.base"]
+INSTR_END = MAP["INSTR.end"]
+DATA_BASE = MAP["DATA.base"]
 TOHOST = MAP["tohost.base"]
 DISPLAY_BASE = MAP["DISPLAY.base"]
 # Onde o código da memória de dados começa, 4 KiB depois da base da
@@ -87,8 +87,8 @@ DISPLAY_VALUE = 0x123
 # preenche.
 MARK_WORD = {
     "boot": 0,
-    "ram": 2,
-    "flash": 3,
+    "data": 2,
+    "instr": 3,
     "readback": 4,
     "cause": 5,
     "tval": 6,
@@ -177,7 +177,7 @@ def ram_code() -> list[int]:
         The mark in the data memory, `tohost` and the loop.
     """
     return [
-        *store_value(DATA_BASE + WORD * MARK_WORD["ram"], SDRAM_MARK),
+        *store_value(DATA_BASE + WORD * MARK_WORD["data"], SDRAM_MARK),
         *store_value(TOHOST, 1),
         jal(X0, 0),
     ]
@@ -216,7 +216,7 @@ def flash_program() -> list[int]:
     """
     protected = INSTR_BASE + PROTECTED_OFFSET
     words = [
-        *store_value(DATA_BASE + WORD * MARK_WORD["flash"], FLASH_MARK),
+        *store_value(DATA_BASE + WORD * MARK_WORD["instr"], FLASH_MARK),
         *store_value(DISPLAY_BASE, DISPLAY_VALUE),
         *load_address(T0, INSTR_BASE + HANDLER_OFFSET),
         csrrw(X0, CSR_MTVEC, T0),

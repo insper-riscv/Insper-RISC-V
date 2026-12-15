@@ -24,8 +24,8 @@ ROOT = Path(__file__).resolve().parents[2]
 MAP = symbols(
     load_platform(ROOT / "src/simulation/internal-mem/platform.yaml")
 )
-INSTR_BASE = MAP["FLASH.base"]
-DATA_BASE = MAP["RAM.base"]
+INSTR_BASE = MAP["INSTR.base"]
+DATA_BASE = MAP["DATA.base"]
 
 
 def main() -> None:

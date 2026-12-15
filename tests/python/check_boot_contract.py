@@ -63,9 +63,9 @@ SECTIONS
   .text : {{ *(.text .text.*) }} > boot_memory
 }}
 """
-FLAG_OFF = re.compile(r"(RV32_HAS_\w+) 0")
-FLAG_ON = re.compile(r"(RV32_HAS_\w+) 1")
-DEFINE = re.compile(r"^#define (RV32_\w+) (\d+)$", re.MULTILINE)
+FLAG_OFF = re.compile(r"(RV_(?:ISA|PRIV)_\w+) 0")
+FLAG_ON = re.compile(r"(RV_(?:ISA|PRIV)_\w+) 1")
+DEFINE = re.compile(r"^#define (RV(?:32)?_\w+) (\d+)$", re.MULTILINE)
 LD_MEMORY = re.compile(r"ORIGIN = (\w+), LENGTH = (\w+)")
 NM_LINE = re.compile(r"^([0-9a-f]+) \w (\w+)$", re.MULTILINE)
 
@@ -205,11 +205,11 @@ def check_as_is(platform: Path, header: str, ld_text: str) -> list[str]:
         The violations, empty when the contract holds.
     """
     flags = {name: int(value) for name, value in DEFINE.findall(header)}
-    base = "e" if flags["RV32_IS_E"] else "i"
+    base = "e" if flags["RV_RVE"] else "i"
     built = build(platform, header, ld_text, base)
     found: list[str] = []
-    if (FENCE_I in built.words) != bool(flags["RV32_HAS_ZIFENCEI"]):
-        found.append("fence.i diverge de RV32_HAS_ZIFENCEI")
+    if (FENCE_I in built.words) != bool(flags["RV_ISA_ZIFENCEI"]):
+        found.append("fence.i diverge de RV_ISA_ZIFENCEI")
     address = built.symbols.get(WAIT_SYMBOL)
     if flags["RV32_TEST_WAIT"] and address != WAIT_RESTART:
         found.append(f"{WAIT_SYMBOL} deveria estar em {WAIT_RESTART:#x}")
@@ -244,7 +244,7 @@ def check_cores(platform: Path, header: str, ld_text: str) -> list[str]:
     complete = build(platform, full, ld_text, "i")
     if FENCE_I not in complete.words or not csr_words(complete.words):
         found.append("o núcleo completo não tem fence.i ou CSR")
-    embedded = minimal.replace("RV32_IS_E 0", "RV32_IS_E 1")
+    embedded = minimal.replace("RV_RVE 0", "RV_RVE 1")
     build(platform, embedded, ld_text, "e")
     return found
 

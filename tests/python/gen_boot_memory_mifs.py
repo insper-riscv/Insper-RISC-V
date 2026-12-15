@@ -11,7 +11,7 @@ A IP da BOOT_MEMORY lê o `boot_memory_init.mif` na compilação do
 Quartus, e o `riscv-tools board generate` copia o arquivo versionado da
 plataforma para o projeto. Se o arquivo ficar para trás da
 `boot_memory.S` ou do `platform.yaml` (que muda as bancas da memória de
-instruções no `flash_banks.h` e o linker script), a placa roda uma
+instruções no `instr_banks.h` e o linker script), a placa roda uma
 BOOT_MEMORY de outro mapa, e o cabeçalho da banca é lido fora da memória
 de instruções.
 Aqui cada MIF é montado pelo mesmo caminho do `program`
