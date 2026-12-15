@@ -12,7 +12,7 @@ chip model holds. The golden is read out of the model itself (its word
 debug port), not rebuilt from the writes seen on the bus, so a word that
 never reached the chip, or reached the wrong address, is caught. The
 SDRAM is the data memory of this platform, so the golden's addresses are
-relative to memory.ram_base, the base of the SDRAM.
+relative to memory.data_base, the base of the SDRAM.
 
 A write is complete when the memory stage is released (sdram_ready and
 mem_advance high on the sampling clock, the clock of the core).
@@ -141,7 +141,7 @@ SCANS_PER_INPUT_BYTE = int(os.environ.get("UART_SCANS_PER_BYTE", "12"))
 # the program is ready to read.
 UART_START_ON_ACCESS = os.environ.get("UART_START_ON_ACCESS", "0") == "1"
 UART_INDEX = int(os.environ.get("UART_INDEX", "1"))
-# entry of the program of bank A (RV32_BANK_A_ENTRY, flash_banks.h)
+# entry of the program of bank A (RV32_BANK_A_ENTRY, instr_banks.h)
 PROGRAM_ENTRY = 0x1100
 
 
@@ -157,7 +157,7 @@ def script_path(variable: str, name: str) -> Path | None:
     given = os.environ.get(variable, "")
     if given:
         return Path(given) if Path(given).is_file() else None
-    image = os.environ.get("ROM_HEX", "")
+    image = os.environ.get("INSTR_HEX", "")
     if not image:
         return None
     root = Path(image).resolve().parents[2]

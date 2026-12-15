@@ -18,14 +18,14 @@ use work.interconnect_pkg.all;
 entity rv32i3stage_core_sim_test is
     generic (
         -- Imagem da BOOT_MEMORY, montada UMA vez por execução de testes (ver
-        -- riscv_tools.boot_memory.build_boot_memory), e não por teste como o ROM_FILE
+        -- riscv_tools.boot_memory.build_boot_memory), e não por teste como o INSTR_FILE
         -- (a imagem própria da memória de instruções; ver sim.parameters do config.yaml). Os dois têm
         -- "default.hex" como padrão para os chamadores que não os informam (por
         -- exemplo tests/python/tests.json).
         boot_memory_file       : string                := "default.hex";
         -- Imagem da memória de instruções, uma palavra de 32 bits por linha em hexadecimal.
         instr_file               : string                := "default.hex";
-        -- Conteúdo inicial da memória de dados, no formato do ROM_FILE; vazio significa zero.
+        -- Conteúdo inicial da memória de dados, no formato do INSTR_FILE; vazio significa zero.
         data_file               : string                := "";
         -- Largura do endereço de palavra do vetor interno de memória da BOOT_MEMORY, da
         -- memória de instruções e da memória de dados simuladas (profundidade 2**largura palavras). Os três valem 9
@@ -332,7 +332,7 @@ begin
     -- copy-loop de .data em boot_memory.S le memória de instruções como dado).
     inst_boot_memory : entity work.rom_simulation
         generic map (
-            rom_file => boot_memory_file, size_bytes => 4 * 2 ** boot_memory_addr_width
+            instr_file => boot_memory_file, size_bytes => 4 * 2 ** boot_memory_addr_width
         )
         port map (
             i_addr => if_addr(31 downto 2),
@@ -343,7 +343,7 @@ begin
 
     inst_flash : entity work.rom_simulation
         generic map (
-            rom_file => instr_file, size_bytes => 4 * 2 ** instr_addr_width
+            instr_file => instr_file, size_bytes => 4 * 2 ** instr_addr_width
         )
         port map (
             i_addr => if_addr(31 downto 2),
@@ -359,7 +359,7 @@ begin
 
     inst_ram : entity work.ram_simulation
         generic map (
-            size_bytes => 4 * 2 ** data_addr_width, ram_file => data_file
+            size_bytes => 4 * 2 ** data_addr_width, data_file => data_file
         )
         port map (
             i_addr     => ram_addr(31 downto 2),

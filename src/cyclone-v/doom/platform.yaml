@@ -4,7 +4,7 @@
 # of the board split in two windows of the same controller, the instruction memory (the instructions and constants of the DOOM,
 # 4 MiB at the top of the chip, read only for the core) and the data memory (the data, 60 MiB from the start of the chip), both
 # behind the instruction and the data caches. There is no emulated instruction memory, no FLASH controller and no loader: the host
-# writes the image into the instruction memory window through the debug port of the SDRAM (`riscv-tools load-flash`) and releases the core.
+# writes the image into the instruction memory window through the debug port of the SDRAM (`riscv-tools load-instr`) and releases the core.
 #
 #   uv run riscv-tools --root . check-memory-map --platform src/cyclone-v/doom/platform.yaml
 #
@@ -165,15 +165,15 @@ io:
 # The files written from this map by `riscv-tools generate-memory-map` (`make generate`): the linker
 # flags of the test programs and the linker script of the boot memory. `make memory-map` checks they are up to date.
 generate:
-  specs: {path: src/cyclone-v/doom/runtime/rv32im-fpga.specs, rom: FLASH, ram: RAM, ram_limit: stdout}
+  specs: {path: src/cyclone-v/doom/runtime/rv32im-fpga.specs, instr: INSTR, data: DATA, data_limit: stdout}
   boot_ld: {path: src/cyclone-v/doom/runtime/boot_memory.ld}
   boot_config_h: {path: src/cyclone-v/doom/runtime/boot_config.h}
-  runtime: {path: src/cyclone-v/doom/runtime/memory_map.h, ram: RAM}
+  runtime: {path: src/cyclone-v/doom/runtime/memory_map.h, data: DATA}
   vhdl:
     path: src/cyclone-v/doom/doom_map_pkg.vhd
     package: doom_map_pkg
-    rom: FLASH
-    ram: RAM
+    instr: INSTR
+    data: DATA
   # The constants of the platform for the whole design (ISA, address width, memory map in bytes, peripherals):
   # this file takes the place of the default config_pkg of the Common-Components in the source lists.
   config_pkg: {path: src/cyclone-v/doom/config_pkg.vhd}
@@ -181,8 +181,8 @@ generate:
 # What the config.yaml of the platform reads from this map (`memory_map: platform.yaml`). The data memory is the SDRAM, so
 # only the BOOT_MEMORY is a simulation array with an address width.
 config:
-  rom: FLASH
-  ram: RAM
+  instr: INSTR
+  data: DATA
   addr_widths: [boot_memory]
 
 checks:
@@ -197,8 +197,8 @@ checks:
   # --- the SDRAM is the data memory: the core decodes it as its external data region -------------
 
   # --- the testbench and the test programs' header (only in RV32IM's tree) -----------------
-  - {name: Tests header RV32_RAM_BASE, file: ../Tests/tools/riscv_build/include-sdram/rv32_platform.h, optional: true, pattern: '#define RV32_RAM_BASE\s+(0x[0-9A-Fa-f]+)', expect: RAM.base}
-  - {name: Tests header RV32_RAM_END, file: ../Tests/tools/riscv_build/include-sdram/rv32_platform.h, optional: true, pattern: '#define RV32_RAM_END\s+(0x[0-9A-Fa-f]+)', expect: RAM.end}
+  - {name: Tests header RV_DATA_BASE, file: ../Tests/tools/riscv_build/include-sdram/rv32_platform.h, optional: true, pattern: '#define RV_DATA_BASE\s+(0x[0-9A-Fa-f]+)', expect: DATA.base}
+  - {name: Tests header RV_DATA_END, file: ../Tests/tools/riscv_build/include-sdram/rv32_platform.h, optional: true, pattern: '#define RV_DATA_END\s+(0x[0-9A-Fa-f]+)', expect: DATA.end}
   - {name: Tests header RV32_STDOUT_BASE, file: ../Tests/tools/riscv_build/include-sdram/rv32_platform.h, optional: true, pattern: '#define RV32_STDOUT_BASE\s+(0x[0-9A-Fa-f]+)', expect: stdout.base}
   - {name: Tests header RV32_UART_BASE, file: ../Tests/tools/riscv_build/include-sdram/rv32_platform.h, optional: true, pattern: '#define RV32_UART_BASE\s+(0x[0-9A-Fa-f]+)', expect: UART.base}
   - {name: Tests header RV32_TICK_CYCLES, file: ../Tests/tools/riscv_build/include-sdram/rv32_platform.h, optional: true, pattern: '#define RV32_TICK_CYCLES\s+(\d+)', expect: INTERRUPTS.tick_cycles}

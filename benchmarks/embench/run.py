@@ -75,7 +75,7 @@ def write_json(path: Path, value: object) -> None:
 
 # Declaração com valor de uma chave do config_pkg, nos dois nomes.
 SWITCH = (
-    r"constant ((?:HAS|IS|ISA|PRIV|MEM)_\w+|RVE|RV64)"
+    r"constant ((?:ISA|PRIV|MEM)_\w+|RVE|RV64)"
     r"\s*:\s*boolean\s*:=\s*(true|false)"
 )
 
@@ -116,7 +116,7 @@ def memory_bases(exp: Experiment) -> tuple[int, int]:
         platform = load_platform(path)
     table = symbols(platform)
     config = platform["config"]
-    return table[f"{config['rom']}.base"], table[f"{config['ram']}.base"]
+    return table[f"{config['instr']}.base"], table[f"{config['data']}.base"]
 
 
 def profile_settings(root: Path, profile: str) -> dict[str, Any]:
@@ -151,7 +151,7 @@ def expanded_settings(root: Path, profile: str) -> dict[str, Any]:
     if selected is None:
         raise ValueError(f"Unknown CPU profile: {profile}")
     switches = {
-        "RVE" if key == "has_e" else key.upper(): value
+        "RVE" if key == "rve" else key.upper(): value
         for key, value in selected["generics"].items()
     }
     base = "E" if switches["RVE"] else "I"
@@ -183,26 +183,10 @@ def compiler_isa(settings: dict[str, Any]) -> str:
 
 
 def value_constant(name: str, package: str) -> str:
-    """Follow the aliases of a switch to the constant that holds it.
-
-    A package declares each switch under its new and its previous name,
-    and only one of the two has the value: overriding the other one
-    would leave them different without any error.
-    """
-    seen: set[str] = set()
-    while name not in seen:
-        seen.add(name)
-        found = re.search(
-            rf"^\s*(?:constant\s+{name}\s*:\s*boolean\s*:="
-            rf"|alias\s+{name}\s*:\s*boolean\s+is)\s*(\w+)\s*;",
-            package,
-            re.MULTILINE,
-        )
-        if found is None:
-            break
-        if found[1] in {"true", "false"}:
-            return name
-        name = found[1]
+    """Return a switch that the package declares with a value."""
+    declared = rf"^\s*constant\s+{name}\s*:\s*boolean\s*:="
+    if re.search(declared, package, re.MULTILINE | re.IGNORECASE):
+        return name
     raise ValueError(f"Switch not declared in the config_pkg: {name}")
 
 

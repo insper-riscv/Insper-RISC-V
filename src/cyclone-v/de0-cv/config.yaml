@@ -32,11 +32,11 @@ emulator:
 
 sim:
   toplevel: rv32im_sdram_flash_sim_test
-  # The instruction memory is in the SDRAM chip, so this top has no ROM_FILE or instr_addr_width generic: the parameters that
+  # The instruction memory is in the SDRAM chip, so this top has no INSTR_FILE or instr_addr_width generic: the parameters that
   # internal-mem passes are off here, and the chip is loaded by `sdram_file` with the image of the test (the words
   # from address 0, so the program lands at its real word index of the chip, where the instruction memory comes first).
   parameters:
-    ROM_FILE: false
+    INSTR_FILE: false
     instr_addr_width: false
     SDRAM_FILE: "{hex_path}"
   # Lista gerada por `make generate-sources` (scripts/generate_sources.py) a partir do provides; não edite à mão.

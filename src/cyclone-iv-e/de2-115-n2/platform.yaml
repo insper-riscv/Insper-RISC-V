@@ -65,8 +65,8 @@ boot:
 
 # The two banks of the instruction memory for the program update: each starts with the 256-byte header page of the image
 # (riscv-tools flash-image). Bank A [0x1000, 0x20000) and bank B [0x20000, 0x40000) are aligned to the 4 KiB sector.
-flash:
-  region: FLASH
+instr_banks:
+  region: INSTR
   banks:
     - {name: A, base: 0x00001000, size: 124K}
     - {name: B, base: 0x00020000, size: 128K}
@@ -119,25 +119,25 @@ io:
 
 # The files written from this map by `riscv-tools generate-memory-map` (`make generate`).
 generate:
-  specs: {path: src/cyclone-iv-e/de2-115-n2/runtime/rv32im-fpga.specs, rom: FLASH, ram: RAM, ram_limit: stdout}
+  specs: {path: src/cyclone-iv-e/de2-115-n2/runtime/rv32im-fpga.specs, instr: INSTR, data: DATA, data_limit: stdout}
   bank_specs:
-    - {path: src/cyclone-iv-e/de2-115-n2/runtime/rv32im-fpga-bank-a.specs, rom: BANK_A_PAYLOAD, ram: RAM, ram_limit: stdout}
-    - {path: src/cyclone-iv-e/de2-115-n2/runtime/rv32im-fpga-bank-b.specs, rom: BANK_B_PAYLOAD, ram: RAM, ram_limit: stdout}
-  banks_h: {path: src/cyclone-iv-e/de2-115-n2/runtime/flash_banks.h}
+    - {path: src/cyclone-iv-e/de2-115-n2/runtime/rv32im-fpga-bank-a.specs, instr: BANK_A_PAYLOAD, data: DATA, data_limit: stdout}
+    - {path: src/cyclone-iv-e/de2-115-n2/runtime/rv32im-fpga-bank-b.specs, instr: BANK_B_PAYLOAD, data: DATA, data_limit: stdout}
+  banks_h: {path: src/cyclone-iv-e/de2-115-n2/runtime/instr_banks.h}
   boot_ld: {path: src/cyclone-iv-e/de2-115-n2/runtime/boot_memory.ld}
   boot_config_h: {path: src/cyclone-iv-e/de2-115-n2/runtime/boot_config.h}
-  runtime: {path: src/cyclone-iv-e/de2-115-n2/runtime/memory_map.h, ram: RAM}
+  runtime: {path: src/cyclone-iv-e/de2-115-n2/runtime/memory_map.h, data: DATA}
   vhdl:
     path: src/cyclone-iv-e/de2-115-n2/de2_115_n2_map_pkg.vhd
     package: de2_115_n2_map_pkg
-    rom: FLASH
-    ram: RAM
+    instr: INSTR
+    data: DATA
   # The constants of the platform for the whole design (ISA, address width, memory map in bytes, peripherals):
   # this file takes the place of the default config_pkg of the Common-Components in the source lists.
   config_pkg: {path: src/cyclone-iv-e/de2-115-n2/config_pkg.vhd}
 
 # What the config.yaml of the platform reads from this map (`memory_map: platform.yaml`).
 config:
-  rom: FLASH
-  ram: RAM
+  instr: INSTR
+  data: DATA
   addr_widths: [boot_memory, rom, ram]

@@ -64,7 +64,7 @@ Additional monitoring controls passed: nsichneu, sglib-combined and XGBoost each
 
 ## 5. Reproducibility
 
-Small raw records, firmware hashes and the numeric table are retained in [evidence/de0-cv-20261111](evidence/de0-cv-20261111/). The laboratory evidence bundle additionally contains the tested standalone build/load/probe scripts, ELFs/disassembly, generated Quartus project, bitstream and full reports. It records a manual experiment; it does not install or register a GitHub self-hosted runner. Reusing it requires the same pinned sources/image and explicit board/cable verification. The instruction memory loader uses the raw word address `memory.rom_base / 4`, including the boot gap.
+Small raw records, firmware hashes and the numeric table are retained in [evidence/de0-cv-20261111](evidence/de0-cv-20261111/). The laboratory evidence bundle additionally contains the tested standalone build/load/probe scripts, ELFs/disassembly, generated Quartus project, bitstream and full reports. It records a manual experiment; it does not install or register a GitHub self-hosted runner. Reusing it requires the same pinned sources/image and explicit board/cable verification. The instruction memory loader uses the raw word address `memory.instr_base / 4`, including the boot gap.
 
 ---
 

@@ -4,7 +4,7 @@ use ieee.numeric_std.all;
 
 entity embench_top is
     generic (
-        rom_file : string;
+        instr_file : string;
         boot_file : string;
         max_cycles : positive := 500000000;
         hpm_counters : natural := 29;
@@ -25,7 +25,7 @@ begin
     rst <= '0' after 295 ns;
     dut : entity work.modular_sim_top
         generic map (
-            rom_file => rom_file,
+            instr_file => instr_file,
             boot_memory_file => boot_file,
             instr_external => false, data_external => false,
             mem_l1i => false, mem_l1d => false,

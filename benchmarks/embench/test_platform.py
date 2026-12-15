@@ -35,9 +35,9 @@ class PlatformTests(unittest.TestCase):
                 {
                     "regions": [
                         {"name": "ROM", "base": 0x800, "size": "30K"},
-                        {"name": "RAM", "base": 0x8000, "size": "160K"},
+                        {"name": "DATA_AREA", "base": 0x8000, "size": "160K"},
                     ],
-                    "config": {"rom": "ROM", "ram": "RAM"},
+                    "config": {"instr": "ROM", "data": "DATA_AREA"},
                 }
             ),
             (0x800, 0x8000),
@@ -51,7 +51,7 @@ class PlatformTests(unittest.TestCase):
                 {"name": "CODE", "base": "4K", "size": "60K"},
                 {"name": "DATA", "base": "64K", "size": "64K"},
             ],
-            "config": {"rom": "CODE", "ram": "DATA"},
+            "config": {"instr": "CODE", "data": "DATA"},
         }
         self.assertEqual(self.resolve(platform), (0x1000, 0x10000))
 
@@ -61,9 +61,9 @@ class PlatformTests(unittest.TestCase):
             self.resolve(
                 {
                     "regions": [
-                        {"name": "RAM", "base": 0x8000, "size": "32K"}
+                        {"name": "DATA_AREA", "base": 0x8000, "size": "32K"}
                     ],
-                    "config": {"rom": "MISSING", "ram": "RAM"},
+                    "config": {"instr": "MISSING", "data": "DATA_AREA"},
                 }
             )
 

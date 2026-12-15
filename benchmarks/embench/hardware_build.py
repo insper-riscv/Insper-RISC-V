@@ -145,17 +145,15 @@ def prepare_boot(
 def restore_platform(config: Path) -> str:
     """Preserve hardware memory and peripherals with Core defaults."""
     text = config.read_text()
+    # Só memória e periféricos vêm da plataforma; o resto é do perfil.
     pattern = (
-        r"constant ((?:HAS|MEM|SOC)_\w+)\s*:\s*boolean\s*:=\s*(true|false)"
+        r"constant ((?:MEM|SOC)_\w+)\s*:\s*boolean\s*:=\s*(true|false)"
     )
     platform = (config.parent / "platform_config.vhd").read_text()
-    isa = {"HAS_M", "HAS_INTERRUPTS", "HAS_SSCOFPMF", "HAS_ACCESS_FAULTS"}
     found = re.findall(pattern, platform)
     if not found:
         raise ValueError("No memory or peripheral switch in the platform")
     for key, value in found:
-        if key.startswith("HAS_Z") or key in isa:
-            continue
         text = re.sub(
             rf"(constant {key}\s*:\s*boolean\s*:=\s*)(true|false)",
             rf"\g<1>{value}",

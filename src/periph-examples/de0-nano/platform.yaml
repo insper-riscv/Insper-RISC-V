@@ -55,7 +55,7 @@ console: jtag
 io:
   leds: {count: 8, need: required}
 generate:
-  vhdl: {path: src/periph-examples/de0-nano/de0_nano_periph_map_pkg.vhd, package: de0_nano_periph_map_pkg, rom: FLASH, ram: RAM}
+  vhdl: {path: src/periph-examples/de0-nano/de0_nano_periph_map_pkg.vhd, package: de0_nano_periph_map_pkg, instr: INSTR, data: DATA}
   # The constants of the platform for the whole design (ISA, address width, memory map in bytes, peripherals):
   # this file takes the place of the default config_pkg of the Common-Components in the source lists.
   config_pkg: {path: src/periph-examples/de0-nano/config_pkg.vhd}

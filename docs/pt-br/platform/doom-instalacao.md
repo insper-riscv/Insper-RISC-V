@@ -147,7 +147,7 @@ Se o comando falhar, o FPGA perdeu a configuração e os três passos da seção
 | Sintoma | Causa provável | O que fazer |
 | :--- | :--- | :--- |
 | `jtagconfig` não lista a placa | Regra udev ausente ou cabo solto | Seção 3 e reconectar o cabo |
-| `load-flash: this bitstream has no hold and CRC` | A gravação foi feita com o `riscv-tools load-flash`, que pede uma palavra `INFO` que a porta de depuração deste `.sof` não tem | Gravar com o `load_flash.py`, como na seção 6 |
+| `load-instr: this bitstream has no hold and CRC` | A gravação foi feita com o `riscv-tools load-instr`, que pede uma palavra `INFO` que a porta de depuração deste `.sof` não tem | Gravar com o `load_flash.py`, como na seção 6 |
 | Erro `cocotb ... maximum Python version of 3.14` | O `uv` escolheu o Python 3.15 | Manter `--python 3.14` |
 | `the SDRAM is not initialized` | Instância do Virtual JTAG errada | Exportar `RV32_SDRAM_DEBUG_INSTANCE=3` |
 | Tela preta depois do passo 3 | Imagem não gravada ou erro na conferência | Repetir o passo 2 e ler a mensagem de conferência |

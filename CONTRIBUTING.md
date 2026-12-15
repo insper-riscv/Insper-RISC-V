@@ -72,7 +72,7 @@ O C é a linguagem dos programas que exercitam o processador, e é por meio dele
 | :--- | :--- |
 | Compilação | O `riscv-tools` passa as flags do guia em toda compilação, e o runtime acrescenta `-Wmissing-prototypes` |
 | Ambiente de execução | Hospedado, com a picolibc da imagem de toolchain do Infra: o runtime e os programas compilam com o `--specs` da plataforma, sem `-ffreestanding`; `<stdio.h>` e `<sys/cdefs.h>` vêm da picolibc |
-| Constantes geradas | `memory_map.h` e `flash_banks.h` são gerados e lidos por arquivos `.S`, então seguem em `#define` |
+| Constantes geradas | `memory_map.h` e `instr_banks.h` são gerados e lidos por arquivos `.S`, então seguem em `#define` |
 | Identificadores reservados | O runtime define `stdin`, `stdout`, `stderr` e `_exit`, que a norma reserva à biblioteca (cláusulas 7.1.3 e 6.4.3); isso só vale em código da própria libc do runtime, e o arquivo diz que é implementação |
 | Parâmetro não usado | Parâmetro sem nome na definição (cláusula 6.9.2), e não `(void)nome;` |
 | MMIO, deslocamentos, alias e assembly | As regras da seção 1.1 do `CONTRIBUTING.md` do repositório `Tests` valem para todo C deste repositório |

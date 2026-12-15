@@ -23,7 +23,7 @@ from benchmarks.embench.run import (
 
 def run_kernel(exp: Experiment, folder: Path, boot: Path, code: int) -> None:
     """Run eight instructions, then check the original exit protocol."""
-    rom_base, ram_base = memory_bases(exp)
+    instr_base, data_base = memory_bases(exp)
     elf = folder / "counter.elf"
     runtime = exp.platform / "runtime"
     log = folder / f"counter-{code}.log"
@@ -36,7 +36,7 @@ def run_kernel(exp: Experiment, folder: Path, boot: Path, code: int) -> None:
             "--specs=" + str(runtime / "rv32im-fpga.specs"),
             "-I",
             str(exp.upstream / "support"),
-            "-DTEST_RAM_BASE=" + str(ram_base),
+            "-DTEST_RAM_BASE=" + str(data_base),
             "-DRETURN_CODE=" + str(code),
             str(HERE / "counter.S"),
             str(HERE / "board.c"),
@@ -56,7 +56,7 @@ def run_kernel(exp: Experiment, folder: Path, boot: Path, code: int) -> None:
     (folder / "markers.txt").write_text(
         f"{addresses['start_trigger']}\n{addresses['stop_trigger']}\n"
     )
-    image = hex_image(elf, folder / "counter.hex", log, rom_base)
+    image = hex_image(elf, folder / "counter.hex", log, instr_base)
     command(
         [
             "ghdl",

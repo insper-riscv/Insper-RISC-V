@@ -687,7 +687,7 @@ begin
         -- O armazenamento atrás do chip: um vetor com leitura registrada, carregado da imagem do programa
         inst_flash_storage : entity work.rom_simulation
             generic map (
-                rom_file => instr_file, size_bytes => 4 * 2 ** instr_addr_width
+                instr_file => instr_file, size_bytes => 4 * 2 ** instr_addr_width
             )
             port map (
                 i_addr => flash_mem_addr(31 downto 2),
@@ -705,7 +705,7 @@ begin
 
         inst_flash_storage : entity work.flash_simulation
             generic map (
-                size_bytes => 4 * 2 ** instr_addr_width, rom_file => instr_file
+                size_bytes => 4 * 2 ** instr_addr_width, instr_file => instr_file
             )
             port map (
                 i_clk_a     => pll_clk_idexmem,
@@ -943,7 +943,7 @@ begin
 
     inst_boot_memory : entity work.rom_simulation
         generic map (
-            rom_file => boot_memory_file, size_bytes => 4 * 2 ** boot_memory_addr_width
+            instr_file => boot_memory_file, size_bytes => 4 * 2 ** boot_memory_addr_width
         )
         port map (
             i_addr => if_addr(31 downto 2),

@@ -419,7 +419,7 @@ It gathers, for `riscv-tools`, what belongs to the platform. No address or memor
 | `sim.toplevel` | `exemplo_sim_top` |
 | `sim.vhdl_sources` | All sources, in dependency order, written by `make generate-sources` |
 | `sim.test_module`, `sim.python_path` | The cocotb testbench, `testbench.test_c_program` of the `internal-mem` platform |
-| `sim.parameters` | `BOOT_MEMORY_FILE` and `ROM_FILE` with the images of each program |
+| `sim.parameters` | `BOOT_MEMORY_FILE` and `INSTR_FILE` with the images of each program |
 | `emulator.sources` | `spike_exit.S` |
 
 The `sim.vhdl_sources` list is not edited by hand. It comes from the component of the top in the `provides` of the root `paths.yaml`, which declares the components the top requires, and `make generate-sources` writes it in analysis order. If the top gains a peripheral, its component enters the `requires` of the top and the list is regenerated.
@@ -474,7 +474,7 @@ echo "tools/riscv_build/include-exemplo/rv32_test.h" >> .gitignore
 
 | Address | Value in the example | Origin in the `platform.yaml` |
 | :--- | :--- | :--- |
-| `RV32_RAM_END` | `0x00018000` | End of the `RAM` region |
+| `RV_DATA_END` | `0x00018000` | End of the `RAM` region |
 | `RV32_STDOUT_BASE` | `0x00017BE0` | `reserved.stdout.base` |
 | `RV32_TOHOST` | `0x00017FE8` | `reserved.tohost.base` |
 
@@ -482,8 +482,8 @@ For `check-memory-map` to check this copy, replace `checks: []` at the end of th
 
 ```yaml
 checks:
-  - {name: Tests header RV32_RAM_BASE, file: ../Tests/tools/riscv_build/include-exemplo/rv32_platform.h, optional: true, pattern: '#define RV32_RAM_BASE\s+(0x[0-9A-Fa-f]+)', expect: RAM.base}
-  - {name: Tests header RV32_RAM_END, file: ../Tests/tools/riscv_build/include-exemplo/rv32_platform.h, optional: true, pattern: '#define RV32_RAM_END\s+(0x[0-9A-Fa-f]+)', expect: RAM.end}
+  - {name: Tests header RV_DATA_BASE, file: ../Tests/tools/riscv_build/include-exemplo/rv32_platform.h, optional: true, pattern: '#define RV_DATA_BASE\s+(0x[0-9A-Fa-f]+)', expect: RAM.base}
+  - {name: Tests header RV_DATA_END, file: ../Tests/tools/riscv_build/include-exemplo/rv32_platform.h, optional: true, pattern: '#define RV_DATA_END\s+(0x[0-9A-Fa-f]+)', expect: RAM.end}
   - {name: Tests header RV32_STDOUT_BASE, file: ../Tests/tools/riscv_build/include-exemplo/rv32_platform.h, optional: true, pattern: '#define RV32_STDOUT_BASE\s+(0x[0-9A-Fa-f]+)', expect: stdout.base}
 ```
 

@@ -147,7 +147,7 @@ If the command fails, the FPGA lost its configuration and the three steps of sec
 | Symptom | Likely cause | What to do |
 | :--- | :--- | :--- |
 | `jtagconfig` does not list the board | udev rule missing or loose cable | Section 3 and reconnect the cable |
-| `load-flash: this bitstream has no hold and CRC` | The write was made with `riscv-tools load-flash`, which asks for an `INFO` word that the debug port of this `.sof` does not have | Write with `load_flash.py`, as in section 6 |
+| `load-instr: this bitstream has no hold and CRC` | The write was made with `riscv-tools load-instr`, which asks for an `INFO` word that the debug port of this `.sof` does not have | Write with `load_flash.py`, as in section 6 |
 | Error `cocotb ... maximum Python version of 3.14` | `uv` picked Python 3.15 | Keep `--python 3.14` |
 | `the SDRAM is not initialized` | Wrong Virtual JTAG instance | Export `RV32_SDRAM_DEBUG_INSTANCE=3` |
 | Black screen after step 3 | Image not written or a check error | Repeat step 2 and read the check message |
