@@ -498,7 +498,7 @@ begin
 
     inst_icache : entity work.icache
         generic map (
-            size_bits    => icache_size_bits, flash_base_kib => INSTR_BASE_KIB, flash_end_kib => INSTR_END_KIB,
+            size_bits    => icache_size_bits, instr_base_kib => INSTR_BASE_KIB, instr_end_kib => INSTR_END_KIB,
             sel_from_kib => INSTR_BASE_KIB, check_addr => false
         )
         port map (
@@ -548,13 +548,13 @@ begin
             i_s_ready   => si_ready,
             i_s_rdata   => si_rdata,
             i_s_rdata_x => si_rdx,
-            o_f_addr    => fa_addr,
-            o_f_rden    => fa_rden,
-            o_f_line    => fa_line,
-            o_f_advance => fa_adv,
-            i_f_ready   => fa_ready,
-            i_f_rdata   => fa_rdata,
-            i_f_rdata_x => fa_rdx
+            o_imem_addr    => fa_addr,
+            o_imem_rden    => fa_rden,
+            o_imem_line    => fa_line,
+            o_imem_advance => fa_adv,
+            i_imem_ready   => fa_ready,
+            i_imem_rdata   => fa_rdata,
+            i_imem_rdata_x => fa_rdx
         );
 
     -- Os últimos 4 KB da SDRAM guardam as palavras que o hospedeiro compartilha com o programa (tohost, fromhost,
@@ -563,8 +563,8 @@ begin
 
     inst_dcache : entity work.dcache
         generic map (
-            size_bits   => dcache_size_bits, write_through => true, flash_base_kib => INSTR_BASE_KIB,
-            flash_end_kib => INSTR_END_KIB
+            size_bits   => dcache_size_bits, write_through => true, instr_base_kib => INSTR_BASE_KIB,
+            instr_end_kib => INSTR_END_KIB
         )
         port map (
             i_clk          => pll_clk_idexmem,
@@ -625,13 +625,13 @@ begin
             i_s_ready   => sd_ready,
             i_s_rdata   => sd_rdata,
             i_s_rdata_x => sd_rdx,
-            o_f_addr    => fb_addr,
-            o_f_rden    => fb_rden,
-            o_f_line    => fb_line,
-            o_f_advance => fb_adv,
-            i_f_ready   => fb_ready,
-            i_f_rdata   => fb_rdata,
-            i_f_rdata_x => fb_rdx
+            o_imem_addr    => fb_addr,
+            o_imem_rden    => fb_rden,
+            o_imem_line    => fb_line,
+            o_imem_advance => fb_adv,
+            i_imem_ready   => fb_ready,
+            i_imem_rdata   => fb_rdata,
+            i_imem_rdata_x => fb_rdx
         );
 
     hpm_ext_events <= flash_busy & dc_miss & ic_miss;

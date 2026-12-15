@@ -8,6 +8,19 @@ A entidade `soc` (`Platform/src/soc/soc.vhd`) é o sistema em chip independente 
 
 O topo de simulação `modular_sim_top` a instancia e acrescenta o gerador de relógio de três fases e os modelos de chip. Um topo de placa instancia o mesmo `soc` e acrescenta o PLL, o anel de pinos e os controladores dos chips reais. Toda a lógica do SoC existe uma só vez, e a escolha entre simulação e placa fica fora dele.
 
+### 1.1. Blocos
+
+A entidade `soc` valida os generics e liga quatro blocos, que trocam sinais por records. Os records, as linhas padrão do PLIC e a tabela de periféricos ficam no pacote `soc_pkg`, que todos os blocos leem. Cada entidade e o pacote têm o seu arquivo em `Platform/src/soc/`.
+
+| Bloco | Conteúdo | Instâncias |
+| :--- | :--- | :--- |
+| `soc_tile` | Núcleo, interconexão de dados e caches de instruções e de dados | Uma por hart |
+| `soc_memory` | Roteadores, árbitro e ponte de busca até as faces dos chips | Uma |
+| `soc_interrupts` | CLINT e PLIC | Uma |
+| `soc_peripherals` | GPIO, display, consoles, controlador de FLASH, temporizadores e periféricos externos | Uma |
+
+Na hierarquia elaborada, o núcleo é `inst_soc.inst_tile.inst_core`.
+
 ## 2. Relógios e reset
 
 | Porta | Papel |
@@ -71,6 +84,7 @@ O mapa de memória chega por generics, sem valor padrão: `boot_memory_size_byte
 | Presença dos periféricos | `soc_switches`, `soc_keys`, `soc_display`, `soc_uart_jtag`, `soc_uart_pins` | `false` |
 | Largura dos papéis | `switches_width`, `keys_width`, `display_digits` | 10, 4 e 6 |
 | Polaridade dos pinos | `switches_active_low`, `keys_active_low`, `display_active_low`, `uart_tx_invert`, `uart_rx_invert` | `false`, exceto o display (`true`) |
+| Linhas do PLIC dos periféricos únicos | `switches_irq_id`, `keys_irq_id`, `uart_pins_irq_id`, `uart_jtag_irq_id`, `flash_irq_id` (0 é sem linha) | 3, 4, 1, 2 e 6 |
 | Periféricos externos | `ext_indices`, `ext_irq_ids`, `ext_addr_width` (o SoC leva a janela deles às portas `o_ext_*`, `i_ext_rdata` e `i_ext_irq`) | nenhum, nenhum e 16 |
 
 ### 5.2. Cortes de caminho crítico e atualização de programa
@@ -84,7 +98,7 @@ Os generics abaixo ligam o que as placas de relógio alto precisam, todos deslig
 | `dcache_write_buffer`, `dcache_scratch_kib`, `dcache_scratch_base_kib` | Fila de escrita e memória interna da cache de dados (0 não tem) |
 | `early_fetch_addr` | As memórias de instrução leem o endereço do PC do ciclo seguinte; com cache de instruções exige `fast_icache_select` |
 | `mem_l1d_bypass` e `bypass_page` | A página de 4 KiB indicada (a do topo da memória de dados) nunca fica na cache de dados, porque ali estão as palavras que o hospedeiro compartilha com o programa |
-| `soc_flash_ctrl` e `flash_ctrl_index` | O controlador de FLASH da atualização de programa fica na janela do índice indicado, com a interrupção na linha 6 e os comandos do chip em `o_flash_cmd_*` e `i_flash_cmd_*` |
+| `soc_flash_ctrl` e `flash_ctrl_index` | O controlador de FLASH da atualização de programa fica na janela do índice indicado, com a interrupção na linha `flash_irq_id` (6 por padrão) e os comandos do chip em `o_flash_cmd_*` e `i_flash_cmd_*` |
 | `i_inval_valid`, `i_inval_first` e `i_inval_last` (portas) | A região regravada da memória de instruções, que derruba as linhas das duas caches |
 | `i_display_*`, `o_display_tdo` e `o_display_fail` (portas) | O Virtual JTAG pelo qual o hospedeiro lê e grava o registrador do display e a bandeira de falha; o topo da placa liga o nó de índice 2 |
 
@@ -103,14 +117,15 @@ A elaboração do SoC para com `severity failure` quando uma combinação de gen
 | As opções de uma cache só valem com ela | `mem_l1d_bypass` exige `MEM_L1D` do `config_pkg`, `fast_icache_select` exige `mem_l1i`, `early_fetch_addr` com cache de instruções exige `fast_icache_select` |
 | A polaridade dos pinos da UART só vale no papel de pinos | `uart_tx_invert` e `uart_rx_invert` exigem `soc_uart_pins` |
 | Um periférico presente tem índice dentro da tabela, e dois não dividem o mesmo índice | `clint_index`, `plic_index`, `switches_index`, `keys_index`, `display_index`, `uart_jtag_index`, `uart_pins_index`, `flash_ctrl_index` |
+| Um periférico presente tem linha até `plic_n_sources`, e dois não dividem a mesma | `switches_irq_id`, `keys_irq_id`, `uart_jtag_irq_id`, `uart_pins_irq_id`, `flash_irq_id`, `timer_irq_ids`, `ext_irq_ids` |
 
 A coerência entre as extensões (os contadores exigem Zicsr, as interrupções e o Sscofpmf exigem Zicsr) é conferida pelo `config_pkg`, que o `riscv-tools generate-config-pkg` gera do `platform.yaml`.
 
 ## 6. Linhas do PLIC
 
-Cada periférico de instância única liga a sua interrupção a uma linha fixa do PLIC, a mesma em toda plataforma. Os temporizadores não têm linha fixa: cada um usa a sua, de `timer_irq_ids`, que o gerador escolhe a partir da 5 pulando as fixas.
+Cada periférico de instância única liga a sua interrupção à linha do PLIC do seu generic `*_irq_id`, cujo padrão é a constante `LINE_*` do `soc_pkg`. Os temporizadores não têm linha padrão. Cada um usa a sua, de `timer_irq_ids`, que o gerador escolhe a partir da 5 pulando as linhas padrão.
 
-| Linha | Fonte |
+| Linha padrão | Fonte |
 | ---: | :--- |
 | 1 | Console em pinos |
 | 2 | Console sobre JTAG |
@@ -119,7 +134,7 @@ Cada periférico de instância única liga a sua interrupção a uma linha fixa 
 | 5, 7, 8 e seguintes | Um temporizador por linha, na ordem de `peripherals` (a 5 é a primeira livre) |
 | 6 | Controlador de FLASH |
 
-O número de fontes (`plic_n_sources`) cobre a maior linha de temporizador. O `make check-irq-sources` confere as linhas fixas contra a lista `interrupts.sources` dos `platform.yaml` da `modular` e da `de0-cv` e recusa um temporizador preso numa delas.
+O número de fontes (`plic_n_sources`) cobre a maior linha de temporizador. O `make check-irq-sources` confere as linhas padrão contra a lista `interrupts.sources` dos `platform.yaml` da `modular` e da `de0-cv` e recusa um temporizador preso numa delas.
 
 ### 6.1. N temporizadores
 
@@ -128,7 +143,7 @@ O `soc` gera, por `for generate` sobre `timer_indices`, uma instância do tempor
 | A elaboração recusa | Condição |
 | :--- | :--- |
 | Índice | Fora da tabela ou de outro periférico |
-| Linha | Repetida, acima de `plic_n_sources` ou numa linha fixa |
+| Linha | Repetida, acima de `plic_n_sources` ou na linha de outro periférico presente |
 
 ## 7. Verificação
 
