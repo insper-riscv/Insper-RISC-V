@@ -42,7 +42,7 @@ jobs:
         uses: insper-riscv/Infra/.github/actions/ci-plan@main
         with:
           gates: |
-            formal|ci-vhdl|Platform Common-Components formal Makefile .github/workflows/ci.yml
+            formal|ci-vhdl|Platform formal Makefile .github/workflows/ci.yml
             unit-tests|ci-vhdl|!docs/** !**/*.md !LICENSE !AUTHORS* !CITATION.cff !codeclone.baseline.json !.github/workflows/version-bump.yml !.github/workflows/tree.yml !.github/workflows/lint.yml !formal/**
 
       - name: Look for a passed pull request run of the same tree
