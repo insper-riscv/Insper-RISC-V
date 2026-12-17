@@ -106,7 +106,7 @@ quartus:
   # as a recovery path.
   program_wait_seconds: 15
   # How often to poll tohost while waiting (see
-  # default_timeout_s / a test's own RV32_TIMEOUT_S header). Each poll
+  # default_timeout_seconds / a test's own RV32_TIMEOUT_S header). Each poll
   # is its own quartus_stp subprocess (a fresh JTAG/In-System Memory
   # Editor session, opened and closed from scratch) — 0.5s let a
   # 15s-timeout test issue up to ~30 of these back to back, and that
