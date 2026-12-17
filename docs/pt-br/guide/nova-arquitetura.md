@@ -902,7 +902,7 @@ riscv-tools --root . check-vhdl-style
 
 ### 12.4. Uso numa plataforma
 
-O topo instancia a memória nova no lugar de uma das existentes, desde que a interface seja a do bloco que ela substitui (regra 3 da seção 5 do CONTRIBUTING). Quando a região deixa de ser interna, o segmento de `memory` do `platform.yaml` ganha `on_bus: true` e `cache: {size_bits: 32768}`, e o pacote gerado traz `INSTR_ON_BUS`, `DATA_ON_BUS` e os tamanhos das caches.
+O topo instancia a memória nova no lugar de uma das existentes, desde que a interface seja a do bloco que ela substitui (regra 3 da seção 5 do CONTRIBUTING). Quando a região deixa de ser interna, o segmento de `memory` do `platform.yaml` ganha `on_bus: true` e `cache: {size_bits: 32768}`, e o pacote gerado traz `MEM_INSTR_ON_BUS`, `MEM_DATA_ON_BUS` e os tamanhos das caches.
 
 ## 13. CI e pull request
 

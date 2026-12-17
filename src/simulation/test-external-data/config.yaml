@@ -125,7 +125,7 @@ sim:
     - Platform/Memory/src/cache/SoC/flash_arbiter.vhd
     - Platform/Memory/src/cache/SoC/mem_region_router.vhd
     - Platform/Memory/src/cache/SoC/ifetch_bridge.vhd
-    - Platform/Peripherals/src/TIMER/soc/alu_ge_unsigned.vhd
+    - Platform/Peripherals/src/timer/soc/alu_ge_unsigned.vhd
     - Platform/Peripherals/src/CLINT/soc/clint_consts.vhd
     - Platform/Peripherals/src/CLINT/soc/clint.vhd
     - Platform/Peripherals/src/PLIC/soc/plic_consts.vhd
@@ -133,10 +133,10 @@ sim:
     - Platform/Peripherals/src/PLIC/soc/plic_arbiter.vhd
     - Platform/Peripherals/src/PLIC/soc/plic.vhd
     - Platform/Common-Components/src/tristate_buffer_1bit.vhd
-    - Platform/Peripherals/src/TIMER/soc/counter_overflow.vhd
-    - Platform/Peripherals/src/TIMER/soc/clock_prescaler.vhd
-    - Platform/Peripherals/src/TIMER/soc/timer_operation_decoder.vhd
-    - Platform/Peripherals/src/TIMER/soc/timer.vhd
+    - Platform/Peripherals/src/timer/soc/counter_overflow.vhd
+    - Platform/Peripherals/src/timer/soc/clock_prescaler.vhd
+    - Platform/Peripherals/src/timer/soc/timer_operation_decoder.vhd
+    - Platform/Peripherals/src/timer/soc/timer.vhd
     - Platform/Common-Components/src/synchronizer.vhd
     - Platform/Peripherals/src/GPIO/soc/gpio_pads.vhd
     - Platform/Peripherals/src/GPIO/soc/gpio_pkg.vhd

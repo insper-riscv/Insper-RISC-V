@@ -57,7 +57,7 @@ package template_map_pkg is
 	-- [0, fim da memória de instruções).
 	constant INSTR_STORAGE_BYTES : positive := 32768;
 	-- A memória de instruções é alcançada pelo barramento (verdadeiro) ou pela porta direta (falso).
-	constant INSTR_ON_BUS        : boolean  := false;
+	constant MEM_INSTR_ON_BUS    : boolean  := false;
 	-- Base da memória de dados, em KiB.
 	constant DATA_BASE_KIB        : natural  := 32;
 	-- Fim exclusivo da memória de dados, em KiB.
@@ -70,7 +70,7 @@ package template_map_pkg is
 	constant DATA_LAST_PAGE       : std_logic_vector(19 downto 0) :=
 		x"0000F";
 	-- A memória de dados é alcançada pelo barramento (verdadeiro) ou pela porta direta (falso).
-	constant DATA_ON_BUS         : boolean  := false;
+	constant MEM_DATA_ON_BUS     : boolean  := false;
 
 	-- Número de periféricos do mapa, o tamanho das tabelas abaixo.
 	constant PERIPH_COUNT : natural := 1;

@@ -400,7 +400,7 @@ begin
     -- Carregador: dono da porta B com o core parado, e quem para o core.
     inst_flash_loader : entity work.flash_loader
         generic map (
-            addr_width => log2_exact(INSTR_STORAGE_BYTES) - 2
+            addr_bits => log2_exact(INSTR_STORAGE_BYTES) - 2
         )
         port map (
             i_clk         => pll_clk_idexmem,

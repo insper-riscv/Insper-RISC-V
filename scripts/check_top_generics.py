@@ -72,9 +72,14 @@ NO_CACHE = {
 # config_pkg da plataforma, então nenhum top as declara como generic.
 ISA = ("RV64", "RVE", "ISA_", "PRIV_", "CAP_")
 
+# Lugar das memórias, fora das chaves conferidas: os tops que o
+# escolhem têm os generics instr_on_bus e data_on_bus, e os demais o
+# leem do pacote.
+PLACEMENT = {"MEM_INSTR_ON_BUS", "MEM_DATA_ON_BUS"}
+
 # Nomes novos das chaves; o pacote também declara os anteriores.
 SWITCH = r"(?:ISA|PRIV|MEM|CAP|SOC)_\w+|RVE|RV64"
-CONSTANT = re.compile(rf"constant\s+({SWITCH})\s*:", re.IGNORECASE)
+CONSTANT = re.compile(rf"constant\s+({SWITCH})\s*:\s*boolean\b", re.IGNORECASE)
 GENERIC = re.compile(rf"^\s*({SWITCH})\s*:", re.IGNORECASE | re.MULTILINE)
 
 
@@ -112,7 +117,11 @@ def exempt_for(top: str, name: str) -> bool:
         Verdadeiro para a ISA e o privilégio em qualquer top, e para as
         caches nos tops sem cache.
     """
-    return name.startswith(ISA) or (top in NO_CACHE and name in CACHE)
+    return (
+        name.startswith(ISA)
+        or name in PLACEMENT
+        or (top in NO_CACHE and name in CACHE)
+    )
 
 
 def missing(root: Path) -> list[str]:

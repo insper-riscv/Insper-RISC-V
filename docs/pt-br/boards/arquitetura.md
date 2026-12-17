@@ -77,7 +77,7 @@ Os contratos K1 a K9 são a única superfície entre as camadas, e cada um mora 
 | K6 | Periférico no interconector externo | [ext_interconnect](../interconnect/ext_interconnect.md) |
 | K7 | Relógios por papel (`core`, `fetch`, `mem`, `mem_pin`, `rst`) e reset | [Core, relógios e reset](../../../Platform/Core/docs/pt-br/contracts/03-relogios-e-reset.md) |
 | K8 | Vetores de E/S por papel, com largura por generic e polaridade normalizada | [Peripherals, E/S de placa](../../../Platform/Peripherals/docs/pt-br/contracts/01-es-de-placa.md) e [soc](../soc/soc.md) |
-| K9 | Console `jtag` (padrão) ou `pinos` | [Peripherals, console](../../../Platform/Peripherals/docs/pt-br/contracts/02-console.md) |
+| K9 | Console `jtag` (padrão) ou `pins` | [Peripherals, console](../../../Platform/Peripherals/docs/pt-br/contracts/02-console.md) |
 
 A porta de depuração do contrato K5 existe em todo backend de memória.
 
@@ -116,7 +116,7 @@ Legenda: `sim` é um recurso que a placa oferece ao backend, `lim` é oferecido 
 | Memória de dados, `dispositivo/sdram` | sim (16 bits, 64 MB) | sim (32 bits, 128 MB) | sim (16 bits, 32 MB) | sim (16 bits, 64 MB) | não | sim (16 bits, 8 MB) |
 | Memória de dados, `dispositivo/sram` | não | sim (16 bits, 2 MB) | não | não | não | não |
 | Console `jtag` | sim | sim | sim | sim | sim | sim, pelo cabo emulado |
-| Console `pinos` | não | sim (RS-232) | não | não | não | não |
+| Console `pins` | não | sim (RS-232) | não | não | não | não |
 | Chaves, botões, LEDs | 10, 4, 10 | 18, 4, 27 | 4, 2, 8 | 10, 2, 10 | 4, 2, 8 | nenhum |
 | Display de 7 segmentos | 6 | 8 | nenhum | 6 | nenhum | nenhum |
 

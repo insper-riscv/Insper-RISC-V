@@ -902,7 +902,7 @@ riscv-tools --root . check-vhdl-style
 
 ### 12.4. Use in a platform
 
-The top instantiates the new memory in place of one of the existing ones, as long as the interface is that of the block it replaces (rule 3 of section 5 of the CONTRIBUTING). When the region stops being internal, the segment of `memory` in the `platform.yaml` gains `on_bus: true` and `cache: {size_bits: 32768}`, and the generated package carries `INSTR_ON_BUS`, `DATA_ON_BUS` and the cache sizes.
+The top instantiates the new memory in place of one of the existing ones, as long as the interface is that of the block it replaces (rule 3 of section 5 of the CONTRIBUTING). When the region stops being internal, the segment of `memory` in the `platform.yaml` gains `on_bus: true` and `cache: {size_bits: 32768}`, and the generated package carries `MEM_INSTR_ON_BUS`, `MEM_DATA_ON_BUS` and the cache sizes.
 
 ## 13. CI and pull request
 

@@ -98,7 +98,7 @@ The core holds the access on the port until `ready`, which stays high as a level
 | `axi_slave_periph_bank` | The whole table, `strict_periph` and `periph_addr_width` | With no window hit it answers DECERR; the padding with `strict_periph` and a beat that is not a single aligned 4-byte one answer SLVERR; no peripheral is touched in these cases |
 | `ext_axi_interconnect` | The two above and `cache_ctrl_index` | `o_error` rises together with `o_ready` when the master receives SLVERR or DECERR; the table index `cache_ctrl_index` is the control of the cache itself (a write flushes, a read gives the busy state) and does not show on the external strobes |
 
-The whole chain is described in [dcache_axi.md](https://github.com/insper-riscv/Memory/blob/main/docs/en/barramento/dcache_axi.md) in Memory.
+The whole chain is described in [dcache_axi.md](https://github.com/insper-riscv/Memory/blob/main/docs/en/bus/dcache_axi.md) in Memory.
 
 ## 5. Verification
 

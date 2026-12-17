@@ -43,9 +43,9 @@ entity rv32im_sdram_flash_emulated_sim_test is
         -- Largura do endereço de palavra da memória de instruções.
         instr_addr_width       : natural               := 18;
         -- Bordas até a primeira palavra do chip de FLASH e entre as palavras de uma linha.
-        flash_first_latency    : natural               := 24;
+        instr_first_latency    : natural               := 24;
         -- Bordas de espera entre as palavras de uma linha do chip de FLASH.
-        flash_next_latency     : natural               := 4;
+        instr_next_latency     : natural               := 4;
         -- Largura do endereço de palavra da memória de dados interna; com a SDRAM como memória de dados não dimensiona nada.
         data_addr_width        : natural               := 9;
         -- Interrupcoes de maquina: o CLINT e o controlador externo na janela de periféricos, e as tres linhas no core.
@@ -57,9 +57,9 @@ entity rv32im_sdram_flash_emulated_sim_test is
         -- Largura, em bits, de cada contador de eventos do Zihpm.
         hpm_width              : natural range 0 to 64 := 64;
         -- A memória de instruções fica fora do core (o modelo de memória do platform.yaml).
-        instr_external         : boolean               := work.de0_cv_emulated_map_pkg.INSTR_ON_BUS;
+        instr_on_bus           : boolean               := work.de0_cv_emulated_map_pkg.MEM_INSTR_ON_BUS;
         -- A memória de dados fica fora do core (o modelo de memória do platform.yaml).
-        data_external          : boolean               := work.de0_cv_emulated_map_pkg.DATA_ON_BUS;
+        data_on_bus            : boolean               := work.de0_cv_emulated_map_pkg.MEM_DATA_ON_BUS;
         -- Existe cache de instruções (o modelo de memória do platform.yaml).
         mem_l1i                : boolean               := work.de0_cv_emulated_map_pkg.MEM_L1I;
         -- Existe cache de dados (o modelo de memória do platform.yaml).
@@ -665,7 +665,7 @@ begin
 
     inst_flash_chip : entity work.flash_chip
         generic map (
-            first_latency => flash_first_latency, next_latency => flash_next_latency,
+            first_latency => instr_first_latency, next_latency => instr_next_latency,
             size_bytes    => INSTR_STORAGE_BYTES
         )
         port map (
@@ -687,7 +687,7 @@ begin
         -- O armazenamento atrás do chip: um vetor com leitura registrada, carregado da imagem do programa
         inst_flash_storage : entity work.rom_simulation
             generic map (
-                instr_file => instr_file, size_bytes => 4 * 2 ** instr_addr_width
+                init_file  => instr_file, size_bytes => 4 * 2 ** instr_addr_width
             )
             port map (
                 i_addr => flash_mem_addr(31 downto 2),
@@ -705,7 +705,7 @@ begin
 
         inst_flash_storage : entity work.flash_simulation
             generic map (
-                size_bytes => 4 * 2 ** instr_addr_width, instr_file => instr_file
+                size_bytes => 4 * 2 ** instr_addr_width, init_file  => instr_file
             )
             port map (
                 i_clk_a     => pll_clk_idexmem,
@@ -775,10 +775,10 @@ begin
             periph_sizes      => window_sizes(addr_array_t(PERIPH_MASKS)),
             strict_periph     => STRICT_PERIPH,
             periph_addr_width => PLIC_ADDR_WIDTH,
-            instr_on_bus      => INSTR_ON_BUS,
+            instr_on_bus      => instr_on_bus,
             instr_base        => addr_from(to_unsigned(INSTR_BASE_KIB, ADDR_BITS) sll 10),
             instr_last        => addr_from((to_unsigned(INSTR_END_KIB, ADDR_BITS) sll 10) - 1),
-            data_on_bus       => DATA_ON_BUS,
+            data_on_bus       => data_on_bus,
             data_base         => addr_from(to_unsigned(DATA_BASE_KIB, ADDR_BITS) sll 10),
             data_last         => addr_from((to_unsigned(DATA_END_KIB, ADDR_BITS) sll 10) - 1)
         )
@@ -943,7 +943,7 @@ begin
 
     inst_boot_memory : entity work.rom_simulation
         generic map (
-            instr_file => boot_memory_file, size_bytes => 4 * 2 ** boot_memory_addr_width
+            init_file  => boot_memory_file, size_bytes => 4 * 2 ** boot_memory_addr_width
         )
         port map (
             i_addr => if_addr(31 downto 2),

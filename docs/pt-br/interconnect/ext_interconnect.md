@@ -98,7 +98,7 @@ O `ext_axi_interconnect.vhd` faz a mesma decodificação sobre AXI4: a cache de 
 | `axi_slave_periph_bank` | A tabela completa, `strict_periph` e `periph_addr_width` | Sem janela acertada responde DECERR; o padding com `strict_periph` e um beat que não é único, de 4 bytes e alinhado respondem SLVERR; nenhum periférico é tocado nesses casos |
 | `ext_axi_interconnect` | Os dois acima e `cache_ctrl_index` | `o_error` sobe junto com o `o_ready` quando o mestre recebe SLVERR ou DECERR; o índice `cache_ctrl_index` da tabela é o controle da própria cache (escrita faz o flush, leitura dá o estado ocupado) e não aparece nos strobes externos |
 
-A cadeia inteira está descrita em [dcache_axi.md](https://github.com/insper-riscv/Memory/blob/main/docs/pt-br/barramento/dcache_axi.md) no Memory.
+A cadeia inteira está descrita em [dcache_axi.md](https://github.com/insper-riscv/Memory/blob/main/docs/pt-br/bus/dcache_axi.md) no Memory.
 
 ## 5. Verificação
 

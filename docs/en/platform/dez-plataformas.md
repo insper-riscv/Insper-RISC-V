@@ -12,7 +12,7 @@ Each combination of memory and peripherals is a platform with its own `platform.
 
 ## 2. The memory combinations
 
-The four combinations come from `instr_external` and `data_external`, derived from the `memory` section of the `platform.yaml`, and the caches exist only on the bus side.
+The four combinations come from `instr_on_bus` and `data_on_bus`, derived from the `memory` section of the `platform.yaml`, and the caches exist only on the bus side.
 
 | Combination | Instruction memory | Data memory | Caches | `modular` architecture |
 | :--- | :--- | :--- | :--- | :--- |

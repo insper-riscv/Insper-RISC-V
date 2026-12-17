@@ -43,9 +43,9 @@ Cada região que o núcleo alcança tem uma face de portas. A face de uma regiã
 | Memória de dados direta | `o_dmem_*`, `i_dmem_rdata` | Bloco de memória do FPGA |
 | Memória de dados no barramento | `o_dmemd_*` e `o_dmemi_*`, com `i_dmemd_*` e `i_dmemi_*` | Chip de memória de dados, emulado ou de dispositivo |
 
-Uma cache só existe do lado do barramento: a cache de instruções exige `instr_external` e a cache de dados exige `data_external`, a regra estrita do `check_isa` do `config_pkg`. As combinações válidas de memória de instruções, memória de dados e caches são as 9 que o `check_isa` do `config_pkg` aceita, e o núcleo alcança cada memória pelo barramento exatamente quando a plataforma a liga a ele.
+Uma cache só existe do lado do barramento: a cache de instruções exige `instr_on_bus` e a cache de dados exige `data_on_bus`, a regra estrita do `check_config` do `config_pkg`. As combinações válidas de memória de instruções, memória de dados e caches são as 9 que o `check_config` do `config_pkg` aceita, e o núcleo alcança cada memória pelo barramento exatamente quando a plataforma a liga a ele.
 
-O núcleo alcança a memória de instruções pelo barramento com `instr_external` e a memória de dados com `data_external`.
+O núcleo alcança a memória de instruções pelo barramento com `instr_on_bus` e a memória de dados com `data_on_bus`.
 
 Todo endereço fora da BOOT_MEMORY, da memória de instruções e da de dados sai pela porta externa e chega ao interconector, que o envia a um periférico da tabela de janelas ou o termina em erro (ver [interconector](../interconnect/ext_interconnect.md)). Sem interconector, todo acesso externo termina em erro.
 
@@ -72,7 +72,7 @@ O mapa de memória chega por generics, sem valor padrão: `boot_memory_size_byte
 | Grupo | Generics | Valor padrão |
 | :--- | :--- | :--- |
 | Mapa | `boot_memory_size_bytes`, `instr_end_kib`, `data_base_kib`, `data_end_kib` | sem padrão |
-| Regiões no barramento | `instr_external`, `data_external` | `false` |
+| Regiões no barramento | `instr_on_bus`, `data_on_bus` | `false` |
 | Tabela de janelas | `periph_count`, `periph_bases`, `periph_masks`, `strict_periph` | a tabela padrão de oito janelas de 256 MiB, 64 KiB de registradores e `true` |
 | Cache de instruções | `mem_l1i` | `false` |
 | Tamanho das caches | `icache_size_bits`, `dcache_size_bits` | 4096 bits |
@@ -110,7 +110,7 @@ A elaboração do SoC para com `severity failure` quando uma combinação de gen
 | :--- | :--- |
 | A BOOT_MEMORY é potência de dois e múltipla de 1 KiB | `boot_memory_size_bytes` |
 | O mapa é ordenado, sem sobreposição: BOOT_MEMORY, memória de instruções e de dados | `instr_end_kib`, `data_base_kib`, `data_end_kib` |
-| As regiões e as caches concordam com o `config_pkg`, e uma cache exige a memória dela no barramento | `instr_external`, `data_external`, `mem_l1i` |
+| As regiões e as caches concordam com o `config_pkg`, e uma cache exige a memória dela no barramento | `instr_on_bus`, `data_on_bus`, `mem_l1i` |
 | A tabela de janelas é alinhada, de máscara contígua e sem sobreposição | `periph_bases`, `periph_masks`, `periph_count` |
 | A memória de instruções e a de dados no barramento cabem nas janelas das caches | `cache_window_bits`, `instr_end_kib`, `data_base_kib`, `data_end_kib` |
 | Cada cache existente tem tamanho em potência de dois de pelo menos 256 bits | `icache_size_bits`, `dcache_size_bits` |

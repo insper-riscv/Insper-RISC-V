@@ -12,14 +12,14 @@ Every combination has the BOOT_MEMORY, the boot memory that leaves the CPU in a 
 
 | Choice | Generic | Values |
 | :--- | :--- | :--- |
-| Instruction memory | `instr_external` | direct (false) or on the bus (true) |
-| Data memory | `data_external` | direct (false) or on the bus (true) |
+| Instruction memory | `instr_on_bus` | direct (false) or on the bus (true) |
+| Data memory | `data_on_bus` | direct (false) or on the bus (true) |
 | Instruction cache | `mem_l1i` | without or with |
 | Data cache | `mem_l1d` | without or with |
 
-The caches speak the bus protocol, so a cache exists only on the bus side: the instruction cache requires `instr_external` and the data cache requires `data_external`, the strict rule of the `check_isa` of the `config_pkg`. Of the 16 combinations of `instr_external`, `data_external`, `mem_l1i` and `mem_l1d`, 9 are valid and 7 are refused.
+The caches speak the bus protocol, so a cache exists only on the bus side: the instruction cache requires `instr_on_bus` and the data cache requires `data_on_bus`, the strict rule of the `check_config` of the `config_pkg`. Of the 16 combinations of `instr_on_bus`, `data_on_bus`, `mem_l1i` and `mem_l1d`, 9 are valid and 7 are refused.
 
-| `instr_external` | `data_external` | Valid cache combinations |
+| `instr_on_bus` | `data_on_bus` | Valid cache combinations |
 | :---: | :---: | :--- |
 | false | false | no cache |
 | false | true | no cache or only the data cache |
@@ -49,7 +49,7 @@ The four architectures that the test repositories and ACT4 use are the following
 | C | `instr=ext,data=int,icache=on,dcache=off` | external | internal | instruction |
 | D | `instr=ext,data=ext,icache=on,dcache=on` | external | external | both |
 
-When not given, the `mem_l1i` and `mem_l1d` generics are `instr_external` or `MEM_L1I` of the package, and `data_external` or `MEM_L1D` of the package. The names `integrated`, `external-data`, `external-instruction` and `external` stand for the architectures A, B, C and D, chosen by `instr_external` and `data_external`.
+When not given, the `mem_l1i` and `mem_l1d` generics are `instr_on_bus` or `MEM_L1I` of the package, and `data_on_bus` or `MEM_L1D` of the package. The names `integrated`, `external-data`, `external-instruction` and `external` stand for the architectures A, B, C and D, chosen by `instr_on_bus` and `data_on_bus`.
 
 ## 3. Data paths
 
@@ -88,7 +88,7 @@ The map comes from generics and holds for the core and for the top. Its source i
 | Generated files | `riscv-tools generate-memory-map` writes the `modular_map_pkg.vhd` package, `memory_map.h`, the linker specs file and the linker script of the BOOT_MEMORY (`make generate`; CI verifies with `make generate-check`) |
 | `ISA_*` and `PRIV_*` constants | They come from `core.extensions`; the core and the SoC read them from the `config_pkg`, and the top does not pass them on as generics. `ISA_SSCOFPMF` needs `Zihpm` and `Interrupts` |
 | Fixed sizes | `BOOT_MEMORY_BITS` (12) and `INSTR_STORAGE_BYTES` (1048576) |
-| Memory choice | The `memory` section gives the default (both memories in the core, no cache), which yields `INSTR_ON_BUS`, `DATA_ON_BUS`, `MEM_L1I` and `MEM_L1D`. `--memory` of `riscv-tools` replaces the choice for one run, and each test overrides it through the parameters of `tests.json` |
+| Memory choice | The `memory` section gives the default (both memories in the core, no cache), which yields `MEM_INSTR_ON_BUS`, `MEM_DATA_ON_BUS`, `MEM_L1I` and `MEM_L1D`. `--memory` of `riscv-tools` replaces the choice for one run, and each test overrides it through the parameters of `tests.json` |
 | Checks | `riscv-tools check-memory-map` covers, through the `checks` section, the handwritten copy of the data memory base in the tests and the platform header of the test repository |
 
 | Region | Start | End | Generics |
@@ -112,7 +112,7 @@ Every size is a power of two, checked at elaboration time by the `log2_exact` of
 | `icache_size_bits` | bits | 4096 (4 kbit) |
 | `dcache_size_bits` | bits | 4096 (4 kbit) |
 
-The `flash_first_latency`, `flash_next_latency` and `ext_ram_latency` generics give the latency of the chips in clock edges.
+The `instr_first_latency`, `instr_next_latency` and `data_ext_latency` generics give the latency of the chips in clock edges.
 
 ## 6. How to use
 

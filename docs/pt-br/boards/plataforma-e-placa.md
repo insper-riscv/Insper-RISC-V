@@ -17,7 +17,7 @@ O `platform.yaml` descreve o mapa de memória, o perfil do Core, as janelas dos 
 | `clocks.core` | `{mhz, phase_ps}` | Relógio do núcleo; é também a fonte de `interrupts.clock_hz` |
 | `clocks.fetch` | `{mhz, phase_ps}` | Relógio das memórias de instrução, com fase relativa ao `core`; sem ele vale o do núcleo |
 | `clocks.mem` | `{mhz}` | Teto do relógio do controlador de dispositivo; o efetivo é o menor entre ele e o limite do chip |
-| `console` | `jtag` ou `pinos` | `jtag` é o padrão; `pinos` exige UART em pinos na placa |
+| `console` | `jtag` ou `pins` | `jtag` é o padrão; `pins` exige UART em pinos na placa |
 | `io.<papel>` | `{count, need}` | Papéis `leds`, `switches`, `keys`, `display`, `leds_green`, `gpio`, `ex_io`, `hsmc` e `clock_extra` (os quatro últimos só `optional`; o vídeo tem campos próprios em [formato.md](formato.md)); `need` é `required` ou `optional` |
 
 Cada relógio é escrito uma vez. O PLL, o `.sdc` e `interrupts.clock_hz` derivam de `clocks`, e a fase do relógio que sai pelo pino da SDRAM é da placa (`memories.sdram.clk_phase_ps`).
@@ -127,7 +127,7 @@ As regras rodam no `check-memory-map`, no `board generate` e antes de compilar. 
 | V1 | E | A placa, a família e os chips existem e os arquivos seguem o esquema |
 | V2 | E | Todo tipo de `needs` está na placa, e a soma das regiões de um dispositivo cabe nele |
 | V3 | E | O dispositivo de um segmento de tipo `flash`, `sdram` ou `sram` existe na placa |
-| V4 | E | O console `pinos` exige `console.uart` |
+| V4 | E | O console `pins` exige `console.uart` |
 | V5 | E | Papel `required` ausente ou com menos unidades |
 | V6 | W | Papel `optional` ausente ou com menos unidades; o periférico é omitido |
 | V7 | E | Relógio acima da faixa do PLL da família ou do teto do chip |
