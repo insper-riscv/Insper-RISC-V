@@ -106,7 +106,7 @@ corrompida, não imagem forjada.
 
 ## 4. O caminho lento: recompilar e reprogramar
 
-Se um teste não responder no timeout (`quartus.default_timeout_s`), o
+Se um teste não responder no timeout (`quartus.default_timeout_seconds`), o
 `riscv-tools`' `orchestrator` recorre a tiers progressivamente mais
 caros até um recompile+reprogram completo; o módulo `orchestrator` do
 Tools tem os detalhes de quando cada tier dispara, e

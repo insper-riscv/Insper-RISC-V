@@ -109,8 +109,8 @@ Todo tamanho é uma potência de dois, verificada em tempo de elaboração pelo 
 | `boot_memory_size_bytes` | bytes | 4096, potência de dois de pelo menos 1 KiB |
 | `instr_size_bytes` | bytes | 1048576 (1 MB) |
 | `data_size_bytes` | bytes | 1048576 (1 MB) |
-| `icache_size_bits` | bits | 4096 (4 kbit) |
-| `dcache_size_bits` | bits | 4096 (4 kbit) |
+| `mem_l1i_size_bits` | bits | 4096 (4 kbit) |
+| `mem_l1d_size_bits` | bits | 4096 (4 kbit) |
 
 Os genéricos `instr_first_latency`, `instr_next_latency` e `data_ext_latency` dão a latência dos chips em bordas de clock.
 
@@ -139,7 +139,7 @@ riscv-tools --profile rv32im_zicclsm_zicntr_zihpm_zifencei_zimop_zicond \
   --output tools/riscv_build/config.generated.yaml
 ```
 
-O comando escreve, no repositório de teste, o `config.generated.yaml` com os genéricos `INSTR_EXTERNAL`, `DATA_EXTERNAL`, `MEM_L1I`, `MEM_L1D`, `ICACHE_SIZE_BITS` e `DCACHE_SIZE_BITS`, e o texto do `config_pkg` do perfil em `sim.config_pkg`, que a simulação compila no lugar do `config_pkg.vhd` da plataforma (a base e as extensões do perfil não são genéricos do topo). Um arquivo que o estenda e aponte `paths.include_dir` para o diretório de cabeçalhos da plataforma modular (`tools/riscv_build/include-modular` do repositório de teste, com o mapa da seção 4) compila e simula os programas de `c/` e `asm/` com `compile --emit hex` e `sim`.
+O comando escreve, no repositório de teste, o `config.generated.yaml` com os genéricos `INSTR_EXTERNAL`, `DATA_EXTERNAL`, `MEM_L1I`, `MEM_L1D`, `MEM_L1I_SIZE_BITS` e `MEM_L1D_SIZE_BITS`, e o texto do `config_pkg` do perfil em `sim.config_pkg`, que a simulação compila no lugar do `config_pkg.vhd` da plataforma (a base e as extensões do perfil não são genéricos do topo). Um arquivo que o estenda e aponte `paths.include_dir` para o diretório de cabeçalhos da plataforma modular (`tools/riscv_build/include-modular` do repositório de teste, com o mapa da seção 4) compila e simula os programas de `c/` e `asm/` com `compile --emit hex` e `sim`.
 
 | Item | Comportamento na plataforma modular |
 | :--- | :--- |

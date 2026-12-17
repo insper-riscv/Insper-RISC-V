@@ -21,7 +21,7 @@ top: Insper-RISC-V/doom_de2_115_board
 # The core of the platform: the width of the ISA, its base (I: 32 registers, E: 16) and the extensions it implements.
 # `--profile NAME` of riscv-tools replaces them for one run (a matrix of tests); `profiles` is the specification.
 core:
-  type: 32
+  xlen: 32
   base: I
   extensions:
     - M

@@ -79,9 +79,9 @@ entity doom_sim_test is
         -- Existe cache de dados (o modelo de memória do platform.yaml).
         mem_l1d                 : boolean               := work.doom_map_pkg.MEM_L1D;
         -- Tamanho da cache de instruções, em bits (o modelo de memória do platform.yaml).
-        icache_size_bits        : positive              := work.doom_map_pkg.ICACHE_SIZE_BITS;
+        mem_l1i_size_bits        : positive              := work.doom_map_pkg.MEM_L1I_SIZE_BITS;
         -- Tamanho da cache de dados, em bits (o modelo de memória do platform.yaml).
-        dcache_size_bits        : positive              := work.doom_map_pkg.DCACHE_SIZE_BITS;
+        mem_l1d_size_bits        : positive              := work.doom_map_pkg.MEM_L1D_SIZE_BITS;
         -- Imagem de programa gravada na SDRAM no tempo zero (uma palavra de 32 bits por linha, em
         -- hexadecimal, a partir de 0x40000000): o hospedeiro que carrega o chip pela porta de debug.
         sdram_file              : string                := "";
@@ -593,7 +593,7 @@ begin
 
         inst_icache : entity work.icache
             generic map (
-                size_bits    => icache_size_bits, instr_base_kib => INSTR_BASE_KIB, instr_end_kib => INSTR_END_KIB,
+                size_bits    => mem_l1i_size_bits, instr_base_kib => INSTR_BASE_KIB, instr_end_kib => INSTR_END_KIB,
                 sel_from_kib => INSTR_BASE_KIB, check_addr => false
             )
             port map (
@@ -625,7 +625,7 @@ begin
 
         inst_icache_early : entity work.icache
             generic map (
-                size_bits    => icache_size_bits, instr_base_kib => INSTR_BASE_KIB, instr_end_kib => INSTR_END_KIB,
+                size_bits    => mem_l1i_size_bits, instr_base_kib => INSTR_BASE_KIB, instr_end_kib => INSTR_END_KIB,
                 sel_from_kib => INSTR_BASE_KIB, check_addr => false
             )
             port map (
@@ -695,7 +695,7 @@ begin
 
     inst_dcache : entity work.dcache
         generic map (
-            size_bits   => dcache_size_bits, write_through => true, instr_base_kib => INSTR_BASE_KIB,
+            size_bits   => mem_l1d_size_bits, write_through => true, instr_base_kib => INSTR_BASE_KIB,
             instr_end_kib => INSTR_END_KIB
         )
         port map (

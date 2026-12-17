@@ -75,7 +75,7 @@ O mapa de memória chega por generics, sem valor padrão: `boot_memory_size_byte
 | Regiões no barramento | `instr_on_bus`, `data_on_bus` | `false` |
 | Tabela de janelas | `periph_count`, `periph_bases`, `periph_masks`, `strict_periph` | a tabela padrão de oito janelas de 256 MiB, 64 KiB de registradores e `true` |
 | Cache de instruções | `mem_l1i` | `false` |
-| Tamanho das caches | `icache_size_bits`, `dcache_size_bits` | 4096 bits |
+| Tamanho das caches | `mem_l1i_size_bits`, `mem_l1d_size_bits` | 4096 bits |
 | Janela das caches | `cache_window_bits`, de 26 a 29 (26 é 64 MiB, 27 é 128 MiB, a janela de endereços que a tag cobre) | 26 |
 | Contadores do Zihpm | `hpm_counters`, de 0 a 29, e `hpm_width`, de 0 a 64 bits | 29 e 64 |
 | Interrupções | `clint_tick_cycles`, `clint_index`, `plic_index`, `plic_n_sources`, `plic_priority_bits`, `plic_addr_width` | 1 ciclo, CLINT no índice 6 e PLIC no 7, 6 fontes, 3 bits, 20 bits |
@@ -84,7 +84,7 @@ O mapa de memória chega por generics, sem valor padrão: `boot_memory_size_byte
 | Presença dos periféricos | `soc_switches`, `soc_keys`, `soc_display`, `soc_uart_jtag`, `soc_uart_pins` | `false` |
 | Largura dos papéis | `switches_width`, `keys_width`, `display_digits` | 10, 4 e 6 |
 | Polaridade dos pinos | `switches_active_low`, `keys_active_low`, `display_active_low`, `uart_tx_invert`, `uart_rx_invert` | `false`, exceto o display (`true`) |
-| Linhas do PLIC dos periféricos únicos | `switches_irq_id`, `keys_irq_id`, `uart_pins_irq_id`, `uart_jtag_irq_id`, `flash_irq_id` (0 é sem linha) | 3, 4, 1, 2 e 6 |
+| Linhas do PLIC dos periféricos únicos | `switches_irq_id`, `keys_irq_id`, `uart_pins_irq_id`, `uart_jtag_irq_id`, `flash_ctrl_irq_id` (0 é sem linha) | 3, 4, 1, 2 e 6 |
 | Periféricos externos | `ext_indices`, `ext_irq_ids`, `ext_addr_width` (o SoC leva a janela deles às portas `o_ext_*`, `i_ext_rdata` e `i_ext_irq`) | nenhum, nenhum e 16 |
 
 ### 5.2. Cortes de caminho crítico e atualização de programa
@@ -94,11 +94,11 @@ Os generics abaixo ligam o que as placas de relógio alto precisam, todos deslig
 | Generic | Efeito |
 | :--- | :--- |
 | `registered_irqs` | As três linhas de interrupção entram no núcleo por um registrador, um ciclo de latência a mais, e saem do caminho que decide a tomada da interrupção |
-| `fast_icache_select` | A cache de instruções escolhe a região pelo endereço registrado e não confere o endereço a cada consulta; exige o relógio de busca defasado do relógio do núcleo |
-| `dcache_write_buffer`, `dcache_scratch_kib`, `dcache_scratch_base_kib` | Fila de escrita e memória interna da cache de dados (0 não tem) |
-| `early_fetch_addr` | As memórias de instrução leem o endereço do PC do ciclo seguinte; com cache de instruções exige `fast_icache_select` |
-| `mem_l1d_bypass` e `bypass_page` | A página de 4 KiB indicada (a do topo da memória de dados) nunca fica na cache de dados, porque ali estão as palavras que o hospedeiro compartilha com o programa |
-| `soc_flash_ctrl` e `flash_ctrl_index` | O controlador de FLASH da atualização de programa fica na janela do índice indicado, com a interrupção na linha `flash_irq_id` (6 por padrão) e os comandos do chip em `o_flash_cmd_*` e `i_flash_cmd_*` |
+| `fast_mem_l1i_select` | A cache de instruções escolhe a região pelo endereço registrado e não confere o endereço a cada consulta; exige o relógio de busca defasado do relógio do núcleo |
+| `mem_l1d_write_buffer`, `mem_l1d_scratch_kib`, `mem_l1d_scratch_base_kib` | Fila de escrita e memória interna da cache de dados (0 não tem) |
+| `early_fetch_addr` | As memórias de instrução leem o endereço do PC do ciclo seguinte; com cache de instruções exige `fast_mem_l1i_select` |
+| `mem_l1d_bypass` e `mem_l1d_bypass_page` | A página de 4 KiB indicada (a do topo da memória de dados) nunca fica na cache de dados, porque ali estão as palavras que o hospedeiro compartilha com o programa |
+| `soc_flash_ctrl` e `flash_ctrl_index` | O controlador de FLASH da atualização de programa fica na janela do índice indicado, com a interrupção na linha `flash_ctrl_irq_id` (6 por padrão) e os comandos do chip em `o_flash_cmd_*` e `i_flash_cmd_*` |
 | `i_inval_valid`, `i_inval_first` e `i_inval_last` (portas) | A região regravada da memória de instruções, que derruba as linhas das duas caches |
 | `i_display_*`, `o_display_tdo` e `o_display_fail` (portas) | O Virtual JTAG pelo qual o hospedeiro lê e grava o registrador do display e a bandeira de falha; o topo da placa liga o nó de índice 2 |
 
@@ -113,11 +113,11 @@ A elaboração do SoC para com `severity failure` quando uma combinação de gen
 | As regiões e as caches concordam com o `config_pkg`, e uma cache exige a memória dela no barramento | `instr_on_bus`, `data_on_bus`, `mem_l1i` |
 | A tabela de janelas é alinhada, de máscara contígua e sem sobreposição | `periph_bases`, `periph_masks`, `periph_count` |
 | A memória de instruções e a de dados no barramento cabem nas janelas das caches | `cache_window_bits`, `instr_end_kib`, `data_base_kib`, `data_end_kib` |
-| Cada cache existente tem tamanho em potência de dois de pelo menos 256 bits | `icache_size_bits`, `dcache_size_bits` |
-| As opções de uma cache só valem com ela | `mem_l1d_bypass` exige `MEM_L1D` do `config_pkg`, `fast_icache_select` exige `mem_l1i`, `early_fetch_addr` com cache de instruções exige `fast_icache_select` |
+| Cada cache existente tem tamanho em potência de dois de pelo menos 256 bits | `mem_l1i_size_bits`, `mem_l1d_size_bits` |
+| As opções de uma cache só valem com ela | `mem_l1d_bypass` exige `MEM_L1D` do `config_pkg`, `fast_mem_l1i_select` exige `mem_l1i`, `early_fetch_addr` com cache de instruções exige `fast_mem_l1i_select` |
 | A polaridade dos pinos da UART só vale no papel de pinos | `uart_tx_invert` e `uart_rx_invert` exigem `soc_uart_pins` |
 | Um periférico presente tem índice dentro da tabela, e dois não dividem o mesmo índice | `clint_index`, `plic_index`, `switches_index`, `keys_index`, `display_index`, `uart_jtag_index`, `uart_pins_index`, `flash_ctrl_index` |
-| Um periférico presente tem linha até `plic_n_sources`, e dois não dividem a mesma | `switches_irq_id`, `keys_irq_id`, `uart_jtag_irq_id`, `uart_pins_irq_id`, `flash_irq_id`, `timer_irq_ids`, `ext_irq_ids` |
+| Um periférico presente tem linha até `plic_n_sources`, e dois não dividem a mesma | `switches_irq_id`, `keys_irq_id`, `uart_jtag_irq_id`, `uart_pins_irq_id`, `flash_ctrl_irq_id`, `timer_irq_ids`, `ext_irq_ids` |
 
 A coerência entre as extensões (os contadores exigem Zicsr, as interrupções e o Sscofpmf exigem Zicsr) é conferida pelo `config_pkg`, que o `riscv-tools generate-config-pkg` gera do `platform.yaml`.
 

@@ -5,7 +5,7 @@ boards: [de0-cv]
 # O componente do paths.yaml cujo fecho de `requires` é a lista de fontes do projeto gerado.
 top: Insper-RISC-V/periph_de0_cv_board
 core:
-  type: 32
+  xlen: 32
   base: I
   extensions:
     - M

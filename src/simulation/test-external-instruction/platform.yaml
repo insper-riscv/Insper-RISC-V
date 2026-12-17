@@ -6,7 +6,7 @@
 # `memory` section is the combination of this platform; a test replaces it for one run (`--memory`).
 platform: test-external-instruction
 core:
-  type: 32
+  xlen: 32
   base: I
   extensions:
     - M

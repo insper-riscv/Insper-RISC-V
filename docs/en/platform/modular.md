@@ -109,8 +109,8 @@ Every size is a power of two, checked at elaboration time by the `log2_exact` of
 | `boot_memory_size_bytes` | bytes | 4096, power of two of at least 1 KiB |
 | `instr_size_bytes` | bytes | 1048576 (1 MB) |
 | `data_size_bytes` | bytes | 1048576 (1 MB) |
-| `icache_size_bits` | bits | 4096 (4 kbit) |
-| `dcache_size_bits` | bits | 4096 (4 kbit) |
+| `mem_l1i_size_bits` | bits | 4096 (4 kbit) |
+| `mem_l1d_size_bits` | bits | 4096 (4 kbit) |
 
 The `instr_first_latency`, `instr_next_latency` and `data_ext_latency` generics give the latency of the chips in clock edges.
 
@@ -139,7 +139,7 @@ riscv-tools --profile rv32im_zicclsm_zicntr_zihpm_zifencei_zimop_zicond \
   --output tools/riscv_build/config.generated.yaml
 ```
 
-The command writes, in the test repository, `config.generated.yaml` with the `INSTR_EXTERNAL`, `DATA_EXTERNAL`, `MEM_L1I`, `MEM_L1D`, `ICACHE_SIZE_BITS` and `DCACHE_SIZE_BITS` generics and the text of the `config_pkg` of the profile in `sim.config_pkg`, which the simulation compiles in place of the `config_pkg.vhd` of the platform (the base and the extensions of the profile are not generics of the top). A file that extends it and points `paths.include_dir` to the header directory of the modular platform (`tools/riscv_build/include-modular` of the test repository, with the map of section 4) compiles and simulates the programs of `c/` and `asm/` with `compile --emit hex` and `sim`.
+The command writes, in the test repository, `config.generated.yaml` with the `INSTR_EXTERNAL`, `DATA_EXTERNAL`, `MEM_L1I`, `MEM_L1D`, `MEM_L1I_SIZE_BITS` and `MEM_L1D_SIZE_BITS` generics and the text of the `config_pkg` of the profile in `sim.config_pkg`, which the simulation compiles in place of the `config_pkg.vhd` of the platform (the base and the extensions of the profile are not generics of the top). A file that extends it and points `paths.include_dir` to the header directory of the modular platform (`tools/riscv_build/include-modular` of the test repository, with the map of section 4) compiles and simulates the programs of `c/` and `asm/` with `compile --emit hex` and `sim`.
 
 | Item | Behavior on the modular platform |
 | :--- | :--- |

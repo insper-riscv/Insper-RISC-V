@@ -8,7 +8,7 @@ boards: [de10-lite]
 # O componente do paths.yaml cujo fecho de `requires` é a lista de fontes do projeto gerado.
 top: Insper-RISC-V/cal_de10_lite_board
 core:
-  type: 32
+  xlen: 32
   base: I
   extensions:
     - M
