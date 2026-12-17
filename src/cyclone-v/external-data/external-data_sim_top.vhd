@@ -78,6 +78,8 @@ entity rv32im_external_data_sim_test is
         i_clk_mem         : in    std_logic;
         -- Reset, ativo em '1'.
         i_rst             : in    std_logic                     := '0';
+        -- Interrupção não mascarável do núcleo (Smrnmi), de nível e síncrona ao clock dele; o testbench a conduz.
+        i_nmi             : in    std_logic := '0';
         -- Endereço de palavra lido direto do modelo do chip de SDRAM.
         i_dbg_word_addr   : in    std_logic_vector(23 downto 0) := (others => '0');
         -- Palavra lida direto do modelo do chip de SDRAM.
@@ -308,6 +310,7 @@ begin
             hpm_width    => hpm_width
         )
         port map (
+            i_nmi => i_nmi,
             o_trap       => core_trap,
             o_retire     => core_retire,
             o_trap_cause => core_trap_cause,

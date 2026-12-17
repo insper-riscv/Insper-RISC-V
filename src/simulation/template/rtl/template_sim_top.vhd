@@ -41,6 +41,8 @@ entity template_sim_top is
         i_clk      : in    std_logic;
         -- Reset, ativo em '1'
         i_rst      : in    std_logic                    := '0';
+        -- Interrupção não mascarável do núcleo (Smrnmi), de nível e síncrona ao clock dele; o testbench a conduz.
+        i_nmi      : in    std_logic := '0';
         -- Clock da cadeia JTAG da UART
         i_uart_tck : in    std_logic                    := '0';
         -- Dado serial do hospedeiro para a UART
@@ -143,6 +145,7 @@ begin
 
     inst_core : entity work.core
         port map (
+            i_nmi => i_nmi,
             o_trap             => open,
             o_retire           => open,
             o_trap_cause       => open,
