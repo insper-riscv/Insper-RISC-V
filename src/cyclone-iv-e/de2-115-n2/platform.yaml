@@ -12,7 +12,7 @@ boards: [de2-115]
 top: Insper-RISC-V/de2_115_n2_board
 # The profile of the platform: its base ISA and the extensions of the core.
 core:
-  type: 32
+  xlen: 32
   base: I
   extensions:
     - M

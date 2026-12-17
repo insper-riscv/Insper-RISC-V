@@ -65,9 +65,9 @@ entity rv32im_sdram_flash_emulated_sim_test is
         -- Existe cache de dados (o modelo de memória do platform.yaml).
         mem_l1d                : boolean               := work.de0_cv_emulated_map_pkg.MEM_L1D;
         -- Tamanho da cache de instruções, em bits (o modelo de memória do platform.yaml).
-        icache_size_bits       : positive              := work.de0_cv_emulated_map_pkg.ICACHE_SIZE_BITS;
+        mem_l1i_size_bits       : positive              := work.de0_cv_emulated_map_pkg.MEM_L1I_SIZE_BITS;
         -- Tamanho da cache de dados, em bits (o modelo de memória do platform.yaml).
-        dcache_size_bits       : positive              := work.de0_cv_emulated_map_pkg.DCACHE_SIZE_BITS;
+        mem_l1d_size_bits       : positive              := work.de0_cv_emulated_map_pkg.MEM_L1D_SIZE_BITS;
         -- Controlador de FLASH na janela de periferico 3 (0xB0000000), com a memória de instruções de duas portas e o chip de comandos
         -- (apagar, gravar, proteger) atras dele: a atualizacao de programa em campo. Desligado, a memória de instruções e so de
         -- leitura.
@@ -498,7 +498,7 @@ begin
 
     inst_icache : entity work.icache
         generic map (
-            size_bits    => icache_size_bits, instr_base_kib => INSTR_BASE_KIB, instr_end_kib => INSTR_END_KIB,
+            size_bits    => mem_l1i_size_bits, instr_base_kib => INSTR_BASE_KIB, instr_end_kib => INSTR_END_KIB,
             sel_from_kib => INSTR_BASE_KIB, check_addr => false
         )
         port map (
@@ -563,7 +563,7 @@ begin
 
     inst_dcache : entity work.dcache
         generic map (
-            size_bits   => dcache_size_bits, write_through => true, instr_base_kib => INSTR_BASE_KIB,
+            size_bits   => mem_l1d_size_bits, write_through => true, instr_base_kib => INSTR_BASE_KIB,
             instr_end_kib => INSTR_END_KIB
         )
         port map (

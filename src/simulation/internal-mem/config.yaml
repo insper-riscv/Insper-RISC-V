@@ -119,7 +119,7 @@ quartus:
   # trade a bit of detection latency for reliability.
   poll_interval_seconds: 2.5
   # Default per-test timeout if a test doesn't set RV32_TIMEOUT_S.
-  default_timeout_s: 15
+  default_timeout_seconds: 15
 
 sim:
   # Full-pipeline GHDL simulation top — NOT core_fpga_test (the real

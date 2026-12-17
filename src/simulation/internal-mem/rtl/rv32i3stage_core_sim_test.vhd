@@ -52,9 +52,9 @@ entity rv32i3stage_core_sim_test is
         -- Existe cache de dados (o modelo de memória do platform.yaml).
         mem_l1d             : boolean               := work.internal_mem_map_pkg.MEM_L1D;
         -- Tamanho da cache de instruções, em bits (o modelo de memória do platform.yaml).
-        icache_size_bits       : positive              := work.internal_mem_map_pkg.ICACHE_SIZE_BITS;
+        mem_l1i_size_bits       : positive              := work.internal_mem_map_pkg.MEM_L1I_SIZE_BITS;
         -- Tamanho da cache de dados, em bits (o modelo de memória do platform.yaml).
-        dcache_size_bits       : positive              := work.internal_mem_map_pkg.DCACHE_SIZE_BITS
+        mem_l1d_size_bits       : positive              := work.internal_mem_map_pkg.MEM_L1D_SIZE_BITS
     );
     port (
         -- Clock base da simulação; o gerador de clock o divide por três.

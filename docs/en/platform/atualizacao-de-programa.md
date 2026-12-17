@@ -40,7 +40,7 @@ On platforms without banks nothing checks the integrity of the image before the 
 
 ## 4. The slow path: recompile and reprogram
 
-If a test does not answer within the timeout (`quartus.default_timeout_s`), the `orchestrator` of `riscv-tools` falls back to progressively more expensive tiers up to a full recompile and reprogram. The `orchestrator` module of Tools has the details of when each tier fires, and [placa.md](../guide/placa.md) gives the rule for compiling and programming without breaking the JTAG session.
+If a test does not answer within the timeout (`quartus.default_timeout_seconds`), the `orchestrator` of `riscv-tools` falls back to progressively more expensive tiers up to a full recompile and reprogram. The `orchestrator` module of Tools has the details of when each tier fires, and [placa.md](../guide/placa.md) gives the rule for compiling and programming without breaking the JTAG session.
 
 ## 5. The instruction memory banks and the image
 

@@ -32,7 +32,7 @@ board: auto
 boards: [de2-115]
 top: Insper-RISC-V/de2_115_board
 core:
-  type: 32
+  xlen: 32
   base: I
   extensions:
     - M

@@ -7,7 +7,7 @@ platform: template
 # O núcleo da plataforma: a base RV32I e as extensões que ele implementa. `--profile NOME` do riscv-tools as troca por uma
 # execução; `profiles` é a especificação dos perfis.
 core:
-  type: 32
+  xlen: 32
   base: I
   extensions: []
 profiles: ../../../Platform/Core/profiles/matrix.yaml

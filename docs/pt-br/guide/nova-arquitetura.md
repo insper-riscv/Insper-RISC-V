@@ -134,7 +134,7 @@ Para o exemplo, a memória de dados passa a 64 KiB e a ISA a RV32IM (`core` com 
 ```yaml
 platform: exemplo
 core:
-  type: 32
+  xlen: 32
   base: I
   extensions:
     - M

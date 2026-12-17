@@ -512,7 +512,7 @@ begin
 
     inst_dcache : entity work.dcache
         generic map (
-            size_bits     => DCACHE_SIZE_BITS,
+            size_bits     => MEM_L1D_SIZE_BITS,
             write_through => true,
             instr_base_kib  => INSTR_BASE_KIB,
             instr_end_kib   => INSTR_END_KIB
