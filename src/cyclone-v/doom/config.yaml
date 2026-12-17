@@ -150,7 +150,7 @@ sim:
     - Platform/Peripherals/src/GPIO/soc/gpio.vhd
     - Platform/Peripherals/src/display/soc/hex_to_seg7.vhd
     - Platform/Peripherals/src/display/soc/seg_display.vhd
-    - Platform/Peripherals/src/TIMER/soc/alu_ge_unsigned.vhd
+    - Platform/Peripherals/src/timer/soc/alu_ge_unsigned.vhd
     - Platform/Peripherals/src/CLINT/soc/clint_consts.vhd
     - Platform/Peripherals/src/CLINT/soc/clint.vhd
     - Platform/Peripherals/src/PLIC/soc/plic_consts.vhd

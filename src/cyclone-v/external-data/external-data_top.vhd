@@ -472,7 +472,7 @@ begin
     -- MEM.
     inst_flash_loader : entity work.flash_loader
         generic map (
-            addr_width => log2_exact(INSTR_STORAGE_BYTES) - 2
+            addr_bits => log2_exact(INSTR_STORAGE_BYTES) - 2
         )
         port map (
             i_clk         => pll_clk_idexmem,
@@ -555,10 +555,10 @@ begin
             periph_masks  => addr_array_t(PERIPH_MASKS),
             periph_sizes  => window_sizes(addr_array_t(PERIPH_MASKS)),
             strict_periph => STRICT_PERIPH,
-            instr_on_bus  => INSTR_ON_BUS,
+            instr_on_bus  => MEM_INSTR_ON_BUS,
             instr_base    => addr_from(to_unsigned(INSTR_BASE_KIB, ADDR_BITS) sll 10),
             instr_last    => addr_from((to_unsigned(INSTR_END_KIB, ADDR_BITS) sll 10) - 1),
-            data_on_bus   => DATA_ON_BUS,
+            data_on_bus   => MEM_DATA_ON_BUS,
             data_base     => addr_from(to_unsigned(DATA_BASE_KIB, ADDR_BITS) sll 10),
             data_last     => addr_from((to_unsigned(DATA_END_KIB, ADDR_BITS) sll 10) - 1)
         )

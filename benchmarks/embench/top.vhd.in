@@ -27,7 +27,7 @@ begin
         generic map (
             instr_file => instr_file,
             boot_memory_file => boot_file,
-            instr_external => false, data_external => false,
+            instr_on_bus => false, data_on_bus => false,
             mem_l1i => false, mem_l1d => false,
             hpm_counters => hpm_counters, hpm_width => hpm_width
         )

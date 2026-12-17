@@ -53,9 +53,9 @@ entity rv32im_external_data_sim_test is
         -- Largura, em bits, de cada contador de eventos do Zihpm.
         hpm_width              : natural range 0 to 64 := 64;
         -- A memória de instruções fica fora do núcleo (o modelo de memória do platform.yaml).
-        instr_external         : boolean               := work.external_data_map_pkg.INSTR_ON_BUS;
+        instr_on_bus           : boolean               := work.external_data_map_pkg.MEM_INSTR_ON_BUS;
         -- A memória de dados fica fora do núcleo (o modelo de memória do platform.yaml).
-        data_external          : boolean               := work.external_data_map_pkg.DATA_ON_BUS;
+        data_on_bus            : boolean               := work.external_data_map_pkg.MEM_DATA_ON_BUS;
         -- Existe cache de instruções (o modelo de memória do platform.yaml); o topo monta só a de dados.
         mem_l1i                : boolean               := work.external_data_map_pkg.MEM_L1I;
         -- Existe cache de dados (o modelo de memória do platform.yaml).
@@ -353,7 +353,7 @@ begin
 
     inst_boot_memory : entity work.rom_simulation
         generic map (
-            instr_file => boot_memory_file, size_bytes => BOOT_BYTES
+            init_file  => boot_memory_file, size_bytes => BOOT_BYTES
         )
         port map (
             i_addr => if_addr(31 downto 2),
@@ -365,7 +365,7 @@ begin
     -- A memória de instruções, uma só cópia de duas portas: A para a busca, B para o dado do estágio MEM e para o carregador.
     inst_flash : entity work.flash_simulation
         generic map (
-            size_bytes => INSTR_BYTES, instr_file => instr_file
+            size_bytes => INSTR_BYTES, init_file  => instr_file
         )
         port map (
             i_clk_a     => pll_clk_if,
@@ -384,7 +384,7 @@ begin
     -- escreve a imagem que o hospedeiro manda.
     inst_flash_loader : entity work.flash_loader
         generic map (
-            addr_width => instr_addr_width
+            addr_bits => instr_addr_width
         )
         port map (
             i_clk         => pll_clk_idexmem,
@@ -474,10 +474,10 @@ begin
             periph_masks  => addr_array_t(PERIPH_MASKS),
             periph_sizes  => window_sizes(addr_array_t(PERIPH_MASKS)),
             strict_periph => STRICT_PERIPH,
-            instr_on_bus  => INSTR_ON_BUS,
+            instr_on_bus  => instr_on_bus,
             instr_base    => addr_from(to_unsigned(INSTR_BASE_KIB, ADDR_BITS) sll 10),
             instr_last    => addr_from((to_unsigned(INSTR_END_KIB, ADDR_BITS) sll 10) - 1),
-            data_on_bus   => DATA_ON_BUS,
+            data_on_bus   => data_on_bus,
             data_base     => addr_from(to_unsigned(DATA_BASE_KIB, ADDR_BITS) sll 10),
             data_last     => addr_from((to_unsigned(DATA_END_KIB, ADDR_BITS) sll 10) - 1)
         )

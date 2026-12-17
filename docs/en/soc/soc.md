@@ -43,9 +43,9 @@ Each region the core reaches has a face of ports. The face of a region that is n
 | Direct data memory | `o_dmem_*`, `i_dmem_rdata` | FPGA memory block |
 | Data memory on the bus | `o_dmemd_*` and `o_dmemi_*`, with `i_dmemd_*` and `i_dmemi_*` | Data memory chip, emulated or device |
 
-A cache exists only on the bus side: the instruction cache requires `instr_external` and the data cache requires `data_external`, the strict rule of the `check_isa` of the `config_pkg`. The valid combinations of instruction memory, data memory and caches are the 9 that the `check_isa` of the `config_pkg` accepts, and the core reaches each memory over the bus exactly when the platform puts it there.
+A cache exists only on the bus side: the instruction cache requires `instr_on_bus` and the data cache requires `data_on_bus`, the strict rule of the `check_config` of the `config_pkg`. The valid combinations of instruction memory, data memory and caches are the 9 that the `check_config` of the `config_pkg` accepts, and the core reaches each memory over the bus exactly when the platform puts it there.
 
-The core reaches the instruction memory through the bus with `instr_external` and the data memory with `data_external`.
+The core reaches the instruction memory through the bus with `instr_on_bus` and the data memory with `data_on_bus`.
 
 Every address outside the BOOT_MEMORY, the instruction memory and the data memory leaves through the external port and reaches the interconnect, which sends it to a peripheral of the window table or ends it in an error (see the [interconnect](../interconnect/ext_interconnect.md)). With no interconnect, every external access ends in an error.
 
@@ -72,7 +72,7 @@ The memory map arrives by generics with no default: `boot_memory_size_bytes`, `i
 | Group | Generics | Default |
 | :--- | :--- | :--- |
 | Map | `boot_memory_size_bytes`, `instr_end_kib`, `data_base_kib`, `data_end_kib` | none |
-| Regions on the bus | `instr_external`, `data_external` | `false` |
+| Regions on the bus | `instr_on_bus`, `data_on_bus` | `false` |
 | Window table | `periph_count`, `periph_bases`, `periph_masks`, `strict_periph` | the default table of eight 256 MiB windows, 64 KiB of registers and `true` |
 | Instruction cache | `mem_l1i` | `false` |
 | Cache sizes | `icache_size_bits`, `dcache_size_bits` | 4096 bits |
@@ -110,7 +110,7 @@ Elaboration of the SoC stops with `severity failure` when a combination of gener
 | :--- | :--- |
 | The BOOT_MEMORY is a power of two and a multiple of 1 KiB | `boot_memory_size_bytes` |
 | The map is ordered with no overlap: BOOT_MEMORY, instruction memory and data memory | `instr_end_kib`, `data_base_kib`, `data_end_kib` |
-| The regions and the caches agree with the `config_pkg`, and a cache requires its memory on the bus | `instr_external`, `data_external`, `mem_l1i` |
+| The regions and the caches agree with the `config_pkg`, and a cache requires its memory on the bus | `instr_on_bus`, `data_on_bus`, `mem_l1i` |
 | The window table is aligned, has contiguous masks and no overlap | `periph_bases`, `periph_masks`, `periph_count` |
 | The instruction memory and the data memory on the bus fit the cache windows | `cache_window_bits`, `instr_end_kib`, `data_base_kib`, `data_end_kib` |
 | Each existing cache has a power-of-two size of at least 256 bits | `icache_size_bits`, `dcache_size_bits` |

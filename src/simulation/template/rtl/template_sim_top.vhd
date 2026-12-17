@@ -174,7 +174,7 @@ begin
 
     inst_boot_memory : entity work.rom_simulation
         generic map (
-            instr_file => boot_memory_file, size_bytes => boot_memory_size_bytes
+            init_file  => boot_memory_file, size_bytes => boot_memory_size_bytes
         )
         port map (
             i_addr => if_addr(31 downto 2),
@@ -186,7 +186,7 @@ begin
     -- A memória de instruções tem duas portas: instruções e dados de somente leitura
     inst_rom : entity work.rom_simulation
         generic map (
-            instr_file => instr_file, size_bytes => instr_size_bytes
+            init_file  => instr_file, size_bytes => instr_size_bytes
         )
         port map (
             i_addr  => if_addr(31 downto 2),
@@ -201,7 +201,7 @@ begin
 
     inst_ram : entity work.ram_simulation
         generic map (
-            size_bytes => data_size_bytes, data_file => data_file
+            size_bytes => data_size_bytes, init_file  => data_file
         )
         port map (
             i_addr     => ram_addr(31 downto 2),

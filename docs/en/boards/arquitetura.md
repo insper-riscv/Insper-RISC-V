@@ -77,7 +77,7 @@ Contracts K1 to K9 are the only surface between layers, and each lives in the ow
 | K6 | Peripheral on the external interconnect | [ext_interconnect](../interconnect/ext_interconnect.md) |
 | K7 | Clocks by role (`core`, `fetch`, `mem`, `mem_pin`, `rst`) and reset | [Core, clocks and reset](../../../Platform/Core/docs/en/contracts/03-relogios-e-reset.md) |
 | K8 | I/O vectors by role, with width by generic and normalized polarity | [Peripherals, board I/O](../../../Platform/Peripherals/docs/en/contracts/01-es-de-placa.md) and [soc](../soc/soc.md) |
-| K9 | `jtag` console (default) or `pinos` | [Peripherals, console](../../../Platform/Peripherals/docs/en/contracts/02-console.md) |
+| K9 | `jtag` console (default) or `pins` | [Peripherals, console](../../../Platform/Peripherals/docs/en/contracts/02-console.md) |
 
 The debug port of contract K5 exists in every memory backend.
 
@@ -116,7 +116,7 @@ Legend: `sim` is a resource the board offers to the backend, `lim` is offered wi
 | Data memory, `dispositivo/sdram` | sim (16 bits, 64 MB) | sim (32 bits, 128 MB) | sim (16 bits, 32 MB) | sim (16 bits, 64 MB) | não | sim (16 bits, 8 MB) |
 | Data memory, `dispositivo/sram` | não | sim (16 bits, 2 MB) | não | não | não | não |
 | `jtag` console | sim | sim | sim | sim | sim | sim, through the emulated cable |
-| `pinos` console | não | sim (RS-232) | não | não | não | não |
+| `pins` console | não | sim (RS-232) | não | não | não | não |
 | Switches, keys, LEDs | 10, 4, 10 | 18, 4, 27 | 4, 2, 8 | 10, 2, 10 | 4, 2, 8 | none |
 | 7-segment display | 6 | 8 | none | 6 | none | none |
 

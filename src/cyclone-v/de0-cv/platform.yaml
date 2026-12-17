@@ -40,7 +40,7 @@ profiles: ../../../Platform/Core/profiles/matrix.yaml
 # data, right after the instruction memory in the chip). The sizes are the ones of this file (here 32 MiB each, the chip has 64 MiB),
 # any other division that fits the chip is valid. Both are outside the core behind the instruction and the data
 # caches (`size_bits` 32768, 4 KiB each). The core only reads the instruction memory; the host writes it through the JTAG debug port
-# of the SDRAM. The package takes INSTR_ON_BUS, DATA_ON_BUS and the caches from here.
+# of the SDRAM. The package takes MEM_INSTR_ON_BUS, MEM_DATA_ON_BUS and the caches from here.
 memory:
   boot:
     base: 0x00000000

@@ -17,7 +17,7 @@ The `platform.yaml` describes the memory map, the Core profile, the peripheral w
 | `clocks.core` | `{mhz, phase_ps}` | Core clock; also the source of `interrupts.clock_hz` |
 | `clocks.fetch` | `{mhz, phase_ps}` | Clock of the instruction memories, with phase relative to `core`; without it the core clock applies |
 | `clocks.mem` | `{mhz}` | Ceiling of the device controller clock; the effective one is the smaller of it and the chip limit |
-| `console` | `jtag` or `pinos` | `jtag` is the default; `pinos` requires a UART on pins on the board |
+| `console` | `jtag` or `pins` | `jtag` is the default; `pins` requires a UART on pins on the board |
 | `io.<role>` | `{count, need}` | Roles `leds`, `switches`, `keys`, `display`, `leds_green`, `gpio`, `ex_io`, `hsmc` and `clock_extra` (the last four only `optional`; video has its own fields in [formato.md](formato.md)); `need` is `required` or `optional` |
 
 Each clock is written once. The PLL, the `.sdc` and `interrupts.clock_hz` derive from `clocks`, and the phase of the clock that leaves through the SDRAM pin belongs to the board (`memories.sdram.clk_phase_ps`).
@@ -127,7 +127,7 @@ The rules run in `check-memory-map`, in `board generate` and before compiling. E
 | V1 | E | The board, the family and the chips exist and the files follow the schema |
 | V2 | E | Every `needs` type is on the board, and the sum of the regions of a device fits in it |
 | V3 | E | The device of a segment of type `flash`, `sdram` or `sram` exists on the board |
-| V4 | E | The `pinos` console requires `console.uart` |
+| V4 | E | The `pins` console requires `console.uart` |
 | V5 | E | `required` role missing or with fewer units |
 | V6 | W | `optional` role missing or with fewer units; the peripheral is omitted |
 | V7 | E | Clock above the PLL range of the family or the chip ceiling |
