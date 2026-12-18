@@ -39,7 +39,7 @@ Each region the core reaches has a face of ports. The face of a region that is n
 | :--- | :--- | :--- |
 | BOOT_MEMORY | `o_if_addr`, `o_if_rden`, `i_boot_data` | FPGA memory block with an initial image |
 | Direct instruction memory | `o_if_addr`, `o_if_rden`, `i_imem_data`, `o_imem_addr2`, `o_imem_rden2`, `i_imem_data2` | Dual-port memory block |
-| Instruction memory on the bus | `o_flash_*`, `i_flash_*` | FLASH chip, emulated or device |
+| Instruction memory on the bus | `o_imem_*`, `i_imem_*` | FLASH chip, emulated or device |
 | Direct data memory | `o_dmem_*`, `i_dmem_rdata` | FPGA memory block |
 | Data memory on the bus | `o_dmemd_*` and `o_dmemi_*`, with `i_dmemd_*` and `i_dmemi_*` | Data memory chip, emulated or device |
 

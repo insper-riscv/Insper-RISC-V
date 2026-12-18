@@ -50,7 +50,7 @@ O `platform.yaml` declara os relógios do PLL gerado.
 
 A SDRAM trabalha com latência CAS 2 no menor período que o chip aceita nessa latência, e o `DRAM_CLK` sai deslocado de 3750 ps, meio período. Com a semente 6 o tempo fecha, e com as sementes 1, 2 e 3 não.
 
-Com `fetch` igual a `core` em frequência e fase, o gerador liga o generic `early_fetch_addr` do SoC. As memórias de instrução (a BOOT_MEMORY e a cache de instruções) passam a ler, na borda do clock do núcleo, o endereço que o PC terá no ciclo seguinte, e o laço do PC até a cache é feito de ciclos inteiros, sem depender da fase de um clock adiantado. O alvo de um desvio tomado, de um salto ou de uma exceção chega um ciclo depois, e o `fast_icache_select` é pré-requisito. O `mem` fica numa saída própria do PLL porque o Quartus funde saídas de mesma frequência e fase, e o `.sdc` gerado trataria o cruzamento entre `mem` e `core` como assíncrono, escondendo o caminho real da cache de instruções até o núcleo.
+Com `fetch` igual a `core` em frequência e fase, o gerador liga o generic `early_fetch_addr` do SoC. As memórias de instrução (a BOOT_MEMORY e a cache de instruções) passam a ler, na borda do clock do núcleo, o endereço que o PC terá no ciclo seguinte, e o laço do PC até a cache é feito de ciclos inteiros, sem depender da fase de um clock adiantado. O alvo de um desvio tomado, de um salto ou de uma exceção chega um ciclo depois, e o `fast_mem_l1i_select` é pré-requisito. O `mem` fica numa saída própria do PLL porque o Quartus funde saídas de mesma frequência e fase, e o `.sdc` gerado trataria o cruzamento entre `mem` e `core` como assíncrono, escondendo o caminho real da cache de instruções até o núcleo.
 
 Medido na DE0-CV com o `.sof` final (Quartus Prime Lite 25.1, semente 6):
 

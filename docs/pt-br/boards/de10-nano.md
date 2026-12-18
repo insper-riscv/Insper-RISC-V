@@ -39,7 +39,7 @@ O nome do cabo não leva o sufixo `[bus-porta]`, e por isso a porta USB não vem
 
 ## 5. Console
 
-O console do SoC é a JTAG UART (`console.default: jtag`) pelo nó de Virtual JTAG do fabric. O Virtual JTAG fica atrás do FPGA na cadeia, e o Tools o alcança pela posição `@2`, sem tratar o HPS. A UART USB da placa pertence ao HPS e não chega ao fabric; `ARDUINO_IO[0]` (RXD) e `ARDUINO_IO[1]` (TXD) podem servir a um adaptador externo, mas o pacote não declara `console.uart`, e por isso `console: pinos` é recusado (V4).
+O console do SoC é a JTAG UART (`console.default: jtag`) pelo nó de Virtual JTAG do fabric. O Virtual JTAG fica atrás do FPGA na cadeia, e o Tools o alcança pela posição `@2`, sem tratar o HPS. A UART USB da placa pertence ao HPS e não chega ao fabric; `ARDUINO_IO[0]` (RXD) e `ARDUINO_IO[1]` (TXD) podem servir a um adaptador externo, mas o pacote não declara `console.uart`, e por isso `console: pins` é recusado (V4).
 
 ## 6. Memória e a DDR3 do HPS
 
