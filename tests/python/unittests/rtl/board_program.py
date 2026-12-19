@@ -9,7 +9,7 @@ from typing import Any
 
 from cocotb.triggers import ClockCycles
 
-from tests.python.unittests.rtl.template_sim_top import (
+from tests.python.unittests.rtl.program_watch import (
     FIRST,
     POLL_CYCLES,
     SECOND,

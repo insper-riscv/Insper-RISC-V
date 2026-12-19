@@ -5,7 +5,8 @@ Uso, da raiz do repositório:
     PYTHONPATH=. /opt/riscv-tools/riscv-tools/bin/python \
         tests/python/gen_de0_cv_images.py
 
-O mapa é o de `src/cyclone-v/de0-cv/platform.yaml`: a SDRAM é um
+O mapa é o do `platform.yaml` de `Platform/src/test/board/de0-cv`: a
+SDRAM é um
 chip só, com a memória de instruções no começo (o endereço dela no chip
 é o do SoC) e a memória de dados depois dela. A imagem do chip
 (`sdram.hex`, da palavra 0) tem só a memória de instruções, e o programa
@@ -62,7 +63,9 @@ from tests.python.utils.rv32_asm import (  # noqa: E402  # pylint: disable=C0413
 
 DATA = Path(__file__).resolve().parent / "unittests/rtl/data/de0_cv"
 ROOT = Path(__file__).resolve().parents[2]
-MAP = symbols(load_platform(ROOT / "src/cyclone-v/de0-cv/platform.yaml"))
+MAP = symbols(
+    load_platform(ROOT / "Platform/src/test/board/de0-cv/platform.yaml")
+)
 INSTR_BASE = MAP["INSTR.base"]
 INSTR_END = MAP["INSTR.end"]
 DATA_BASE = MAP["DATA.base"]

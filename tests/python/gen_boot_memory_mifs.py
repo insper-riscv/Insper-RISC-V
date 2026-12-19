@@ -33,17 +33,8 @@ ROOT = Path(__file__).resolve().parents[2]
 # A pasta da configuração de cada plataforma com BOOT_MEMORY de placa e
 # o MIF versionado dela (relativo à raiz do repositório).
 PLATFORMS = {
-    "src/cyclone-v/de0-cv": "src/cyclone-v/de0-cv/boot_memory_init.mif",
-    "src/cyclone-v/doom": "src/cyclone-v/doom/boot_memory_init.mif",
-    "src/cyclone-iv-e/doom-de2-115": (
-        "src/cyclone-iv-e/doom-de2-115/boot_memory_init.mif"
-    ),
-    "src/cyclone-v/external-data": (
-        "src/cyclone-v/external-data/boot_memory_init.mif"
-    ),
-    "src/simulation/internal-mem": (
-        "src/simulation/internal-mem/quartus/boot_memory_init.mif"
-    ),
+    name: f"{name}/boot_memory_init.mif"
+    for name in ("src/DOOM/DE0-CV", "src/DOOM/DE2-115")
 }
 
 

@@ -5,7 +5,7 @@ Uso, da raiz do repositório:
     PYTHONPATH=. /opt/riscv-tools/riscv-tools/bin/python \
         tests/python/gen_internal_mem_images.py
 
-O mapa é o de `src/simulation/internal-mem/platform.yaml`. O programa
+O mapa é o de `Platform/src/test/internal-mem/platform.yaml`. O programa
 é o do topo modular (guarda 0x5A na base da memória de dados, lê de
 volta, soma 1 e guarda o resultado na palavra seguinte), e a BOOT_MEMORY
 salta para a entrada da memória de instruções. As imagens ficam em
@@ -22,7 +22,7 @@ from tests.python.utils.rv32_asm import X0, hex_lines, jal
 DATA = Path(__file__).resolve().parent / "unittests/rtl/data/internal_mem"
 ROOT = Path(__file__).resolve().parents[2]
 MAP = symbols(
-    load_platform(ROOT / "src/simulation/internal-mem/platform.yaml")
+    load_platform(ROOT / "Platform/src/test/internal-mem/platform.yaml")
 )
 INSTR_BASE = MAP["INSTR.base"]
 DATA_BASE = MAP["DATA.base"]

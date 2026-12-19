@@ -22,7 +22,7 @@ from typing import Any
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-PLATFORM = ROOT / "src/cyclone-v/de0-cv/platform.yaml"
+PLATFORM = ROOT / "Platform/src/test/board/de0-cv/platform.yaml"
 MIB = 1 << 20
 CHIP = 64 * MIB
 INSTR_BASE = 0x1000

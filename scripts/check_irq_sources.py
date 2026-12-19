@@ -20,8 +20,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 TOP = ROOT / "Platform/src/soc/soc_pkg.vhd"
 PLATFORMS = [
-    ROOT / "src/simulation/modular/platform.yaml",
-    ROOT / "src/cyclone-v/de0-cv/platform.yaml",
+    *sorted(ROOT.glob("src/**/platform.yaml")),
+    ROOT / "Platform/src/test/modular/platform.yaml",
 ]
 LINE = re.compile(
     r"constant\s+LINE_(\w+)\s*:\s*positive\s*:=\s*(\d+)\s*;", re.IGNORECASE

@@ -34,8 +34,7 @@ TOOLCHAIN = {
 }
 # A pasta da plataforma e a das imagens do teste dela.
 PLATFORMS = {
-    "src/simulation/template": DATA / "template",
-    "src/simulation/modular": DATA / "modular",
+    "Platform/src/test/modular": DATA / "modular",
 }
 
 
