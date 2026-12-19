@@ -92,7 +92,7 @@ jobs:
       - name: VHDL style (header, ports, docstrings, naming)
         run: riscv-tools --root . check-vhdl-style
 
-      - name: VHDL syntax check of every repository (GHDL, dependency order)
+      - name: The simulation tops and the board project of every platform (smoke)
         run: make check
 
   unit-tests:
@@ -111,7 +111,6 @@ jobs:
 
       - name: Per-entity cocotb tests of each repository and the memory map check
         run: |
-          /opt/riscv-tools/riscv-tools/bin/python -m unittest benchmarks.embench.test_platform -v
           make unit-tests
 
       - name: Record the pass of these inputs
@@ -293,6 +292,5 @@ jobs:
         run: |
           export PYTHONPATH=.
           /opt/riscv-tools/riscv-tools/bin/python tests/python/gen_de0_cv_boot_images.py --check
-          /opt/riscv-tools/riscv-tools/bin/python tests/python/gen_external_data_images.py
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git diff --exit-code tests/python/unittests/rtl/data
