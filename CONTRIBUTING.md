@@ -100,6 +100,8 @@ riscv-tools --root . check-tree --kind top               # Confere a árvore e o
 
 Cada repositório roda só as próprias verificações, os próprios testes cocotb e as próprias provas formais, no CI de cada um. O Insper-RISC-V roda só o que é dele ou de integração: os caminhos do `paths.yaml`, a construção dos topos de simulação e do projeto de placa de cada plataforma com os submódulos fixados, a unicidade dos nomes entre repositórios, o mapa de memória, os testes cocotb de integração e a prova formal do interconector. Uma alteração em um submódulo é validada no repositório dele, não aqui.
 
+O CI roda o `make check` como verificação rápida (*smoke*), que gera os topos de simulação e o projeto de placa de cada `platform.yaml`.
+
 Quando um `platform.yaml` muda, rode `make generate` e versione os arquivos que ele gera.
 
 As listas de fontes dos topos (os `config*.yaml` e o `tests/python/tests.json`) não se editam à mão: `make generate-sources` as escreve a partir do `provides` do `paths.yaml` de cada repositório, pelo `riscv-tools sources`, e `make sources-check` (parte do `make check` e do `make unit-tests`) falha quando a lista versionada difere da gerada. Um arquivo novo de um submódulo entra nos topos ao ser registrado no `provides` do próprio submódulo; depois de atualizar o ponteiro do submódulo, rode `make generate-sources` e versione o resultado.

@@ -100,6 +100,8 @@ riscv-tools --root . check-tree --kind top               # Check the tree and th
 
 Each repository runs only its own checks, its own cocotb tests, and its own formal proofs, in its own CI. Insper-RISC-V runs only what belongs to it or is integration: the `paths.yaml` paths, the build of the simulation tops and of the board project of each platform with the pinned submodules, name uniqueness across repositories, the memory map, the integration cocotb tests, and the formal proof of the interconnect. A change to a submodule is validated in its own repository, not here.
 
+The CI runs `make check` as the smoke check, which generates the simulation tops and the board project of every `platform.yaml`.
+
 When a `platform.yaml` changes, run `make generate` and commit the files it generates.
 
 The source lists of the tops (the `config*.yaml` and `tests/python/tests.json`) are not edited by hand: `make generate-sources` writes them from the `provides` of the `paths.yaml` of each repository, through `riscv-tools sources`, and `make sources-check` (part of `make check` and `make unit-tests`) fails when the committed list differs from the generated one. A new file of a submodule enters the tops by being registered in the `provides` of that submodule; after updating the submodule pointer, run `make generate-sources` and commit the result.
