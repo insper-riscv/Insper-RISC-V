@@ -48,7 +48,15 @@ FUNCT3_MASK = 0x7
 WAIT_RESTART = 0x100
 WAIT_SYMBOL = "rv32_wait_restart"
 # As pastas do Core que o `boot_core.S` inclui.
-FRAGMENTS = ("Zicsr", "Zicntr", "Zihpm", "Sscofpmf", "Zifencei")
+FRAGMENTS = (
+    "Zicsr",
+    "Zicntr",
+    "Zihpm",
+    "Sscofpmf",
+    "Zcmt",
+    "Smrnmi",
+    "Zifencei",
+)
 # O linker script de uma BOOT de aplicação, que não fixa nenhum símbolo.
 APP_LD = """\
 MEMORY

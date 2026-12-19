@@ -37,14 +37,50 @@ package de0_nano_periph_map_pkg is
 	constant ISA_ZIHINTPAUSE     : boolean  := true;
 	-- A extensão Zifencei está no perfil.
 	constant ISA_ZIFENCEI        : boolean  := true;
+	-- A extensão Ztso está no perfil.
+	constant ISA_ZTSO            : boolean  := false;
 	-- A extensão Zicclsm está no perfil.
 	constant ISA_ZICCLSM         : boolean  := true;
 	-- A extensão Interrupts está no perfil.
 	constant PRIV_M_INTERRUPTS   : boolean  := true;
 	-- A extensão Sscofpmf está no perfil.
 	constant ISA_SSCOFPMF        : boolean  := true;
+	-- A extensão Smrnmi está no perfil.
+	constant ISA_SMRNMI          : boolean  := false;
 	-- A extensão AccessFaults está no perfil.
 	constant PRIV_ACCESS_FAULTS  : boolean  := false;
+	-- A extensão U está no perfil.
+	constant ISA_U               : boolean  := false;
+	-- A extensão B está no perfil.
+	constant ISA_B               : boolean  := false;
+	-- A extensão Zba está no perfil.
+	constant ISA_ZBA             : boolean  := false;
+	-- A extensão Zbb está no perfil.
+	constant ISA_ZBB             : boolean  := false;
+	-- A extensão Zbs está no perfil.
+	constant ISA_ZBS             : boolean  := false;
+	-- A extensão Zbc está no perfil.
+	constant ISA_ZBC             : boolean  := false;
+	-- A extensão Zbkb está no perfil.
+	constant ISA_ZBKB            : boolean  := false;
+	-- A extensão Zbkc está no perfil.
+	constant ISA_ZBKC            : boolean  := false;
+	-- A extensão Zbkx está no perfil.
+	constant ISA_ZBKX            : boolean  := false;
+	-- A extensão C está no perfil.
+	constant ISA_C               : boolean  := false;
+	-- A extensão Zca está no perfil.
+	constant ISA_ZCA             : boolean  := false;
+	-- A extensão Zcb está no perfil.
+	constant ISA_ZCB             : boolean  := false;
+	-- A extensão Zcmp está no perfil.
+	constant ISA_ZCMP            : boolean  := false;
+	-- A extensão Zcmt está no perfil.
+	constant ISA_ZCMT            : boolean  := false;
+	-- A extensão Zcmop está no perfil.
+	constant ISA_ZCMOP           : boolean  := false;
+	-- A extensão Zce está no perfil.
+	constant ISA_ZCE             : boolean  := false;
 	-- Expoente do tamanho da BOOT_MEMORY, em [0, 2**BOOT_MEMORY_BITS).
 	constant BOOT_MEMORY_BITS       : natural  := 12;
 	-- Tamanho da BOOT_MEMORY, em bytes.

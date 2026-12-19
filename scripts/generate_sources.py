@@ -142,12 +142,51 @@ QSFS = (
 
 TESTS_JSON = "tests/python/tests.json"
 
+# Pastas dos periféricos que o CoreFpgaTest lista à mão.
+GPIO = "Platform/Peripherals/src/GPIO/soc"
+UART = "Platform/Peripherals/src/UART/serial"
+UART2BUS = f"{UART}/vendor/opencores_uart2bus"
+
 # Entradas do ``tests.json`` cujas fontes vêm do provides, com o que
 # cada uma acrescenta (o topo de teste, que não é componente). O
 # axi_slave_periph_bank usa a ponte de palavra, que o provides do
 # axi_interconnect não requer.
 ENTRADAS = (
     Saida(TESTS_JSON, ("internal_mem_sim_top",), "InternalMemSimTop"),
+    # Os componentes do topo core_fpga_test puxam as memórias e o JTAG
+    # da Altera: do provides vêm o núcleo e o mapa, e o resto é o que
+    # os modelos deixam simular.
+    Saida(
+        TESTS_JSON,
+        (
+            "internal_mem_map",
+            "Platform/interconnect_pkg",
+            "Common-Components/synchronizer",
+            "Common-Components/tristate_buffer",
+            "Core/core",
+        ),
+        "CoreFpgaTest",
+        extras=(
+            "src/simulation/internal-mem/rtl/Blinky.vhd",
+            "Platform/Memory/src/ROM/SoC/flash_loader.vhd",
+            "tests/vhdl/fpga_ip_models.vhd",
+            "src/simulation/internal-mem/pll/pll_sim.vhd",
+            f"{GPIO}/gpio_pads.vhd",
+            f"{GPIO}/gpio_pkg.vhd",
+            f"{GPIO}/gpio_operation_decoder.vhd",
+            f"{GPIO}/gpio_cell.vhd",
+            f"{GPIO}/gpio_group.vhd",
+            f"{GPIO}/gpio.vhd",
+            f"{UART2BUS}/uart2BusTop_pkg.vhd",
+            f"{UART2BUS}/baudGen.vhd",
+            f"{UART2BUS}/uartRx.vhd",
+            f"{UART2BUS}/uartTx.vhd",
+            f"{UART2BUS}/uartTop.vhd",
+            f"{UART}/uart_fifo.vhd",
+            f"{UART}/uart.vhd",
+            "src/simulation/internal-mem/quartus/core_fpga_test.vhd",
+        ),
+    ),
     Saida(
         TESTS_JSON,
         ("modular_map", "Platform/modular_sim_top"),

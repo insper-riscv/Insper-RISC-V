@@ -139,6 +139,7 @@ memory-map:
 generate:
 	riscv-tools --root . generate-memory-map --platform $(P)/platform.yaml
 	riscv-tools --root . generate-memory-map --platform $(PF)/platform.yaml
+	riscv-tools --root . generate-memory-map --platform $(PF)-emulated/platform.yaml
 	riscv-tools --root . generate-memory-map --platform $(PD)/platform.yaml
 	riscv-tools --root . generate-memory-map --platform $(PD2)/platform.yaml
 	riscv-tools --root . generate-memory-map --platform $(PE)/platform.yaml
@@ -153,6 +154,7 @@ generate:
 generate-check:
 	riscv-tools --root . generate-memory-map --platform $(P)/platform.yaml --check
 	riscv-tools --root . generate-memory-map --platform $(PF)/platform.yaml --check
+	riscv-tools --root . generate-memory-map --platform $(PF)-emulated/platform.yaml --check
 	riscv-tools --root . generate-memory-map --platform $(PD)/platform.yaml --check
 	riscv-tools --root . generate-memory-map --platform $(PD2)/platform.yaml --check
 	riscv-tools --root . generate-memory-map --platform $(PE)/platform.yaml --check
