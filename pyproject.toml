@@ -1,7 +1,7 @@
 [project]
 name = "insper-riscv"
-version = "0.15.14"
-description = "The RV32 SoC: the platforms (top levels, Quartus project, runtime, memory map), their testbenches and the KPI scripts."
+version = "0.18.0"
+description = "The RV32 SoC: the platforms (board examples, DOOM, FreeRTOS, calibration), their testbenches and the KPI scripts."
 license = "Apache-2.0"
 # Same Python as the ci-vhdl image of Infra, which also carries riscv-tools.
 requires-python = ">=3.14,<3.15"
@@ -73,10 +73,6 @@ extend-select = [
     "D402",  # summary line must not repeat the signature
 ]
 
-[tool.ruff.per-file-target-version]
-# The trusted lab launcher runs on Ubuntu's host Python, outside the image.
-"benchmarks/embench/hardware_host.py" = "py312"
-
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
 
@@ -101,12 +97,15 @@ indent-style = "space"
 docstring-code-line-length = 72
 
 [tool.complexipy]
-paths = ["scripts", "src", "tests", "benchmarks"]
+paths = ["scripts", "src", "tests"]
 max-complexity-allowed = 10
 
 [tool.deptry]
 # The testbench packages of the platforms are imported by their test modules.
 known_first_party = ["testbench"]
+# cocotb is used only by the tests, so they are scanned too (deptry skips
+# `tests` by default).
+exclude = ["\\.venv", "\\.git", "Platform", "build", "sim_build"]
 
 [tool.deptry.per_rule_ignores]
 # riscv-tools comes from the ci-vhdl image, not from the dependencies above.
@@ -120,13 +119,13 @@ typeCheckingMode = "strict"
 reportMissingModuleSource = "none"
 # The yaml stub: the PyYAML that the ci-vhdl image carries is untyped and shadows the stubs of the environment.
 stubPath = "typings"
-include = ["scripts", "src", "tests", "benchmarks"]
+include = ["scripts", "src", "tests"]
 # Where the ci-vhdl image installs riscv-tools.
 extraPaths = ["/opt/riscv-tools/riscv-tools/lib/python3.14/site-packages"]
 
 [tool.pyrefly]
 preset = "strict"
-project-includes = ["scripts", "src", "tests", "benchmarks"]
+project-includes = ["scripts", "src", "tests"]
 # The repository root resolves `tests.python...`; the second path is where the ci-vhdl image installs riscv-tools.
 search-path = [".", "/opt/riscv-tools/riscv-tools/lib/python3.14/site-packages"]
 python-version = "3.14"
