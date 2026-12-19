@@ -5,7 +5,7 @@ This report compares the Quartus project that `riscv-tools board generate` write
 ## 1. How to compare
 
 ```bash
-uv run riscv-tools --root . board generate --platform src/cyclone-v/de0-cv/platform.yaml --out build \
+uv run riscv-tools --root . board generate --platform Platform/src/test/board/de0-cv/platform.yaml --out build \
     --hand-qsf <hand-written .qsf> --hand-sdc <hand-written .sdc> --hand-pll <hand-written PLL>
 ```
 

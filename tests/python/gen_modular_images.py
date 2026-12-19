@@ -6,7 +6,7 @@ Uso, da raiz do repositório:
         tests/python/gen_modular_images.py
 
 O `riscv-tools` vem da imagem `ci-vhdl`, não das dependências do
-projeto, e o mapa é o de `src/simulation/modular/platform.yaml`.
+projeto, e o mapa é o de `Platform/src/test/modular/platform.yaml`.
 
 O programa guarda 0x5A na base da memória de dados, lê de volta, soma 1
 e guarda o resultado na palavra seguinte. A BOOT_MEMORY salta para a
@@ -39,7 +39,7 @@ from tests.python.utils.rv32_asm import (
 
 DATA = Path(__file__).resolve().parent / "unittests/rtl/data/modular"
 ROOT = Path(__file__).resolve().parents[2]
-MAP = symbols(load_platform(ROOT / "src/simulation/modular/platform.yaml"))
+MAP = symbols(load_platform(ROOT / "Platform/src/test/modular/platform.yaml"))
 INSTR_BASE = MAP["INSTR.base"]  # logo depois da BOOT_MEMORY
 DATA_BASE = MAP["DATA.base"]
 ROM_BASE_WORDS = INSTR_BASE // 4

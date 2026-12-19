@@ -7,7 +7,7 @@ Os dois scripts rodam da raiz do repositório.
 ```bash
 # 1. Gerar os KPIs da versão atual
 uv run --no-project python scripts/kpi_report.py \
-  --quartus-dir src/simulation/internal-mem/quartus \
+  --quartus-dir Platform/src/test/internal-mem/quartus \
   --output docs/current_2026_1.json
 
 # 2. Comparar com o baseline do grupo anterior
@@ -34,7 +34,7 @@ uv run --no-project python scripts/compare_kpis.py \
 
 ## 4. Embench IoT
 
-O workflow `embench` compara o desempenho por ciclo de uma mudança na `main` com o da `main` anterior, usando os programas do Embench IoT nos perfis do Core, só em simulação. Ele roda depois do merge e também por disparo manual. O método, os limites e a reprodução estão em [AUTOMATION.md](../../../benchmarks/embench/AUTOMATION.md).
+A comparação de desempenho com os programas do Embench IoT fica no repositório [Benchmarks](https://github.com/insper-riscv/Benchmarks).
 
 ---
 

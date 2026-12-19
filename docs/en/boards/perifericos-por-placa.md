@@ -52,7 +52,7 @@ The I/O standard of the Vidor pins follows the 3.3 V of the datasheet, and the c
 
 ## 5. Example platforms
 
-Each board has in `src/periph-examples/<board>/` a platform that requests the external peripherals of its package, with absolute `base` and no overlap. All of them start from the calibration platform of the board (full profile; instruction memory emulated in blocks; data memory in SDRAM on the DE0-CV and DE10-Lite, emulated in blocks on the others) and add the `gpio` block and the external peripherals.
+Each board has in `src/example/<board>/` a platform that requests the external peripherals of its package, with absolute `base` and no overlap. All of them start from the calibration platform of the board (full profile; instruction memory emulated in blocks; data memory in SDRAM on the DE0-CV and DE10-Lite, emulated in blocks on the others) and add the `gpio` block and the external peripherals.
 
 | Platform | External peripherals (name, `kind`, `base`) |
 | :--- | :--- |

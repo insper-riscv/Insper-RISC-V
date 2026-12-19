@@ -2,7 +2,7 @@
 
 🌐 [Português](../../pt-br/conformance/riscv-privilegiado.md) · [English](riscv-privilegiado.md)
 
-This report checks every normative requirement of the RISC-V privileged volume (version 20260120) that applies to a hart with machine mode only, and to the extensions and modules the project implements, against the evidence that covers it. The hart is the one of the [Core](../../../Platform/Core/README.en.md), with five stages, the U, S and H modes absent, no virtual memory and no PMP; the platform is the SoC of this repository, with the CLINT and the PLIC. It is the sibling of the [unprivileged volume report](riscv-nao-privilegiado.md), with the same structure.
+This report checks every normative requirement of the RISC-V privileged volume (version 20260120) that applies to a hart configured with machine mode only, and to the extensions and modules the project implements, against the evidence that covers it. The hart is the one of the [Core](../../../Platform/Core/README.en.md), with five stages, without the S and H modes and without virtual memory. User mode, PMP, Smepmp, Smrnmi and debug are optional, are off in this configuration and are in the [phase 1](fase-1.md) document; the platform is the SoC of this repository, with the CLINT and the PLIC. It is the sibling of the [unprivileged volume report](riscv-nao-privilegiado.md), with the same structure.
 
 ## 1. Scope
 
@@ -24,7 +24,7 @@ The section numbering is the one of the privileged volume. Each requirement has 
 | 3.5 | Non-maskable interrupts | Section 15 |
 | 3.6 and 3.7 | PMA and PMP | Section 14 |
 | 14 | Sscofpmf | Section 11.2 |
-| 4 to 13 and 15 to 23 | S and H modes, virtual memory, debug, security and control-flow extensions | Section 15, out of scope |
+| 4 to 13 and 15 to 23 | S and H modes, virtual memory, security and control-flow extensions | Section 15, out of scope |
 
 ## 2. How to read
 
@@ -258,8 +258,8 @@ Sections 3.6 and 3.7.
 | A2 | A PMA violation (execution from a region with no fetch, write to read-only memory, access to a region without memory) raises a precise access fault, wherever possible | Conforming | With `PRIV_ACCESS_FAULTS`: see X2 and X8. The valid map (BOOT_MEMORY, instruction memory and data memory in the core, and what the interconnect serves) comes from `platform.yaml`. On platforms without the `AccessFaults` extra the Core raises no causes 1, 5 and 7 (a platform choice) |
 | A3 | A misaligned access to main memory executes or traps, and execution need not be atomic | Conforming | Zicclsm. Program `misaligned-crossing`, ACT4 `rv32i/Zicclsm` (13) |
 | A4 | The atomicity PMAs (AMO, reservability), coherence and cacheability per region | Not applicable | The Core has neither the A extension nor coherence between harts |
-| A5 | PMP (`pmpcfg`, `pmpaddr`) and Smepmp (`mseccfg`) | Not applicable | The Core implements no PMP; the addresses `0x3A0` to `0x3EF` and `0x747` are illegal. cocotb `CoreTrapPriority` |
-| A6 | Virtual memory (`satp`, Sv32 and family) and paging | Not applicable | The Core has M-mode only |
+| A5 | PMP (`pmpcfg`, `pmpaddr`) and Smepmp (`mseccfg`) | Not applicable | Without `PRIV_PMP_ENTRIES` the Core implements no PMP, and the addresses `0x3A0` to `0x3EF` and `0x747` are illegal. cocotb `CoreTrapPriority`. The configuration with PMP is in [phase 1](fase-1.md) |
+| A6 | Virtual memory (`satp`, Sv32 and family) and paging | Not applicable | The Core has no S mode and no MMU |
 
 ### 14.1. Access faults
 
@@ -278,14 +278,11 @@ The validity of the data address leaves EX with the classification `reg_ex_mem` 
 | Item | Chapter | Reason |
 | :--- | :--- | :--- |
 | S-mode, `sstatus`, `sie`, `sip`, `satp`, `medeleg`, `mideleg`, `scounteren`, `stimecmp` (Sstc) | 4, 12 and 3.1.8 | The hart has M-mode only; the CSRs are illegal |
-| U-mode and `mcounteren`, `menvcfg` | 3.1.11 and 3.1.18 | Without U-mode these registers do not exist (the manual says `mcounteren` should not exist) |
 | Virtual memory (Sv32, Svnapot, Svpbmt, Svinval, Svadu) | 12 and 13 | No S-mode and no MMU |
 | Hypervisor (H) | 15 | Needs S-mode and virtual memory |
-| PMP and Smepmp | 3.7 and 3.1.19 | The hart has no physical memory protection |
-| Non-maskable interrupts (Smrnmi) and `mnscratch`, `mnepc`, `mncause`, `mnstatus` | 3.5 | No hardware error raises an NMI in the SoC |
 | Double trap (Smdbltrp) and `MDT` | 3.1.6.2 | There is no critical state to signal |
 | Control flow and shadow stack (Zicfilp, Zicfiss) | 22 and 23 | Outside the extension set of the project |
-| Debug (Sdext, Sdtrig) | Debug manual | The CSRs `0x7A0` to `0x7BF` raise an illegal instruction |
+| U mode, PMP, Smepmp, Smrnmi and debug (Sdext, Sdtrig) | 3.1, 3.5, 3.7 and the debug manual | Optional, off in the configuration of this report; see [phase 1](fase-1.md) |
 | Pointer masking (Smmpm, Ssnpm), Smstateen, Smaia, Smcsrind, Smctr, Smcdeleg, Smcntrpmf | 3.1.18 and extensions | No U or S-mode, or no need in a one-mode hart |
 | Counters `scountovf` and `hpmcounter` for S-mode | 14 | No S-mode |
 | Extensions A, C, F, D, V | Unprivileged | A, C, F, D and V are not part of the project; see [the unprivileged report](riscv-nao-privilegiado.md) |

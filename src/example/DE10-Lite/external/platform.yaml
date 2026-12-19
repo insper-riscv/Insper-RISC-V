@@ -1,0 +1,94 @@
+# Exemplo da placa DE10-Lite, perfil external: programa e dados nas memórias externas da placa atrás das caches L1, sem memória de programa nem de dados em LUT ou BRAM, e todos os periféricos da placa.
+# Os geradores do riscv-tools escrevem config_pkg.vhd e o pacote do mapa (`make generate`).
+platform: de10-lite-external
+board: auto
+boards: [de10-lite]
+top: Insper-RISC-V/de10_lite_external_board
+core:
+  xlen: 32
+  base: I
+  extensions:
+    - M
+    - Zicclsm
+    - Zicsr
+    - Zicntr
+    - Zihpm
+    - Zifencei
+    - Zimop
+    - Zicond
+    - Zihintntl
+    - Zihintpause
+    - Interrupts
+    - Sscofpmf
+profiles: ../../../../Platform/Core/profiles/matrix.yaml
+
+memory:
+  boot:
+    base: 0x00000000
+    size: 4K
+  instructions:
+    - type: sdram
+      base: 0x00001000
+      size: 0x1FFF000
+      on_bus: true
+      offset: 0x1000
+      cache:
+        size_bits: 32768
+  data:
+    - type: sdram
+      base: 0x40000000
+      size: 32M
+      on_bus: true
+      offset: 32M
+      fetch: true
+      cache:
+        size_bits: 32768
+
+# Palavras no topo da memória de dados: o contrato entre a boot memory, o programa e o computador.
+reserved:
+  stdout:   {base: 0x41FFFBE0, size: 1K+8}
+  tohost:   {base: 0x41FFFFE8, size: 8}
+  fromhost: {base: 0x41FFFFF0, size: 8}
+
+boot:
+  entry: 0x00001000
+  wait_restart: 0x00000100
+
+clocks:
+  core: {mhz: 50, phase_ps: 8250}
+  mem:  {mhz: 100}
+
+console: jtag
+io:
+  leds: {count: 10, need: required}
+  display: {count: 6, need: optional}
+
+generate:
+  vhdl: {path: src/example/DE10-Lite/external/de10_lite_external_map_pkg.vhd, package: de10_lite_external_map_pkg, instr: INSTR, data: DATA}
+  config_pkg: {path: src/example/DE10-Lite/external/config_pkg.vhd}
+
+strict_periph: true
+
+peripherals:
+  UART:
+    base: 0xC0000000
+    size: 1K
+  DISPLAY:
+    base: 0xD0000000
+    size: 1K
+  CLINT:
+    base: 0xE0000000
+    size: 64K
+  PLIC:
+    base: 0xF0000000
+    size: 4M
+  GPIO: {kind: gpio, role: gpio, base: 0x80001000, groups: [[0, 1, 2, 3, 4, 5, 6, 7]]}
+  ADC0:  {kind: adc, chip: max10, base: 0x80010000}
+  ACCEL: {kind: adxl345, base: 0x80012000, three_wire: false}
+
+interrupts:
+  clock_hz: 50000000
+  mtime_hz: 1000000
+  plic: {priority_bits: 3}
+  sources:
+    - {name: UART_JTAG, id: 2}

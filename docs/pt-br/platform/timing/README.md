@@ -15,13 +15,13 @@ Os caminhos `de0-cv.qsf`, `de0-cv_synth.tcl` e `pll/sdram_platform_pll.v` citado
 | Quartus | Prime 25.1std Build 1129 Lite, na workstation PC1 |
 | Dispositivo | 5CEBA4F23C7 (Cyclone V) |
 | Fontes | Insper-RISC-V `4daff3e`, Core `a5f6920`, Memory `743f095`, Peripherals `f773791`, Common-Components `ddbfdcb` |
-| Topo e projeto | `core_fpga_sdram_flash`, `src/cyclone-v/de0-cv/de0-cv.qsf`, `.sdc` da seção 5 |
+| Topo e projeto | `core_fpga_sdram_flash`, `Platform/src/test/board/de0-cv/de0-cv.qsf`, `.sdc` da seção 5 |
 | Modo | `HIGH PERFORMANCE EFFORT`, sementes 1 a 5, pelo `de0-cv_synth.tcl` |
 | Relógios a 50 MHz | PLL como versionada (núcleo e busca em 50 MHz, fase do núcleo 6625 ps, controlador e `DRAM_CLK` em 142,857 MHz) |
 | Relógios a 100 MHz | Mesma PLL com as saídas 2 e 3 em 100 MHz e a fase do núcleo em 3125 ps; só a cópia de trabalho do Quartus muda, o repositório não |
 | Contagem do tick do `time` | 50 ciclos nas duas compilações, o que não altera o tempo |
 
-As folgas por domínio de cada semente estão em `dados/tabela-sementes.tsv` (seção 7). Os relatórios completos e logs do Quartus não são versionados; regere-os com `quartus_sh -t src/cyclone-v/de0-cv/de0-cv_synth.tcl <semente>` sobre a compilação da semente pedida, que deixa o `.sta.rpt` e o `.fit.rpt` em `output_files/`. O roteiro `dados/pares-de-dominios.tcl` extrai os caminhos por par de relógios de origem e de destino.
+As folgas por domínio de cada semente estão em `dados/tabela-sementes.tsv` (seção 7). Os relatórios completos e logs do Quartus não são versionados; regere-os com `quartus_sh -t Platform/src/test/board/de0-cv/de0-cv_synth.tcl <semente>` sobre a compilação da semente pedida, que deixa o `.sta.rpt` e o `.fit.rpt` em `output_files/`. O roteiro `dados/pares-de-dominios.tcl` extrai os caminhos por par de relógios de origem e de destino.
 
 ## 3. Fmax e caminho crítico
 
@@ -227,8 +227,8 @@ Nenhuma fase leva os três pares a folga não negativa. A fase de 5000 ps equili
 
 | Objetivo | Comando |
 | :--- | :--- |
-| Compilar uma semente | `quartus_sh -t src/cyclone-v/de0-cv/de0-cv_synth.tcl <semente>`, numa cópia do repositório |
-| Mudar a frequência | Editar `output_clock_frequency2`, `output_clock_frequency3` e `phase_shift3` de `src/cyclone-v/de0-cv/pll/sdram_platform_pll.v` na cópia |
+| Compilar uma semente | `quartus_sh -t Platform/src/test/board/de0-cv/de0-cv_synth.tcl <semente>`, numa cópia do repositório |
+| Mudar a frequência | Editar `output_clock_frequency2`, `output_clock_frequency3` e `phase_shift3` de `Platform/src/test/board/de0-cv/pll/sdram_platform_pll.v` na cópia |
 | Folga por domínio | `output_files/de0-cv.sta.summary` e `output_files/de0-cv.sta.rpt` |
 | Caminhos por registrador | `riscv-tools timing-paths --npaths 300` no projeto compilado |
 | Caminhos por par de relógios | `quartus_sta -t docs/pt-br/platform/timing/dados/pares-de-dominios.tcl de0-cv 400 slow` na pasta do projeto compilado |

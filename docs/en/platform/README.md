@@ -2,24 +2,20 @@
 
 🌐 [Português](../../pt-br/platform/README.md) · [English](README.md)
 
-A platform wires the core, the memories and the peripherals into something that runs. This repository has the ones in the table below and the [ten platforms](dez-plataformas.md) (four for tests, four with DE0-CV peripherals and two for the UART), which run the same `modular_sim_top` top.
+A platform wires the core, the memories and the peripherals into something that runs. This repository has the board examples, DOOM, FreeRTOS and the calibration. The test and simulation platforms live in `src/test/` of [Platform](https://github.com/insper-riscv/Platform), mounted as the `Platform/` submodule.
 
 ## 1. Platforms
 
 | Platform | Path | Description |
 | :--- | :--- | :--- |
-| [de0-cv](de0-cv.md) | `src/cyclone-v/de0-cv/` | The DE0-CV board (Cyclone V), with the BOOT_MEMORY in the core and the instruction memory and the SDRAM behind the caches |
-| [de0-cv-emulated](de0-cv-emulated.md) | `src/cyclone-v/de0-cv-emulated/` | Simulation only, with the emulated instruction memory behind the FLASH controller |
-| [de0-nano](../boards/de0-nano.md) | `src/cyclone-iv-e/de0-nano/` | The DE0-Nano board, with the reduced profile |
-| [de10-lite](../boards/de10-lite.md) | `src/max-10/de10-lite/` | The DE10-Lite board (MAX 10) |
-| [de2-115](../boards/de2-115.md) | `src/cyclone-iv-e/de2-115/` | The DE2-115 board, with the NOR FLASH and the SDRAM |
-| [de2-115-n2](../boards/de2-115.md) | `src/cyclone-iv-e/de2-115-n2/` | The DE2-115 board, with every memory inside the FPGA |
-| [doom](doom.md) | `src/cyclone-v/doom/` | The DE0-CV board with the instruction memory and the data memory in the SDRAM and 4:3 video, to run DOOM |
-| [doom-de2-115](doom-de2-115.md) | `src/cyclone-iv-e/doom-de2-115/` | The `doom` platform on the DE2-115 board (Cyclone IV E) |
-| [external-data](external-data.md) | `src/cyclone-v/external-data/` | The DE0-CV board, with the BOOT_MEMORY and the two-port instruction memory inside the FPGA and the SDRAM behind the data cache |
-| [internal-mem](internal-mem.md) | `src/simulation/internal-mem/` | Simulation-only platform, with BOOT_MEMORY, instruction memory and data memory inside the FPGA |
-| [modular](modular.md) | `src/simulation/modular/` | Configurable simulation top that covers the 9 valid combinations of internal or external instruction memory and data memory with and without instruction and data caches, with memories and caches sized in powers of two, and runs the programs of the Tests repository |
-| [template](template.md) | `src/simulation/template/` | Minimal model platform (internal data memory and instruction memory, optional UART over JTAG, `rv32i` profile) that the new architecture guide copies |
+| `internal` example | `src/example/<board>/internal/` | Program and data in BRAM behind the L1 caches, with the peripherals of the board that are not memories |
+| `external` example | `src/example/<board>/external/` | Program and data in the external memories of the board (SDRAM, and on the DE2-115 also the NOR and the SRAM) behind the L1 caches |
+| [DOOM](doom.md) | `src/DOOM/DE0-CV/` | The DE0-CV board with both memories in the SDRAM and 4:3 video |
+| [DOOM on the DE2-115](doom-de2-115.md) | `src/DOOM/DE2-115/` | The DOOM platform on the DE2-115 board |
+| FreeRTOS | `src/FreeRTOS/<board>/` | DE0-CV and DE2-115, with `Zca` and `Zcb`, a CLINT with a 10 MHz `mtime` and without the `A` extension |
+| Calibration | `src/calibration/<board>/` | Platforms measured by the [calibration](../boards/calibracao.md) of the resource estimator |
+
+The test platforms of Platform that the other texts refer to are documented in [de0-cv](de0-cv.md), [de0-cv-emulated](de0-cv-emulated.md), [internal-mem](internal-mem.md) and [modular](modular.md).
 
 ## 2. Common documents
 
@@ -53,18 +49,9 @@ Each platform has only what it uses.
 | Platform | Particularity of the folder |
 | :--- | :--- |
 | `internal-mem` | The Quartus project is in `quartus/` and its own modules in `rtl/` |
-| `template` | Only `rtl/` is its own |
 | `modular` | Uses the simulation top and testbench of `Platform`, and has the memory variants in `variants/` |
-| `external-data` | Keeps the Quartus project, the top and the synthesis and programming scripts in its own folder |
 | `de0-cv`, `de0-cv-emulated` and `doom` | Keep the simulation top and the `.mif` images in their own folder |
 | Boards with a generated project | `riscv-tools board generate` writes the Quartus project in `build/<platform>-<board>/` |
-
-There are also two families of folders without a program of their own.
-
-| Path | Content |
-| :--- | :--- |
-| `src/calibration/<board>/` | Platforms measured by the [calibration](../boards/calibracao.md) of the resource estimator |
-| `src/periph-examples/<board>/` | Example platforms of the [external peripherals](../boards/perifericos-por-placa.md) |
 
 The per-entity tests of the platforms' VHDL are in `tests/python/`, with the `tests.json` catalog that drives them.
 

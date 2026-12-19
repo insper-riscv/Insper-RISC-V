@@ -45,14 +45,14 @@ O Python do computador não é usado. Todo comando de Python roda dentro do cont
 
 ## 4. Compilar o `.sof`
 
-Na raiz deste repositório, com a plataforma `doom` em `src/cyclone-v/doom/`:
+Na raiz deste repositório, com a plataforma `doom` em `src/DOOM/DE0-CV/`:
 
 ```bash
 docker -c default run --rm --network host \
   -v /opt/altera_lite:/opt/altera_lite:ro -v "$PWD":/w -w /w \
   -e HOME=/tmp -u "$(id -u):$(id -g)" ghcr.io/insper-riscv/dev_tools:latest sh -c \
   'export PATH="$PATH:/opt/altera_lite/25.1std/quartus/bin"; \
-   riscv-tools --root . --config src/cyclone-v/doom/config.yaml program --compile-only --seed 6'
+   riscv-tools --root . --config src/DOOM/DE0-CV/config.yaml program --compile-only --seed 6'
 ```
 
 O `.sof` sai em `build/doom-de0-cv/output_files/doom_de0_cv.sof`, depois de 7 a 10 minutos. O `doom_de0_cv.sta.summary`, na mesma pasta, lista a folga de setup de cada relógio, e todas precisam ser positivas. O núcleo e a busca rodam a 100 MHz e a SDRAM a 133,33 MHz com latência CAS 2.

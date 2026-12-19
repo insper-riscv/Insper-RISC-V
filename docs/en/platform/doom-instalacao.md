@@ -45,14 +45,14 @@ The computer's Python is not used. Every Python command runs inside the containe
 
 ## 4. Compiling the `.sof`
 
-At the root of this repository, with the `doom` platform in `src/cyclone-v/doom/`:
+At the root of this repository, with the `doom` platform in `src/DOOM/DE0-CV/`:
 
 ```bash
 docker -c default run --rm --network host \
   -v /opt/altera_lite:/opt/altera_lite:ro -v "$PWD":/w -w /w \
   -e HOME=/tmp -u "$(id -u):$(id -g)" ghcr.io/insper-riscv/dev_tools:latest sh -c \
   'export PATH="$PATH:/opt/altera_lite/25.1std/quartus/bin"; \
-   riscv-tools --root . --config src/cyclone-v/doom/config.yaml program --compile-only --seed 6'
+   riscv-tools --root . --config src/DOOM/DE0-CV/config.yaml program --compile-only --seed 6'
 ```
 
 The `.sof` comes out as `build/doom-de0-cv/output_files/doom_de0_cv.sof`, after 7 to 10 minutes. `doom_de0_cv.sta.summary`, in the same folder, lists the setup slack of each clock, and all of them must be positive. The core and the fetch run at 100 MHz and the SDRAM at 133.33 MHz with CAS latency 2.

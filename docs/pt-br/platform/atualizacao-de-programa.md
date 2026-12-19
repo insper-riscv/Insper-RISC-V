@@ -14,7 +14,7 @@ concordar de antemão sobre onde tudo mora.
 
 1. **Programação inicial (uma única vez)**: `quartus_sh --flow compile`
    + `quartus_pgm` carrega o bitstream inteiro, incluindo o conteúdo
-   inicial de BOOT_MEMORY (`src/simulation/internal-mem/runtime/boot_memory.S`) e da primeira memória de instruções e de dados.
+   inicial de BOOT_MEMORY (`Platform/src/test/internal-mem/runtime/boot_memory.S`) e da primeira memória de instruções e de dados.
    BOOT_MEMORY nunca mais é tocada depois disso.
 2. **Troca de teste (caminho rápido)**: `riscv-tools run` reescreve
    a memória de instruções, que tem uma só cópia, pelo carregador JTAG (`quartus.instr_write_method:
@@ -50,8 +50,8 @@ do salto.
 ## 2. Por que a BOOT_MEMORY nunca é reescrita por teste
 
 `_reset` e `rv32_wait_restart` são endereços fixos (`0x0`, `0x100`,
-ver `src/simulation/internal-mem/runtime/boot_memory.ld`), resolvidos no link **único e separado** de
-`src/simulation/internal-mem/runtime/boot_memory.S`, não no link de cada teste. Se BOOT_MEMORY fosse
+ver `Platform/src/test/internal-mem/runtime/boot_memory.ld`), resolvidos no link **único e separado** de
+`Platform/src/test/internal-mem/runtime/boot_memory.S`, não no link de cada teste. Se BOOT_MEMORY fosse
 reescrita por teste como memória de instruções é, cada nova compilação poderia mover
 esses offsets, e todo teste que já tem esses mesmos endereços fixos
 embutidos no próprio binário (via `--defsym=rv32_wait_restart=0x100`
@@ -70,7 +70,7 @@ memória em reescrita.
 
 ## 3. O que a BOOT_MEMORY e o programa combinam
 
-`src/simulation/internal-mem/runtime/boot_memory.S` é compilado e linkado **antes** de qualquer teste
+`Platform/src/test/internal-mem/runtime/boot_memory.S` é compilado e linkado **antes** de qualquer teste
 existir: seu binário não pode conter nada de um teste específico. Esse é o
 problema que qualquer atualização remota de firmware enfrenta: um bootloader
 fixo, que não pode ser regravado remotamente (o risco de travar o dispositivo
@@ -131,7 +131,7 @@ O `make generate` escreve, a partir das bancas, os arquivos abaixo.
 | `runtime/rv32im-fpga-bank-a.specs` e `runtime/rv32im-fpga-bank-b.specs` | Flags do linker de um programa para cada banca, com `__flash` no início do programa e `__flash_size` sem a página do cabeçalho |
 | `runtime/instr_banks.h` | Magia da imagem, tamanho da página do cabeçalho e, de cada banca, `RV32_BANK_<NOME>_BASE`, `_SIZE` e `_ENTRY`, para a memória de boot e para a rotina de atualização |
 
-Um programa para a banca B compila com `--specs` apontando para o arquivo de specs dela, e `riscv-tools flash-image pack programa.bin --output imagem.bin --version N --platform src/cyclone-v/de0-cv/platform.yaml --bank B` monta a imagem e confere que cabe. O `riscv-tools check-memory-map` valida as bancas (alinhadas ao setor de 4 KiB, dentro da memória de instruções, sem sobreposição).
+Um programa para a banca B compila com `--specs` apontando para o arquivo de specs dela, e `riscv-tools flash-image pack programa.bin --output imagem.bin --version N --platform Platform/src/test/board/de0-cv/platform.yaml --bank B` monta a imagem e confere que cabe. O `riscv-tools check-memory-map` valida as bancas (alinhadas ao setor de 4 KiB, dentro da memória de instruções, sem sobreposição).
 
 ## 6. O protocolo de atualização no firmware
 

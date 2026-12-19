@@ -56,7 +56,7 @@ from tests.python.utils.rv32_asm import (
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = Path(__file__).resolve().parent / "unittests/rtl/data/doom"
-PLATFORM = ROOT / "src/cyclone-v/doom/platform.yaml"
+PLATFORM = ROOT / "src/DOOM/DE0-CV/platform.yaml"
 MAP = symbols(load_platform(PLATFORM))
 DATA_BASE = MAP["DATA.base"]
 TOHOST = MAP["tohost.base"]
@@ -78,8 +78,8 @@ TOOLCHAIN = {
     "objcopy": "riscv32-unknown-elf-objcopy",
 }
 PATHS = {
-    "boot_memory": "src/cyclone-v/doom/runtime/boot_memory.S",
-    "boot_memory_linker_script": "src/cyclone-v/doom/runtime/boot_memory.ld",
+    "boot_memory": "src/DOOM/DE0-CV/runtime/boot_memory.S",
+    "boot_memory_linker_script": "src/DOOM/DE0-CV/runtime/boot_memory.ld",
 }
 FILES = (
     "boot_memory.hex",

@@ -130,7 +130,7 @@ Os contadores do Zihpm dos kernels `cpi-data` dão a largura de banda e a latên
 | `sdram-store`, ciclos do núcleo | 5381 | 5640 | 4500 | 4620 |
 | `sdram-load-use`, ciclos do núcleo (acertos) | 2318 | 2322 | 2317 | 2318 |
 
-O controlador a 10 ns custa 4 a 8 % no tempo de um programa que só varre a SDRAM (`sdram-stream`, `sdram-copy`), 3 % nos que a usam com reuso (`cache-sweep`, `sdram-memtest`) e nada nos que ficam nas caches (`sdram-load-use`, `code-sweep`). Os números de ciclos por instrução dos programas que não usam a SDRAM não mudam. As folgas e a ocupação de cada semente estão em `dados/sdram-100mhz/tabela-sementes.tsv` e `tabela-ocupacao.tsv`. Os relatórios completos e logs do Quartus não são versionados; regere-os com `quartus_sh -t src/cyclone-v/de0-cv/de0-cv_synth.tcl <semente>` sobre a compilação da semente pedida, que deixa o `.sta.rpt` e o `.fit.rpt` em `output_files/`.
+O controlador a 10 ns custa 4 a 8 % no tempo de um programa que só varre a SDRAM (`sdram-stream`, `sdram-copy`), 3 % nos que a usam com reuso (`cache-sweep`, `sdram-memtest`) e nada nos que ficam nas caches (`sdram-load-use`, `code-sweep`). Os números de ciclos por instrução dos programas que não usam a SDRAM não mudam. As folgas e a ocupação de cada semente estão em `dados/sdram-100mhz/tabela-sementes.tsv` e `tabela-ocupacao.tsv`. Os relatórios completos e logs do Quartus não são versionados; regere-os com `quartus_sh -t Platform/src/test/board/de0-cv/de0-cv_synth.tcl <semente>` sobre a compilação da semente pedida, que deixa o `.sta.rpt` e o `.fit.rpt` em `output_files/`.
 
 ## 7. Decisão
 
@@ -140,7 +140,7 @@ A opção escolhida é o controlador a 100 MHz com a ponte de razão 1 para 1, e
 
 | Objetivo | Comando |
 | :--- | :--- |
-| Compilar uma semente | `quartus_sh -t src/cyclone-v/de0-cv/de0-cv_synth.tcl <semente>`, numa cópia do repositório |
+| Compilar uma semente | `quartus_sh -t Platform/src/test/board/de0-cv/de0-cv_synth.tcl <semente>`, numa cópia do repositório |
 | Mudar o relógio do controlador ou a fase | Editar `clocks.mem.mhz` do `platform.yaml` e rodar `riscv-tools board generate` e `riscv-tools generate-memory-map`; o `check-memory-map` confere os dois lados |
 | Simular com outro relógio | `SIM_CLOCK_PERIOD_NS` (período do `i_clk`, três vezes o do núcleo) e `SIM_EXTRA_CLOCKS=i_clk_mem:<ns>` com o parâmetro `SDRAM_TCK_PS=<ps>` do topo de simulação |
 

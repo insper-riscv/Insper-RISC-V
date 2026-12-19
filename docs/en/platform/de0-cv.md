@@ -60,8 +60,8 @@ The chip model is a sparse table, so the simulation image only needs the words t
 | :--- | :--- |
 | Simulation top test | `make test TEST=De0CvSimTop` |
 | Bank choice by the boot memory | `make test TEST=De0CvBootBanks` |
-| Build the board | `riscv-tools --config src/cyclone-v/de0-cv/config.yaml program --compile-only --stop-after map` (synthesis only) |
-| Program the board | `riscv-tools --config src/cyclone-v/de0-cv/config.yaml program <image.mif>` |
+| Build the board | `riscv-tools --config Platform/src/test/board/de0-cv/config.yaml program --compile-only --stop-after map` (synthesis only) |
+| Program the board | `riscv-tools --config Platform/src/test/board/de0-cv/config.yaml program <image.mif>` |
 
 `platform.yaml` is the single source of the map. `riscv-tools generate-memory-map` (`make generate`) writes from it the package `de0_cv_map_pkg.vhd`, which the generated board top, the simulation top and the generated Quartus project use for the region limits and the page of the data memory the host shares with the program, besides the link flags, the linker script of the boot memory and `memory_map.h`. The `config.yaml` declares `memory_map: platform.yaml` and receives the bases, the words and `tohost` from the map. The verifier `check-memory-map` checks only what is left written by hand: the boot memory, the VHDL of the core and the header of the programs.
 

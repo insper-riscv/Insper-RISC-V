@@ -20,9 +20,8 @@ sobreposição. Aqui, IF busca instrução de BOOT_MEMORY ou da memória de inst
 estágio MEM (load/store) só toca memória de dados, **exceto** por uma abertura
 deliberada: o estágio MEM também consegue ler a memória de instruções pela porta B dela, só
 para o `crt0` copiar `.data` de memória de instruções pra memória de dados no boot. Essa é a única
-exceção à separação instrução/dado: ver
-[memória de instruções: o "firmware" de cada teste](#22-memória-de-instruções-o-firmware-de-cada-teste)
-abaixo.
+exceção à separação instrução/dado, detalhada adiante em
+[memória de instruções: o "firmware" de cada teste](#22-memória-de-instruções-o-firmware-de-cada-teste).
 
 ## 2. Os três papéis, em detalhe
 
@@ -31,7 +30,7 @@ abaixo.
 Programado **uma única vez**, como parte do compile completo inicial do
 Quartus (`quartus_sh --flow compile` + `quartus_pgm`); nunca reescrito via
 JTAG depois disso, diferente de memória de instruções. Contém `boot_memory.S`
-(`src/simulation/internal-mem/runtime/boot_memory.S`): o vetor de reset, que limpa
+(`Platform/src/test/internal-mem/runtime/boot_memory.S`): o vetor de reset, que limpa
 tohost/fromhost e o cabeçalho do `stdout` e salta pra
 memória de instruções, e o loop de espera/restart (`rv32_wait_restart`) que deixa
 `riscv-tools run` trocar de teste sem reprogramar a FPGA inteira; ver

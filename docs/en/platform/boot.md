@@ -52,7 +52,7 @@ The BOOT does not prepare `sp`, `gp`, `tp`, `.data` or `.bss`, which belong to t
 1. Reset enters `_reset` (`0x0`, in the BOOT_MEMORY) and the BOOT does what section 1.2 describes. It jumps to `0x1000` (`RV32_BOOT_ENTRY`) or, on platforms with banks, to the program start of the valid bank with the larger version (`0x1100` or `0x01000100` on `de0-cv`), and hands over `a0` and `a1` at `0`. It does not initialize `sp` or `gp` and copies nothing.
 2. At `0x1000` is the `_start` of the picolibc `crt0-hosted`. It sets `sp` (from `__stack`) and `gp` (from `__global_pointer$`) and calls `_cstart`.
 3. `_cstart` copies `.data` and `.tdata` from the instruction memory to the data memory (with `memcpy`), zeroes `.bss` (with `memset`), prepares TLS (`_set_tls`) and runs the constructors (`__libc_init_array`).
-4. It calls `main(0, 0)` with `jal`, and whatever `main` returns goes to `exit`, which calls the project `_exit` (`src/simulation/internal-mem/runtime/_exit.c`). A test that ends with `RV32_PASS()` or `RV32_FAIL()` writes `tohost` and jumps straight to `rv32_wait_restart`, without going through `_exit`.
+4. It calls `main(0, 0)` with `jal`, and whatever `main` returns goes to `exit`, which calls the project `_exit` (`Platform/src/test/internal-mem/runtime/_exit.c`). A test that ends with `RV32_PASS()` or `RV32_FAIL()` writes `tohost` and jumps straight to `rv32_wait_restart`, without going through `_exit`.
 
 ## 3. General-purpose registers when `main()` runs
 

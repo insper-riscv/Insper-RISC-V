@@ -4,7 +4,7 @@ Changing the test on the board combines two distinct mechanisms. One is generic,
 
 ## 1. The full sequence
 
-1. **Initial programming (once)**: `quartus_sh --flow compile` and `quartus_pgm` load the whole bitstream, including the initial content of the BOOT_MEMORY (`src/simulation/internal-mem/runtime/boot_memory.S`) and of the first instruction memory and data memory. The BOOT_MEMORY is never touched again after that.
+1. **Initial programming (once)**: `quartus_sh --flow compile` and `quartus_pgm` load the whole bitstream, including the initial content of the BOOT_MEMORY (`Platform/src/test/internal-mem/runtime/boot_memory.S`) and of the first instruction memory and data memory. The BOOT_MEMORY is never touched again after that.
 2. **Test change (fast path)**: `riscv-tools run` rewrites the instruction memory, which has a single copy, through the JTAG loader (`quartus.instr_write_method: jtag_loader`). It halts the core, writes the image, checks the count and the checksum and releases the core, which restarts from the BOOT_MEMORY in step 5, without recompiling or reprogramming the FPGA and without writing `fromhost`.
 3. **The core, from the inside**: between one test and the next, the core is parked in `rv32_wait_restart` (fixed address `0x100` in the BOOT_MEMORY), in a loop that only does `lw` from `fromhost_addr` until it reads non-zero.
 4. On seeing `fromhost` different from zero, `rv32_wait_restart` jumps to `_reset` (fixed address `0x0`). The previous test already wrote its result to `tohost` before getting there.
@@ -16,7 +16,7 @@ The contact between the BOOT_MEMORY and the instruction memory is the jump of st
 
 ## 2. Why the BOOT_MEMORY is never rewritten per test
 
-`_reset` and `rv32_wait_restart` are fixed addresses (`0x0`, `0x100`, see `src/simulation/internal-mem/runtime/boot_memory.ld`), resolved in the **single, separate** link of `src/simulation/internal-mem/runtime/boot_memory.S`, not in the link of each test. If the BOOT_MEMORY were rewritten per test as the instruction memory is, each new compilation could move those offsets, and every test that already has those same fixed addresses embedded in its own binary (through `--defsym=rv32_wait_restart=0x100` in `rv32im-fpga.specs`) would call a wrong address with no link error warning, since both sides are compiled and linked completely separately. Keeping the BOOT_MEMORY frozen after the initial programming is that. Without it fixed, there would be no stable address for the handoff to work.
+`_reset` and `rv32_wait_restart` are fixed addresses (`0x0`, `0x100`, see `Platform/src/test/internal-mem/runtime/boot_memory.ld`), resolved in the **single, separate** link of `Platform/src/test/internal-mem/runtime/boot_memory.S`, not in the link of each test. If the BOOT_MEMORY were rewritten per test as the instruction memory is, each new compilation could move those offsets, and every test that already has those same fixed addresses embedded in its own binary (through `--defsym=rv32_wait_restart=0x100` in `rv32im-fpga.specs`) would call a wrong address with no link error warning, since both sides are compiled and linked completely separately. Keeping the BOOT_MEMORY frozen after the initial programming is that. Without it fixed, there would be no stable address for the handoff to work.
 
 The choice of the bank by its header (section 5) enters the BOOT_MEMORY of `de0-cv` in a single rewrite, together with the bitstream of a full Quartus compile. After it the BOOT_MEMORY is frozen again, which is why the whole policy fits in it: the update in the field only changes the content of the banks.
 
@@ -24,7 +24,7 @@ The choice of the bank by its header (section 5) enters the BOOT_MEMORY of `de0-
 
 ## 3. What the BOOT_MEMORY and the program agree on
 
-`src/simulation/internal-mem/runtime/boot_memory.S` is compiled and linked **before** any test exists, and its binary cannot contain anything of a specific test. This is the problem any remote firmware update faces, a fixed bootloader that cannot be rewritten remotely (the risk of bricking the device is too high) receiving an application image that can. Both sides must agree beforehand on the minimum, and here that minimum is:
+`Platform/src/test/internal-mem/runtime/boot_memory.S` is compiled and linked **before** any test exists, and its binary cannot contain anything of a specific test. This is the problem any remote firmware update faces, a fixed bootloader that cannot be rewritten remotely (the risk of bricking the device is too high) receiving an application image that can. Both sides must agree beforehand on the minimum, and here that minimum is:
 
 | Agreement | Value | Who uses it |
 | :--- | :--- | :--- |
@@ -60,7 +60,7 @@ Each bank starts with a 256-byte header page (magic, size, CRC-32 of the payload
 | `runtime/rv32im-fpga-bank-a.specs` and `runtime/rv32im-fpga-bank-b.specs` | Linker flags of a program for each bank, with `__flash` at the start of the program and `__flash_size` without the header page |
 | `runtime/instr_banks.h` | Image magic, size of the header page and, for each bank, `RV32_BANK_<NAME>_BASE`, `_SIZE` and `_ENTRY`, for the boot memory and the update routine |
 
-A program for bank B is compiled with `--specs` pointing at its specs file, and `riscv-tools flash-image pack program.bin --output image.bin --version N --platform src/cyclone-v/de0-cv/platform.yaml --bank B` builds the image and checks that it fits. `riscv-tools check-memory-map` validates the banks (aligned to the 4 KiB sector, inside the instruction memory, not overlapping).
+A program for bank B is compiled with `--specs` pointing at its specs file, and `riscv-tools flash-image pack program.bin --output image.bin --version N --platform Platform/src/test/board/de0-cv/platform.yaml --bank B` builds the image and checks that it fits. `riscv-tools check-memory-map` validates the banks (aligned to the 4 KiB sector, inside the instruction memory, not overlapping).
 
 ## 6. The update protocol in the firmware
 

@@ -2,24 +2,20 @@
 
 🌐 [Português](README.md) · [English](../../en/platform/README.md)
 
-Uma plataforma liga o núcleo, as memórias e os periféricos em algo que executa. Este repositório tem as da tabela abaixo e as [dez plataformas](dez-plataformas.md) (quatro de teste, quatro com periféricos da DE0-CV e duas de UART), que rodam o mesmo topo `modular_sim_top`.
+Uma plataforma liga o núcleo, as memórias e os periféricos em algo que executa. Este repositório tem os exemplos das placas, o DOOM, o FreeRTOS e a calibração. As plataformas de teste e de simulação ficam em `src/test/` do [Platform](https://github.com/insper-riscv/Platform), montado como o submódulo `Platform/`.
 
 ## 1. Plataformas
 
 | Plataforma | Caminho | Descrição |
 | :--- | :--- | :--- |
-| [de0-cv](de0-cv.md) | `src/cyclone-v/de0-cv/` | A placa DE0-CV (Cyclone V), com a BOOT_MEMORY no núcleo e a memória de instruções e a SDRAM atrás das caches |
-| [de0-cv-emulated](de0-cv-emulated.md) | `src/cyclone-v/de0-cv-emulated/` | Só simulação, com a memória de instruções emulada atrás do controlador de FLASH |
-| [de0-nano](../boards/de0-nano.md) | `src/cyclone-iv-e/de0-nano/` | A placa DE0-Nano, com o perfil reduzido |
-| [de10-lite](../boards/de10-lite.md) | `src/max-10/de10-lite/` | A placa DE10-Lite (MAX 10) |
-| [de2-115](../boards/de2-115.md) | `src/cyclone-iv-e/de2-115/` | A placa DE2-115, com a FLASH NOR e a SDRAM |
-| [de2-115-n2](../boards/de2-115.md) | `src/cyclone-iv-e/de2-115-n2/` | A placa DE2-115, com todas as memórias dentro da FPGA |
-| [doom](doom.md) | `src/cyclone-v/doom/` | A placa DE0-CV com a memória de instruções e a de dados na SDRAM e o vídeo em 4:3, para rodar o DOOM |
-| [doom-de2-115](doom-de2-115.md) | `src/cyclone-iv-e/doom-de2-115/` | A plataforma `doom` na placa DE2-115 (Cyclone IV E) |
-| [external-data](external-data.md) | `src/cyclone-v/external-data/` | A placa DE0-CV, com a BOOT_MEMORY e a memória de instruções de duas portas dentro da FPGA e a SDRAM atrás da cache de dados |
-| [internal-mem](internal-mem.md) | `src/simulation/internal-mem/` | Plataforma só de simulação, com BOOT_MEMORY, memória de instruções e de dados dentro da FPGA |
-| [modular](modular.md) | `src/simulation/modular/` | Topo de simulação configurável que cobre as 9 combinações válidas de memória de instruções e de dados internas ou externas com e sem cache de instruções e de dados, com memórias e caches de tamanho em potência de dois, e roda os programas do repositório Tests |
-| [template](template.md) | `src/simulation/template/` | Plataforma modelo mínima (memória de dados e de instruções internas, UART sobre JTAG opcional, perfil `rv32i`) que o guia de nova arquitetura copia |
+| Exemplo `internal` | `src/example/<placa>/internal/` | Programa e dados em BRAM atrás das caches L1, com os periféricos da placa que não são de memória |
+| Exemplo `external` | `src/example/<placa>/external/` | Programa e dados nas memórias externas da placa (SDRAM, e na DE2-115 também a NOR e a SRAM) atrás das caches L1 |
+| [DOOM](doom.md) | `src/DOOM/DE0-CV/` | A placa DE0-CV com as duas memórias na SDRAM e o vídeo em 4:3 |
+| [DOOM na DE2-115](doom-de2-115.md) | `src/DOOM/DE2-115/` | A plataforma DOOM na placa DE2-115 |
+| FreeRTOS | `src/FreeRTOS/<placa>/` | DE0-CV e DE2-115, com `Zca` e `Zcb`, CLINT com `mtime` de 10 MHz e sem a extensão `A` |
+| Calibração | `src/calibration/<placa>/` | Plataformas medidas pela [calibração](../boards/calibracao.md) do estimador de recursos |
+
+Os documentos das plataformas de teste do Platform usadas como referência nos demais textos são [de0-cv](de0-cv.md), [de0-cv-emulated](de0-cv-emulated.md), [internal-mem](internal-mem.md) e [modular](modular.md).
 
 ## 2. Documentos comuns
 
@@ -53,18 +49,9 @@ Cada plataforma traz só o que usa.
 | Plataforma | Particularidade da pasta |
 | :--- | :--- |
 | `internal-mem` | O projeto do Quartus fica em `quartus/` e os módulos próprios em `rtl/` |
-| `template` | Tem só o `rtl/` de próprio |
 | `modular` | Usa o topo de simulação e o testbench do `Platform`, e tem as variantes de memória em `variants/` |
-| `external-data` | Guarda o projeto do Quartus, o topo e os scripts de síntese e programação na própria pasta |
 | `de0-cv`, `de0-cv-emulated` e `doom` | Guardam o topo de simulação e as imagens `.mif` na própria pasta |
 | Placas com projeto gerado | O `riscv-tools board generate` escreve o projeto do Quartus em `build/<plataforma>-<placa>/` |
-
-Há ainda duas famílias de pastas sem programa próprio.
-
-| Caminho | Conteúdo |
-| :--- | :--- |
-| `src/calibration/<placa>/` | Plataformas medidas pela [calibração](../boards/calibracao.md) do estimador de recursos |
-| `src/periph-examples/<placa>/` | Plataformas de exemplo dos [periféricos externos](../boards/perifericos-por-placa.md) |
 
 Os testes por entidade do VHDL das plataformas ficam em `tests/python/`, com o catálogo `tests.json` que os conduz.
 

@@ -2,9 +2,9 @@
 
 ## 1. What it is
 
-A single simulation top, `modular_sim_top` (`src/simulation/modular/`), instantiates the [SoC](../soc/soc.md) and adds the three-phase clock and the chip models to it. The SoC builds the core with four independent choices: the instruction memory and the data memory direct or on the bus, and the instruction cache and the data cache present or not. A memory on the bus sits in a simulated chip model of configurable size. It serves any variation of the core (the `config_pkg` picks the extensions), runs the programs of the test repositories (section 7) and is the base of the ACT4 simulation of the Core profiles.
+A single simulation top, `modular_sim_top` (`Platform/src/test/modular/`), instantiates the [SoC](../soc/soc.md) and adds the three-phase clock and the chip models to it. The SoC builds the core with four independent choices: the instruction memory and the data memory direct or on the bus, and the instruction cache and the data cache present or not. A memory on the bus sits in a simulated chip model of configurable size. It serves any variation of the core (the `config_pkg` picks the extensions), runs the programs of the test repositories (section 7) and is the base of the ACT4 simulation of the Core profiles.
 
-The top also wires, through generics, optional board peripherals (switches, buttons, displays and the two UARTs) that the [ten platforms](dez-plataformas.md) use; the window table always carries the peripherals of `platform.yaml`, and without the generic the peripheral is not instantiated.
+The top also wires, through generics, optional board peripherals (switches, buttons, displays and the two UARTs) that the test platforms use; the window table always carries the peripherals of `platform.yaml`, and without the generic the peripheral is not instantiated.
 
 Every combination has the BOOT_MEMORY, the boot memory that leaves the CPU in a known state, and the instruction memory always starts right after it.
 
@@ -81,7 +81,7 @@ Both simulated chips serve word requests without a cache. The instruction memory
 
 ## 4. Memory map
 
-The map comes from generics and holds for the core and for the top. Its source is `src/simulation/modular/platform.yaml`, and the values are those of the ACT4 simulation.
+The map comes from generics and holds for the core and for the top. Its source is `Platform/src/test/modular/platform.yaml`, and the values are those of the ACT4 simulation.
 
 | Item | Origin and use |
 | :--- | :--- |
@@ -128,14 +128,14 @@ GHDL allocates the memory arrays on the stack, so simulating 1 MB memories needs
 
 ## 7. Programs of the test repositories
 
-`src/simulation/modular/config.yaml` takes the platform to `riscv-tools`: the runtime (`boot_memory.S`, `_exit.c`, `stdio.c`, `spike_exit.S`), the linker script and the specs file generated from the map, the cocotb testbench and the list of VHDL sources. Nothing of the map is written in it. The profile and the memories of a run come from the command line, without changing any versioned file.
+`Platform/src/test/modular/config.yaml` takes the platform to `riscv-tools`: the runtime (`boot_memory.S`, `_exit.c`, `stdio.c`, `spike_exit.S`), the linker script and the specs file generated from the map, the cocotb testbench and the list of VHDL sources. Nothing of the map is written in it. The profile and the memories of a run come from the command line, without changing any versioned file.
 
 ```bash
 ulimit -s unlimited
 riscv-tools --profile rv32im_zicclsm_zicntr_zihpm_zifencei_zimop_zicond \
   --memory instr=ext,data=int,icache=on,dcache=off \
   platform sync --prefix Insper-RISC-V \
-  --source Insper-RISC-V/src/simulation/modular/config.yaml \
+  --source Platform/src/test/modular/config.yaml \
   --output tools/riscv_build/config.generated.yaml
 ```
 

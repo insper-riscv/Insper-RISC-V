@@ -108,13 +108,13 @@ Na semente 5, as entradas presas a `0` dão 8 069 ALMs e 9 190 registradores, co
 | Objetivo | Comando |
 | :--- | :--- |
 | `de0-cv` e `external-data` | `quartus_sh -t src/cyclone-v/<plataforma>/<plataforma>_synth.tcl <semente>`, numa cópia do repositório |
-| `core_fpga_test` | Copiar `dados/core-novo/core_fpga_test_synth.tcl` para `src/simulation/internal-mem/quartus/` e rodar `quartus_sh -t core_fpga_test_synth.tcl <semente>` ali |
+| `core_fpga_test` | Copiar `dados/core-novo/core_fpga_test_synth.tcl` para `Platform/src/test/internal-mem/quartus/` e rodar `quartus_sh -t core_fpga_test_synth.tcl <semente>` ali |
 | Variante com interrupções | Aplicar `dados/core-novo/experimento-interrupcoes/irq.patch` (ou `irq0.patch`) ao `de0-cv_top.vhd` da árvore medida, numa cópia dela |
 | Folgas e Fmax | `output_files/<projeto>.sta.summary` e `output_files/<projeto>.sta.rpt` |
 
 ## 7. Dados brutos
 
-Em `dados/core-novo/` ficam `tabela-sementes.tsv` (o `.sta.summary` de cada compilação `<topo>-semente-<n>`) e `tabela-ocupacao.tsv` (o `.fit.summary`). Os topos são `de0-cv`, `external-data`, `core_fpga_test`, `irq` (`de0-cv` com `priv_m_interrupts`, sementes 1 a 5) e `irq0` (entradas em `0`, semente 5). As extensões `.rpt` e `.summary` foram trocadas por `.txt` porque o `.gitignore` as ignora. Os relatórios completos e logs do Quartus não são versionados; regere-os com `quartus_sh -t src/cyclone-v/de0-cv/de0-cv_synth.tcl <semente>` sobre a compilação da semente pedida, que deixa o `.sta.rpt` e o `.fit.rpt` em `output_files/`.
+Em `dados/core-novo/` ficam `tabela-sementes.tsv` (o `.sta.summary` de cada compilação `<topo>-semente-<n>`) e `tabela-ocupacao.tsv` (o `.fit.summary`). Os topos são `de0-cv`, `external-data`, `core_fpga_test`, `irq` (`de0-cv` com `priv_m_interrupts`, sementes 1 a 5) e `irq0` (entradas em `0`, semente 5). As extensões `.rpt` e `.summary` foram trocadas por `.txt` porque o `.gitignore` as ignora. Os relatórios completos e logs do Quartus não são versionados; regere-os com `quartus_sh -t Platform/src/test/board/de0-cv/de0-cv_synth.tcl <semente>` sobre a compilação da semente pedida, que deixa o `.sta.rpt` e o `.fit.rpt` em `output_files/`.
 
 ## 8. Tabelas por semente
 

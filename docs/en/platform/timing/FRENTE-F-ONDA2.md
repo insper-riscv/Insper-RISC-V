@@ -14,7 +14,7 @@ The `de0-cv.qsf`, `de0-cv_synth.tcl` and `pll/sdram_platform_pll.v` paths cited 
 | :--- | :--- |
 | Quartus | Prime 25.1std Build 1129 Lite, on workstation PC1 |
 | Device | 5CEBA4F23C7 (Cyclone V) |
-| Top and project | `core_fpga_sdram_flash`, `src/cyclone-v/de0-cv/de0-cv.qsf`, versioned `.sdc` |
+| Top and project | `core_fpga_sdram_flash`, `Platform/src/test/board/de0-cv/de0-cv.qsf`, versioned `.sdc` |
 | Mode | `HIGH PERFORMANCE EFFORT`, through `de0-cv_synth.tcl` |
 | Clocks | PLL outputs 2 (fetch, phase 0) and 3 (core, indicated phase) at the indicated frequency; the SDRAM controller and `DRAM_CLK` stay at 142.857 MHz; only the working copy changes, not the repository |
 | Milestone frequency | 83.333 MHz (divider 12 of the 1000 MHz VCO), the lowest frequency the PLL can make above 80 MHz |

@@ -45,7 +45,7 @@ O modo de vídeo é o 640x480 a 60 Hz do pacote da placa, com a mesma ampliaçã
 O projeto do Quartus exige o `riscv-tools` 1.54.1 ou mais novo, que liga o `VGA_CLK` do conversor ao relógio de pixel. Na raiz deste repositório, com o Quartus Prime Lite 25.1 no `PATH`:
 
 ```bash
-riscv-tools --root . --config src/cyclone-iv-e/doom-de2-115/config.yaml program --compile-only --seed 6
+riscv-tools --root . --config src/DOOM/DE2-115/config.yaml program --compile-only --seed 6
 ```
 
 O `riscv-tools board generate` copia o `boot_memory_init.mif` e o `init.mif` da pasta da plataforma para o projeto, e sem eles a BOOT_MEMORY sai zerada no `.sof` e o núcleo não inicia.

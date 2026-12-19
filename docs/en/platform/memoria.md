@@ -18,7 +18,7 @@ This is called **modified Harvard**. A "true" Harvard would have fully independe
 
 ### 2.1. BOOT_MEMORY: the fixed bootloader
 
-Programmed **once**, as part of the initial full Quartus compile (`quartus_sh --flow compile` and `quartus_pgm`), and never rewritten over JTAG afterwards, unlike the instruction memory. It holds `boot_memory.S` (`src/simulation/internal-mem/runtime/boot_memory.S`). That is the reset vector, which clears tohost, fromhost and the `stdout` header and jumps to the instruction memory, and the wait and restart loop (`rv32_wait_restart`) that lets `riscv-tools run` change tests without reprogramming the whole FPGA. See [atualizacao-de-programa.md](atualizacao-de-programa.md) for the full flow of that change.
+Programmed **once**, as part of the initial full Quartus compile (`quartus_sh --flow compile` and `quartus_pgm`), and never rewritten over JTAG afterwards, unlike the instruction memory. It holds `boot_memory.S` (`Platform/src/test/internal-mem/runtime/boot_memory.S`). That is the reset vector, which clears tohost, fromhost and the `stdout` header and jumps to the instruction memory, and the wait and restart loop (`rv32_wait_restart`) that lets `riscv-tools run` change tests without reprogramming the whole FPGA. See [atualizacao-de-programa.md](atualizacao-de-programa.md) for the full flow of that change.
 
 It is generic on purpose and knows nothing about a test. The picolibc `crt0`, inside the image of each test (starting at `0x1000`), copies `.data`, zeroes `.bss` and calls `main`. What the BOOT_MEMORY and the program agree on is only the entry point, the address of `rv32_wait_restart` and the words at the top of the data memory. See [runtime.md](runtime.md) and [atualizacao-de-programa.md](atualizacao-de-programa.md).
 

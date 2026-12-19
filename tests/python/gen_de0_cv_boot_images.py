@@ -49,7 +49,7 @@ from tests.python.utils.rv32_asm import T0, T1, T2, X0, addi, jal, sw
 ROOT = Path(__file__).resolve().parents[2]
 DATA = Path(__file__).resolve().parent / "unittests/rtl/data/de0_cv_boot"
 IMAGES = DATA / "images.json"
-PLATFORM = ROOT / "src/cyclone-v/de0-cv/platform.yaml"
+PLATFORM = ROOT / "Platform/src/test/board/de0-cv/platform.yaml"
 MAP = symbols(load_platform(PLATFORM)) | bank_map.symbols(
     load_platform(PLATFORM)
 )
@@ -67,9 +67,10 @@ TOOLCHAIN = {
     "gcc": "riscv32-unknown-elf-gcc",
     "objcopy": "riscv32-unknown-elf-objcopy",
 }
+RUNTIME = "Platform/src/test/board/de0-cv/runtime"
 PATHS = {
-    "boot_memory": "src/cyclone-v/de0-cv/runtime/boot_memory.S",
-    "boot_memory_linker_script": "src/cyclone-v/de0-cv/runtime/boot_memory.ld",
+    "boot_memory": f"{RUNTIME}/boot_memory.S",
+    "boot_memory_linker_script": f"{RUNTIME}/boot_memory.ld",
 }
 # O espaço de marca: o caso e a banca dizem o que rodou.
 MARK_BASE = 0x5C000000

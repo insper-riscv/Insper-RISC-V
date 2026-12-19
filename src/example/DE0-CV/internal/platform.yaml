@@ -1,0 +1,97 @@
+# Exemplo da placa DE0-CV, perfil internal: programa e dados em BRAM atrás das caches L1, e todos os periféricos da placa que não são de memória.
+# Os geradores do riscv-tools escrevem config_pkg.vhd e o pacote do mapa (`make generate`).
+platform: de0-cv-internal
+board: auto
+boards: [de0-cv]
+top: Insper-RISC-V/de0_cv_internal_board
+core:
+  xlen: 32
+  base: I
+  extensions:
+    - M
+    - Zicclsm
+    - Zicsr
+    - Zicntr
+    - Zihpm
+    - Zifencei
+    - Zimop
+    - Zicond
+    - Zihintntl
+    - Zihintpause
+    - Interrupts
+    - Sscofpmf
+profiles: ../../../../Platform/Core/profiles/matrix.yaml
+
+memory:
+  boot:
+    base: 0x00000000
+    size: 4K
+  instructions:
+    - type: emulated
+      base: 0x00001000
+      size: 28K
+      on_bus: true
+      latency: {first: 24, next: 4}
+      sector_bytes: 4096
+      cache:
+        size_bits: 32768
+  data:
+    - type: emulated
+      base: 0x40000000
+      size: 64K
+      on_bus: true
+      cache:
+        size_bits: 32768
+
+# Palavras no topo da memória de dados: o contrato entre a boot memory, o programa e o computador.
+reserved:
+  stdout:   {base: 0x4000FBE0, size: 1K+8}
+  tohost:   {base: 0x4000FFE8, size: 8}
+  fromhost: {base: 0x4000FFF0, size: 8}
+
+boot:
+  entry: 0x00001000
+  wait_restart: 0x00000100
+
+clocks:
+  # The synchronous boot memory must return the current PC's instruction before
+  # the core captures IF/ID. Keep fetch separate from the core edge.
+  fetch: {mhz: 50, phase_ps: 0}
+  core: {mhz: 50, phase_ps: 8250}
+  mem:  {mhz: 100}
+
+console: jtag
+io:
+  leds: {count: 10, need: required}
+  display: {count: 6, need: optional}
+
+generate:
+  vhdl: {path: src/example/DE0-CV/internal/de0_cv_internal_map_pkg.vhd, package: de0_cv_internal_map_pkg, instr: INSTR, data: DATA}
+  config_pkg: {path: src/example/DE0-CV/internal/config_pkg.vhd}
+
+strict_periph: true
+
+peripherals:
+  UART:
+    base: 0xC0000000
+    size: 1K
+  DISPLAY:
+    base: 0xD0000000
+    size: 1K
+  CLINT:
+    base: 0xE0000000
+    size: 64K
+  PLIC:
+    base: 0xF0000000
+    size: 4M
+  GPIO: {kind: gpio, role: gpio, base: 0x80001000, groups: [[0, 1, 2, 3, 4, 5, 6, 7]]}
+  KBD:   {kind: ps2, device: keyboard, base: 0x80007000}
+  MOUSE: {kind: ps2, device: mouse, base: 0x80007100}
+  SD:    {kind: sd_native, base: 0x80008000}
+
+interrupts:
+  clock_hz: 50000000
+  mtime_hz: 1000000
+  plic: {priority_bits: 3}
+  sources:
+    - {name: UART_JTAG, id: 2}

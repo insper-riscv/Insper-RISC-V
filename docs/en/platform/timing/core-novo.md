@@ -108,13 +108,13 @@ On seed 5, inputs tied to `0` give 8,069 ALMs and 9,190 registers, against 8,078
 | Goal | Command |
 | :--- | :--- |
 | `de0-cv` and `external-data` | `quartus_sh -t src/cyclone-v/<platform>/<platform>_synth.tcl <seed>`, on a copy of the repository |
-| `core_fpga_test` | Copy `dados/core-novo/core_fpga_test_synth.tcl` to `src/simulation/internal-mem/quartus/` and run `quartus_sh -t core_fpga_test_synth.tcl <seed>` there |
+| `core_fpga_test` | Copy `dados/core-novo/core_fpga_test_synth.tcl` to `Platform/src/test/internal-mem/quartus/` and run `quartus_sh -t core_fpga_test_synth.tcl <seed>` there |
 | Interrupt variant | Apply `dados/core-novo/experimento-interrupcoes/irq.patch` (or `irq0.patch`) to the `de0-cv_top.vhd` of the measured tree, on a copy of it |
 | Slacks and Fmax | `output_files/<project>.sta.summary` and `output_files/<project>.sta.rpt` |
 
 ## 7. Raw data
 
-In `dados/core-novo/` are `tabela-sementes.tsv` (the `.sta.summary` of each compile `<top>-semente-<n>`) and `tabela-ocupacao.tsv` (the `.fit.summary`). The tops are `de0-cv`, `external-data`, `core_fpga_test`, `irq` (`de0-cv` with `priv_m_interrupts`, seeds 1 to 5) and `irq0` (inputs tied to `0`, seed 5). The `.rpt` and `.summary` extensions were changed to `.txt` because `.gitignore` ignores them. The full Quartus reports and logs are not versioned; regenerate them with `quartus_sh -t src/cyclone-v/de0-cv/de0-cv_synth.tcl <seed>` on the build of the requested seed, which leaves the `.sta.rpt` and `.fit.rpt` in `output_files/`.
+In `dados/core-novo/` are `tabela-sementes.tsv` (the `.sta.summary` of each compile `<top>-semente-<n>`) and `tabela-ocupacao.tsv` (the `.fit.summary`). The tops are `de0-cv`, `external-data`, `core_fpga_test`, `irq` (`de0-cv` with `priv_m_interrupts`, seeds 1 to 5) and `irq0` (inputs tied to `0`, seed 5). The `.rpt` and `.summary` extensions were changed to `.txt` because `.gitignore` ignores them. The full Quartus reports and logs are not versioned; regenerate them with `quartus_sh -t Platform/src/test/board/de0-cv/de0-cv_synth.tcl <seed>` on the build of the requested seed, which leaves the `.sta.rpt` and `.fit.rpt` in `output_files/`.
 
 ## 8. Per-seed tables
 

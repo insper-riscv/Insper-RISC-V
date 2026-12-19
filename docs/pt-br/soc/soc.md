@@ -39,7 +39,7 @@ Cada região que o núcleo alcança tem uma face de portas. A face de uma regiã
 | :--- | :--- | :--- |
 | BOOT_MEMORY | `o_if_addr`, `o_if_rden`, `i_boot_data` | Bloco de memória do FPGA com imagem inicial |
 | Memória de instruções direta | `o_if_addr`, `o_if_rden`, `i_imem_data`, `o_imem_addr2`, `o_imem_rden2`, `i_imem_data2` | Bloco de memória de duas portas |
-| Memória de instruções no barramento | `o_flash_*`, `i_flash_*` | Chip de FLASH, emulado ou de dispositivo |
+| Memória de instruções no barramento | `o_imem_*`, `i_imem_*` | Chip de FLASH, emulado ou de dispositivo |
 | Memória de dados direta | `o_dmem_*`, `i_dmem_rdata` | Bloco de memória do FPGA |
 | Memória de dados no barramento | `o_dmemd_*` e `o_dmemi_*`, com `i_dmemd_*` e `i_dmemi_*` | Chip de memória de dados, emulado ou de dispositivo |
 

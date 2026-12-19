@@ -1,6 +1,6 @@
 # DE10-Lite
 
-Esta página descreve a plataforma `de10-lite`, a Terasic DE10-Lite (MAX 10, 10M50DAF484C7G) com o perfil completo da DE0-CV, e o que se mediu nela. O pacote da placa está em `Platform/boards/de10-lite/` e a plataforma em `src/max-10/de10-lite/`.
+Esta página descreve a plataforma `de10-lite`, a Terasic DE10-Lite (MAX 10, 10M50DAF484C7G) com o perfil completo da DE0-CV, e o que se mediu nela. O pacote da placa está em `Platform/boards/de10-lite/` e a plataforma em `Platform/src/test/board/de10-lite/`.
 
 ## 1. Perfil e mapa de memória
 
