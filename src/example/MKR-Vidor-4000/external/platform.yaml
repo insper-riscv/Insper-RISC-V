@@ -1,0 +1,93 @@
+# Exemplo da placa MKR-Vidor-4000, perfil external: programa e dados nas memórias externas da placa atrás das caches L1, sem memória de programa nem de dados em LUT ou BRAM, e todos os periféricos da placa.
+# Os geradores do riscv-tools escrevem config_pkg.vhd e o pacote do mapa (`make generate`).
+platform: mkr-vidor-4000-external
+board: auto
+boards: [mkr-vidor-4000]
+top: Insper-RISC-V/mkr_vidor_4000_external_board
+core:
+  xlen: 32
+  base: I
+  extensions:
+    - M
+    - Zicclsm
+    - Zicsr
+    - Zicntr
+    - Zihpm
+    - Zifencei
+    - Zimop
+    - Zicond
+    - Zihintntl
+    - Zihintpause
+    - Interrupts
+    - Sscofpmf
+profiles: ../../../../Platform/Core/profiles/matrix.yaml
+
+memory:
+  boot:
+    base: 0x00000000
+    size: 4K
+  instructions:
+    - type: sdram
+      base: 0x00001000
+      size: 0x3FF000
+      on_bus: true
+      offset: 0x1000
+      cache:
+        size_bits: 32768
+  data:
+    - type: sdram
+      base: 0x40000000
+      size: 4M
+      on_bus: true
+      offset: 4M
+      fetch: true
+      cache:
+        size_bits: 32768
+
+# Palavras no topo da memória de dados: o contrato entre a boot memory, o programa e o computador.
+reserved:
+  stdout:   {base: 0x403FFBE0, size: 1K+8}
+  tohost:   {base: 0x403FFFE8, size: 8}
+  fromhost: {base: 0x403FFFF0, size: 8}
+
+boot:
+  entry: 0x00001000
+  wait_restart: 0x00000100
+
+clocks:
+  core: {mhz: 50, phase_ps: 8250}
+  mem:  {mhz: 100}
+
+console: jtag
+io: {}
+
+generate:
+  vhdl: {path: src/example/MKR-Vidor-4000/external/mkr_vidor_4000_external_map_pkg.vhd, package: mkr_vidor_4000_external_map_pkg, instr: INSTR, data: DATA}
+  config_pkg: {path: src/example/MKR-Vidor-4000/external/config_pkg.vhd}
+
+strict_periph: true
+
+peripherals:
+  UART:
+    base: 0xC0000000
+    size: 1K
+  DISPLAY:
+    base: 0xD0000000
+    size: 1K
+  CLINT:
+    base: 0xE0000000
+    size: 64K
+  PLIC:
+    base: 0xF0000000
+    size: 4M
+  GPIO:   {kind: gpio, role: gpio, base: 0x80001000, groups: [[0, 1, 2, 3, 4, 5, 6], [15, 16, 17, 18, 19, 20, 21], [22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46]]}
+  I2C0:   {kind: i2c, base: 0x8000C000}
+  SPI0:   {kind: spi, base: 0x80011000, cs_count: 1}
+  SERIAL: {kind: uart, base: 0x80220000}
+
+interrupts:
+  clock_hz: 50000000
+  mtime_hz: 1000000
+  plic: {priority_bits: 3}
+  sources:
+    - {name: UART_JTAG, id: 2}
