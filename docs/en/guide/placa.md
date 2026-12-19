@@ -22,10 +22,10 @@ uv run riscv-tools --config src/<family>/<platform>/config.yaml --board <board> 
 
 | Board | Platform | `--config` |
 | :--- | :--- | :--- |
-| `de0-cv` | `de0-cv` | `src/cyclone-v/de0-cv/config.yaml` |
-| `de2-115` | `de2-115` (N4), `de2-115-n2` (N2) | `src/cyclone-iv-e/de2-115/config.yaml`, `src/cyclone-iv-e/de2-115-n2/config.yaml` |
-| `de0-nano` | `de0-nano` | `src/cyclone-iv-e/de0-nano/config.yaml` |
-| `de10-lite` | `de10-lite` | `src/max-10/de10-lite/config.yaml` |
+| `de0-cv` | `de0-cv` | `Platform/src/test/board/de0-cv/config.yaml` |
+| `de2-115` | `de2-115` (N4), `de2-115-n2` (N2) | `Platform/src/test/board/de2-115/config.yaml`, `Platform/src/test/board/de2-115-n2/config.yaml` |
+| `de0-nano` | `de0-nano` | `Platform/src/test/board/de0-nano/config.yaml` |
+| `de10-lite` | `de10-lite` | `Platform/src/test/board/de10-lite/config.yaml` |
 
 | Option | What it does |
 | :--- | :--- |

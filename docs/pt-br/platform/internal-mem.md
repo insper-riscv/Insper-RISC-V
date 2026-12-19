@@ -21,7 +21,7 @@ Uma Cyclone V 5CEBA4F23 com BOOT_MEMORY, memória de instruções e de dados den
 Um projeto que executa testes nesta plataforma estende a configuração dela e acrescenta só os próprios caminhos.
 
 ```yaml
-extends: <caminho>/src/simulation/internal-mem/config.yaml
+extends: <caminho>/Platform/src/test/internal-mem/config.yaml
 paths: {include_dir: ..., build_dir: build, c_dir: c, asm_dir: asm}
 ```
 

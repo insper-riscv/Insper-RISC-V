@@ -15,7 +15,7 @@ O `riscv-tools sim` tem dois perfis. O padrão (`config.yaml`) simula um topo fe
 
 O núcleo (a entidade `core`, do repositório Core) é o mesmo nos dois perfis.
 
-O PLL real (`src/simulation/internal-mem/pll/pll.vhd`) envolve uma IP `altera_pll` cujo modelo de simulação é SystemVerilog, que o GHDL não roda. O arquivo `src/simulation/internal-mem/pll/pll_sim.vhd` tem a mesma entidade e as mesmas portas, com os parâmetros do `pll_0002.v`, e entra no lugar dele só na simulação: não faz parte do projeto Quartus.
+O PLL real (`Platform/src/test/internal-mem/pll/pll.vhd`) envolve uma IP `altera_pll` cujo modelo de simulação é SystemVerilog, que o GHDL não roda. O arquivo `Platform/src/test/internal-mem/pll/pll_sim.vhd` tem a mesma entidade e as mesmas portas, com os parâmetros do `pll_0002.v`, e entra no lugar dele só na simulação: não faz parte do projeto Quartus.
 
 ## 2. Pré-requisitos
 
@@ -26,7 +26,7 @@ O PLL real (`src/simulation/internal-mem/pll/pll.vhd`) envolve uma IP `altera_pl
 
 ## 3. Como rodar
 
-Os comandos rodam na raiz do repositório [Tests](https://github.com/insper-riscv/Tests), cujas configurações estendem as de `src/simulation/internal-mem/`.
+Os comandos rodam na raiz do repositório [Tests](https://github.com/insper-riscv/Tests), cujas configurações estendem as de `Platform/src/test/internal-mem/`.
 
 ```bash
 export QUARTUS_ROOTDIR=/opt/altera_lite/25.1std/quartus
@@ -49,7 +49,7 @@ O workflow `sim-fpga.yml` do repositório Tests faz o mesmo no runner self-hoste
 
 ## 4. O que a verificação faz
 
-O módulo de teste (`src/simulation/internal-mem/testbench/test_c_program.py`) é o mesmo dos dois perfis. Ele observa o barramento de escrita da memória de dados (`ram_wren`, `ram_en`, `ram_addr`, `ram_wdata`, `ram_byteena`), procura a escrita no `tohost` (1 é PASS, `(código << 1) | 1` é FAIL) e, em testes de memória, compara o conteúdo reconstruído da memória de dados com o golden. O perfil do topo de hardware só muda o que ele dirige, por variáveis de ambiente (`sim.env`): nome do clock e do reset, período, clock de amostragem (`pll_clk_idexmem`, o da memória de dados) e limite de ciclos.
+O módulo de teste (`Platform/src/test/internal-mem/testbench/test_c_program.py`) é o mesmo dos dois perfis. Ele observa o barramento de escrita da memória de dados (`ram_wren`, `ram_en`, `ram_addr`, `ram_wdata`, `ram_byteena`), procura a escrita no `tohost` (1 é PASS, `(código << 1) | 1` é FAIL) e, em testes de memória, compara o conteúdo reconstruído da memória de dados com o golden. O perfil do topo de hardware só muda o que ele dirige, por variáveis de ambiente (`sim.env`): nome do clock e do reset, período, clock de amostragem (`pll_clk_idexmem`, o da memória de dados) e limite de ciclos.
 
 ## 5. O que continua só no hardware
 

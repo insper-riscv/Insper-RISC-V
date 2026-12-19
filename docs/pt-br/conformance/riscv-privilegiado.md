@@ -2,7 +2,7 @@
 
 🌐 [Português](riscv-privilegiado.md) · [English](../../en/conformance/riscv-privilegiado.md)
 
-Este relatório confronta cada requisito normativo do volume privilegiado do manual do RISC-V (versão 20260120) que se aplica a um hart só com o modo máquina, e às extensões e módulos que o projeto implementa, com a evidência que o cobre. O hart é o do [Core](../../../Platform/Core/README.md), com cinco estágios, os modos U, S e H ausentes, sem memória virtual e sem PMP; a plataforma é o SoC deste repositório, com o CLINT e o PLIC. É o irmão do [relatório do volume não privilegiado](riscv-nao-privilegiado.md), com a mesma estrutura.
+Este relatório confronta cada requisito normativo do volume privilegiado do manual do RISC-V (versão 20260120) que se aplica a um hart configurado só com o modo máquina, e às extensões e módulos que o projeto implementa, com a evidência que o cobre. O hart é o do [Core](../../../Platform/Core/README.md), com cinco estágios, sem os modos S e H e sem memória virtual. O modo U, a PMP, a Smepmp, a Smrnmi e a depuração são opcionais, ficam desligados nesta configuração e estão no documento da [fase 1](fase-1.md); a plataforma é o SoC deste repositório, com o CLINT e o PLIC. É o irmão do [relatório do volume não privilegiado](riscv-nao-privilegiado.md), com a mesma estrutura.
 
 ## 1. Escopo
 
@@ -24,7 +24,7 @@ A numeração das seções é a do volume privilegiado. Cada requisito tem uma l
 | 3.5 | Interrupções não mascaráveis | Seção 15 |
 | 3.6 e 3.7 | PMA e PMP | Seção 14 |
 | 14 | Sscofpmf | Seção 11.2 |
-| 4 a 13 e 15 a 23 | Modos S e H, memória virtual, depuração, extensões de segurança e de controle de fluxo | Seção 15, fora do escopo |
+| 4 a 13 e 15 a 23 | Modos S e H, memória virtual, extensões de segurança e de controle de fluxo | Seção 15, fora do escopo |
 
 ## 2. Como ler
 
@@ -258,8 +258,8 @@ Seções 3.6 e 3.7.
 | A2 | Uma violação de PMA (execução em região sem busca, escrita em memória só de leitura, acesso a região sem memória) gera falha de acesso precisa, sempre que possível | Conforme | Com `PRIV_ACCESS_FAULTS`: ver X2 e X8. O mapa válido (BOOT_MEMORY, memória de instruções e de dados no núcleo, e o que o interconector atende) vem do `platform.yaml`. Nas plataformas sem o extra `AccessFaults` o Core não gera as causas 1, 5 e 7 (escolha da plataforma) |
 | A3 | O acesso desalinhado a memória principal é executado ou trapa, e a execução não precisa ser atômica | Conforme | Zicclsm. Programa `misaligned-crossing`, ACT4 `rv32i/Zicclsm` (13) |
 | A4 | Os PMAs de atomicidade (AMO, reservabilidade), coerência e cache por região | Não aplicável | O Core não tem a extensão A nem coerência entre harts |
-| A5 | PMP (`pmpcfg`, `pmpaddr`) e Smepmp (`mseccfg`) | Não aplicável | O Core não implementa PMP; os endereços `0x3A0` a `0x3EF` e `0x747` são ilegais. cocotb `CoreTrapPriority` |
-| A6 | Memória virtual (`satp`, Sv32 e família) e a paginação | Não aplicável | O Core só tem o modo M |
+| A5 | PMP (`pmpcfg`, `pmpaddr`) e Smepmp (`mseccfg`) | Não aplicável | Sem `PRIV_PMP_ENTRIES` o Core não implementa PMP, e os endereços `0x3A0` a `0x3EF` e `0x747` são ilegais. cocotb `CoreTrapPriority`. A configuração com PMP está na [fase 1](fase-1.md) |
+| A6 | Memória virtual (`satp`, Sv32 e família) e a paginação | Não aplicável | O Core não tem modo S nem MMU |
 
 ### 14.1. Falhas de acesso
 
@@ -277,15 +277,12 @@ A validade do endereço de dados sai de EX junto da classificação que o `reg_e
 
 | Item | Capítulo | Motivo |
 | :--- | :--- | :--- |
-| Modo S, `sstatus`, `sie`, `sip`, `satp`, `medeleg`, `mideleg`, `scounteren`, `stimecmp` (Sstc) | 4, 12 e 3.1.8 | O hart só tem o modo M; os CSRs são ilegais |
-| Modo U e `mcounteren`, `menvcfg` | 3.1.11 e 3.1.18 | Sem o modo U esses registradores não existem (o manual manda que `mcounteren` não exista) |
+| Modo S, `sstatus`, `sie`, `sip`, `satp`, `medeleg`, `mideleg`, `scounteren`, `stimecmp` (Sstc) | 4, 12 e 3.1.8 | O hart não tem o modo S; os CSRs são ilegais |
 | Memória virtual (Sv32, Svnapot, Svpbmt, Svinval, Svadu) | 12 e 13 | Sem modo S e sem MMU |
 | Hipervisor (H) | 15 | Exige o modo S e memória virtual |
-| PMP e Smepmp | 3.7 e 3.1.19 | O hart não tem proteção de memória física |
-| Interrupções não mascaráveis (Smrnmi) e `mnscratch`, `mnepc`, `mncause`, `mnstatus` | 3.5 | Nenhum erro de hardware gera NMI no SoC |
 | Double trap (Smdbltrp) e `MDT` | 3.1.6.2 | Não há estado crítico para sinalizar |
 | Fluxo de controle e pilha sombra (Zicfilp, Zicfiss) | 22 e 23 | Fora do conjunto de extensões do projeto |
-| Depuração (Sdext, Sdtrig) | Parte do manual de depuração | Os CSRs `0x7A0` a `0x7BF` geram instrução ilegal |
+| Modo U, PMP, Smepmp, Smrnmi e depuração (Sdext, Sdtrig) | 3.1, 3.5, 3.7 e manual de depuração | Opcionais, desligados na configuração deste relatório; ver a [fase 1](fase-1.md) |
 | Máscara de ponteiros (Smmpm, Ssnpm), Smstateen, Smaia, Smcsrind, Smctr, Smcdeleg, Smcntrpmf | 3.1.18 e extensões | Sem o modo U ou S, ou sem necessidade num hart de um modo |
 | Contadores `scountovf` e `hpmcounter` para o modo S | 14 | Sem o modo S |
 | Extensão A, C, F, D, V | Não privilegiado | A, C, F, D e V não fazem parte do projeto; ver [o relatório não privilegiado](riscv-nao-privilegiado.md) |

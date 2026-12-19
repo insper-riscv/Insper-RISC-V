@@ -8,7 +8,7 @@ The same VHDL code serves three targets.
 
 | Target | What exists today |
 | :--- | :--- |
-| FPGA | Platforms for the Terasic DE0-CV, DE2-115, DE0-Nano and DE10-Lite boards, and peripheral examples that include the DE0-Nano-SoC, the DE10-Nano and the Arduino MKR Vidor 4000 |
+| FPGA | Examples for the seven boards (Terasic DE0-CV, DE2-115, DE0-Nano, DE0-Nano-SoC, DE10-Lite, DE10-Nano and Arduino MKR Vidor 4000), DOOM and FreeRTOS on the DE0-CV and the DE2-115 |
 | ASIC | Project without a process library, with mask ROM and SRAM as black boxes and a structural check of the netlist. Synthesis for a process, layout and fabrication are up to the user |
 | Simulation | GHDL and cocotb, without a board |
 
@@ -45,31 +45,31 @@ The tools come from the `ghcr.io/insper-riscv/ci-vhdl` image, the same one the c
 | Target | What it checks |
 | :--- | :--- |
 | `make paths` | The paths of `paths.yaml`, the shape of the tree and the board packages |
-| `make check` | The build of the simulation tops, names repeated across repositories and the generated files |
-| `make unit-tests` | The cocotb tests of the platforms and the memory map |
+| `make check` | The build of the simulation tops, the board project of each platform, names repeated across repositories and the generated files |
+| `make unit-tests` | The integration cocotb tests (SoC, interconnect and DOOM) and the memory map |
 | `make formal` | The formal proofs of the interconnect |
 
 The tests and proofs of each module run in its own repository.
 
 ## 3. Platforms
 
-| Where it runs | Platforms | Folder |
+| Category | Folder | Content |
 | :--- | :--- | :--- |
-| Simulation | `internal-mem`, `modular`, `template` and the four `test-*` | `src/simulation/` |
-| Simulation with the DE0-CV peripherals | `de0-cv-emulated` and the six `fpga-*` | `src/cyclone-v/` |
-| DE0-CV | `de0-cv`, `external-data` and `doom` | `src/cyclone-v/` |
-| DE2-115 | `de2-115`, `de2-115-n2` and `doom-de2-115` | `src/cyclone-iv-e/` |
-| DE0-Nano | `de0-nano` | `src/cyclone-iv-e/` |
-| DE10-Lite | `de10-lite` | `src/max-10/` |
+| Examples | `src/example/<board>/internal/` | Program and data in BRAM and every peripheral of the board that is not a memory |
+| Examples | `src/example/<board>/external/` | Program and data in the external memories of the board behind the caches, with every peripheral |
+| DOOM | `src/DOOM/<board>/` | DE0-CV and DE2-115, with video, keyboard and SD card |
+| FreeRTOS | `src/FreeRTOS/<board>/` | DE0-CV and DE2-115, with compression and CLINT |
+| Calibration | `src/calibration/<board>/` | Platforms measured by the calibration of the resource estimator |
 
-The [platform list](docs/en/platform/README.md) describes each one and the files of its folder.
+The DE10-Nano and the DE0-Nano-SoC only have the `internal` example, because none of their external memories is wired to the FPGA. The platforms used by the tests and by the certification live in [`src/test/` of Platform](https://github.com/insper-riscv/Platform/tree/main/src/test), and the benchmarks in the [Benchmarks](https://github.com/insper-riscv/Benchmarks) repository. The [platform list](docs/en/platform/README.md) describes the files of each folder.
 
 ## 4. Running on a board
 
-One `riscv-tools` command writes the Quartus project from `platform.yaml`, compiles it and programs the board. For the DE0-CV, replace `<image.mif>` with the image of your program.
+One `riscv-tools` command writes the Quartus project from `platform.yaml`, for instance the DE0-CV one with the external memories.
 
 ```bash
-uv run riscv-tools --config src/cyclone-v/de0-cv/config.yaml --board de0-cv program <image.mif>
+uv run riscv-tools --root . board generate --platform src/example/DE0-CV/external/platform.yaml --out build/de0-cv \
+  --boards-dir Platform/boards --chips-dir Platform/Memory/chips --accept-inferred-pins --no-boot-image
 ```
 
 The [board guide](docs/en/guide/placa.md) covers the other boards and running tests.
@@ -84,7 +84,8 @@ Only `Platform` is a submodule of this repository; Common-Components, Core, Memo
 | [Memory](https://github.com/insper-riscv/Memory) | Memories, caches, controllers and simulation models |
 | [Peripherals](https://github.com/insper-riscv/Peripherals) | The peripherals and their tests |
 | [Common-Components](https://github.com/insper-riscv/Common-Components) | Generic VHDL blocks |
-| [Platform](https://github.com/insper-riscv/Platform) | SoC, external interconnect, boot code, board packages, modular simulation top and program SDK |
+| [Platform](https://github.com/insper-riscv/Platform) | SoC, external interconnect, boot, board packages, test platforms and program SDK |
+| [Benchmarks](https://github.com/insper-riscv/Benchmarks) | Embench over the profiles of the processor |
 | [Tools](https://github.com/insper-riscv/Tools) | `riscv-tools`, to build, simulate, program the board and verify |
 | [Infra](https://github.com/insper-riscv/Infra) | Tool images and CI infrastructure |
 | [Tests](https://github.com/insper-riscv/Tests) | Test programs and the flows that run them |
@@ -94,12 +95,12 @@ Only `Platform` is a submodule of this repository; Common-Components, Core, Memo
 
 | Subject | Where to read |
 | :--- | :--- |
-| Step-by-step guides (board, new board, simulation, KPIs and Embench, new architecture) | [docs/en/guide/](docs/en/guide/README.md) |
+| Step-by-step guides (board, new board, simulation, KPIs) | [docs/en/guide/](docs/en/guide/README.md) |
 | Platforms, memory map, boot, runtime and program update | [docs/en/platform/](docs/en/platform/README.md) |
 | Boards and FPGA project generation | [docs/en/boards/](docs/en/boards/README.md) |
 | SoC | [docs/en/soc/soc.md](docs/en/soc/soc.md) |
 | External interconnect | [docs/en/interconnect/ext_interconnect.md](docs/en/interconnect/ext_interconnect.md) |
-| RISC-V conformance | [unprivileged](docs/en/conformance/riscv-nao-privilegiado.md) and [privileged](docs/en/conformance/riscv-privilegiado.md) |
+| RISC-V conformance | [phase 1](docs/en/conformance/fase-1.md), [unprivileged](docs/en/conformance/riscv-nao-privilegiado.md) and [privileged](docs/en/conformance/riscv-privilegiado.md) |
 | Diagnosed defects | [docs/en/bugs/](docs/en/bugs) |
 | C, C++ and Rust programs of your own project | [Platform SDK](https://github.com/insper-riscv/Platform/tree/main/sdk) |
 | Contributing | [CONTRIBUTING.en.md](CONTRIBUTING.en.md) |

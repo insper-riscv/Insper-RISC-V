@@ -15,7 +15,7 @@
 
 The core (the `core` entity, from the Core repository) is the same in both profiles.
 
-The real PLL (`src/simulation/internal-mem/pll/pll.vhd`) wraps an `altera_pll` IP whose simulation model is SystemVerilog, which GHDL does not run. The file `src/simulation/internal-mem/pll/pll_sim.vhd` has the same entity and ports, with the parameters of `pll_0002.v`, and takes its place only in simulation. It is not part of the Quartus project.
+The real PLL (`Platform/src/test/internal-mem/pll/pll.vhd`) wraps an `altera_pll` IP whose simulation model is SystemVerilog, which GHDL does not run. The file `Platform/src/test/internal-mem/pll/pll_sim.vhd` has the same entity and ports, with the parameters of `pll_0002.v`, and takes its place only in simulation. It is not part of the Quartus project.
 
 ## 2. Prerequisites
 
@@ -26,7 +26,7 @@ The real PLL (`src/simulation/internal-mem/pll/pll.vhd`) wraps an `altera_pll` I
 
 ## 3. How to run
 
-The commands run at the root of the [Tests](https://github.com/insper-riscv/Tests) repository, whose configurations extend those of `src/simulation/internal-mem/`.
+The commands run at the root of the [Tests](https://github.com/insper-riscv/Tests) repository, whose configurations extend those of `Platform/src/test/internal-mem/`.
 
 ```bash
 export QUARTUS_ROOTDIR=/opt/altera_lite/25.1std/quartus
@@ -49,7 +49,7 @@ The `sim-fpga.yml` workflow of the Tests repository does the same on the self-ho
 
 ## 4. What the verification does
 
-The test module (`src/simulation/internal-mem/testbench/test_c_program.py`) is the same for both profiles. It watches the data memory write bus (`ram_wren`, `ram_en`, `ram_addr`, `ram_wdata`, `ram_byteena`), looks for the write to `tohost` (1 is PASS, `(code << 1) | 1` is FAIL) and, in memory tests, compares the reconstructed data memory content with the golden. The hardware top profile only changes what it drives, through environment variables (`sim.env`): clock and reset name, period, sampling clock (`pll_clk_idexmem`, the data memory one) and cycle limit.
+The test module (`Platform/src/test/internal-mem/testbench/test_c_program.py`) is the same for both profiles. It watches the data memory write bus (`ram_wren`, `ram_en`, `ram_addr`, `ram_wdata`, `ram_byteena`), looks for the write to `tohost` (1 is PASS, `(code << 1) | 1` is FAIL) and, in memory tests, compares the reconstructed data memory content with the golden. The hardware top profile only changes what it drives, through environment variables (`sim.env`): clock and reset name, period, sampling clock (`pll_clk_idexmem`, the data memory one) and cycle limit.
 
 ## 5. What stays on the hardware only
 

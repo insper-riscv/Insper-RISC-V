@@ -21,7 +21,7 @@ A Cyclone V 5CEBA4F23 with BOOT_MEMORY, instruction memory and data memory insid
 A project that runs tests on this platform extends its configuration and adds only its own paths.
 
 ```yaml
-extends: <path>/src/simulation/internal-mem/config.yaml
+extends: <path>/Platform/src/test/internal-mem/config.yaml
 paths: {include_dir: ..., build_dir: build, c_dir: c, asm_dir: asm}
 ```
 

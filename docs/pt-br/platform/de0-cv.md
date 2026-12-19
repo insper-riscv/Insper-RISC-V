@@ -60,8 +60,8 @@ O modelo de chip é uma tabela esparsa, então a imagem de simulação só preci
 | :--- | :--- |
 | Teste do topo de simulação | `make test TEST=De0CvSimTop` |
 | Escolha de banca pela memória de boot | `make test TEST=De0CvBootBanks` |
-| Compilar a placa | `riscv-tools --config src/cyclone-v/de0-cv/config.yaml program --compile-only --stop-after map` (só a síntese) |
-| Programar a placa | `riscv-tools --config src/cyclone-v/de0-cv/config.yaml program <imagem.mif>` |
+| Compilar a placa | `riscv-tools --config Platform/src/test/board/de0-cv/config.yaml program --compile-only --stop-after map` (só a síntese) |
+| Programar a placa | `riscv-tools --config Platform/src/test/board/de0-cv/config.yaml program <imagem.mif>` |
 
 O `platform.yaml` é a única fonte do mapa. O `riscv-tools generate-memory-map` (`make generate`) escreve dele o pacote `de0_cv_map_pkg.vhd`, que o topo da placa gerado, o topo de simulação e o projeto do Quartus gerado usam para os limites das regiões e a página da memória de dados que o hospedeiro compartilha com o programa, além das flags de ligação, do linker script da memória de boot e do `memory_map.h`. O `config.yaml` declara `memory_map: platform.yaml` e recebe do mapa as bases, as palavras e o `tohost`. O verificador `check-memory-map` confere só o que sobra escrito à mão: a memória de boot, o VHDL do núcleo e o cabeçalho dos programas.
 

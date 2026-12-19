@@ -2,9 +2,9 @@
 
 ## 1. O que ela é
 
-Um único topo de simulação, `modular_sim_top` (`src/simulation/modular/`), instancia o [SoC](../soc/soc.md) e lhe acrescenta o relógio de três fases e os modelos de chip. O SoC monta o núcleo com quatro escolhas independentes: a memória de instruções e a de dados direta ou no barramento, e a cache de instruções e a de dados presentes ou não. Uma memória no barramento fica num modelo de chip simulado, de tamanho configurável. Serve a qualquer variação do núcleo (o `config_pkg` escolhe as extensões), roda os programas dos repositórios de teste (seção 7) e é a base da simulação do ACT4 dos perfis do Core.
+Um único topo de simulação, `modular_sim_top` (`Platform/src/test/modular/`), instancia o [SoC](../soc/soc.md) e lhe acrescenta o relógio de três fases e os modelos de chip. O SoC monta o núcleo com quatro escolhas independentes: a memória de instruções e a de dados direta ou no barramento, e a cache de instruções e a de dados presentes ou não. Uma memória no barramento fica num modelo de chip simulado, de tamanho configurável. Serve a qualquer variação do núcleo (o `config_pkg` escolhe as extensões), roda os programas dos repositórios de teste (seção 7) e é a base da simulação do ACT4 dos perfis do Core.
 
-O topo liga também, por genéricos, periféricos opcionais da placa (chaves, botões, displays e as duas UART) que as [dez plataformas](dez-plataformas.md) usam; a tabela de janelas traz sempre os periféricos do `platform.yaml`, e sem o genérico o periférico não é instanciado.
+O topo liga também, por genéricos, periféricos opcionais da placa (chaves, botões, displays e as duas UART) que as plataformas de teste usam; a tabela de janelas traz sempre os periféricos do `platform.yaml`, e sem o genérico o periférico não é instanciado.
 
 Todas as combinações têm a BOOT_MEMORY, a memória de inicialização que deixa a CPU num estado conhecido, e a memória de instruções sempre começa logo depois dela.
 
@@ -81,7 +81,7 @@ Os dois chips simulados atendem pedidos de palavra sem cache. A memória de inst
 
 ## 4. Mapa de memória
 
-O mapa vem de genéricos e vale para o núcleo e para o topo. A fonte dele é `src/simulation/modular/platform.yaml`, e os valores são os da simulação do ACT4.
+O mapa vem de genéricos e vale para o núcleo e para o topo. A fonte dele é `Platform/src/test/modular/platform.yaml`, e os valores são os da simulação do ACT4.
 
 | Item | Origem e uso |
 | :--- | :--- |
@@ -128,14 +128,14 @@ O GHDL aloca os arrays das memórias na pilha, então a simulação de memórias
 
 ## 7. Programas dos repositórios de teste
 
-O `src/simulation/modular/config.yaml` leva a plataforma ao `riscv-tools`: o runtime (`boot_memory.S`, `_exit.c`, `stdio.c`, `spike_exit.S`), o script de ligação e o arquivo de specs gerados do mapa, o testbench cocotb e a lista de fontes VHDL. Nada do mapa é escrito nele. O perfil e as memórias de uma execução vêm da linha de comando, sem alterar arquivo versionado.
+O `Platform/src/test/modular/config.yaml` leva a plataforma ao `riscv-tools`: o runtime (`boot_memory.S`, `_exit.c`, `stdio.c`, `spike_exit.S`), o script de ligação e o arquivo de specs gerados do mapa, o testbench cocotb e a lista de fontes VHDL. Nada do mapa é escrito nele. O perfil e as memórias de uma execução vêm da linha de comando, sem alterar arquivo versionado.
 
 ```bash
 ulimit -s unlimited
 riscv-tools --profile rv32im_zicclsm_zicntr_zihpm_zifencei_zimop_zicond \
   --memory instr=ext,data=int,icache=on,dcache=off \
   platform sync --prefix Insper-RISC-V \
-  --source Insper-RISC-V/src/simulation/modular/config.yaml \
+  --source Platform/src/test/modular/config.yaml \
   --output tools/riscv_build/config.generated.yaml
 ```
 

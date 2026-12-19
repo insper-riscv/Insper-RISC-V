@@ -21,7 +21,7 @@ riscv32-unknown-elf-gcc --specs=picolibc.specs -print-file-name=crt0-hosted.o
 
 ## 2. The platform file
 
-`rv32im-fpga.specs`, in `src/simulation/internal-mem/runtime/`, is a GCC specification file, written by `riscv-tools generate-memory-map` from `platform.yaml` (the addresses and sizes are not written by hand). It includes `picolibc.specs` and adds only what belongs to this hardware:
+`rv32im-fpga.specs`, in `Platform/src/test/internal-mem/runtime/`, is a GCC specification file, written by `riscv-tools generate-memory-map` from `platform.yaml` (the addresses and sizes are not written by hand). It includes `picolibc.specs` and adds only what belongs to this hardware:
 
 ```text
 %include <picolibc.specs>
@@ -45,7 +45,7 @@ Outside `riscv-tools`, the same file serves any compilation:
 
 ```bash
 riscv32-unknown-elf-gcc -march=rv32im -mabi=ilp32 -Os --specs=rv32im-fpga.specs \
-    program.c src/simulation/internal-mem/runtime/_exit.c -o program.elf
+    program.c Platform/src/test/internal-mem/runtime/_exit.c -o program.elf
 ```
 
 ## 3. What the runtime delivers
@@ -67,7 +67,7 @@ The `memcpy` of this picolibc build is byte by byte (`lbu` from the instruction 
 
 ## 4. The project files
 
-In `src/simulation/internal-mem/runtime/`:
+In `Platform/src/test/internal-mem/runtime/`:
 
 | File | Role |
 | :--- | :--- |
@@ -95,7 +95,7 @@ The full `printf` (with `double` support) costs about 12 KB of the 28 KB of the 
 
 ## 6. Spike
 
-The program of a test ends in `rv32_wait_restart`, which on the hardware is BOOT_MEMORY code at a fixed address, and the test image has nothing there. For Spike, the ELF is assembled separately, with `-DRV32_SPIKE` (which removes the fixed address from the link) and with `src/simulation/internal-mem/runtime/spike_exit.S`, which defines `rv32_wait_restart` as ordinary code (a wait, since the test already wrote `tohost`, where Spike stops). `tohost` and `fromhost` are absolute symbols in the reserved words at the top of the data memory, so the file takes no space and every address of the Spike ELF, and therefore of a golden, is the one of the image the hardware loads.
+The program of a test ends in `rv32_wait_restart`, which on the hardware is BOOT_MEMORY code at a fixed address, and the test image has nothing there. For Spike, the ELF is assembled separately, with `-DRV32_SPIKE` (which removes the fixed address from the link) and with `Platform/src/test/internal-mem/runtime/spike_exit.S`, which defines `rv32_wait_restart` as ordinary code (a wait, since the test already wrote `tohost`, where Spike stops). `tohost` and `fromhost` are absolute symbols in the reserved words at the top of the data memory, so the file takes no space and every address of the Spike ELF, and therefore of a golden, is the one of the image the hardware loads.
 
 ## 7. Known limits
 

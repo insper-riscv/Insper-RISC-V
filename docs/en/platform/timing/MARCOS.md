@@ -15,12 +15,12 @@ The `de0-cv.qsf`, `de0-cv_synth.tcl` and `pll/sdram_platform_pll.v` paths cited 
 | Quartus | Prime 25.1std Build 1129 Lite, on workstation PC1 |
 | Device | 5CEBA4F23C7 (Cyclone V) |
 | Sources | Insper-RISC-V `224a762`, Core `8a828cc`, Memory `1160ae1`, Peripherals `d7253f6`, Common-Components `9aa6a75`; SHA-256 digest of the code and project files `65eff664dceb14fa` |
-| Top and project | `core_fpga_sdram_flash`, `src/cyclone-v/de0-cv/de0-cv.qsf`, versioned `.sdc` |
+| Top and project | `core_fpga_sdram_flash`, `Platform/src/test/board/de0-cv/de0-cv.qsf`, versioned `.sdc` |
 | Mode | `HIGH PERFORMANCE EFFORT`, seeds 1 to 5, through `de0-cv_synth.tcl` |
 | Clocks | PLL outputs 2 and 3 at the milestone frequency (50 or 66.666667 MHz) and the phase of output 3 (core clock) given in each table; only the Quartus working copy changes, not the repository |
 | `time` tick count | 50 cycles at both frequencies, which does not change the build timing |
 
-The slacks of each seed are in `dados/marcos/tabela-sementes.tsv` (section 7). The full Quartus reports and logs are not versioned; regenerate them with `quartus_sh -t src/cyclone-v/de0-cv/de0-cv_synth.tcl <seed>` on the build of the requested seed, which leaves the `.sta.rpt` and `.fit.rpt` in `output_files/`.
+The slacks of each seed are in `dados/marcos/tabela-sementes.tsv` (section 7). The full Quartus reports and logs are not versioned; regenerate them with `quartus_sh -t Platform/src/test/board/de0-cv/de0-cv_synth.tcl <seed>` on the build of the requested seed, which leaves the `.sta.rpt` and `.fit.rpt` in `output_files/`.
 
 ## 3. Milestone M1: 50 MHz
 
@@ -104,8 +104,8 @@ The three steps are already in the measured RTL, so the Fmax and the slack per d
 
 | Goal | Command |
 | :--- | :--- |
-| Build one seed | `quartus_sh -t src/cyclone-v/de0-cv/de0-cv_synth.tcl <seed>`, in a copy of the repository |
-| Change frequency and phase | Edit `output_clock_frequency2`, `output_clock_frequency3` and `phase_shift3` of `src/cyclone-v/de0-cv/pll/sdram_platform_pll.v` in the copy |
+| Build one seed | `quartus_sh -t Platform/src/test/board/de0-cv/de0-cv_synth.tcl <seed>`, in a copy of the repository |
+| Change frequency and phase | Edit `output_clock_frequency2`, `output_clock_frequency3` and `phase_shift3` of `Platform/src/test/board/de0-cv/pll/sdram_platform_pll.v` in the copy |
 | Slack per domain | `output_files/de0-cv.sta.summary` and `output_files/de0-cv.sta.rpt` |
 | Paths per clock pair | `quartus_sta -t docs/pt-br/platform/timing/dados/pares-de-dominios.tcl de0-cv 300 slow` in the folder of the built project |
 

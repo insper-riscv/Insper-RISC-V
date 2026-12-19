@@ -30,7 +30,7 @@ Every board declares `console.default: jtag`: the console is the JTAG UART over 
 
 ## 4. External peripherals
 
-[perifericos-por-placa.md](perifericos-por-placa.md) lists the I/O and peripheral roles of each board, the example platforms in `src/periph-examples/` and the shared pins.
+[perifericos-por-placa.md](perifericos-por-placa.md) lists the I/O and peripheral roles of each board, the example platforms in `src/example/` and the shared pins.
 
 ---
 
