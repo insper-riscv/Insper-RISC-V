@@ -44,23 +44,25 @@ entity rv32i3stage_core_sim_test is
         -- Largura, em bits, de cada contador de eventos do Zihpm.
         hpm_width              : natural range 0 to 64 := 64;
         -- A memória de instruções fica fora do core (o modelo de memória do platform.yaml).
-        instr_on_bus             : boolean               := work.internal_mem_map_pkg.MEM_INSTR_ON_BUS;
+        instr_external           : boolean               := work.internal_mem_map_pkg.INSTR_ON_BUS;
         -- A memória de dados fica fora do core (o modelo de memória do platform.yaml).
-        data_on_bus             : boolean               := work.internal_mem_map_pkg.MEM_DATA_ON_BUS;
+        data_external           : boolean               := work.internal_mem_map_pkg.DATA_ON_BUS;
         -- Existe cache de instruções (o modelo de memória do platform.yaml).
         mem_l1i             : boolean               := work.internal_mem_map_pkg.MEM_L1I;
         -- Existe cache de dados (o modelo de memória do platform.yaml).
         mem_l1d             : boolean               := work.internal_mem_map_pkg.MEM_L1D;
         -- Tamanho da cache de instruções, em bits (o modelo de memória do platform.yaml).
-        mem_l1i_size_bits       : positive              := work.internal_mem_map_pkg.MEM_L1I_SIZE_BITS;
+        icache_size_bits       : positive              := work.internal_mem_map_pkg.ICACHE_SIZE_BITS;
         -- Tamanho da cache de dados, em bits (o modelo de memória do platform.yaml).
-        mem_l1d_size_bits       : positive              := work.internal_mem_map_pkg.MEM_L1D_SIZE_BITS
+        dcache_size_bits       : positive              := work.internal_mem_map_pkg.DCACHE_SIZE_BITS
     );
     port (
         -- Clock base da simulação; o gerador de clock o divide por três.
         i_clk     : in    std_logic;
         -- Reset da simulação, ativo em '1'.
         i_rst     : in    std_logic := '0';
+        -- Interrupção não mascarável do núcleo (Smrnmi), de nível e síncrona ao clock dele; o testbench a conduz.
+        i_nmi     : in    std_logic := '0';
         -- Entrada serial da UART (repouso em '1').
         i_uart_rx : in    std_logic := '1';
         -- Saída serial da UART (repouso em '1').
@@ -209,6 +211,7 @@ begin
             hpm_width    => hpm_width
         )
         port map (
+            i_nmi => i_nmi,
             o_trap       => core_trap,
             o_retire     => core_retire,
             o_trap_cause => core_trap_cause,
@@ -332,7 +335,7 @@ begin
     -- copy-loop de .data em boot_memory.S le memória de instruções como dado).
     inst_boot_memory : entity work.rom_simulation
         generic map (
-            init_file  => boot_memory_file, size_bytes => 4 * 2 ** boot_memory_addr_width
+            instr_file => boot_memory_file, size_bytes => 4 * 2 ** boot_memory_addr_width
         )
         port map (
             i_addr => if_addr(31 downto 2),
@@ -343,7 +346,7 @@ begin
 
     inst_flash : entity work.rom_simulation
         generic map (
-            init_file  => instr_file, size_bytes => 4 * 2 ** instr_addr_width
+            instr_file => instr_file, size_bytes => 4 * 2 ** instr_addr_width
         )
         port map (
             i_addr => if_addr(31 downto 2),
@@ -359,7 +362,7 @@ begin
 
     inst_ram : entity work.ram_simulation
         generic map (
-            size_bytes => 4 * 2 ** data_addr_width, init_file  => data_file
+            size_bytes => 4 * 2 ** data_addr_width, data_file => data_file
         )
         port map (
             i_addr     => ram_addr(31 downto 2),

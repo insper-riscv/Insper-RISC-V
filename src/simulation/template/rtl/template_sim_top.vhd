@@ -41,6 +41,8 @@ entity template_sim_top is
         i_clk      : in    std_logic;
         -- Reset, ativo em '1'
         i_rst      : in    std_logic                    := '0';
+        -- Interrupção não mascarável do núcleo (Smrnmi), de nível e síncrona ao clock dele; o testbench a conduz.
+        i_nmi      : in    std_logic := '0';
         -- Clock da cadeia JTAG da UART
         i_uart_tck : in    std_logic                    := '0';
         -- Dado serial do hospedeiro para a UART
@@ -143,6 +145,7 @@ begin
 
     inst_core : entity work.core
         port map (
+            i_nmi => i_nmi,
             o_trap             => open,
             o_retire           => open,
             o_trap_cause       => open,
@@ -174,7 +177,7 @@ begin
 
     inst_boot_memory : entity work.rom_simulation
         generic map (
-            init_file  => boot_memory_file, size_bytes => boot_memory_size_bytes
+            instr_file => boot_memory_file, size_bytes => boot_memory_size_bytes
         )
         port map (
             i_addr => if_addr(31 downto 2),
@@ -186,7 +189,7 @@ begin
     -- A memória de instruções tem duas portas: instruções e dados de somente leitura
     inst_rom : entity work.rom_simulation
         generic map (
-            init_file  => instr_file, size_bytes => instr_size_bytes
+            instr_file => instr_file, size_bytes => instr_size_bytes
         )
         port map (
             i_addr  => if_addr(31 downto 2),
@@ -201,7 +204,7 @@ begin
 
     inst_ram : entity work.ram_simulation
         generic map (
-            size_bytes => data_size_bytes, init_file  => data_file
+            size_bytes => data_size_bytes, data_file => data_file
         )
         port map (
             i_addr     => ram_addr(31 downto 2),

@@ -58,17 +58,17 @@ entity rv32im_sdram_flash_sim_test is
         -- Largura, em bits, de cada contador de eventos do Zihpm.
         hpm_width              : natural range 0 to 64 := 64;
         -- A memória de instruções fica fora do core (o modelo de memória do platform.yaml).
-        instr_on_bus           : boolean               := work.de0_cv_map_pkg.MEM_INSTR_ON_BUS;
+        instr_external         : boolean               := work.de0_cv_map_pkg.INSTR_ON_BUS;
         -- A memória de dados fica fora do core (o modelo de memória do platform.yaml).
-        data_on_bus            : boolean               := work.de0_cv_map_pkg.MEM_DATA_ON_BUS;
+        data_external          : boolean               := work.de0_cv_map_pkg.DATA_ON_BUS;
         -- Existe cache de instruções (o modelo de memória do platform.yaml).
         mem_l1i                : boolean               := work.de0_cv_map_pkg.MEM_L1I;
         -- Existe cache de dados (o modelo de memória do platform.yaml).
         mem_l1d                : boolean               := work.de0_cv_map_pkg.MEM_L1D;
         -- Tamanho da cache de instruções, em bits (o modelo de memória do platform.yaml).
-        mem_l1i_size_bits       : positive              := work.de0_cv_map_pkg.MEM_L1I_SIZE_BITS;
+        icache_size_bits       : positive              := work.de0_cv_map_pkg.ICACHE_SIZE_BITS;
         -- Tamanho da cache de dados, em bits (o modelo de memória do platform.yaml).
-        mem_l1d_size_bits       : positive              := work.de0_cv_map_pkg.MEM_L1D_SIZE_BITS;
+        dcache_size_bits       : positive              := work.de0_cv_map_pkg.DCACHE_SIZE_BITS;
         -- Imagem de programa gravada na SDRAM no tempo zero (uma palavra de 32 bits por linha, em
         -- hexadecimal, a partir de 0x40000000): o hospedeiro que carrega o chip pela porta de debug.
         sdram_file             : string                := "";
@@ -86,6 +86,8 @@ entity rv32im_sdram_flash_sim_test is
         i_clk_mem        : in    std_logic;
         -- Reset do topo, ativo em '1'.
         i_rst            : in    std_logic                     := '0';
+        -- Interrupção não mascarável do núcleo (Smrnmi), de nível e síncrona ao clock dele; o testbench a conduz.
+        i_nmi            : in    std_logic := '0';
         -- Índice de palavra lido direto do modelo do chip de SDRAM, para o testbench.
         i_dbg_word_addr  : in    std_logic_vector(23 downto 0) := (others => '0');
         -- Palavra do modelo do chip de SDRAM no índice de i_dbg_word_addr.
@@ -450,6 +452,7 @@ begin
             hpm_counters => hpm_counters, hpm_width => hpm_width, time_external => priv_m_interrupts
         )
         port map (
+            i_nmi => i_nmi,
             o_trap       => core_trap,
             o_retire     => core_retire,
             o_trap_cause => core_trap_cause,
@@ -500,7 +503,7 @@ begin
 
     inst_icache : entity work.icache
         generic map (
-            size_bits    => mem_l1i_size_bits, instr_base_kib => INSTR_BASE_KIB, instr_end_kib => INSTR_END_KIB,
+            size_bits    => icache_size_bits, instr_base_kib => INSTR_BASE_KIB, instr_end_kib => INSTR_END_KIB,
             sel_from_kib => INSTR_BASE_KIB, check_addr => false
         )
         port map (
@@ -568,7 +571,7 @@ begin
 
     inst_dcache : entity work.dcache
         generic map (
-            size_bits   => mem_l1d_size_bits, write_through => true, instr_base_kib => INSTR_BASE_KIB,
+            size_bits   => dcache_size_bits, write_through => true, instr_base_kib => INSTR_BASE_KIB,
             instr_end_kib => INSTR_END_KIB
         )
         port map (
@@ -716,10 +719,10 @@ begin
             periph_sizes      => window_sizes(addr_array_t(PERIPH_MASKS)),
             strict_periph     => STRICT_PERIPH,
             periph_addr_width => PLIC_ADDR_WIDTH,
-            instr_on_bus      => instr_on_bus,
+            instr_on_bus      => INSTR_ON_BUS,
             instr_base        => addr_from(to_unsigned(INSTR_BASE_KIB, ADDR_BITS) sll 10),
             instr_last        => addr_from((to_unsigned(INSTR_END_KIB, ADDR_BITS) sll 10) - 1),
-            data_on_bus       => data_on_bus,
+            data_on_bus       => DATA_ON_BUS,
             data_base         => addr_from(to_unsigned(DATA_BASE_KIB, ADDR_BITS) sll 10),
             data_last         => addr_from((to_unsigned(DATA_END_KIB, ADDR_BITS) sll 10) - 1)
         )
@@ -884,7 +887,7 @@ begin
 
     inst_boot_memory : entity work.rom_simulation
         generic map (
-            init_file  => boot_memory_file, size_bytes => 4 * 2 ** boot_memory_addr_width
+            instr_file => boot_memory_file, size_bytes => 4 * 2 ** boot_memory_addr_width
         )
         port map (
             i_addr => if_addr(31 downto 2),
