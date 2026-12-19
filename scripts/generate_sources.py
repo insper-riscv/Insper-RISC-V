@@ -148,6 +148,40 @@ TESTS_JSON = "tests/python/tests.json"
 # axi_interconnect não requer.
 ENTRADAS = (
     Saida(TESTS_JSON, ("internal_mem_sim_top",), "InternalMemSimTop"),
+    # Os componentes do topo core_fpga_test puxam as memórias e o JTAG
+    # da Altera: do provides vêm o núcleo e o mapa, e o resto é o que
+    # os modelos deixam simular.
+    Saida(
+        TESTS_JSON,
+        (
+            "internal_mem_map",
+            "Platform/interconnect_pkg",
+            "Common-Components/synchronizer",
+            "Common-Components/tristate_buffer",
+            "Core/core",
+        ),
+        "CoreFpgaTest",
+        extras=(
+            "src/simulation/internal-mem/rtl/Blinky.vhd",
+            "Platform/Memory/src/ROM/SoC/flash_loader.vhd",
+            "tests/vhdl/fpga_ip_models.vhd",
+            "src/simulation/internal-mem/pll/pll_sim.vhd",
+            "Platform/Peripherals/src/GPIO/soc/gpio_pads.vhd",
+            "Platform/Peripherals/src/GPIO/soc/gpio_pkg.vhd",
+            "Platform/Peripherals/src/GPIO/soc/gpio_operation_decoder.vhd",
+            "Platform/Peripherals/src/GPIO/soc/gpio_cell.vhd",
+            "Platform/Peripherals/src/GPIO/soc/gpio_group.vhd",
+            "Platform/Peripherals/src/GPIO/soc/gpio.vhd",
+            "Platform/Peripherals/src/UART/serial/vendor/opencores_uart2bus/uart2BusTop_pkg.vhd",
+            "Platform/Peripherals/src/UART/serial/vendor/opencores_uart2bus/baudGen.vhd",
+            "Platform/Peripherals/src/UART/serial/vendor/opencores_uart2bus/uartRx.vhd",
+            "Platform/Peripherals/src/UART/serial/vendor/opencores_uart2bus/uartTx.vhd",
+            "Platform/Peripherals/src/UART/serial/vendor/opencores_uart2bus/uartTop.vhd",
+            "Platform/Peripherals/src/UART/serial/uart_fifo.vhd",
+            "Platform/Peripherals/src/UART/serial/uart.vhd",
+            "src/simulation/internal-mem/quartus/core_fpga_test.vhd",
+        ),
+    ),
     Saida(
         TESTS_JSON,
         ("modular_map", "Platform/modular_sim_top"),
