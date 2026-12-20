@@ -17,12 +17,28 @@ The evidence is cocotb entries of `tests/python/tests.json` and proofs in `forma
 | User mode and protection | `U`, `Smpmp`, `Smepmp` | `ISA_U`, `PRIV_PMP_ENTRIES`, `ISA_SMEPMP` | `CsrUmodeBank`, `PmpCheck`, `PmpCheckSmepmp`, `PmpFetch` | `priv_props.sv`, `pmp_check_props.sv`, `pmp_bank_props.sv`, `trap_priv_props.sv` |
 | Non-maskable interrupt | `Smrnmi` | `ISA_SMRNMI` | `CsrRnmiBank` | `rnmi_props.sv` |
 | Debug | `Sdext` and `Sdtrig` | `ISA_SDEXT`, `ISA_SDTRIG` | `CoreSdext`, `CoreSdtrig`, `DebugCtrl` | `debug_ctrl_props.sv`, `csr_debug_bank_props.sv` |
-| Trace | E-Trace and N-Trace of instructions | `DBG_TRACE` | `CoreETrace`, `CoreNTrace`, `CoreRhti` | `trace_pipe_props.sv`, `trace_retire_props.sv` |
+| Trace | E-Trace (instructions and data) and N-Trace | `DBG_TRACE`, `DBG_TRACE_DATA` | `CoreETrace`, `CoreETraceData`, `CoreNTrace`, `CoreRhti` | `trace_pipe_props.sv`, `trace_retire_props.sv` |
 | Memory ordering | `Ztso` | `ISA_ZTSO` | None of its own | None of its own |
 
 `Ztso` holds because the hart executes in order and there is a single hart. The `A` extension is out of this phase. The line by line normative requirements of the extensions in this table are not detailed in the two reports; the comparison with the Sail reference model belongs to the [ACT4](https://github.com/insper-riscv/Certification) suite.
 
-## 2. Profiles
+## 2. Debug and trace
+
+The checks on the SoC run in [Platform](https://github.com/insper-riscv/Platform), on the `src/test/DEBUG` platform, and the ones of the core in Core.
+
+| Item | Standard | What is checked |
+| :--- | :--- | :--- |
+| Debug Module and JTAG | RISC-V Debug 1.0 | The `riscv-tests/debug` suite and a GDB session through OpenOCD on the simulated SoC |
+| Hart trace interface | RHTI 1.0 | Each event against the RVFI in every core test, including user mode with compressed instructions |
+| Instruction trace | E-Trace 2.1 | The path rebuilt down to the line in C, C++ and Rust; without predictor or jump target cache, `etrace-decode` gives the same path |
+| Data trace | E-Trace 2.1 | Address, size and value of each access, the address only and value only options and the reported loss |
+| Instruction trace | N-Trace 1.0 | The path rebuilt down to the line, equal to the one of `nexrv` |
+| Control | Trace Control Interface 1.0 | Configuration and readout by the debugger and by the hart itself |
+| Connectors | `MIPI20` and `Mictor-38` | The pins of `de0-cv-trace` and `de2-115-trace` pass the board rules, and the simulated capture receives the calibration and decodes E-Trace and N-Trace |
+
+Synthesis closure with the assigned pins and physical capture by a probe stay without a board measurement.
+
+## 3. Profiles
 
 A platform declares a profile in `core.riscv_profile`, and `riscv-tools` rejects a configuration that lacks a mandatory extension.
 
@@ -32,7 +48,7 @@ A platform declares a profile in `core.riscv_profile`, and `riscv-tools` rejects
 | `MC100-32` | RV32I | Those of `RVI20U32`, machine interrupts and access faults | PMP with 16 or 64 entries |
 | `MC200-32` | RV32I | Those of `MC100-32`, `Zba`, `Zbb`, `Zbs`, `Zcb`, `Zcmp`, `Zcmt` and `U` | PMP with 16 or 64 entries |
 
-## 3. Where each profile is exercised
+## 4. Where each profile is exercised
 
 | Use | Where |
 | :--- | :--- |
