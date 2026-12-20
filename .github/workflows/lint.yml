@@ -39,3 +39,7 @@ jobs:
       - name: Shell scripts (shellcheck, shfmt, 100 lines)
         if: ${{ !cancelled() }}
         run: riscv-tools --root . check-guides --lang bash
+
+      - name: Old names (riscv-tools check-names)
+        if: ${{ !cancelled() }}
+        run: riscv-tools --root . check-names
